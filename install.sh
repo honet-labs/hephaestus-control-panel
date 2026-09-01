@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Hephaestus DevOps Control Plane - Automated Universal Installer
+# Hephaestus Control Panel (HCP) - Automated Universal Installer
 # Compatible with: Ubuntu, Debian, Rocky Linux, RHEL, AlmaLinux
 # ==============================================================================
 
@@ -120,6 +120,19 @@ install_dependencies() {
 
 install_dependencies
 
+# If script is run via curl pipe (outside of cloned repo), clone repository to /opt/hephaestus-control-panel
+INSTALL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ ! -f "$INSTALL_DIR/docker-compose.yml" ]; then
+    echo -e "\n${BLUE}[Setup] Cloning Hephaestus Control Panel repository...${NC}"
+    INSTALL_DIR="/opt/hephaestus-control-panel"
+    if [ -d "$INSTALL_DIR" ]; then
+        cd "$INSTALL_DIR" && git pull || true
+    else
+        git clone https://github.com/honet-labs/hephaestus-control-panel.git "$INSTALL_DIR"
+    fi
+fi
+cd "$INSTALL_DIR"
+
 # Setup Firewall Rules
 configure_firewall() {
     echo -e "\n${BLUE}[3/6] Checking Firewall Configuration...${NC}"
@@ -128,7 +141,7 @@ configure_firewall() {
     # UFW (Ubuntu/Debian)
     if command -v ufw &> /dev/null && ufw status | grep -q "Status: active"; then
         echo "Opening port $HTTP_PORT in UFW..."
-        ufw allow $HTTP_PORT/tcp comment "Hephaestus Web Control Plane" || true
+        ufw allow $HTTP_PORT/tcp comment "Hephaestus Control Panel (HCP)" || true
         ufw reload || true
     fi
 
@@ -144,9 +157,6 @@ configure_firewall() {
 setup_configuration() {
     echo -e "\n${BLUE}[4/6] Generating Secure Cryptographic Keys & Configuration...${NC}"
 
-    INSTALL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    cd "$INSTALL_DIR"
-
     # Generate 64-char Hex Encryption Key for AES-256-GCM
     RANDOM_ENCRYPTION_KEY=$(openssl rand -hex 32)
     RANDOM_DB_PASSWORD=$(openssl rand -base64 16 | tr -dc 'a-zA-Z0-9' | head -c 16)
@@ -155,7 +165,7 @@ setup_configuration() {
         echo "Creating new .env file with generated credentials..."
         cat <<EOF > .env
 # ==============================================================================
-# Hephaestus Environment Configuration
+# Hephaestus Control Panel (HCP) - Environment Configuration
 # ==============================================================================
 
 # Web & Server Ports
@@ -221,6 +231,7 @@ echo -e "${GREEN}===============================================================
 echo -e "Web Interface URL    : ${CYAN}http://${SERVER_IP}${NC} (or http://localhost)"
 echo -e "Architecture         : Multi-Container (Frontend Nginx, Backend Go, PostgreSQL 16)"
 echo -e "PostgreSQL Database  : hephaestus (Port 5432)"
+echo -e "Installation Path    : ${INSTALL_DIR}"
 echo -e "Configuration File   : ${INSTALL_DIR}/.env"
 echo -e "Container Logs       : ${CYAN}docker compose logs -f${NC}"
 echo -e "Restart Stack        : ${CYAN}docker compose restart${NC}"
