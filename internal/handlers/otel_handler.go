@@ -47,8 +47,27 @@ func (h *OTelHandler) ListHosts(c *gin.Context) {
 }
 
 // GetHost returns a single host by ID
+// canAccessHost checks that the requested OTel host is visible to the current user
+func (h *OTelHandler) canAccessHost(c *gin.Context, id string) bool {
+	userID, userRole := getUserContext(c)
+	hosts, err := h.otelRepo.List(c.Request.Context(), userID, userRole)
+	if err != nil {
+		return false
+	}
+	for _, host := range hosts {
+		if host.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
 func (h *OTelHandler) GetHost(c *gin.Context) {
 	id := c.Param("id")
+	if !h.canAccessHost(c, id) {
+		c.JSON(http.StatusForbidden, gin.H{"success": false, "error": "Host not found or access denied"})
+		return
+	}
 	host, err := h.otelRepo.GetByID(c.Request.Context(), id)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "Host not found"})
@@ -304,6 +323,10 @@ func (h *OTelHandler) GetHostStatus(c *gin.Context) {
 // GetConfigFile reads the remote OpenTelemetry configuration YAML
 func (h *OTelHandler) GetConfigFile(c *gin.Context) {
 	id := c.Param("id")
+	if !h.canAccessHost(c, id) {
+		c.JSON(http.StatusForbidden, gin.H{"success": false, "error": "Host not found or access denied"})
+		return
+	}
 	content, err := h.otelService.GetConfigFile(c.Request.Context(), id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": err.Error()})

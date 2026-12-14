@@ -343,14 +343,12 @@ func (h *RemoteHostHandler) HandleWebSocketTerminal(c *gin.Context) {
 	cols, _ := strconv.Atoi(c.DefaultQuery("cols", "80"))
 	rows, _ := strconv.Atoi(c.DefaultQuery("rows", "24"))
 	queryHostID := c.Query("hostId")
-	queryToken := c.Query("token")
 	querySessionID := c.Query("sessionId")
 	afterSequence, _ := strconv.ParseUint(c.Query("afterSequence"), 10, 64)
 	forceNew := c.Query("forceNew") == "true" || c.Query("reconnect") == "force"
-	if queryToken == "" {
-		if cookie, err := c.Cookie("hephaestus_session"); err == nil && cookie != "" {
-			queryToken = cookie
-		}
+	queryToken := ""
+	if cookie, err := c.Cookie("hephaestus_session"); err == nil && cookie != "" {
+		queryToken = cookie
 	}
 
 	ws, err := upgrader.Upgrade(c.Writer, c.Request, nil)

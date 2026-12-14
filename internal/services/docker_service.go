@@ -12,6 +12,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -1214,6 +1215,30 @@ func (s *DockerService) RemoveImage(ctx context.Context, connectionID, imageID s
 // Deploy New Container
 // -------------------------------------------------------------
 
+// validateVolumeBindings blocks bind mounts that would grant host root access
+func validateVolumeBindings(binds []string) error {
+	blocked := []string{
+		"/", "/etc", "/root", "/home", "/usr", "/bin", "/sbin", "/lib", "/lib64",
+		"/boot", "/proc", "/sys", "/dev", "/var/run", "/var/lib/docker",
+	}
+	for _, bind := range binds {
+		hostPath := strings.TrimSpace(strings.SplitN(bind, ":", 2)[0])
+		if hostPath == "" {
+			continue
+		}
+		clean := filepath.Clean(hostPath)
+		if strings.Contains(clean, "docker.sock") {
+			return fmt.Errorf("volume binding to the Docker socket is not allowed: %s", bind)
+		}
+		for _, b := range blocked {
+			if clean == b || strings.HasPrefix(clean, b+"/") {
+				return fmt.Errorf("volume binding to a protected host path is not allowed: %s", bind)
+			}
+		}
+	}
+	return nil
+}
+
 func (s *DockerService) DeployContainer(ctx context.Context, connectionID string, req domain.DeployContainerRequest) (string, error) {
 	return s.DeployContainerStream(ctx, connectionID, req, func(step, status, message string) {})
 }
@@ -1221,6 +1246,10 @@ func (s *DockerService) DeployContainer(ctx context.Context, connectionID string
 // DeployContainerStream deploys a container while streaming live deployment progress events
 func (s *DockerService) DeployContainerStream(ctx context.Context, connectionID string, req domain.DeployContainerRequest, logFn func(step, status, message string)) (string, error) {
 	req.Normalize()
+
+	if err := validateVolumeBindings(req.VolumeBindings); err != nil {
+		return "", err
+	}
 
 	if logFn == nil {
 		logFn = func(step, status, message string) {}

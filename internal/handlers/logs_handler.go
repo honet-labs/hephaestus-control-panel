@@ -105,14 +105,9 @@ func (h *LogsHandler) StreamLogsWebSocket(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"success": false, "error": "Authentication service unavailable"})
 		return
 	}
-	token := c.Query("token")
-	if token == "" {
-		token = c.GetHeader("Sec-WebSocket-Protocol")
-	}
-	if token == "" {
-		if cookie, err := c.Cookie("hephaestus_session"); err == nil && cookie != "" {
-			token = cookie
-		}
+	token := ""
+	if cookie, err := c.Cookie("hephaestus_session"); err == nil && cookie != "" {
+		token = cookie
 	}
 	if token == "" {
 		c.JSON(http.StatusUnauthorized, gin.H{"success": false, "error": "Authentication token required"})

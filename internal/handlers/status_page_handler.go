@@ -74,8 +74,8 @@ func (h *StatusPageHandler) GetPublicReport(c *gin.Context) {
 			return
 		}
 
-		_, err := h.authService.ValidateSession(c.Request.Context(), token)
-		if err != nil {
+		user, err := h.authService.ValidateSession(c.Request.Context(), token)
+		if err != nil || user == nil {
 			c.JSON(http.StatusUnauthorized, gin.H{
 				"success":      false,
 				"requiresAuth": true,
@@ -83,6 +83,25 @@ func (h *StatusPageHandler) GetPublicReport(c *gin.Context) {
 				"slug":         page.Slug,
 				"error":        "Invalid or expired session",
 				"message":      "Please log in with a valid account to access this status page.",
+			})
+			return
+		}
+
+		// Private pages require status page access, not just any valid session
+		hasPerm := user.IsAdmin() || strings.EqualFold(user.Permissions["*"], "manage")
+		if !hasPerm {
+			for _, feature := range []string{"status_pages", "slideshow", "monitoring_instances"} {
+				if p := strings.ToLower(user.Permissions[feature]); p == "read" || p == "manage" {
+					hasPerm = true
+					break
+				}
+			}
+		}
+		if !hasPerm {
+			c.JSON(http.StatusForbidden, gin.H{
+				"success": false,
+				"error":   "Access denied",
+				"message": "Your account does not have permission to view this status page.",
 			})
 			return
 		}

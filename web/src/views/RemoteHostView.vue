@@ -988,7 +988,7 @@ const connectWsTerminal = (session: OpenSession, isReconnect: boolean = false, f
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   const initialCols = session.term && session.term.cols >= 20 ? session.term.cols : 80;
   const initialRows = session.term && session.term.rows >= 4 ? session.term.rows : 24;
-  const wsUrl = `${protocol}//${window.location.host}/ws/remote-host?token=${encodeURIComponent(token)}&hostId=${encodeURIComponent(session.host.id)}&sessionId=${encodeURIComponent(session.id)}&cols=${initialCols}&rows=${initialRows}&afterSequence=${session.outputSequence || 0}${forceNew ? '&forceNew=true' : ''}`;
+  const wsUrl = `${protocol}//${window.location.host}/ws/remote-host?hostId=${encodeURIComponent(session.host.id)}&sessionId=${encodeURIComponent(session.id)}&cols=${initialCols}&rows=${initialRows}&afterSequence=${session.outputSequence || 0}${forceNew ? '&forceNew=true' : ''}`;
   const ws = new WebSocket(wsUrl);
   session.ws = ws;
 

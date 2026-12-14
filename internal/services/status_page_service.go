@@ -487,11 +487,13 @@ func (s *StatusPageService) evalOpenSearch(ctx context.Context, item domain.Stat
 	var useSSL, verifySSL bool
 
 	query := `SELECT host, port, username, password, use_ssl, verify_ssl FROM opensearch_configs WHERE is_active = true LIMIT 1`
+	args := []interface{}{}
 	if item.SourceID != nil && *item.SourceID != "" {
-		query = fmt.Sprintf(`SELECT host, port, username, password, use_ssl, verify_ssl FROM opensearch_configs WHERE id = '%s'`, *item.SourceID)
+		query = `SELECT host, port, username, password, use_ssl, verify_ssl FROM opensearch_configs WHERE id = $1`
+		args = append(args, *item.SourceID)
 	}
 
-	err = pool.QueryRow(ctx, query).Scan(&host, &port, &username, &password, &useSSL, &verifySSL)
+	err = pool.QueryRow(ctx, query, args...).Scan(&host, &port, &username, &password, &useSSL, &verifySSL)
 	if err != nil {
 		res.Status = "down"
 		res.Message = "OpenSearch connection not configured"
@@ -545,11 +547,13 @@ func (s *StatusPageService) evalPrometheus(ctx context.Context, item domain.Stat
 
 	var reloadURL, mode string
 	query := `SELECT reload_url, mode FROM prometheus_configs WHERE is_active = true LIMIT 1`
+	args := []interface{}{}
 	if item.SourceID != nil && *item.SourceID != "" {
-		query = fmt.Sprintf(`SELECT reload_url, mode FROM prometheus_configs WHERE id = '%s'`, *item.SourceID)
+		query = `SELECT reload_url, mode FROM prometheus_configs WHERE id = $1`
+		args = append(args, *item.SourceID)
 	}
 
-	err = pool.QueryRow(ctx, query).Scan(&reloadURL, &mode)
+	err = pool.QueryRow(ctx, query, args...).Scan(&reloadURL, &mode)
 	if err != nil {
 		res.Status = "operational"
 		res.Message = "Prometheus service configured"
@@ -605,11 +609,13 @@ func (s *StatusPageService) evalGrafana(ctx context.Context, item domain.StatusP
 
 	var host, token string
 	query := `SELECT host, token FROM grafana_configs WHERE is_active = true LIMIT 1`
+	args := []interface{}{}
 	if item.SourceID != nil && *item.SourceID != "" {
-		query = fmt.Sprintf(`SELECT host, token FROM grafana_configs WHERE id = '%s'`, *item.SourceID)
+		query = `SELECT host, token FROM grafana_configs WHERE id = $1`
+		args = append(args, *item.SourceID)
 	}
 
-	err = pool.QueryRow(ctx, query).Scan(&host, &token)
+	err = pool.QueryRow(ctx, query, args...).Scan(&host, &token)
 	if err != nil {
 		res.Status = "operational"
 		res.Message = "Grafana configured"

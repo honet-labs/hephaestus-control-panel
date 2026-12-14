@@ -41,19 +41,12 @@ var (
 // GetRealClientIP reliably extracts visitor IP behind Nginx reverse proxy or direct connection,
 // while preventing spoofed CF-Connecting-IP / X-Forwarded-For headers from bypassing rate limits.
 func GetRealClientIP(c *gin.Context) string {
-	// 1. Authoritative X-Real-IP set by local trusted reverse proxy (Nginx)
-	if realIP := strings.TrimSpace(c.GetHeader("X-Real-IP")); realIP != "" {
-		if ip := net.ParseIP(realIP); ip != nil {
-			return ip.String()
-		}
-	}
-
-	// 2. Gin ClientIP() which validates against trusted proxies and X-Forwarded-For
+	// Gin ClientIP() validates proxy headers against configured trusted proxies only
 	if clientIP := strings.TrimSpace(c.ClientIP()); clientIP != "" {
 		return clientIP
 	}
 
-	// 3. Fallback to raw RemoteAddr
+	// Fallback to raw RemoteAddr
 	remoteHost, _, err := net.SplitHostPort(c.Request.RemoteAddr)
 	if err == nil && remoteHost != "" {
 		return remoteHost
