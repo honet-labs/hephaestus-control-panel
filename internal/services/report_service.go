@@ -29,6 +29,8 @@ type ReportService struct {
 	configRepo        *repository.ConfigRepository
 	openSearchService *OpenSearchService
 	promService       *PrometheusService
+	zabbixRepo        *repository.ZabbixRepository
+	zabbixService     *ZabbixService
 	httpClient        *http.Client
 	activePromURL     string
 	promMu            sync.RWMutex
@@ -43,11 +45,14 @@ func NewReportService(
 	tr := &http.Transport{
 		TLSClientConfig: config.IntegrationTLSConfig(),
 	}
+	zabbixRepo := repository.NewZabbixRepository()
 	return &ReportService{
 		reportRepo:        reportRepo,
 		configRepo:        configRepo,
 		openSearchService: openSearchService,
 		promService:       promService,
+		zabbixRepo:        zabbixRepo,
+		zabbixService:     NewZabbixService(zabbixRepo),
 		httpClient: &http.Client{
 			CheckRedirect: config.RejectIntegrationRedirect,
 			Transport:     tr,
@@ -134,6 +139,8 @@ func (s *ReportService) QueryWidgetData(ctx context.Context, req domain.ReportQu
 		return s.queryGrafanaData(ctx, req)
 	case "opensearch":
 		return s.queryOpenSearchData(ctx, req)
+	case "zabbix":
+		return s.queryZabbixData(ctx, req)
 	default:
 		return s.queryOpenSearchData(ctx, req)
 	}
@@ -565,6 +572,104 @@ func (s *ReportService) queryGrafanaData(ctx context.Context, req domain.ReportQ
 		IsConnected: false,
 		Message:     message,
 	}, nil
+}
+
+// queryZabbixData fetches item history from the configured Zabbix server
+func (s *ReportService) queryZabbixData(ctx context.Context, req domain.ReportQueryDataRequest) (*domain.ReportQueryDataResponse, error) {
+	zabbixID, _ := req.SourceConfig["zabbixId"].(string)
+	hostID, _ := req.SourceConfig["hostId"].(string)
+	itemID, _ := req.SourceConfig["itemId"].(string)
+	itemName, _ := req.SourceConfig["itemName"].(string)
+	if req.MetricKey != "" && itemName == "" {
+		itemName = req.MetricKey
+	}
+	title := itemName
+	if title == "" {
+		title = "Zabbix Metric"
+	}
+
+	if hostID == "" || itemID == "" {
+		return &domain.ReportQueryDataResponse{
+			Title:       title,
+			SourceType:  "zabbix",
+			Points:      []domain.ReportDataPoint{},
+			Summary:     domain.ReportWidgetSummary{Unit: ""},
+			TableRows:   []map[string]any{},
+			IsConnected: false,
+			Message:     "Zabbix: select a host and item for this panel",
+		}, nil
+	}
+
+	cfg, err := s.zabbixRepo.GetForQuery(ctx, zabbixID)
+	if err != nil || cfg == nil {
+		return &domain.ReportQueryDataResponse{
+			Title:       title,
+			SourceType:  "zabbix",
+			Points:      []domain.ReportDataPoint{},
+			Summary:     domain.ReportWidgetSummary{Unit: ""},
+			TableRows:   []map[string]any{},
+			IsConnected: false,
+			Message:     "Zabbix: no accessible Zabbix connection configured",
+		}, nil
+	}
+
+	points, unit, err := s.zabbixService.GetHistory(ctx, cfg, hostID, itemID, req.TimeRange)
+	if err != nil {
+		return &domain.ReportQueryDataResponse{
+			Title:       title,
+			SourceType:  "zabbix",
+			Points:      []domain.ReportDataPoint{},
+			Summary:     domain.ReportWidgetSummary{Unit: unit},
+			TableRows:   []map[string]any{},
+			IsConnected: true,
+			Message:     fmt.Sprintf("Zabbix: %v", err),
+		}, nil
+	}
+
+	if len(points) == 0 {
+		return &domain.ReportQueryDataResponse{
+			Title:       title,
+			SourceType:  "zabbix",
+			Points:      []domain.ReportDataPoint{},
+			Summary:     domain.ReportWidgetSummary{Unit: unit},
+			TableRows:   []map[string]any{},
+			IsConnected: true,
+			Message:     fmt.Sprintf("Zabbix: no history returned for this item in the last %s", req.TimeRange),
+		}, nil
+	}
+
+	return &domain.ReportQueryDataResponse{
+		Title:       title,
+		SourceType:  "zabbix",
+		Points:      points,
+		Summary:     summarizeZabbixPoints(points, unit),
+		TableRows:   []map[string]any{},
+		IsConnected: true,
+		Message:     fmt.Sprintf("Live data from Zabbix (%s)", cfg.Name),
+	}, nil
+}
+
+func summarizeZabbixPoints(points []domain.ReportDataPoint, unit string) domain.ReportWidgetSummary {
+	summary := domain.ReportWidgetSummary{Unit: unit, Count: len(points)}
+	summary.Min = points[0].Value
+	summary.Max = points[0].Value
+	var sum float64
+	for i, p := range points {
+		sum += p.Value
+		if p.Value < summary.Min {
+			summary.Min = p.Value
+		}
+		if p.Value > summary.Max {
+			summary.Max = p.Value
+			summary.PeakTime = p.Timestamp
+		}
+		if i == len(points)-1 {
+			summary.Current = p.Value
+		}
+	}
+	summary.Total = sum
+	summary.Avg = math.Round(sum/float64(len(points))*100) / 100
+	return summary
 }
 
 // queryOpenSearchData handles fetching or aggregating OpenSearch logs and metrics

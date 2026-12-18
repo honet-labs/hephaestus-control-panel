@@ -26,7 +26,7 @@ const canManage = computed(() => authStore.can('connections', 'manage'));
 interface RegistryItem {
   id: string;
   name: string;
-  type: 'GRAFANA API' | 'PROMETHEUS' | 'DATA PREPPER' | 'OPENSEARCH' | 'DOCKER ENGINE';
+  type: 'GRAFANA API' | 'ZABBIX API' | 'PROMETHEUS' | 'DATA PREPPER' | 'OPENSEARCH' | 'DOCKER ENGINE';
   url: string;
   authType?: string;
   isActive: boolean;
@@ -297,7 +297,7 @@ const getDisplayUrl = (item: RegistryItem): string => {
 };
 
 const form = ref({
-  type: 'Grafana Core API' as 'Grafana Core API' | 'Prometheus Server (SSH / Local File)' | 'Data Prepper (SSH / Local Directory)' | 'OpenSearch Cluster' | 'Docker Engine (Socket / SSH / TCP)',
+  type: 'Grafana Core API' as 'Grafana Core API' | 'Zabbix Core API' | 'Prometheus Server (SSH / Local File)' | 'Data Prepper (SSH / Local Directory)' | 'OpenSearch Cluster' | 'Docker Engine (Socket / SSH / TCP)',
   name: '',
   // Grafana
   url: '',
@@ -343,11 +343,12 @@ const fetchConnections = async () => {
   const items: RegistryItem[] = [];
 
   try {
-    const [grafanaRes, promRes, osRes, dockerRes] = await Promise.all([
+    const [grafanaRes, promRes, osRes, dockerRes, zabbixRes] = await Promise.all([
       axios.get('/api/v1/settings/grafana').catch(() => ({ data: { success: false } })),
       axios.get('/api/v1/settings/prometheus').catch(() => ({ data: { success: false } })),
       axios.get('/api/v1/opensearch/configs').catch(() => axios.get('/api/v1/opensearch/config')).catch(() => ({ data: { success: false } })),
       axios.get('/api/v1/docker/connections').catch(() => ({ data: { success: false } })),
+      axios.get('/api/v1/settings/zabbix').catch(() => ({ data: { success: false } })),
     ]);
 
     // 1. Grafana Configs
@@ -367,6 +368,27 @@ const fetchConnections = async () => {
           visibility: g.visibility || 'private',
           userPermission: g.userPermission || (authStore.user?.role === 'ADMIN' ? 'manage' : 'read'),
           sharesCount: g.sharesCount || 0,
+        });
+      });
+    }
+
+    // 1b. Zabbix Configs
+    if (zabbixRes.data?.success && Array.isArray(zabbixRes.data.data)) {
+      zabbixRes.data.data.forEach((z: any) => {
+        items.push({
+          id: z.id,
+          name: z.name,
+          type: 'ZABBIX API',
+          url: z.host,
+          isActive: z.isActive,
+          status: 'connected',
+          rawType: 'zabbix',
+          rawItem: z,
+          ownerUsername: z.ownerUsername || 'administrator',
+          isOwner: z.isOwner !== undefined ? z.isOwner : (authStore.user?.role === 'ADMIN'),
+          visibility: z.visibility || 'private',
+          userPermission: z.userPermission || (authStore.user?.role === 'ADMIN' ? 'manage' : 'read'),
+          sharesCount: z.sharesCount || 0,
         });
       });
     }
@@ -623,6 +645,29 @@ const handleTestConnection = async () => {
           ? (res.data?.message || 'Docker connection verified successfully!')
           : (res.data?.error || 'Failed to connect to Docker Engine.'),
       };
+    } else if (form.value.type === 'Zabbix Core API') {
+      const url = (form.value.url || '').trim();
+      if (!url) {
+        testStatus.value = {
+          success: false,
+          message: 'Zabbix URL is required.',
+        };
+        return;
+      }
+      const payload: any = {
+        name: form.value.name,
+        host: url,
+        apiToken: form.value.token,
+      };
+      if (editingId.value) payload.id = editingId.value;
+
+      const res = await axios.post('/api/v1/settings/zabbix/test', payload);
+      testStatus.value = {
+        success: res.data?.success || false,
+        message: res.data?.success
+          ? (res.data?.message || 'Zabbix connection verified successfully!')
+          : (res.data?.error || 'Failed to connect to Zabbix API.'),
+      };
     } else if (form.value.type === 'Grafana Core API') {
       const url = (form.value.url || '').trim();
       if (!url) {
@@ -673,7 +718,12 @@ const handleEditConnection = (item: RegistryItem) => {
     registryPage.value = Math.floor(itemIndex / REGISTRY_PAGE_SIZE) + 1;
   }
 
-  if (item.rawType === 'grafana') {
+  if (item.rawType === 'zabbix') {
+    form.value.type = 'Zabbix Core API';
+    form.value.name = item.name;
+    form.value.url = item.rawItem.host || '';
+    form.value.token = item.rawItem.apiToken || '';
+  } else if (item.rawType === 'grafana') {
     form.value.type = 'Grafana Core API';
     form.value.name = item.name;
     form.value.url = item.rawItem.host || '';
@@ -781,7 +831,9 @@ const executeDelete = async () => {
   deleting.value = true;
   const item = itemToDelete.value;
   try {
-    if (item.rawType === 'grafana') {
+    if (item.rawType === 'zabbix') {
+      await axios.delete(`/api/v1/settings/zabbix/${item.id}`);
+    } else if (item.rawType === 'grafana') {
       await axios.delete(`/api/v1/settings/grafana/${item.id}`);
     } else if (item.rawType === 'prometheus') {
       await axios.delete(`/api/v1/settings/prometheus/${item.id}`);
@@ -815,6 +867,15 @@ const handleRegisterEndpoint = async () => {
   if (form.value.type === 'Grafana Core API') {
     if (!form.value.url || !form.value.url.trim()) {
       showToast('API Endpoint URL is required for Grafana.', 'error');
+      return;
+    }
+  } else if (form.value.type === 'Zabbix Core API') {
+    if (!form.value.url || !form.value.url.trim()) {
+      showToast('Zabbix URL is required.', 'error');
+      return;
+    }
+    if (!editingId.value && (!form.value.token || !form.value.token.trim())) {
+      showToast('Zabbix API token is required.', 'error');
       return;
     }
   } else if (form.value.type === 'Prometheus Server (SSH / Local File)') {
@@ -862,6 +923,15 @@ const handleRegisterEndpoint = async () => {
       };
       if (editingId.value) payload.id = editingId.value;
       await axios.post('/api/v1/settings/grafana', payload);
+    } else if (form.value.type === 'Zabbix Core API') {
+      const payload: any = {
+        name: form.value.name.trim(),
+        host: form.value.url.trim(),
+        apiToken: form.value.token?.trim(),
+        isActive: true,
+      };
+      if (editingId.value) payload.id = editingId.value;
+      await axios.post('/api/v1/settings/zabbix', payload);
     } else if (form.value.type === 'Prometheus Server (SSH / Local File)') {
       const payload: any = {
         name: form.value.name.trim(),
@@ -940,7 +1010,20 @@ const handleRegisterEndpoint = async () => {
 const handlePingTest = async (item: RegistryItem) => {
   item.status = 'checking';
   try {
-    if (item.rawType === 'grafana') {
+    if (item.rawType === 'zabbix') {
+      const res = await axios.post('/api/v1/settings/zabbix/test', {
+        id: item.id,
+        host: item.rawItem?.host,
+        apiToken: item.rawItem?.apiToken,
+      });
+      if (res.data?.success) {
+        item.status = 'connected';
+        showToast(res.data?.message || `Connected to Zabbix: ${item.name}`, 'success');
+      } else {
+        item.status = 'offline';
+        showToast(res.data?.error || `Zabbix connection failed: ${item.name}`, 'error');
+      }
+    } else if (item.rawType === 'grafana') {
       const res = await axios.post('/api/v1/settings/grafana/test', {
         id: item.id,
         host: item.rawItem?.host,
@@ -1080,6 +1163,7 @@ onMounted(() => {
               class="w-full bg-[#141824] border border-[#1b2234] rounded-lg px-3 py-2 text-white font-medium focus:outline-none focus:border-[#4274D9] text-xs"
             >
               <option value="Grafana Core API">Grafana Core API</option>
+              <option value="Zabbix Core API">Zabbix Core API</option>
               <option value="Prometheus Server (SSH / Local File)">Prometheus Server (SSH / Local File)</option>
               <option value="Data Prepper (SSH / Local Directory)">Data Prepper (SSH / Local Directory)</option>
               <option value="OpenSearch Cluster">OpenSearch Cluster</option>
@@ -1099,7 +1183,7 @@ onMounted(() => {
           </div>
 
           <!-- ================= 1. GRAFANA FIELDS ================= -->
-          <template v-if="form.type === 'Grafana Core API'">
+          <template v-if="form.type === 'Grafana Core API' || form.type === 'Zabbix Core API'">
             <div>
               <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">API Endpoint URL</label>
               <input
@@ -1141,7 +1225,7 @@ onMounted(() => {
                 </button>
               </div>
             </div>
-            <div>
+            <div v-if="form.type === 'Grafana Core API'">
               <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Prometheus Datasource UID (Optional)</label>
               <input
                 v-model="form.datasourceUid"
@@ -1654,6 +1738,7 @@ onMounted(() => {
                     :class="[
                       'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase',
                       item.type === 'GRAFANA API' ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30' :
+                      item.type === 'ZABBIX API' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30' :
                       item.type === 'PROMETHEUS' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30' :
                       item.type === 'DATA PREPPER' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' :
                       item.type === 'DOCKER ENGINE' ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30' :
@@ -1730,7 +1815,7 @@ onMounted(() => {
 
               <!-- Share Access Button -->
               <button
-                v-if="canManageItem(item)"
+                v-if="canManageItem(item) && item.rawType !== 'zabbix'"
                 @click="openShareModal(item, $event)"
                 class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border border-slate-300 dark:border-slate-700/60 transition shadow-xs cursor-pointer"
                 title="Share Connection Access"

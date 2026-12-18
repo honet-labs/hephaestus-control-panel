@@ -675,6 +675,30 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool) error {
 		CREATE INDEX IF NOT EXISTS idx_grafana_shares_config_id ON grafana_shares(config_id);
 		CREATE INDEX IF NOT EXISTS idx_grafana_shares_user_id ON grafana_shares(user_id);
 
+		CREATE TABLE IF NOT EXISTS zabbix_configs (
+			id VARCHAR(50) PRIMARY KEY,
+			name VARCHAR(255) NOT NULL,
+			host VARCHAR(255) NOT NULL,
+			api_token TEXT NOT NULL DEFAULT '',
+			is_active BOOLEAN DEFAULT false,
+			user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			visibility VARCHAR(20) NOT NULL DEFAULT 'private',
+			created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+		);
+		CREATE INDEX IF NOT EXISTS idx_zabbix_configs_user_id ON zabbix_configs(user_id);
+
+		CREATE TABLE IF NOT EXISTS zabbix_shares (
+			id VARCHAR(50) PRIMARY KEY,
+			config_id VARCHAR(50) NOT NULL REFERENCES zabbix_configs(id) ON DELETE CASCADE,
+			user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+			permission VARCHAR(20) NOT NULL DEFAULT 'read',
+			shared_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+			UNIQUE(config_id, user_id)
+		);
+		CREATE INDEX IF NOT EXISTS idx_zabbix_shares_config_id ON zabbix_shares(config_id);
+		CREATE INDEX IF NOT EXISTS idx_zabbix_shares_user_id ON zabbix_shares(user_id);
+
 		-- 7. Docker Engine Connections
 		ALTER TABLE docker_connections ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
 		ALTER TABLE docker_connections ADD COLUMN IF NOT EXISTS visibility VARCHAR(20) NOT NULL DEFAULT 'private';

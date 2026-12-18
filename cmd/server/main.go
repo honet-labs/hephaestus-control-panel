@@ -69,6 +69,7 @@ func main() {
 	// 4. Initialize Repositories
 	userRepo := repository.NewUserRepository()
 	configRepo := repository.NewConfigRepository()
+	zabbixRepo := repository.NewZabbixRepository()
 	snmpRepo := repository.NewSnmpRepository()
 	remoteRepo := repository.NewRemoteHostRepository()
 	topologyRepo := repository.NewTopologyRepository()
@@ -133,6 +134,8 @@ func main() {
 	vaultwardenHandler := handlers.NewVaultwardenHandler(vaultwardenService, vaultwardenRepo)
 	dockerHandler := handlers.NewDockerHandler(dockerService, dockerRepo)
 	settingsHandler := handlers.NewSettingsHandler(configRepo, userRepo, systemService)
+	zabbixSvc := services.NewZabbixService(zabbixRepo)
+	zabbixHandler := handlers.NewZabbixHandler(zabbixRepo, zabbixSvc)
 	logsHandler := handlers.NewLogsHandler(authService)
 	queueHandler := handlers.NewQueueHandler()
 	reportHandler := handlers.NewReportHandler(reportService)
@@ -471,6 +474,13 @@ func main() {
 		api.DELETE("/settings/grafana/:id/shares/:userId", middleware.RequirePermission("connections", "manage"), settingsHandler.DeleteGrafanaShare)
 		api.POST("/settings/grafana/:id/visibility", middleware.RequirePermission("connections", "manage"), settingsHandler.UpdateGrafanaVisibility)
 
+		// Zabbix API Connections (Feature: connections)
+		api.GET("/settings/zabbix", middleware.RequirePermission("connections", "read"), zabbixHandler.List)
+		api.POST("/settings/zabbix", middleware.RequirePermission("connections", "manage"), zabbixHandler.Save)
+		api.POST("/settings/zabbix/test", middleware.RequirePermission("connections", "read"), zabbixHandler.Test)
+		api.POST("/settings/zabbix/:id/active", middleware.RequirePermission("connections", "manage"), zabbixHandler.SetActive)
+		api.DELETE("/settings/zabbix/:id", middleware.RequirePermission("connections", "manage"), zabbixHandler.Delete)
+
 		api.GET("/settings/prometheus", middleware.RequirePermission("connections", "read"), settingsHandler.ListPrometheus)
 		api.POST("/settings/prometheus", middleware.RequirePermission("connections", "manage"), settingsHandler.SavePrometheus)
 		api.POST("/settings/prometheus/:id/active", middleware.RequirePermission("connections", "manage"), settingsHandler.SetActivePrometheus)
@@ -560,6 +570,8 @@ func main() {
 		api.PUT("/reports/widgets/:widgetId", middleware.RequirePermission("reports", "manage"), reportHandler.UpdateWidget)
 		api.DELETE("/reports/widgets/:widgetId", middleware.RequirePermission("reports", "manage"), reportHandler.DeleteWidget)
 		api.POST("/reports/query-data", middleware.RequirePermission("reports", "read"), reportHandler.QueryWidgetData)
+		api.GET("/reports/zabbix/hosts", middleware.RequirePermission("reports", "read"), zabbixHandler.ListHosts)
+		api.GET("/reports/zabbix/items", middleware.RequirePermission("reports", "read"), zabbixHandler.ListItems)
 
 		// Status Pages (Feature: status_pages)
 		api.GET("/status-pages", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "read"), statusPageHandler.ListPages)
