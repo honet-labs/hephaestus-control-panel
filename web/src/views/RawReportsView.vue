@@ -44,7 +44,7 @@ interface ReportWidget {
   reportId: string;
   title: string;
   chartType: 'line' | 'area' | 'bar' | 'pie' | 'donut' | 'table';
-  sourceType: 'prometheus' | 'grafana' | 'opensearch';
+  sourceType: 'prometheus' | 'grafana' | 'opensearch' | 'zabbix';
   sourceConfig: {
     grafanaId?: string;
     datasourceUid?: string;
@@ -56,6 +56,10 @@ interface ReportWidget {
     module?: string;
     aggregation?: string;
     colorPalette?: string;
+    zabbixId?: string;
+    zabbixHostId?: string;
+    zabbixItemId?: string;
+    zabbixItemName?: string;
   };
   timeRange: string;
   theme: string;
@@ -114,6 +118,11 @@ const discoveredIndices = ref<string[]>([]);
 const grafanaConfigs = ref<Array<{ id: string; name: string; host: string; datasourceUid: string; isActive: boolean }>>([]);
 const grafanaDatasources = ref<Array<{ uid: string; name: string; type: string; isDefault: boolean }>>([]);
 const loadingGrafanaDS = ref(false);
+const zabbixConfigs = ref<Array<{ id: string; name: string; host: string; isActive: boolean }>>([]);
+const zabbixHosts = ref<Array<{ hostId: string; name: string; host: string; ip: string }>>([]);
+const zabbixItems = ref<Array<{ itemId: string; name: string; key: string; units: string; valueType: number }>>([]);
+const loadingZabbixHosts = ref(false);
+const loadingZabbixItems = ref(false);
 
 // Modals
 const showCreateModal = ref(false);
@@ -132,9 +141,13 @@ const reportForm = ref({
 const editingWidgetId = ref<string | null>(null);
 const widgetForm = ref<{
   title: string;
-  sourceType: 'prometheus' | 'grafana' | 'opensearch';
+  sourceType: 'prometheus' | 'grafana' | 'opensearch' | 'zabbix';
   grafanaId: string;
   datasourceUid: string;
+  zabbixId: string;
+  zabbixHostId: string;
+  zabbixItemId: string;
+  zabbixItemName: string;
   targetHost: string;
   targetHosts: string[];
   metricPreset: string;
@@ -151,6 +164,10 @@ const widgetForm = ref<{
   sourceType: 'prometheus',
   grafanaId: '',
   datasourceUid: '',
+  zabbixId: '',
+  zabbixHostId: '',
+  zabbixItemId: '',
+  zabbixItemName: '',
   targetHost: 'all',
   targetHosts: ['all'],
   metricPreset: 'cpu',
@@ -337,11 +354,12 @@ const showNotice = (text: string, type: 'success' | 'error' = 'success') => {
 // -----------------------------------------------------------------------------
 const loadMetadata = async () => {
   try {
-    const [hostsRes, indicesRes, grafanaRes, dsRes] = await Promise.allSettled([
+    const [hostsRes, indicesRes, grafanaRes, dsRes, zabbixRes] = await Promise.allSettled([
       axios.get('/api/v1/remote-host'),
       axios.get('/api/v1/opensearch/indices'),
       axios.get('/api/v1/settings/grafana'),
       axios.get('/api/v1/reports/grafana/datasources'),
+      axios.get('/api/v1/settings/zabbix'),
     ]);
 
     if (hostsRes.status === 'fulfilled' && hostsRes.value.data?.success && Array.isArray(hostsRes.value.data.data)) {
@@ -363,8 +381,67 @@ const loadMetadata = async () => {
     if (dsRes.status === 'fulfilled' && dsRes.value.data?.success && Array.isArray(dsRes.value.data.data)) {
       grafanaDatasources.value = dsRes.value.data.data;
     }
+
+    if (zabbixRes.status === 'fulfilled' && zabbixRes.value.data?.success && Array.isArray(zabbixRes.value.data.data)) {
+      zabbixConfigs.value = zabbixRes.value.data.data;
+    }
   } catch (e) {
     console.warn('Metadata discovery error:', e);
+  }
+};
+
+const fetchZabbixHosts = async (zabbixId?: string) => {
+  loadingZabbixHosts.value = true;
+  try {
+    const url = zabbixId
+      ? `/api/v1/reports/zabbix/hosts?id=${encodeURIComponent(zabbixId)}`
+      : '/api/v1/reports/zabbix/hosts';
+    const res = await axios.get(url);
+    zabbixHosts.value = res.data?.success && Array.isArray(res.data.data) ? res.data.data : [];
+  } catch (e) {
+    zabbixHosts.value = [];
+  } finally {
+    loadingZabbixHosts.value = false;
+  }
+};
+
+const fetchZabbixItems = async (hostId: string, zabbixId?: string) => {
+  if (!hostId) {
+    zabbixItems.value = [];
+    return;
+  }
+  loadingZabbixItems.value = true;
+  try {
+    const params = new URLSearchParams({ hostId });
+    if (zabbixId) params.set('id', zabbixId);
+    const res = await axios.get(`/api/v1/reports/zabbix/items?${params.toString()}`);
+    zabbixItems.value = res.data?.success && Array.isArray(res.data.data) ? res.data.data : [];
+  } catch (e) {
+    zabbixItems.value = [];
+  } finally {
+    loadingZabbixItems.value = false;
+  }
+};
+
+const onZabbixConnectionChange = async () => {
+  widgetForm.value.zabbixHostId = '';
+  widgetForm.value.zabbixItemId = '';
+  widgetForm.value.zabbixItemName = '';
+  zabbixItems.value = [];
+  await fetchZabbixHosts(widgetForm.value.zabbixId);
+};
+
+const onZabbixHostChange = async () => {
+  widgetForm.value.zabbixItemId = '';
+  widgetForm.value.zabbixItemName = '';
+  await fetchZabbixItems(widgetForm.value.zabbixHostId, widgetForm.value.zabbixId);
+};
+
+const onZabbixItemChange = () => {
+  const item = zabbixItems.value.find((it) => it.itemId === widgetForm.value.zabbixItemId);
+  if (item) {
+    widgetForm.value.zabbixItemName = item.name;
+    if (!editingWidgetId.value) widgetForm.value.title = item.name;
   }
 };
 
@@ -512,11 +589,16 @@ const openAddPanelModal = (presetMetric: string = 'cpu') => {
   const defaultDS = grafanaDatasources.value.find((d) => d.isDefault) || grafanaDatasources.value[0];
   const defHost = discoveredHosts.value[0]?.host || 'all';
 
+  const activeZabbix = zabbixConfigs.value.find((z) => z.isActive) || zabbixConfigs.value[0];
   widgetForm.value = {
     title: presetMetric === 'cpu' ? 'CPU Usage' : presetMetric === 'memory' ? 'Memory Used' : 'System Metrics',
     sourceType: 'prometheus',
     grafanaId: activeGrafana?.id || '',
     datasourceUid: defaultDS?.uid || activeGrafana?.datasourceUid || '',
+    zabbixId: activeZabbix?.id || '',
+    zabbixHostId: '',
+    zabbixItemId: '',
+    zabbixItemName: '',
     targetHost: defHost,
     targetHosts: [defHost],
     metricPreset: presetMetric,
@@ -554,6 +636,10 @@ const openEditPanelModal = (widget: ReportWidget) => {
     sourceType: widget.sourceType || 'prometheus',
     grafanaId: widget.sourceConfig?.grafanaId || activeGrafana?.id || '',
     datasourceUid: widget.sourceConfig?.datasourceUid || defaultDS?.uid || activeGrafana?.datasourceUid || '',
+    zabbixId: widget.sourceConfig?.zabbixId || zabbixConfigs.value.find((z) => z.isActive)?.id || zabbixConfigs.value[0]?.id || '',
+    zabbixHostId: widget.sourceConfig?.zabbixHostId || '',
+    zabbixItemId: widget.sourceConfig?.zabbixItemId || '',
+    zabbixItemName: widget.sourceConfig?.zabbixItemName || '',
     targetHost: initialHosts.join(','),
     targetHosts: initialHosts,
     metricPreset: widget.sourceConfig?.metricPreset || 'cpu',
@@ -568,6 +654,11 @@ const openEditPanelModal = (widget: ReportWidget) => {
   };
   activeHostDropdown.value = null;
   hostFilterText.value = '';
+  if (widgetForm.value.sourceType === 'zabbix') {
+    fetchZabbixHosts(widgetForm.value.zabbixId).then(() => {
+      if (widgetForm.value.zabbixHostId) fetchZabbixItems(widgetForm.value.zabbixHostId, widgetForm.value.zabbixId);
+    });
+  }
   showWidgetModal.value = true;
 };
 
@@ -597,6 +688,10 @@ const savePanel = async () => {
         module: widgetForm.value.module,
         aggregation: widgetForm.value.aggregation || 'actual',
         colorPalette: widgetForm.value.colorPalette,
+        zabbixId: widgetForm.value.zabbixId,
+        zabbixHostId: widgetForm.value.zabbixHostId,
+        zabbixItemId: widgetForm.value.zabbixItemId,
+        zabbixItemName: widgetForm.value.zabbixItemName,
       },
       timeRange: widgetForm.value.timeRange,
       theme: 'default',
@@ -696,6 +791,10 @@ const refreshAllPanels = async () => {
           indexPattern: widget.sourceConfig?.indexPattern || '*',
           module: widget.sourceConfig?.module || 'CPU Load',
           aggregation: widget.sourceConfig?.aggregation || 'actual',
+          zabbixId: widget.sourceConfig?.zabbixId || '',
+          hostId: widget.sourceConfig?.zabbixHostId || '',
+          itemId: widget.sourceConfig?.zabbixItemId || '',
+          itemName: widget.sourceConfig?.zabbixItemName || '',
         },
         timeRange: widget.timeRange || '24h',
         metricKey: widget.title,
@@ -1957,7 +2056,7 @@ onBeforeUnmount(() => {
           <!-- Row 2: Datasource Selection (Prometheus vs Grafana vs OpenSearch) -->
           <div class="space-y-1.5">
             <label class="font-semibold text-slate-700 dark:text-slate-300">Datasource Provider</label>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <label
                 :class="[
                   widgetForm.sourceType === 'prometheus'
@@ -2003,6 +2102,28 @@ onBeforeUnmount(() => {
                 <div class="truncate">
                   <div class="text-xs font-semibold leading-tight">OpenSearch</div>
                   <div class="text-[10px] text-slate-400 font-normal">Log Aggregation</div>
+                </div>
+              </label>
+
+              <label
+                :class="[
+                  widgetForm.sourceType === 'zabbix'
+                    ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/30 text-blue-600 dark:text-[#95CCDD]'
+                    : 'border-slate-200 dark:border-[#1f283d]',
+                  'flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-medium transition'
+                ]"
+              >
+                <input
+                  type="radio"
+                  value="zabbix"
+                  v-model="widgetForm.sourceType"
+                  class="hidden"
+                  @change="if (!zabbixHosts.length) fetchZabbixHosts(widgetForm.zabbixId || zabbixConfigs[0]?.id); if (!widgetForm.zabbixId) widgetForm.zabbixId = (zabbixConfigs.find(z => z.isActive) || zabbixConfigs[0])?.id || ''"
+                />
+                <BarChart2 class="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400" />
+                <div class="truncate">
+                  <div class="text-xs font-semibold leading-tight">Zabbix API</div>
+                  <div class="text-[10px] text-slate-400 font-normal">Host Metrics</div>
                 </div>
               </label>
             </div>
@@ -2429,7 +2550,7 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- OpenSearch Config -->
-          <div v-else class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1f283d] rounded-xl space-y-3">
+          <div v-else-if="widgetForm.sourceType === 'opensearch'" class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1f283d] rounded-xl space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <label class="font-semibold text-slate-700 dark:text-slate-300">Index Pattern</label>
@@ -2458,6 +2579,79 @@ onBeforeUnmount(() => {
                   placeholder="e.g. status:>=500 OR level:ERROR"
                   class="w-full px-3 py-2 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-800 dark:text-slate-200"
                 />
+              </div>
+            </div>
+          </div>
+
+          <!-- Zabbix Config -->
+          <div v-else class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1f283d] rounded-xl space-y-3">
+            <div v-if="zabbixConfigs.length === 0" class="text-[11px] text-slate-500 dark:text-slate-400">
+              No Zabbix connection yet. Add one in <span class="font-semibold">Connections &rarr; Zabbix Core API</span> first.
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div v-if="zabbixConfigs.length > 1" class="space-y-1">
+                <label class="font-semibold text-slate-700 dark:text-slate-300">Zabbix Connection</label>
+                <select
+                  v-model="widgetForm.zabbixId"
+                  @change="onZabbixConnectionChange"
+                  class="w-full px-3 py-2 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-800 dark:text-slate-200"
+                >
+                  <option v-for="z in zabbixConfigs" :key="z.id" :value="z.id">{{ z.name }} ({{ z.host }})</option>
+                </select>
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label class="font-semibold text-slate-700 dark:text-slate-300">Zabbix Host</label>
+                  <button
+                    type="button"
+                    @click="fetchZabbixHosts(widgetForm.zabbixId)"
+                    :disabled="loadingZabbixHosts"
+                    class="text-[10px] text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw class="w-2.5 h-2.5" :class="{ 'animate-spin': loadingZabbixHosts }" />
+                    <span>Refresh</span>
+                  </button>
+                </div>
+                <select
+                  v-model="widgetForm.zabbixHostId"
+                  @change="onZabbixHostChange"
+                  class="w-full px-3 py-2 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-800 dark:text-slate-200"
+                >
+                  <option value="">Select host...</option>
+                  <option v-for="h in zabbixHosts" :key="h.hostId" :value="h.hostId">
+                    {{ h.name }}{{ h.ip ? ' (' + h.ip + ')' : '' }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="space-y-1 sm:col-span-2">
+                <div class="flex items-center justify-between">
+                  <label class="font-semibold text-slate-700 dark:text-slate-300">Zabbix Item / Metric</label>
+                  <button
+                    type="button"
+                    @click="fetchZabbixItems(widgetForm.zabbixHostId, widgetForm.zabbixId)"
+                    :disabled="!widgetForm.zabbixHostId || loadingZabbixItems"
+                    class="text-[10px] text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw class="w-2.5 h-2.5" :class="{ 'animate-spin': loadingZabbixItems }" />
+                    <span>Refresh</span>
+                  </button>
+                </div>
+                <select
+                  v-model="widgetForm.zabbixItemId"
+                  @change="onZabbixItemChange"
+                  :disabled="!widgetForm.zabbixHostId"
+                  class="w-full px-3 py-2 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-800 dark:text-slate-200 disabled:opacity-50"
+                >
+                  <option value="">{{ widgetForm.zabbixHostId ? 'Select item...' : 'Pick a host first' }}</option>
+                  <option v-for="it in zabbixItems" :key="it.itemId" :value="it.itemId">
+                    {{ it.name }}{{ it.units ? ' (' + it.units + ')' : '' }}
+                  </option>
+                </select>
+                <p class="text-[10px] text-slate-400">
+                  Numeric Zabbix items only. History is fetched read-only via the Zabbix JSON-RPC API.
+                </p>
               </div>
             </div>
           </div>

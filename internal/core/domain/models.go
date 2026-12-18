@@ -95,6 +95,36 @@ type GrafanaConfig struct {
 	CreatedAt      time.Time `json:"createdAt"`
 }
 
+type ZabbixConfig struct {
+	ID             string    `json:"id"`
+	Name           string    `json:"name"`
+	Host           string    `json:"host"`
+	APIToken       string    `json:"apiToken"`
+	IsActive       bool      `json:"isActive"`
+	UserID         *int      `json:"userId,omitempty"`
+	OwnerUsername  string    `json:"ownerUsername,omitempty"`
+	Visibility     string    `json:"visibility"`
+	IsOwner        bool      `json:"isOwner"`
+	UserPermission string    `json:"userPermission,omitempty"`
+	SharesCount    int       `json:"sharesCount"`
+	CreatedAt      time.Time `json:"createdAt"`
+}
+
+type ZabbixHost struct {
+	ID   string `json:"hostId"`
+	Name string `json:"name"`
+	Host string `json:"host"`
+	IP   string `json:"ip"`
+}
+
+type ZabbixItem struct {
+	ID        string `json:"itemId"`
+	Name      string `json:"name"`
+	Key       string `json:"key"`
+	Units     string `json:"units"`
+	ValueType int    `json:"valueType"`
+}
+
 type PrometheusConfig struct {
 	ID             string    `json:"id"`
 	Name           string    `json:"name"`
