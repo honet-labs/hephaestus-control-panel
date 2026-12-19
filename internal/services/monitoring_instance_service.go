@@ -271,7 +271,9 @@ func (s *MonitoringInstanceService) pollAllMetricsOnce(ctx context.Context) {
 			netVal = inst.LiveMetrics.NetTotalMB
 
 			src := "prometheus"
-			if inst.MetricSource == "ssh" || (inst.MetricSource != "prometheus" && inst.Port == 22 && inst.RemoteHostID != nil && *inst.RemoteHostID != "") {
+			if inst.MetricSource == "zabbix" {
+				src = "zabbix"
+			} else if inst.MetricSource == "ssh" || (inst.MetricSource != "prometheus" && inst.Port == 22 && inst.RemoteHostID != nil && *inst.RemoteHostID != "") {
 				src = "ssh"
 			} else if inst.LiveMetrics.AgentVersion == "SSH (Fallback)" || inst.LiveMetrics.AgentVersion == "SSH (Agentless)" {
 				src = "ssh"
@@ -730,13 +732,14 @@ func (s *MonitoringInstanceService) ListInstances(
 
 	if fetchMetrics && len(instances) > 0 {
 		s.cacheMu.RLock()
-		cacheLen := len(s.metricsCache)
+		missingMetrics := false
 		for _, inst := range instances {
 			if cached, exists := s.metricsCache[inst.ID]; exists {
 				inst.LiveMetrics = cached
 			} else if inst.LiveMetrics != nil {
 				// Keep metrics pre-loaded from DB (last_metrics)
 			} else {
+				missingMetrics = true
 				// Clean N/A placeholder
 				inst.LiveMetrics = &domain.InstanceLiveMetrics{
 					IsOnline:      false,
@@ -759,8 +762,8 @@ func (s *MonitoringInstanceService) ListInstances(
 		}
 		s.cacheMu.RUnlock()
 
-		// Trigger background poll if cache was empty
-		if cacheLen == 0 {
+		// Trigger background poll if any instance has no metrics yet
+		if missingMetrics {
 			s.TriggerImmediatePoll()
 		}
 	}
@@ -932,6 +935,8 @@ func (s *MonitoringInstanceService) CreateInstance(
 		return nil, err
 	}
 
+	s.TriggerImmediatePoll()
+
 	return inst, nil
 }
 
@@ -1064,6 +1069,8 @@ func (s *MonitoringInstanceService) UpdateInstance(
 	if err := s.instRepo.Update(ctx, inst); err != nil {
 		return nil, err
 	}
+
+	s.TriggerImmediatePoll()
 
 	return inst, nil
 }

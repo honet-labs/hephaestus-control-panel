@@ -282,7 +282,7 @@ const triggerPollNow = async () => {
       await fetchEngineStatus();
     }
     await fetchDockerContainers(false);
-    showNotice('Metrics successfully refreshed from Prometheus and SSH');
+    showNotice('Metrics successfully refreshed from Prometheus, SSH and Zabbix');
   } catch (err: any) {
     showNotice(err.response?.data?.error || 'Failed to poll metrics', 'error');
   } finally {
@@ -1524,6 +1524,8 @@ const saveInstance = async () => {
     showInstanceModal.value = false;
     await fetchInstances();
     await fetchGroups();
+    // Poll triggered by save completes asynchronously; refresh shortly after to show live metrics
+    setTimeout(() => fetchInstances(true), 1500);
   } catch (err: any) {
     showNotice(err.response?.data?.error || 'Failed to save instance', 'error');
   } finally {
@@ -2605,13 +2607,20 @@ onUnmounted(() => {
                       {{ inst.name }}
                     </span>
 
-                    <!-- SSH vs Prometheus Badge -->
+                    <!-- Telemetry Source Badge -->
                     <span
                       v-if="isSshInstance(inst)"
                       class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800/40 shrink-0"
                       title="Telemetry collected via SSH connection"
                     >
                       SSH
+                    </span>
+                    <span
+                      v-else-if="inst.metricSource === 'zabbix'"
+                      class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-800/40 shrink-0"
+                      title="Telemetry collected via Zabbix API"
+                    >
+                      Zabbix
                     </span>
                     <span
                       v-else
