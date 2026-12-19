@@ -43,7 +43,8 @@ type zabbixRPCResponse struct {
 }
 
 func (s *ZabbixService) rpc(ctx context.Context, host, token, method string, params interface{}, out interface{}) error {
-	endpoint := strings.TrimRight(host, "/") + "/api_jsonrpc.php"
+	endpoint := strings.TrimRight(host, "/")
+	endpoint = strings.TrimSuffix(endpoint, "/api_jsonrpc.php") + "/api_jsonrpc.php"
 	body, err := json.Marshal(map[string]interface{}{
 		"jsonrpc": "2.0",
 		"method":  method,
@@ -59,7 +60,8 @@ func (s *ZabbixService) rpc(ctx context.Context, host, token, method string, par
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json-rpc")
-	if token != "" {
+	// Zabbix 6.4+ rejects apiinfo.version when the token header is present.
+	if token != "" && method != "apiinfo.version" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
 
