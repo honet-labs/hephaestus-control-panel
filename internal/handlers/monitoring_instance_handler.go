@@ -401,7 +401,7 @@ func (h *MonitoringInstanceHandler) PollNow(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"success":   true,
-		"message":   "Prometheus and SSH metrics polled successfully",
+		"message":   "Prometheus, SSH and Zabbix metrics polled successfully",
 		"data":      h.service.GetEngineStatus(),
 		"instances": instances,
 	})
