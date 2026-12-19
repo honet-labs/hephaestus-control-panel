@@ -173,6 +173,19 @@ func (r *ZabbixRepository) Save(ctx context.Context, c domain.ZabbixConfig, user
 	return err
 }
 
+// GetActive returns the active Zabbix connection for background metric polling
+func (r *ZabbixRepository) GetActive(ctx context.Context) (*domain.ZabbixConfig, error) {
+	pool, err := database.GetPool()
+	if err != nil {
+		return nil, err
+	}
+	var id string
+	if err := pool.QueryRow(ctx, `SELECT id FROM zabbix_configs WHERE is_active = true ORDER BY created_at ASC LIMIT 1`).Scan(&id); err != nil {
+		return nil, fmt.Errorf("no active Zabbix connection configured")
+	}
+	return r.GetByID(ctx, id)
+}
+
 func (r *ZabbixRepository) SetActive(ctx context.Context, id string) error {
 	pool, err := database.GetPool()
 	if err != nil {

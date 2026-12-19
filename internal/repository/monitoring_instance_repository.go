@@ -42,6 +42,7 @@ func (r *MonitoringInstanceRepository) List(ctx context.Context, userID int, use
 				CASE 
 					WHEN m.metric_source = 'prometheus' THEN 'prometheus'
 					WHEN m.metric_source = 'ssh' THEN 'ssh'
+					WHEN m.metric_source = 'zabbix' THEN 'zabbix'
 					WHEN m.port = 8889 OR m.port = 9100 OR (m.prometheus_target IS NOT NULL AND m.prometheus_target != '') THEN 'prometheus'
 					WHEN m.port = 22 THEN 'ssh'
 					WHEN m.remote_host_id IS NOT NULL AND m.remote_host_id != '' THEN 'ssh'
@@ -67,6 +68,7 @@ func (r *MonitoringInstanceRepository) List(ctx context.Context, userID int, use
 				CASE 
 					WHEN m.metric_source = 'prometheus' THEN 'prometheus'
 					WHEN m.metric_source = 'ssh' THEN 'ssh'
+					WHEN m.metric_source = 'zabbix' THEN 'zabbix'
 					WHEN m.port = 8889 OR m.port = 9100 OR (m.prometheus_target IS NOT NULL AND m.prometheus_target != '') THEN 'prometheus'
 					WHEN m.port = 22 THEN 'ssh'
 					WHEN m.remote_host_id IS NOT NULL AND m.remote_host_id != '' THEN 'ssh'
@@ -159,6 +161,7 @@ func (r *MonitoringInstanceRepository) GetByID(ctx context.Context, id string, u
 				CASE 
 					WHEN m.metric_source = 'prometheus' THEN 'prometheus'
 					WHEN m.metric_source = 'ssh' THEN 'ssh'
+					WHEN m.metric_source = 'zabbix' THEN 'zabbix'
 					WHEN m.port = 8889 OR m.port = 9100 OR (m.prometheus_target IS NOT NULL AND m.prometheus_target != '') THEN 'prometheus'
 					WHEN m.port = 22 THEN 'ssh'
 					WHEN m.remote_host_id IS NOT NULL AND m.remote_host_id != '' THEN 'ssh'
@@ -182,6 +185,7 @@ func (r *MonitoringInstanceRepository) GetByID(ctx context.Context, id string, u
 				CASE 
 					WHEN m.metric_source = 'prometheus' THEN 'prometheus'
 					WHEN m.metric_source = 'ssh' THEN 'ssh'
+					WHEN m.metric_source = 'zabbix' THEN 'zabbix'
 					WHEN m.port = 8889 OR m.port = 9100 OR (m.prometheus_target IS NOT NULL AND m.prometheus_target != '') THEN 'prometheus'
 					WHEN m.port = 22 THEN 'ssh'
 					WHEN m.remote_host_id IS NOT NULL AND m.remote_host_id != '' THEN 'ssh'
