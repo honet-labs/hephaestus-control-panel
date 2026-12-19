@@ -52,6 +52,17 @@ func zabbixParam(key, param string) bool {
 	return strings.Contains(key[i:], param)
 }
 
+// zabbixLastParam returns the final bracket parameter, e.g. "pused" from vfs.fs.size[/,pused]
+func zabbixLastParam(key string) string {
+	i := strings.IndexByte(key, '[')
+	j := strings.LastIndexByte(key, ']')
+	if i < 0 || j <= i {
+		return ""
+	}
+	parts := strings.Split(key[i+1:j], ",")
+	return strings.Trim(strings.ToLower(strings.TrimSpace(parts[len(parts)-1])), `"'`)
+}
+
 // applyZabbixItemValues maps standard Zabbix agent/template items onto live metrics.
 func applyZabbixItemValues(inst *domain.MonitoringInstance, hostID string, items []ZabbixItemValue) *domain.InstanceLiveMetrics {
 	m := &domain.InstanceLiveMetrics{
@@ -89,7 +100,7 @@ func applyZabbixItemValues(inst *domain.MonitoringInstance, hostID string, items
 		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
 			continue
 		}
-		base := zabbixKeyBase(it.Key)
+		base := strings.ToLower(zabbixKeyBase(it.Key))
 		lowerKey := strings.ToLower(it.Key)
 		switch base {
 		case "system.cpu.util":
@@ -114,14 +125,16 @@ func applyZabbixItemValues(inst *domain.MonitoringInstance, hostID string, items
 			}
 			m.IsOnline = true
 		case "vm.memory.size":
-			switch {
-			case zabbixParam(lowerKey, "total"):
+			switch zabbixLastParam(lowerKey) {
+			case "total":
 				memTotal = v
-			case zabbixParam(lowerKey, "available"):
+			case "available":
 				memAvail = v
-			case zabbixParam(lowerKey, "used"):
+			case "pavailable":
+				memCandidates = append(memCandidates, 100-v)
+			case "used":
 				memUsed = v
-			case zabbixParam(lowerKey, "free"):
+			case "free":
 				memFree = v
 			}
 			m.IsOnline = true
@@ -129,23 +142,23 @@ func applyZabbixItemValues(inst *domain.MonitoringInstance, hostID string, items
 			memCandidates = append(memCandidates, v)
 			m.IsOnline = true
 		case "vfs.fs.size", "vfs.fs.dependent.size":
-			switch {
-			case zabbixParam(lowerKey, "pused"):
+			switch zabbixLastParam(lowerKey) {
+			case "pused":
 				if zabbixParam(lowerKey, "[/,") {
 					diskRootPct = floatPtr(v)
 				} else {
 					diskCandidates = append(diskCandidates, v)
 				}
-			case zabbixParam(lowerKey, "total"):
+			case "total":
 				diskTotal += v
-			case zabbixParam(lowerKey, "used"):
+			case "used":
 				diskUsed += v
-			case zabbixParam(lowerKey, "free"):
+			case "free":
 				diskFree += v
 			}
 			m.IsOnline = true
-		case "net.if.in":
-			if !strings.Contains(lowerKey, "[lo") {
+		case "net.if.in", "ifhcinoctets", "ifinoctets":
+			if zabbixLastParam(lowerKey) != "lo" {
 				if strings.EqualFold(it.Units, "bps") {
 					netInBps += v
 				} else {
@@ -153,13 +166,21 @@ func applyZabbixItemValues(inst *domain.MonitoringInstance, hostID string, items
 				}
 				m.IsOnline = true
 			}
-		case "net.if.out":
-			if !strings.Contains(lowerKey, "[lo") {
+		case "net.if.out", "ifhcoutoctets", "ifoutoctets":
+			if zabbixLastParam(lowerKey) != "lo" {
 				if strings.EqualFold(it.Units, "bps") {
 					netOutBps += v
 				} else {
 					netOutB += v
 				}
+				m.IsOnline = true
+			}
+		case "icmpping":
+			if v > 0 {
+				m.IsOnline = true
+			}
+		case "ifoperstatus", "net.if.status":
+			if v == 1 {
 				m.IsOnline = true
 			}
 		case "system.uptime":
@@ -233,7 +254,7 @@ func floatPtr(v float64) *float64 {
 func selectZabbixHistoryItems(items []domain.ZabbixItem) (cpu, mem, disk, netIn, netOut *domain.ZabbixItem) {
 	for i := range items {
 		it := &items[i]
-		base := zabbixKeyBase(it.Key)
+		base := strings.ToLower(zabbixKeyBase(it.Key))
 		lowerKey := strings.ToLower(it.Key)
 		switch base {
 		case "system.cpu.util":
@@ -248,15 +269,15 @@ func selectZabbixHistoryItems(items []domain.ZabbixItem) (cpu, mem, disk, netIn,
 				mem = it
 			}
 		case "vfs.fs.size", "vfs.fs.dependent.size":
-			if zabbixParam(lowerKey, "pused") && (disk == nil || zabbixParam(lowerKey, "[/,")) {
+			if zabbixLastParam(lowerKey) == "pused" && (disk == nil || zabbixParam(lowerKey, "[/,")) {
 				disk = it
 			}
-		case "net.if.in":
-			if netIn == nil && !strings.Contains(lowerKey, "[lo") {
+		case "net.if.in", "ifhcinoctets", "ifinoctets":
+			if netIn == nil && zabbixLastParam(lowerKey) != "lo" {
 				netIn = it
 			}
-		case "net.if.out":
-			if netOut == nil && !strings.Contains(lowerKey, "[lo") {
+		case "net.if.out", "ifhcoutoctets", "ifoutoctets":
+			if netOut == nil && zabbixLastParam(lowerKey) != "lo" {
 				netOut = it
 			}
 		}
