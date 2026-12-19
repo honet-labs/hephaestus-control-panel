@@ -92,3 +92,38 @@ func TestMatchZabbixHost(t *testing.T) {
 		t.Fatal("did not expect a match")
 	}
 }
+
+func TestApplyZabbixNetworkTemplateItems(t *testing.T) {
+	inst := &domain.MonitoringInstance{ID: "mi-net", Name: "switch-1"}
+	items := []ZabbixItemValue{
+		{HostID: "h2", Key: "icmpping", LastValue: "1"},
+		{HostID: "h2", Key: "ifHCInOctets[Gi0/1]", Units: "bps", LastValue: "8388608"},
+		{HostID: "h2", Key: "ifHCOutOctets[Gi0/1]", Units: "bps", LastValue: "4194304"},
+	}
+	m := applyZabbixItemValues(inst, "h2", items)
+	if !m.IsOnline {
+		t.Fatal("expected network host online via icmpping/interface items")
+	}
+	if m.NetDownloadMB != 1 || m.NetUploadMB != 0.5 {
+		t.Fatalf("unexpected SNMP interface traffic: in=%v out=%v", m.NetDownloadMB, m.NetUploadMB)
+	}
+	if m.CPUPct != nil {
+		t.Fatal("network host without CPU items must not fabricate CPU usage")
+	}
+}
+
+func TestApplyZabbixPercentMemoryItems(t *testing.T) {
+	inst := &domain.MonitoringInstance{ID: "mi-win", Name: "win-1"}
+	items := []ZabbixItemValue{
+		{HostID: "h3", Key: "vm.memory.size[total]", Units: "B", LastValue: "8589934592"},
+		{HostID: "h3", Key: "vm.memory.size[pavailable]", Units: "%", LastValue: "25"},
+		{HostID: "h3", Key: "vfs.fs.size[C:,pused]", Units: "%", LastValue: "60"},
+	}
+	m := applyZabbixItemValues(inst, "h3", items)
+	if m.MemPct == nil || *m.MemPct != 75 {
+		t.Fatalf("expected 75%% used from pavailable, got %v", m.MemPct)
+	}
+	if m.DiskPct == nil || *m.DiskPct != 60 {
+		t.Fatalf("expected 60%% disk, got %v", m.DiskPct)
+	}
+}

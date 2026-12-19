@@ -3950,7 +3950,7 @@ onUnmounted(() => {
               Collects CPU, RAM, Disk, and Load averages directly via SSH commands. No Prometheus agent needed.
             </span>
             <span v-else-if="instanceForm.metricSource === 'zabbix'">
-              Reads host metrics from the active Zabbix server. Match by IP address, technical hostname, or visible name.
+              Reads monitored items from the active Zabbix server using the host's linked templates (Linux/Windows agent and SNMP/ICMP network). Match by IP address, technical hostname, or visible name.
             </span>
             <span v-else>
               Scrapes metrics from OpenTelemetry Collector or Prometheus Node Exporter endpoints.
@@ -3986,7 +3986,7 @@ onUnmounted(() => {
           </select>
           <span v-if="zabbixHostsError" class="text-[10px] text-rose-500 block">{{ zabbixHostsError }}</span>
           <span v-else class="text-[10px] text-slate-400 block">
-            Picking a host fills IP address, technical hostname and name. Metrics are read from the active Zabbix connection.
+            Picking a host fills IP address, technical hostname and name. Standard Linux/Windows agent items and SNMP interface/ICMP items are mapped automatically; anything the template does not provide shows as N/A.
           </span>
         </div>
 
