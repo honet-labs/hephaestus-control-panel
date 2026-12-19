@@ -517,6 +517,18 @@ setup_configuration
 setup_ssl_certificates
 configure_firewall
 
+# Add a secret to .env if it is missing or empty, without touching existing values
+ensure_env_secret() {
+    local key="$1" value="$2"
+    if grep -q "^${key}=" .env 2>/dev/null; then
+        if ! grep -q "^${key}=.\+" .env 2>/dev/null; then
+            sed -i "s|^${key}=.*|${key}=${value}|" .env
+        fi
+    else
+        echo "${key}=${value}" >> .env
+    fi
+}
+
 # Build and Deploy Containers
 deploy_containers() {
     echo -e "\n${BLUE}[5/6] Building & Starting Multi-Container Stack (Panel, Engine, Database)...${NC}"
@@ -529,6 +541,12 @@ deploy_containers() {
     else
         echo -e "${RED}[ERROR] Neither 'docker compose' nor 'docker-compose' command found.${NC}"
         exit 1
+    fi
+
+    # Compose refuses to start without these secrets; backfill them for older .env files
+    if [ -f .env ]; then
+        ensure_env_secret APP_ENCRYPTION_KEY "$(openssl rand -hex 32)"
+        ensure_env_secret DB_PASSWORD "$(openssl rand -hex 16)"
     fi
 
     echo "Ensuring persistent storage directories on host..."
