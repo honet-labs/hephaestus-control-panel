@@ -25,6 +25,9 @@ func NewZabbixHandler(zabbixRepo *repository.ZabbixRepository, zabbixSvc *servic
 
 func normalizeZabbixHost(host string) string {
 	host = strings.TrimRight(strings.TrimSpace(host), "/")
+	// Users often paste the full JSON-RPC endpoint; rpc() appends it itself.
+	host = strings.TrimSuffix(host, "/api_jsonrpc.php")
+	host = strings.TrimRight(host, "/")
 	if host != "" && !strings.HasPrefix(host, "http://") && !strings.HasPrefix(host, "https://") {
 		host = "http://" + host
 	}
