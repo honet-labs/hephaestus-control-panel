@@ -118,19 +118,19 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="isOpen" class="fixed inset-0 z-50 flex items-start justify-center px-3.5 pt-12 sm:pt-24 bg-black/60 backdrop-blur-sm">
-    <div class="w-full max-w-xl max-h-[80dvh] overflow-y-auto bg-slate-900 border border-slate-700 rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+  <div v-if="isOpen" class="fixed inset-0 z-50 flex items-start justify-center px-3.5 pt-12 sm:pt-24 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-xl max-h-[80dvh] overflow-y-auto bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-150">
       <!-- Search Input -->
-      <div class="flex items-center px-4 py-3 border-b border-slate-800">
-        <Search class="w-5 h-5 text-slate-400 mr-3" />
+      <div class="flex items-center px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+        <Search class="w-5 h-5 text-slate-400 mr-3 shrink-0" />
         <input
           v-model="searchQuery"
           type="text"
           placeholder="Search tools, servers, topologies... (Press ESC to close)"
-          class="w-full bg-transparent text-slate-100 placeholder-slate-500 focus:outline-none text-sm"
+          class="w-full bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none text-sm"
           autofocus
         />
-        <kbd class="px-2 py-0.5 text-xs bg-slate-800 text-slate-400 border border-slate-700 rounded">ESC</kbd>
+        <kbd class="px-2 py-0.5 text-xs bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 rounded">ESC</kbd>
       </div>
 
       <!-- Results List -->
@@ -139,15 +139,15 @@ onUnmounted(() => {
           v-for="item in filteredItems"
           :key="item.name"
           @click="navigate(item)"
-          class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800 hover:text-white transition group text-left"
+          class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition group text-left"
         >
           <div class="flex items-center">
-            <component :is="item.icon" class="w-4 h-4 mr-3 text-slate-400 group-hover:text-brand-500 transition" />
+            <component :is="item.icon" class="w-4 h-4 mr-3 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition" />
             <span>{{ item.name }}</span>
           </div>
-          <ExternalLink v-if="item.newTab" class="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300 transition" />
+          <ExternalLink v-if="item.newTab" class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-300 transition" />
         </button>
-        <div v-if="filteredItems.length === 0" class="py-8 text-center text-sm text-slate-500">
+        <div v-if="filteredItems.length === 0" class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
           No matching modules found
         </div>
       </div>

@@ -3,6 +3,8 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
+import { AlertCircle } from 'lucide-vue-next';
+import ThemeToggle from '../components/ThemeToggle.vue';
 
 const username = ref('admin');
 const password = ref('');
@@ -42,24 +44,29 @@ const handleSetup = async () => {
 </script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-[#090d16] p-4 font-sans">
+  <div class="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-[#090d16] p-4 font-sans relative">
+    <div class="absolute top-4 right-4">
+      <ThemeToggle variant="compact" />
+    </div>
+
     <div class="w-full max-w-md space-y-6">
       <div class="text-center space-y-2">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-emerald-400 mx-auto flex items-center justify-center font-mono font-black text-sm text-white tracking-tight">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#293681] to-[#4274D9] mx-auto flex items-center justify-center shadow-xl shadow-[#4274D9]/30 font-mono font-black text-sm text-white tracking-tight">
           HCP
         </div>
-        <h1 class="text-xl font-bold text-white tracking-tight">Hephaestus Control Panel (HCP)</h1>
-        <p class="text-xs text-slate-400">Initialize your master administrator account to get started</p>
+        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Hephaestus Control Panel (HCP)</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Initialize your master administrator account to get started</p>
       </div>
 
-      <div class="p-6 bg-slate-900/60 border border-slate-800 rounded-2xl shadow-2xl backdrop-blur space-y-4">
-        <div v-if="error" class="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
-          {{ error }}
+      <div class="p-6 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-2xl shadow-xl dark:shadow-2xl space-y-4">
+        <div v-if="error" class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+          <AlertCircle class="w-4 h-4 shrink-0" />
+          <span>{{ error }}</span>
         </div>
 
         <form id="setup-form" @submit.prevent="handleSetup" method="post" action="/api/v1/setup/complete" class="space-y-4 text-xs">
           <div>
-            <label for="setup-username" class="block text-slate-400 mb-1 font-medium">Administrator Username</label>
+            <label for="setup-username" class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Administrator Username</label>
             <input
               id="setup-username"
               name="username"
@@ -68,12 +75,12 @@ const handleSetup = async () => {
               spellcheck="false"
               v-model="username"
               required
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-brand-500"
+              class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#4274D9] transition"
             />
           </div>
 
           <div>
-            <label for="setup-password" class="block text-slate-400 mb-1 font-medium">Password</label>
+            <label for="setup-password" class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Password</label>
             <input
               id="setup-password"
               name="password"
@@ -81,13 +88,13 @@ const handleSetup = async () => {
               v-model="password"
               type="password"
               required
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-brand-500"
-              placeholder="Minimum 6 characters"
+              class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#4274D9] transition"
+              placeholder="Minimum 10 characters"
             />
           </div>
 
           <div>
-            <label for="setup-confirm-password" class="block text-slate-400 mb-1 font-medium">Confirm Password</label>
+            <label for="setup-confirm-password" class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Confirm Password</label>
             <input
               id="setup-confirm-password"
               name="confirm-password"
@@ -95,7 +102,7 @@ const handleSetup = async () => {
               v-model="confirmPassword"
               type="password"
               required
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-brand-500"
+              class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#4274D9] transition"
               placeholder="Re-enter password"
             />
           </div>
@@ -104,7 +111,7 @@ const handleSetup = async () => {
             id="setup-submit-btn"
             type="submit"
             :disabled="loading"
-            class="w-full py-2.5 bg-brand-500 hover:bg-brand-600 disabled:opacity-50 text-white font-semibold rounded-lg transition"
+            class="w-full py-2.5 bg-[#4274D9] hover:bg-[#3461c2] disabled:opacity-50 text-white font-bold rounded-lg shadow-lg shadow-[#4274D9]/25 transition duration-150 cursor-pointer"
           >
             {{ loading ? 'Initializing...' : 'Complete Installation' }}
           </button>
