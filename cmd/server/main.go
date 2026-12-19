@@ -64,6 +64,20 @@ func main() {
 	}
 	if dbErr != nil {
 		logger.Warn("Database", fmt.Sprintf("PostgreSQL connection incomplete (%v). Server will start in Setup/Recovery mode.", dbErr))
+		// Keep retrying in the background so a slow/restarted database recovers
+		// without restarting the engine (first-admin setup needs this pool).
+		go func() {
+			for {
+				time.Sleep(10 * time.Second)
+				retryCtx, cancelRetry := context.WithTimeout(context.Background(), 30*time.Second)
+				err := database.InitDatabase(retryCtx, cfg)
+				cancelRetry()
+				if err == nil {
+					logger.Info("Database", "PostgreSQL reconnected. Setup and API access restored.")
+					return
+				}
+			}
+		}()
 	}
 
 	// 4. Initialize Repositories
