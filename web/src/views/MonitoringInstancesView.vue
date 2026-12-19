@@ -124,7 +124,7 @@ interface MonitoringInstance {
   tags: string[];
   prometheusTarget: string;
   remoteHostId?: string;
-  metricSource?: 'ssh' | 'prometheus';
+  metricSource?: 'ssh' | 'prometheus' | 'zabbix';
   lastMetricsAt?: string;
   userId?: number;
   ownerUsername?: string;
@@ -802,7 +802,9 @@ const openHistoryModal = async (inst: MonitoringInstance) => {
   const isSsh = isSshInstance(inst);
   const targetInfo = isSsh
     ? `ssh://${inst.ipAddress || inst.host}:${inst.port || 22}`
-    : (inst.prometheusTarget || `${inst.ipAddress || inst.host}:${inst.port || 8889}`);
+    : inst.metricSource === 'zabbix'
+      ? `Zabbix API: ${inst.ipAddress || inst.host}`
+      : (inst.prometheusTarget || `${inst.ipAddress || inst.host}:${inst.port || 8889}`);
 
   historyTarget.value = {
     type: 'server',
@@ -1304,7 +1306,7 @@ const onRemoteHostSelect = (hostId: string) => {
 // Determine whether an instance is collected via SSH or Prometheus
 const isSshInstance = (inst: any): boolean => {
   if (!inst) return false;
-  if (inst.metricSource === 'prometheus') return false;
+  if (inst.metricSource === 'prometheus' || inst.metricSource === 'zabbix') return false;
   if (inst.metricSource === 'ssh') return true;
   if (inst.port === 8889 || inst.port === 9100 || (inst.prometheusTarget && String(inst.prometheusTarget).trim() !== '')) return false;
   if (inst.port === 22) return true;
@@ -1330,7 +1332,7 @@ const instanceForm = ref({
   tags: '',
   prometheusTarget: '',
   remoteHostId: '',
-  metricSource: 'ssh' as 'ssh' | 'prometheus',
+  metricSource: 'ssh' as 'ssh' | 'prometheus' | 'zabbix',
   visibility: 'private',
   alertEnabled: true,
   notes: '',
@@ -1396,18 +1398,19 @@ const openEditModal = async (inst: MonitoringInstance) => {
   }
 
   const isSsh = isSshInstance(inst);
+  const source = (inst.metricSource as 'ssh' | 'prometheus' | 'zabbix') || (isSsh ? 'ssh' : 'prometheus');
   instanceForm.value = {
     name: inst.name,
     host: inst.host,
     ipAddress: inst.ipAddress || inst.host,
     hostname: inst.hostname || inst.liveMetrics?.detectedHostname || '',
-    port: isSsh ? (inst.port || existingPort || 22) : (inst.port || 8889),
+    port: isSsh ? (inst.port || existingPort || 22) : source === 'zabbix' ? (inst.port || 10050) : (inst.port || 8889),
     instanceType: inst.instanceType || 'server',
     groupName: inst.groupName || 'Default',
     tags: inst.tags ? inst.tags.join(', ') : '',
-    prometheusTarget: isSsh ? '' : (inst.prometheusTarget || ''),
+    prometheusTarget: source === 'prometheus' ? (inst.prometheusTarget || '') : '',
     remoteHostId: isSsh ? (inst.remoteHostId || '') : '',
-    metricSource: isSsh ? 'ssh' : 'prometheus',
+    metricSource: source,
     visibility: inst.visibility || 'private',
     alertEnabled: inst.alertEnabled ?? true,
     notes: inst.notes || '',
@@ -1434,22 +1437,23 @@ const saveInstance = async () => {
   savingInstance.value = true;
   try {
     const isSsh = instanceForm.value.metricSource === 'ssh';
+    const source = instanceForm.value.metricSource;
     const payload = {
       name: instanceForm.value.name.trim(),
       host: instanceForm.value.host.trim(),
       ipAddress: instanceForm.value.ipAddress.trim() || instanceForm.value.host.trim(),
       hostname: instanceForm.value.hostname.trim(),
-      port: isSsh 
-        ? (Number(instanceForm.value.sshPort) || Number(instanceForm.value.port) || 22) 
-        : (Number(instanceForm.value.port) || 8889),
+      port: isSsh
+        ? (Number(instanceForm.value.sshPort) || Number(instanceForm.value.port) || 22)
+        : source === 'zabbix' ? 10050 : (Number(instanceForm.value.port) || 8889),
       instanceType: instanceForm.value.instanceType,
       groupName: instanceForm.value.groupName.trim() || 'Default',
       tags: instanceForm.value.tags
         ? instanceForm.value.tags.split(',').map((t) => t.trim()).filter(Boolean)
         : [],
-      prometheusTarget: !isSsh ? instanceForm.value.prometheusTarget.trim() : '',
+      prometheusTarget: source === 'prometheus' ? instanceForm.value.prometheusTarget.trim() : '',
       remoteHostId: isSsh ? (instanceForm.value.remoteHostId || undefined) : undefined,
-      metricSource: isSsh ? 'ssh' : 'prometheus',
+      metricSource: source,
       sshPort: isSsh ? (Number(instanceForm.value.sshPort) || Number(instanceForm.value.port) || 22) : Number(instanceForm.value.sshPort) || 22,
       sshUsername: isSsh ? (instanceForm.value.sshUser?.trim() || '') : '',
       sshAuthType: instanceForm.value.sshAuthType || 'password',
@@ -2156,6 +2160,13 @@ onUnmounted(() => {
                 SSH
               </span>
               <span
+                v-else-if="inst.metricSource === 'zabbix'"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-800/40 shrink-0"
+                title="Telemetry collected via Zabbix API"
+              >
+                Zabbix
+              </span>
+              <span
                 v-else
                 class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40 shrink-0"
                 title="Telemetry collected via Prometheus"
@@ -2833,7 +2844,7 @@ onUnmounted(() => {
                       <div class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]">
                         <span class="text-slate-400 font-mono text-[11px]">Target:</span>
                         <span class="font-mono text-slate-700 dark:text-slate-300">
-                          {{ isSshInstance(inst) ? `ssh://${inst.ipAddress || inst.host}:${inst.port || 22}` : (inst.prometheusTarget || `${inst.ipAddress || inst.host}:${inst.port || 8889}`) }}
+                          {{ isSshInstance(inst) ? `ssh://${inst.ipAddress || inst.host}:${inst.port || 22}` : inst.metricSource === 'zabbix' ? `Zabbix API (${inst.ipAddress || inst.host})` : (inst.prometheusTarget || `${inst.ipAddress || inst.host}:${inst.port || 8889}`) }}
                         </span>
                       </div>
 
@@ -2841,7 +2852,7 @@ onUnmounted(() => {
                       <div class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]">
                         <span class="text-slate-400 font-mono text-[11px]">Source:</span>
                         <span class="font-semibold text-slate-800 dark:text-slate-200">
-                          {{ isSshInstance(inst) ? 'SSH Connections' : 'Prometheus' }}
+                          {{ inst.metricSource === 'zabbix' ? 'Zabbix API' : isSshInstance(inst) ? 'SSH Connections' : 'Prometheus' }}
                         </span>
                       </div>
 
@@ -3834,12 +3845,12 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <!-- Telemetry Method Selector at Top (Direct SSH vs Prometheus) -->
+        <!-- Telemetry Method Selector at Top (SSH, Prometheus or Zabbix) -->
         <div class="bg-slate-50 dark:bg-[#0c101c] p-3 rounded-xl border border-slate-200 dark:border-[#1f283d] space-y-2">
           <label class="block text-slate-800 dark:text-slate-200 font-bold text-xs">
             Telemetry Collection Method
           </label>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <label
               class="flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer transition text-xs"
               :class="instanceForm.metricSource === 'ssh' 
@@ -3869,10 +3880,28 @@ onUnmounted(() => {
               />
               <span>Prometheus</span>
             </label>
+
+            <label
+              class="flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer transition text-xs"
+              :class="instanceForm.metricSource === 'zabbix'
+                ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-400 dark:border-blue-700 text-blue-700 dark:text-blue-300 font-semibold'
+                : 'border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-[#141b2a]'"
+            >
+              <input
+                type="radio"
+                value="zabbix"
+                v-model="instanceForm.metricSource"
+                class="text-blue-600 focus:ring-0"
+              />
+              <span>Zabbix</span>
+            </label>
           </div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">
             <span v-if="instanceForm.metricSource === 'ssh'">
               Collects CPU, RAM, Disk, and Load averages directly via SSH commands. No Prometheus agent needed.
+            </span>
+            <span v-else-if="instanceForm.metricSource === 'zabbix'">
+              Reads host metrics from the active Zabbix server. Match by IP address, technical hostname, or visible name.
             </span>
             <span v-else>
               Scrapes metrics from OpenTelemetry Collector or Prometheus Node Exporter endpoints.

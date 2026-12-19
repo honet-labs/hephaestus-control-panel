@@ -27,6 +27,8 @@ type MonitoringInstanceService struct {
 	remoteHostRepo *repository.RemoteHostRepository
 	promService    *PrometheusService
 	workerPool     *queue.WorkerPool
+	zabbixRepo     *repository.ZabbixRepository
+	zabbixSvc      *ZabbixService
 
 	vpsService     *VpsService
 	pollCycleCount int
@@ -53,6 +55,8 @@ func NewMonitoringInstanceService(
 	promService *PrometheusService,
 	workerPool *queue.WorkerPool,
 	vpsService *VpsService,
+	zabbixRepo *repository.ZabbixRepository,
+	zabbixSvc *ZabbixService,
 ) *MonitoringInstanceService {
 	return &MonitoringInstanceService{
 		instRepo:        instRepo,
@@ -60,6 +64,8 @@ func NewMonitoringInstanceService(
 		promService:     promService,
 		workerPool:      workerPool,
 		vpsService:      vpsService,
+		zabbixRepo:      zabbixRepo,
+		zabbixSvc:       zabbixSvc,
 		metricsCache:    make(map[string]*domain.InstanceLiveMetrics),
 		dockerCache:     make([]*domain.DockerContainerMetric, 0),
 		pollInterval:    30 * time.Second, // default 30s as requested
@@ -181,7 +187,7 @@ func (s *MonitoringInstanceService) pollAllMetricsOnce(ctx context.Context) {
 	}()
 
 	// Query with 30-second timeout context to accommodate both Prometheus queries and SSH roundtrips
-	pollCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	pollCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
 
 	var wg sync.WaitGroup
@@ -213,6 +219,11 @@ func (s *MonitoringInstanceService) pollAllMetricsOnce(ctx context.Context) {
 		sshCtx, sshCancel := context.WithTimeout(pollCtx, 15*time.Second)
 		s.pollSSHInstances(sshCtx, instances)
 		sshCancel()
+
+		// Step C: Poll instances whose telemetry comes from the active Zabbix server
+		zabbixCtx, zabbixCancel := context.WithTimeout(pollCtx, 12*time.Second)
+		s.pollZabbixInstances(zabbixCtx, instances)
+		zabbixCancel()
 
 		now := time.Now()
 		s.cacheMu.Lock()
@@ -832,6 +843,10 @@ func (s *MonitoringInstanceService) CreateInstance(
 	if inst.MetricSource == "prometheus" {
 		inst.RemoteHostID = nil
 	}
+	if inst.MetricSource == "zabbix" {
+		inst.RemoteHostID = nil
+		inst.PrometheusTarget = ""
+	}
 
 	if inst.IPAddress == "" {
 		inst.IPAddress = inst.Host
@@ -964,6 +979,9 @@ func (s *MonitoringInstanceService) UpdateInstance(
 	if inst.MetricSource == "prometheus" {
 		inst.RemoteHostID = nil
 	} else if inst.MetricSource == "ssh" {
+		inst.PrometheusTarget = ""
+	} else if inst.MetricSource == "zabbix" {
+		inst.RemoteHostID = nil
 		inst.PrometheusTarget = ""
 	}
 	inst.Visibility = req.Visibility
@@ -2444,6 +2462,10 @@ func (s *MonitoringInstanceService) GetInstanceHistory(
 		step = "5m"
 	}
 
+	if inst.MetricSource == "zabbix" {
+		return s.getZabbixHistory(ctx, inst, timeRange, inst.ID)
+	}
+
 	// For SSH instances, retrieve historical telemetry directly from PostgreSQL table (instance_metrics_history)
 	isSSH := inst.MetricSource == "ssh" || (inst.RemoteHostID != nil && *inst.RemoteHostID != "") || (inst.Port == 22 && (inst.PrometheusTarget == "" || inst.MetricSource != "prometheus"))
 	if isSSH {
@@ -2907,6 +2929,130 @@ func (s *MonitoringInstanceService) GetContainerHistory(
 	return resp, nil
 }
 
+// ==================== ZABBIX METRICS POLLING ENGINE ====================
+
+// pollZabbixInstances fills live metrics for instances using the active Zabbix server.
+// Instances are matched to Zabbix hosts by IP address, technical name or visible name.
+func (s *MonitoringInstanceService) pollZabbixInstances(ctx context.Context, instances []*domain.MonitoringInstance) {
+	if s.zabbixSvc == nil || s.zabbixRepo == nil {
+		return
+	}
+	var targets []*domain.MonitoringInstance
+	for _, inst := range instances {
+		if inst.MetricSource == "zabbix" {
+			targets = append(targets, inst)
+		}
+	}
+	if len(targets) == 0 {
+		return
+	}
+
+	cfg, err := s.zabbixRepo.GetActive(ctx)
+	if err != nil {
+		logger.Warn("MonitoringEngine", fmt.Sprintf("Zabbix polling skipped: %v", err))
+		return
+	}
+	hosts, err := s.zabbixSvc.GetHosts(ctx, cfg)
+	if err != nil {
+		logger.Warn("MonitoringEngine", fmt.Sprintf("Zabbix host lookup failed: %v", err))
+		return
+	}
+
+	resolved := make(map[string]*domain.ZabbixHost, len(targets))
+	var hostIDs []string
+	seen := make(map[string]bool)
+	for _, inst := range targets {
+		h := matchZabbixHost(hosts, inst.IPAddress, inst.Host, inst.Name)
+		if h == nil {
+			continue
+		}
+		resolved[inst.ID] = h
+		if !seen[h.ID] {
+			seen[h.ID] = true
+			hostIDs = append(hostIDs, h.ID)
+		}
+	}
+	if len(hostIDs) == 0 {
+		return
+	}
+
+	items, err := s.zabbixSvc.GetItemValues(ctx, cfg, hostIDs)
+	if err != nil {
+		logger.Warn("MonitoringEngine", fmt.Sprintf("Zabbix item fetch failed: %v", err))
+		return
+	}
+	byHost := make(map[string][]ZabbixItemValue, len(hostIDs))
+	for _, it := range items {
+		byHost[it.HostID] = append(byHost[it.HostID], it)
+	}
+	for _, inst := range targets {
+		h := resolved[inst.ID]
+		if h == nil {
+			continue
+		}
+		inst.LiveMetrics = applyZabbixItemValues(inst, h.ID, byHost[h.ID])
+	}
+}
+
+// getZabbixHistory builds the standard instance history charts from Zabbix item history.
+func (s *MonitoringInstanceService) getZabbixHistory(ctx context.Context, inst *domain.MonitoringInstance, timeRange, instanceID string) (*domain.InstanceHistoryResponse, error) {
+	resp := &domain.InstanceHistoryResponse{
+		InstanceID: instanceID,
+		TimeRange:  timeRange,
+		CPU:        []domain.MetricHistoryPoint{},
+		Memory:     []domain.MetricHistoryPoint{},
+		Disk:       []domain.MetricHistoryPoint{},
+		NetIn:      []domain.MetricHistoryPoint{},
+		NetOut:     []domain.MetricHistoryPoint{},
+	}
+	if s.zabbixSvc == nil || s.zabbixRepo == nil {
+		return nil, fmt.Errorf("Zabbix integration is not configured")
+	}
+	cfg, err := s.zabbixRepo.GetActive(ctx)
+	if err != nil {
+		return nil, err
+	}
+	hosts, err := s.zabbixSvc.GetHosts(ctx, cfg)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list Zabbix hosts: %w", err)
+	}
+	h := matchZabbixHost(hosts, inst.IPAddress, inst.Host, inst.Name)
+	if h == nil {
+		return nil, fmt.Errorf("no Zabbix host matches %s (checked IP, hostname and name)", inst.Host)
+	}
+	items, err := s.zabbixSvc.GetItems(ctx, cfg, h.ID)
+	if err != nil {
+		return nil, err
+	}
+	cpu, mem, disk, netIn, netOut := selectZabbixHistoryItems(items)
+
+	fetch := func(item *domain.ZabbixItem) []domain.MetricHistoryPoint {
+		out := []domain.MetricHistoryPoint{}
+		if item == nil {
+			return out
+		}
+		points, _, err := s.zabbixSvc.GetHistory(ctx, cfg, h.ID, item.ID, timeRange)
+		if err != nil {
+			return out
+		}
+		for _, p := range points {
+			ts, err := time.Parse(time.RFC3339, p.Timestamp)
+			if err != nil {
+				continue
+			}
+			out = append(out, domain.MetricHistoryPoint{Timestamp: ts.Unix(), Value: p.Value})
+		}
+		return out
+	}
+
+	resp.CPU = fetch(cpu)
+	resp.Memory = fetch(mem)
+	resp.Disk = fetch(disk)
+	resp.NetIn = fetch(netIn)
+	resp.NetOut = fetch(netOut)
+	return resp, nil
+}
+
 // ==================== SSH METRICS POLLING ENGINE ====================
 
 // pollSSHInstances polls telemetry for instances that are configured for SSH metric collection
@@ -2923,6 +3069,9 @@ func (s *MonitoringInstanceService) pollSSHInstances(ctx context.Context, instan
 
 	var targets []*domain.MonitoringInstance
 	for _, inst := range instances {
+		if inst.MetricSource == "zabbix" {
+			continue
+		}
 		// If unlinked to Remote Host, attempt auto-resolution from registered remote hosts by IP, host, or name
 		if (inst.RemoteHostID == nil || *inst.RemoteHostID == "") && len(allRH) > 0 {
 			instIP := strings.TrimSpace(inst.IPAddress)
@@ -3264,5 +3413,3 @@ func parseLoadAverage(loadStr string) (*float64, *float64, *float64) {
 	}
 	return l1, l5, l15
 }
-
-

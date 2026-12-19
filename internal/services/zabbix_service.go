@@ -190,6 +190,43 @@ func (s *ZabbixService) GetItems(ctx context.Context, cfg *domain.ZabbixConfig, 
 	return items, nil
 }
 
+// GetItemValues returns monitored numeric items with their latest value for the given hosts
+func (s *ZabbixService) GetItemValues(ctx context.Context, cfg *domain.ZabbixConfig, hostIDs []string) ([]ZabbixItemValue, error) {
+	if len(hostIDs) == 0 {
+		return nil, nil
+	}
+	var raw []struct {
+		HostID    string `json:"hostid"`
+		ItemID    string `json:"itemid"`
+		Name      string `json:"name"`
+		Key       string `json:"key_"`
+		Units     string `json:"units"`
+		ValueType string `json:"value_type"`
+		LastValue string `json:"lastvalue"`
+	}
+	err := s.rpc(ctx, cfg.Host, cfg.APIToken, "item.get", map[string]interface{}{
+		"output":    []string{"hostid", "itemid", "name", "key_", "units", "value_type", "lastvalue"},
+		"hostids":   hostIDs,
+		"monitored": true,
+		"filter": map[string]interface{}{
+			"status":     0,
+			"value_type": []int{0, 3},
+		},
+	}, &raw)
+	if err != nil {
+		return nil, err
+	}
+	items := make([]ZabbixItemValue, 0, len(raw))
+	for _, it := range raw {
+		vt, _ := strconv.Atoi(it.ValueType)
+		items = append(items, ZabbixItemValue{
+			HostID: it.HostID, ItemID: it.ItemID, Name: it.Name, Key: it.Key, Units: it.Units,
+			ValueType: vt, LastValue: it.LastValue,
+		})
+	}
+	return items, nil
+}
+
 func zabbixWindow(timeRange string) (time.Time, time.Time, string) {
 	now := time.Now()
 	var start time.Time
