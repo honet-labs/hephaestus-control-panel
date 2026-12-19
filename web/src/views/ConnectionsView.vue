@@ -1160,7 +1160,7 @@ onMounted(() => {
             <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Connection Type</label>
             <select
               v-model="form.type"
-              class="w-full bg-[#141824] border border-[#1b2234] rounded-lg px-3 py-2 text-white font-medium focus:outline-none focus:border-[#4274D9] text-xs"
+              class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-[#4274D9] text-xs"
             >
               <option value="Grafana Core API">Grafana Core API</option>
               <option value="Zabbix Core API">Zabbix Core API</option>
@@ -1178,7 +1178,7 @@ onMounted(() => {
               v-model="form.name"
               required
               placeholder="e.g. Production Grafana, Prometheus Horus"
-              class="w-full bg-[#141824] border border-[#1b2234] rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-[#4274D9] text-xs font-mono"
+              class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#4274D9] text-xs font-mono"
             />
           </div>
 
@@ -1306,7 +1306,7 @@ onMounted(() => {
                 v-model="form.filePath"
                 required
                 placeholder="/etc/prometheus/prometheus.yml"
-                class="w-full bg-[#141824] border border-[#1b2234] rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-[#4274D9] text-xs font-mono"
+                class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#4274D9] text-xs font-mono"
               />
             </div>
 
@@ -1315,7 +1315,7 @@ onMounted(() => {
               <input
                 v-model="form.reloadUrl"
                 placeholder="http://localhost:9090/-/reload"
-                class="w-full bg-[#141824] border border-[#1b2234] rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-[#4274D9] text-xs font-mono"
+                class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#4274D9] text-xs font-mono"
               />
             </div>
           </template>
@@ -1326,7 +1326,7 @@ onMounted(() => {
               <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">File Access Mode</label>
               <select
                 v-model="form.accessMode"
-                class="w-full bg-[#141824] border border-[#1b2234] rounded-lg px-3 py-2 text-white font-medium focus:outline-none focus:border-[#4274D9] text-xs"
+                class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-[#4274D9] text-xs"
               >
                 <option value="local">Local Pipelines Directory (Same Server / Mount)</option>
                 <option value="ssh">SSH Remote Host</option>
