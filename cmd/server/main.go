@@ -395,6 +395,7 @@ func main() {
 		api.GET("/monitoring/instances/engine/status", middleware.RequirePermission("monitoring_instances", "read"), monitoringInstanceHandler.GetEngineStatus)
 		api.POST("/monitoring/instances/engine/interval", middleware.RequirePermission("monitoring_instances", "manage"), monitoringInstanceHandler.SetEngineInterval)
 		api.POST("/monitoring/instances/poll-now", middleware.RequirePermission("monitoring_instances", "read"), monitoringInstanceHandler.PollNow)
+		api.GET("/monitoring/zabbix/hosts", middleware.RequirePermission("monitoring_instances", "read"), zabbixHandler.ListHosts)
 		api.POST("/monitoring/instances/:id/fetch-ssh", middleware.RequirePermission("monitoring_instances", "read"), monitoringInstanceHandler.FetchSSHMetrics)
 
 		// Server Inventory & Hardware Specs (Feature: server_inventory, connections, or infrastructure)

@@ -1313,6 +1313,40 @@ const isSshInstance = (inst: any): boolean => {
   return !!inst.remoteHostId;
 };
 
+const zabbixHostsList = ref<Array<{ hostId: string; name: string; host: string; ip: string }>>([]);
+const loadingZabbixHosts = ref(false);
+const zabbixHostsError = ref('');
+const selectedZabbixHostId = ref('');
+
+const fetchZabbixHostsList = async () => {
+  loadingZabbixHosts.value = true;
+  zabbixHostsError.value = '';
+  try {
+    const res = await axios.get('/api/v1/monitoring/zabbix/hosts');
+    if (res.data?.success && Array.isArray(res.data.data)) {
+      zabbixHostsList.value = res.data.data;
+    } else {
+      zabbixHostsList.value = [];
+      zabbixHostsError.value = res.data?.error || 'Failed to load Zabbix hosts';
+    }
+  } catch (err: any) {
+    zabbixHostsList.value = [];
+    zabbixHostsError.value = err.response?.data?.error || 'Failed to load Zabbix hosts';
+  } finally {
+    loadingZabbixHosts.value = false;
+  }
+};
+
+const onZabbixHostPick = () => {
+  const h = zabbixHostsList.value.find((x) => x.hostId === selectedZabbixHostId.value);
+  if (!h) return;
+  const address = (h.ip || h.host || '').trim();
+  instanceForm.value.host = address;
+  instanceForm.value.ipAddress = address;
+  instanceForm.value.hostname = h.host || '';
+  instanceForm.value.name = h.name || h.host || instanceForm.value.name;
+};
+
 // -----------------------------------------------------------------------------
 // Add / Edit Manual Instance Modal
 // -----------------------------------------------------------------------------
@@ -1343,10 +1377,17 @@ const instanceForm = ref({
   sshKey: '',
 });
 
+watch(() => instanceForm.value.metricSource, (source) => {
+  if (source === 'zabbix' && zabbixHostsList.value.length === 0) {
+    fetchZabbixHostsList();
+  }
+});
+
 const openCreateModal = async () => {
   isEditing.value = false;
   currentInstanceId.value = '';
   showSshPassword.value = false;
+  selectedZabbixHostId.value = '';
   instanceForm.value = {
     name: '',
     host: '',
@@ -1420,6 +1461,14 @@ const openEditModal = async (inst: MonitoringInstance) => {
     sshPassword: '',
     sshKey: '',
   };
+  selectedZabbixHostId.value = '';
+  if (source === 'zabbix') {
+    if (zabbixHostsList.value.length === 0) {
+      await fetchZabbixHostsList();
+    }
+    const match = zabbixHostsList.value.find((x) => [x.ip, x.host, x.name].some((v) => v && [inst.ipAddress, inst.host, inst.name].includes(v)));
+    if (match) selectedZabbixHostId.value = match.hostId;
+  }
   showInstanceModal.value = true;
 };
 
@@ -3907,6 +3956,38 @@ onUnmounted(() => {
               Scrapes metrics from OpenTelemetry Collector or Prometheus Node Exporter endpoints.
             </span>
           </p>
+        </div>
+
+        <div v-if="instanceForm.metricSource === 'zabbix'" class="bg-slate-50/50 dark:bg-[#0c101c]/50 p-2.5 rounded-xl border border-slate-200/80 dark:border-[#1f283d] text-xs space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-slate-700 dark:text-slate-300 font-semibold">Zabbix Host</label>
+            <button
+              type="button"
+              @click="fetchZabbixHostsList"
+              :disabled="loadingZabbixHosts"
+              class="text-[10px] text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw class="w-2.5 h-2.5" :class="{ 'animate-spin': loadingZabbixHosts }" />
+              <span>Refresh</span>
+            </button>
+          </div>
+          <select
+            v-model="selectedZabbixHostId"
+            @change="onZabbixHostPick"
+            :disabled="loadingZabbixHosts || zabbixHostsList.length === 0"
+            class="w-full px-3 py-2 bg-white dark:bg-[#0c101c] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 text-xs disabled:opacity-50"
+          >
+            <option value="">
+              {{ loadingZabbixHosts ? 'Loading Zabbix hosts...' : zabbixHostsList.length ? '-- Select Zabbix host --' : 'No Zabbix hosts available' }}
+            </option>
+            <option v-for="h in zabbixHostsList" :key="h.hostId" :value="h.hostId">
+              {{ h.name }} — {{ h.host }}{{ h.ip ? ` (${h.ip})` : '' }}
+            </option>
+          </select>
+          <span v-if="zabbixHostsError" class="text-[10px] text-rose-500 block">{{ zabbixHostsError }}</span>
+          <span v-else class="text-[10px] text-slate-400 block">
+            Picking a host fills IP address, technical hostname and name. Metrics are read from the active Zabbix connection.
+          </span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
