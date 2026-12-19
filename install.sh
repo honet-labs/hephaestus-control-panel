@@ -312,17 +312,27 @@ setup_configuration() {
         fi
         INPUT_DB_NAME=${INPUT_DB_NAME:-$DEF_DB_NAME}
 
+        # Preserve existing secrets: rotating them breaks an already-initialized
+        # PostgreSQL volume and makes stored encrypted credentials unreadable.
+        EXISTING_DB_PASSWORD=""
+        EXISTING_ENCRYPTION_KEY=""
+        if [ -f .env ]; then
+            EXISTING_DB_PASSWORD=$(grep -m1 '^DB_PASSWORD=' .env 2>/dev/null | cut -d= -f2- || true)
+            EXISTING_ENCRYPTION_KEY=$(grep -m1 '^APP_ENCRYPTION_KEY=' .env 2>/dev/null | cut -d= -f2- || true)
+        fi
+
         # 6. Database Password
         RANDOM_DB_PASSWORD=$(openssl rand -base64 16 | tr -dc 'a-zA-Z0-9' | head -c 16)
+        DEFAULT_DB_PASSWORD=${EXISTING_DB_PASSWORD:-$RANDOM_DB_PASSWORD}
         if [ -t 0 ]; then
-            read -p "6. Database Password (leave blank for random: $RANDOM_DB_PASSWORD): " INPUT_DB_PASS
+            read -p "6. Database Password (leave blank to keep existing/random): " INPUT_DB_PASS
         else
             INPUT_DB_PASS=""
         fi
-        INPUT_DB_PASS=${INPUT_DB_PASS:-$RANDOM_DB_PASSWORD}
+        INPUT_DB_PASS=${INPUT_DB_PASS:-$DEFAULT_DB_PASSWORD}
 
         # 7. Generate 64-char Hex Encryption Key for AES-256-GCM
-        RANDOM_ENCRYPTION_KEY=$(openssl rand -hex 32)
+        RANDOM_ENCRYPTION_KEY=${EXISTING_ENCRYPTION_KEY:-$(openssl rand -hex 32)}
 
         echo -e "\nWriting configuration to .env..."
         cat <<EOF > .env
@@ -561,6 +571,42 @@ deploy_containers() {
 
     echo -e "\n${BLUE}[6/6] Verifying Service Health...${NC}"
     sleep 5
+
+    # The database password lives both in .env and inside the existing pg_data
+    # volume. If they diverged (e.g. .env was regenerated), engine auth fails and
+    # the first-admin setup answers "database is not connected". Re-align the
+    # volume password over the local socket, then wait for engine to reconnect.
+    set -a; . ./.env 2>/dev/null; set +a
+    DB_READY="no"
+    check_database_auth() {
+        $COMPOSE_CMD exec -T -e PGPASSWORD="$DB_PASSWORD" engine \
+            psql -h "${DB_HOST:-database}" -p "${DB_PORT:-5432}" -U "$DB_USER" -d "$DB_NAME" -tAc "SELECT 1" >/dev/null 2>&1
+    }
+    for _ in $(seq 1 15); do
+        if check_database_auth; then DB_READY="yes"; break; fi
+        sleep 2
+    done
+
+    if [ "$DB_READY" != "yes" ] && [ "${DB_HOST:-database}" = "database" ] && [[ "${DB_USER:-}" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && [ -n "${DB_PASSWORD:-}" ]; then
+        echo -e "${YELLOW}[WARN] Engine cannot authenticate to PostgreSQL. Syncing password with .env...${NC}"
+        DB_PASSWORD_SQL=${DB_PASSWORD//\'/\'\'}
+        if $COMPOSE_CMD exec -T database psql -U "$DB_USER" -d postgres \
+            -c "ALTER USER \"$DB_USER\" WITH PASSWORD '$DB_PASSWORD_SQL';" >/dev/null 2>&1; then
+            for _ in $(seq 1 30); do
+                if check_database_auth; then DB_READY="yes"; break; fi
+                sleep 2
+            done
+        fi
+    fi
+
+    if [ "$DB_READY" != "yes" ]; then
+        echo -e "${RED}[ERROR] Engine still cannot connect to PostgreSQL. Setup will fail until fixed.${NC}"
+        echo -e "${YELLOW}Engine logs:${NC}"
+        $COMPOSE_CMD logs --tail 25 engine 2>/dev/null || true
+        echo -e "${YELLOW}Database logs:${NC}"
+        $COMPOSE_CMD logs --tail 15 database 2>/dev/null || true
+    fi
+
     $COMPOSE_CMD ps
 }
 
