@@ -832,21 +832,55 @@ const graphData = computed(() => {
   const processors = [...rawProcessors].sort((a, b) => getComponentPipelineRank(a) - getComponentPipelineRank(b));
   const exporters = [...rawExporters].sort((a, b) => getComponentPipelineRank(a) - getComponentPipelineRank(b));
 
-  // Processors split into parallel lanes once the column gets long, so a chain
-  // stays a short vertical stack instead of stretching across the whole canvas.
-  const processorLaneCount = processors.length > 4 ? 2 : 1;
-  const processorRows = Math.ceil(processors.length / processorLaneCount);
+  // Each processor in a pipeline chain is its own horizontal stage (layer), so the
+  // flow stays left-to-right and chain edges never stack vertically on top of each other.
+  // Longest-path layering keeps every chain strictly increasing even when a processor
+  // is shared by pipelines that use it at different positions.
+  const processorByName = new Map<string, OTelComponent>();
+  processors.forEach((comp) => processorByName.set((comp.name || '').toLowerCase(), comp));
 
-  const maxRows = Math.max(receivers.length, processorRows, exporters.length, 1);
+  const findProcessor = (name: string): OTelComponent | undefined => {
+    const clean = String(name || '').toLowerCase().trim();
+    if (!clean) return undefined;
+    if (processorByName.has(clean)) return processorByName.get(clean);
+    for (const [n, comp] of processorByName) {
+      if (n.includes(clean) || clean.includes(n)) return comp;
+    }
+    return undefined;
+  };
+
+  const processorLayerOf = new Map<string, number>();
+  processors.forEach((comp) => processorLayerOf.set(comp.name, 0));
+  for (let pass = 0; pass < processors.length; pass++) {
+    let changed = false;
+    pipelines.forEach((p) => {
+      const chain = (p.processors || []).map(findProcessor).filter(Boolean) as OTelComponent[];
+      for (let i = 1; i < chain.length; i++) {
+        const prev = processorLayerOf.get(chain[i - 1].name) || 0;
+        const cur = processorLayerOf.get(chain[i].name) || 0;
+        if (cur <= prev) {
+          processorLayerOf.set(chain[i].name, prev + 1);
+          changed = true;
+        }
+      }
+    });
+    if (!changed) break;
+  }
+
+  const layerCount = processors.length > 0
+    ? Math.max(...processors.map((comp) => processorLayerOf.get(comp.name) || 0)) + 1
+    : 0;
+
   const rowHeight = 150;
-  const canvasHeight = Math.max(540, maxRows * rowHeight + 160);
-  const canvasWidth = 1540;
+  const xGap = 250;
+  const columnCount = layerCount + 2;
+  const canvasWidth = Math.max(1540, (columnCount - 1) * xGap + 440);
+  const xStart = (canvasWidth - (columnCount - 1) * xGap) / 2;
 
-  // X Coordinates for the 3 hop tiers: Receivers -> Processors -> Targets
   const colX = {
-    receiver: 220,
-    processor: 770,
-    exporter: 1320,
+    receiver: xStart,
+    processor: xStart + ((columnCount - 1) / 2) * xGap,
+    exporter: xStart + (columnCount - 1) * xGap,
   };
 
   const nodes: GraphNode[] = [];
@@ -872,41 +906,21 @@ const graphData = computed(() => {
     });
   };
 
-  const placeProcessorLanes = (items: OTelComponent[]) => {
-    const count = items.length;
-    if (count === 0) return;
-    if (processorLaneCount === 1) {
-      placeColumn(items, colX.processor, 1);
-      return;
-    }
-
-    // Group consecutive processors by pipeline rank so a pipeline chain stays in one lane.
-    const groups: { rank: number; items: OTelComponent[] }[] = [];
-    items.forEach((comp) => {
-      const rank = getComponentPipelineRank(comp);
-      const last = groups[groups.length - 1];
-      if (last && last.rank === rank) last.items.push(comp);
-      else groups.push({ rank, items: [comp] });
-    });
-
-    const lanes: OTelComponent[][] = Array.from({ length: processorLaneCount }, () => []);
-    groups.forEach((group) => {
-      let target = 0;
-      for (let i = 1; i < processorLaneCount; i++) {
-        if (lanes[i].length + group.items.length < lanes[target].length + group.items.length) target = i;
-      }
-      lanes[target].push(...group.items);
-    });
-
-    lanes.forEach((laneItems, laneIdx) => {
-      const x = colX.processor + (laneIdx - (processorLaneCount - 1) / 2) * 150;
-      placeColumn(laneItems, x, 1);
-    });
-  };
+  // Tallest column decides the canvas height; every column is centered independently.
+  const layerBuckets: OTelComponent[][] = Array.from({ length: layerCount }, () => []);
+  processors.forEach((comp) => {
+    const layer = Math.min(processorLayerOf.get(comp.name) || 0, layerCount - 1);
+    layerBuckets[layer].push(comp);
+  });
+  const maxRows = Math.max(receivers.length, exporters.length, ...layerBuckets.map((b) => b.length), 1);
+  const canvasHeight = Math.max(540, maxRows * rowHeight + 160);
 
   placeColumn(receivers, colX.receiver, 0);
-  placeProcessorLanes(processors);
-  placeColumn(exporters, colX.exporter, 2);
+  layerBuckets.forEach((bucket, layer) => {
+    const sorted = [...bucket].sort((a, b) => getComponentPipelineRank(a) - getComponentPipelineRank(b));
+    placeColumn(sorted, xStart + (layer + 1) * xGap, layer + 1);
+  });
+  placeColumn(exporters, colX.exporter, columnCount - 1);
 
   // Helper to resolve a node by name or fuzzy type
   const resolveNode = (category: 'receiver' | 'processor' | 'exporter', name: string): GraphNode | undefined => {
@@ -2128,13 +2142,13 @@ onMounted(async () => {
             <!-- Column Header Labels inside Graph -->
             <g v-if="(graphData.nodes || []).length > 0" class="pointer-events-none select-none">
               <text :x="graphData.colX?.receiver || 220" y="45" text-anchor="middle" class="text-[12px] font-bold fill-slate-400 dark:fill-slate-500 uppercase tracking-widest">
-                STAGE 1 • RECEIVERS
+                RECEIVERS
               </text>
               <text :x="graphData.colX?.processor || 770" y="45" text-anchor="middle" class="text-[12px] font-bold fill-slate-400 dark:fill-slate-500 uppercase tracking-widest">
-                STAGE 2 • PROCESSORS
+                PROCESSORS
               </text>
               <text :x="graphData.colX?.exporter || 1320" y="45" text-anchor="middle" class="text-[12px] font-bold fill-slate-400 dark:fill-slate-500 uppercase tracking-widest">
-                STAGE 3 • TARGETS
+                TARGETS
               </text>
             </g>
 
