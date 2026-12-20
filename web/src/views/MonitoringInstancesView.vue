@@ -1303,6 +1303,25 @@ const onRemoteHostSelect = (hostId: string) => {
   }
 };
 
+// Instance type labels shared by the table and the edit form
+const normalizeInstanceType = (type?: string): string => {
+  const t = (type || '').toLowerCase();
+  if (t === 'vm-windows' || t === 'windows') return 'vm-windows';
+  if (t === 'docker') return 'docker';
+  return 'vm-linux';
+};
+
+const instanceTypeLabel = (type?: string): string => {
+  switch (normalizeInstanceType(type)) {
+    case 'vm-windows':
+      return 'VM Windows';
+    case 'docker':
+      return 'Docker Container';
+    default:
+      return 'VM Linux';
+  }
+};
+
 // Determine whether an instance is collected via SSH or Prometheus
 const isSshInstance = (inst: any): boolean => {
   if (!inst) return false;
@@ -1361,7 +1380,7 @@ const instanceForm = ref({
   ipAddress: '',
   hostname: '',
   port: 8889,
-  instanceType: 'server',
+  instanceType: 'vm-linux',
   groupName: 'Default',
   tags: '',
   prometheusTarget: '',
@@ -1394,7 +1413,7 @@ const openCreateModal = async () => {
     ipAddress: '',
     hostname: '',
     port: 8889,
-    instanceType: 'server',
+    instanceType: 'vm-linux',
     groupName: 'Default',
     tags: '',
     prometheusTarget: '',
@@ -1446,7 +1465,7 @@ const openEditModal = async (inst: MonitoringInstance) => {
     ipAddress: inst.ipAddress || inst.host,
     hostname: inst.hostname || inst.liveMetrics?.detectedHostname || '',
     port: isSsh ? (inst.port || existingPort || 22) : source === 'zabbix' ? (inst.port || 10050) : (inst.port || 8889),
-    instanceType: inst.instanceType || 'server',
+    instanceType: normalizeInstanceType(inst.instanceType),
     groupName: inst.groupName || 'Default',
     tags: inst.tags ? inst.tags.join(', ') : '',
     prometheusTarget: source === 'prometheus' ? (inst.prometheusTarget || '') : '',
@@ -2341,7 +2360,7 @@ onUnmounted(() => {
           <div class="flex items-center gap-1 font-mono">
             <span class="text-[10px] text-slate-400 uppercase tracking-wider">Host:</span>
             <span class="text-slate-800 dark:text-slate-200 font-semibold truncate max-w-[120px]" :title="inst.liveMetrics?.detectedHostname || inst.hostname || inst.host">
-              {{ inst.liveMetrics?.detectedHostname || inst.hostname || (inst.host !== inst.ipAddress ? inst.host : '-') }}
+              {{ inst.liveMetrics?.detectedHostname || inst.hostname || (inst.host !== inst.ipAddress ? inst.host : 'N/A') }}
             </span>
           </div>
           <span class="text-slate-300 dark:text-slate-700">•</span>
@@ -2558,6 +2577,7 @@ onUnmounted(() => {
                   <span>System Name</span>
                 </div>
               </th>
+              <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">Type Instances</th>
               <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">Group / Tags</th>
               <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">Hostname</th>
               <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">IP Address</th>
@@ -2648,6 +2668,13 @@ onUnmounted(() => {
                   </div>
                 </td>
 
+                <!-- Type Column -->
+                <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50">
+                    {{ instanceTypeLabel(inst.instanceType) }}
+                  </span>
+                </td>
+
                 <!-- Group / Tags Column -->
                 <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -2679,7 +2706,7 @@ onUnmounted(() => {
                     class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-200"
                     :title="inst.liveMetrics?.detectedHostname || inst.hostname || inst.host"
                   >
-                    {{ inst.liveMetrics?.detectedHostname || inst.hostname || (inst.host !== inst.ipAddress ? inst.host : '-') }}
+                    {{ inst.liveMetrics?.detectedHostname || inst.hostname || (inst.host !== inst.ipAddress ? inst.host : 'N/A') }}
                   </span>
                 </td>
 
@@ -2862,7 +2889,7 @@ onUnmounted(() => {
                 v-if="expandedRows[inst.id]"
                 class="bg-slate-50/80 dark:bg-[#0c101b] border-y border-slate-200/80 dark:border-[#1e273d]"
               >
-                <td colspan="10" class="p-4 sm:p-5 space-y-4">
+                <td colspan="11" class="p-4 sm:p-5 space-y-4">
                   <!-- 1. Metadata Strip -->
                   <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#1b2336] text-xs">
                     <div class="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -3163,7 +3190,7 @@ onUnmounted(() => {
 
             <!-- Empty State -->
             <tr v-if="filteredInstances.length === 0">
-              <td colspan="10" class="py-12 text-center text-slate-400 dark:text-slate-500">
+              <td colspan="11" class="py-12 text-center text-slate-400 dark:text-slate-500">
                 <Server class="w-8 h-8 mx-auto mb-2 opacity-30" />
                 <p class="font-semibold text-xs text-slate-600 dark:text-slate-300">No monitoring instances found</p>
                 <p class="text-[11px] text-slate-400 mt-0.5">Try adjusting your search or group filter.</p>
@@ -4038,8 +4065,8 @@ onUnmounted(() => {
               v-model="instanceForm.instanceType"
               class="w-full px-3 py-2 bg-white dark:bg-[#0c101c] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
             >
-              <option value="server">Linux / Bare-metal Server</option>
-              <option value="vm">Virtual Machine (VM)</option>
+              <option value="vm-linux">VM Linux</option>
+              <option value="vm-windows">VM Windows</option>
               <option value="docker">Docker Container</option>
             </select>
           </div>
