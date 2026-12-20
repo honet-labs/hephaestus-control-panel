@@ -832,9 +832,14 @@ const graphData = computed(() => {
   const processors = [...rawProcessors].sort((a, b) => getComponentPipelineRank(a) - getComponentPipelineRank(b));
   const exporters = [...rawExporters].sort((a, b) => getComponentPipelineRank(a) - getComponentPipelineRank(b));
 
-  const maxRows = Math.max(receivers.length, processors.length, exporters.length, 1);
-  const rowHeight = 140;
-  const canvasHeight = Math.max(540, maxRows * rowHeight + 140);
+  // Processors split into parallel lanes once the column gets long, so a chain
+  // stays a short vertical stack instead of stretching across the whole canvas.
+  const processorLaneCount = processors.length > 4 ? 2 : 1;
+  const processorRows = Math.ceil(processors.length / processorLaneCount);
+
+  const maxRows = Math.max(receivers.length, processorRows, exporters.length, 1);
+  const rowHeight = 150;
+  const canvasHeight = Math.max(540, maxRows * rowHeight + 160);
   const canvasWidth = 1540;
 
   // X Coordinates for the 3 hop tiers: Receivers -> Processors -> Targets
@@ -847,7 +852,7 @@ const graphData = computed(() => {
   const nodes: GraphNode[] = [];
   const nodeMap = new Map<string, GraphNode>();
 
-  const placeColumn = (items: OTelComponent[], colName: 'receiver' | 'processor' | 'exporter', colIndex: number) => {
+  const placeColumn = (items: OTelComponent[], xCenter: number, colIndex: number) => {
     const count = items.length;
     if (count === 0) return;
     const totalSpan = (count - 1) * rowHeight;
@@ -858,7 +863,7 @@ const graphData = computed(() => {
         id: `${comp.category}:${comp.name}`,
         category: comp.category,
         component: comp,
-        x: colX[colName],
+        x: xCenter,
         y: count === 1 ? canvasHeight / 2 : startY + idx * rowHeight,
         column: colIndex,
       };
@@ -867,9 +872,41 @@ const graphData = computed(() => {
     });
   };
 
-  placeColumn(receivers, 'receiver', 0);
-  placeColumn(processors, 'processor', 1);
-  placeColumn(exporters, 'exporter', 2);
+  const placeProcessorLanes = (items: OTelComponent[]) => {
+    const count = items.length;
+    if (count === 0) return;
+    if (processorLaneCount === 1) {
+      placeColumn(items, colX.processor, 1);
+      return;
+    }
+
+    // Group consecutive processors by pipeline rank so a pipeline chain stays in one lane.
+    const groups: { rank: number; items: OTelComponent[] }[] = [];
+    items.forEach((comp) => {
+      const rank = getComponentPipelineRank(comp);
+      const last = groups[groups.length - 1];
+      if (last && last.rank === rank) last.items.push(comp);
+      else groups.push({ rank, items: [comp] });
+    });
+
+    const lanes: OTelComponent[][] = Array.from({ length: processorLaneCount }, () => []);
+    groups.forEach((group) => {
+      let target = 0;
+      for (let i = 1; i < processorLaneCount; i++) {
+        if (lanes[i].length + group.items.length < lanes[target].length + group.items.length) target = i;
+      }
+      lanes[target].push(...group.items);
+    });
+
+    lanes.forEach((laneItems, laneIdx) => {
+      const x = colX.processor + (laneIdx - (processorLaneCount - 1) / 2) * 150;
+      placeColumn(laneItems, x, 1);
+    });
+  };
+
+  placeColumn(receivers, colX.receiver, 0);
+  placeProcessorLanes(processors);
+  placeColumn(exporters, colX.exporter, 2);
 
   // Helper to resolve a node by name or fuzzy type
   const resolveNode = (category: 'receiver' | 'processor' | 'exporter', name: string): GraphNode | undefined => {
@@ -2133,6 +2170,16 @@ onMounted(async () => {
                   :stroke="isLinkDimmed(link) ? undefined : (link.color || '#10b981')"
                   stroke-dasharray="7 5"
                 />
+
+                <!-- Flowing telemetry particles travelling from source to target -->
+                <template v-if="selectedHost?.lastStatus === 'active' && !isLinkDimmed(link)">
+                  <circle r="3.4" :fill="link.color || '#10b981'" opacity="0.95">
+                    <animateMotion :path="link.pathD" dur="2.4s" repeatCount="indefinite" />
+                  </circle>
+                  <circle r="2.4" :fill="link.color || '#10b981'" opacity="0.6">
+                    <animateMotion :path="link.pathD" dur="2.4s" begin="-1.2s" repeatCount="indefinite" />
+                  </circle>
+                </template>
 
                 <!-- Pill badge on curve showing metadata/latency/interval with matching pipeline color -->
                 <g
