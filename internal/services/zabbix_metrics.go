@@ -2,6 +2,7 @@ package services
 
 import (
 	"math"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -63,6 +64,24 @@ func zabbixLastParam(key string) string {
 	return strings.Trim(strings.ToLower(strings.TrimSpace(parts[len(parts)-1])), `"'`)
 }
 
+// zabbixFirstParam returns the first bracket parameter, e.g. "/" from vfs.fs.size[/,pused]
+func zabbixFirstParam(key string) string {
+	i := strings.IndexByte(key, '[')
+	j := strings.LastIndexByte(key, ']')
+	if i < 0 || j <= i {
+		return ""
+	}
+	parts := strings.SplitN(key[i+1:j], ",", 2)
+	return strings.Trim(strings.TrimSpace(parts[0]), `"'`)
+}
+
+type zabbixDiskAccum struct {
+	used  float64
+	total float64
+	free  float64
+	pused *float64
+}
+
 // applyZabbixItemValues maps standard Zabbix agent/template items onto live metrics.
 func applyZabbixItemValues(inst *domain.MonitoringInstance, hostID string, items []ZabbixItemValue) *domain.InstanceLiveMetrics {
 	m := &domain.InstanceLiveMetrics{
@@ -81,6 +100,7 @@ func applyZabbixItemValues(inst *domain.MonitoringInstance, hostID string, items
 	var memUsed, memFree float64
 	var diskTotal, diskUsed, diskFree float64
 	var diskRootPct *float64
+	diskMounts := make(map[string]*zabbixDiskAccum)
 	var netInBps, netOutBps float64
 	var netInB, netOutB float64
 	var uptime float64
@@ -142,18 +162,31 @@ func applyZabbixItemValues(inst *domain.MonitoringInstance, hostID string, items
 			memCandidates = append(memCandidates, v)
 			m.IsOnline = true
 		case "vfs.fs.size", "vfs.fs.dependent.size":
+			mount := zabbixFirstParam(lowerKey)
+			if mount == "" {
+				mount = "/"
+			}
+			acc := diskMounts[mount]
+			if acc == nil {
+				acc = &zabbixDiskAccum{}
+				diskMounts[mount] = acc
+			}
 			switch zabbixLastParam(lowerKey) {
 			case "pused":
+				acc.pused = floatPtr(v)
 				if zabbixParam(lowerKey, "[/,") {
 					diskRootPct = floatPtr(v)
 				} else {
 					diskCandidates = append(diskCandidates, v)
 				}
 			case "total":
+				acc.total = v
 				diskTotal += v
 			case "used":
+				acc.used = v
 				diskUsed += v
 			case "free":
+				acc.free = v
 				diskFree += v
 			}
 			m.IsOnline = true
@@ -235,6 +268,38 @@ func applyZabbixItemValues(inst *domain.MonitoringInstance, hostID string, items
 	m.DiskUsedBytes = diskUsed
 	m.DiskFreeBytes = diskFree
 
+	mounts := make([]string, 0, len(diskMounts))
+	for mount := range diskMounts {
+		mounts = append(mounts, mount)
+	}
+	sort.Strings(mounts)
+	for _, mount := range mounts {
+		acc := diskMounts[mount]
+		total, used, free := acc.total, acc.used, acc.free
+		if total <= 0 && used > 0 && free > 0 {
+			total = used + free
+		}
+		if used <= 0 && total > 0 && free > 0 {
+			used = math.Max(0, total-free)
+		}
+		if free <= 0 && total > 0 && used > 0 {
+			free = math.Max(0, total-used)
+		}
+		pct := 0.0
+		if acc.pused != nil {
+			pct = math.Max(0, math.Min(100, *acc.pused))
+		} else if total > 0 {
+			pct = math.Max(0, math.Min(100, used/total*100))
+		}
+		m.Disks = append(m.Disks, domain.InstanceDiskMetric{
+			Mountpoint: mount,
+			UsagePct:   math.Round(pct*10) / 10,
+			UsedBytes:  used,
+			TotalBytes: total,
+			FreeBytes:  free,
+		})
+	}
+
 	m.NetDownloadMB = math.Round((toMB(netInB, "")+toMB(netInBps, "bps"))*100) / 100
 	m.NetUploadMB = math.Round((toMB(netOutB, "")+toMB(netOutBps, "bps"))*100) / 100
 	m.NetTotalMB = math.Round((m.NetDownloadMB+m.NetUploadMB)*100) / 100
@@ -251,18 +316,19 @@ func floatPtr(v float64) *float64 {
 }
 
 // selectZabbixHistoryItems picks the best item per chart series from a host's item list.
-func selectZabbixHistoryItems(items []domain.ZabbixItem) (cpu, mem, disk, netIn, netOut *domain.ZabbixItem) {
+// cpuIdle is true when the CPU series is idle time and must be inverted to usage.
+func selectZabbixHistoryItems(items []domain.ZabbixItem) (cpu, mem, disk, netIn, netOut *domain.ZabbixItem, cpuIdle bool) {
+	var idleItem *domain.ZabbixItem
 	for i := range items {
 		it := &items[i]
 		base := strings.ToLower(zabbixKeyBase(it.Key))
 		lowerKey := strings.ToLower(it.Key)
 		switch base {
 		case "system.cpu.util":
-			if cpu == nil && !strings.Contains(lowerKey, "idle") && !strings.Contains(lowerKey, ",") {
+			if !strings.Contains(lowerKey, "[") {
 				cpu = it
-			}
-			if cpu == nil && !strings.Contains(lowerKey, "idle") && !zabbixParam(lowerKey, "user") && !zabbixParam(lowerKey, "system") && !zabbixParam(lowerKey, "iowait") {
-				cpu = it
+			} else if strings.Contains(lowerKey, "idle") && idleItem == nil {
+				idleItem = it
 			}
 		case "vm.memory.utilization", "vm.memory.util":
 			if mem == nil {
@@ -282,5 +348,9 @@ func selectZabbixHistoryItems(items []domain.ZabbixItem) (cpu, mem, disk, netIn,
 			}
 		}
 	}
-	return cpu, mem, disk, netIn, netOut
+	if cpu == nil && idleItem != nil {
+		cpu = idleItem
+		cpuIdle = true
+	}
+	return cpu, mem, disk, netIn, netOut, cpuIdle
 }

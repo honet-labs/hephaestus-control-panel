@@ -3031,16 +3031,16 @@ func (s *MonitoringInstanceService) getZabbixHistory(ctx context.Context, inst *
 	if err != nil {
 		return nil, err
 	}
-	cpu, mem, disk, netIn, netOut := selectZabbixHistoryItems(items)
+	cpu, mem, disk, netIn, netOut, cpuIdle := selectZabbixHistoryItems(items)
 
-	fetch := func(item *domain.ZabbixItem) []domain.MetricHistoryPoint {
+	fetch := func(item *domain.ZabbixItem) ([]domain.MetricHistoryPoint, string) {
 		out := []domain.MetricHistoryPoint{}
 		if item == nil {
-			return out
+			return out, ""
 		}
-		points, _, err := s.zabbixSvc.GetHistory(ctx, cfg, h.ID, item.ID, timeRange)
+		points, units, err := s.zabbixSvc.GetHistory(ctx, cfg, h.ID, item.ID, timeRange)
 		if err != nil {
-			return out
+			return out, units
 		}
 		for _, p := range points {
 			ts, err := time.Parse(time.RFC3339, p.Timestamp)
@@ -3049,14 +3049,44 @@ func (s *MonitoringInstanceService) getZabbixHistory(ctx context.Context, inst *
 			}
 			out = append(out, domain.MetricHistoryPoint{Timestamp: ts.Unix(), Value: p.Value})
 		}
-		return out
+		return out, units
 	}
 
-	resp.CPU = fetch(cpu)
-	resp.Memory = fetch(mem)
-	resp.Disk = fetch(disk)
-	resp.NetIn = fetch(netIn)
-	resp.NetOut = fetch(netOut)
+	resp.CPU, _ = fetch(cpu)
+	if cpuIdle {
+		for i := range resp.CPU {
+			resp.CPU[i].Value = math.Round(math.Max(0, math.Min(100, 100-resp.CPU[i].Value))*100) / 100
+		}
+	}
+	resp.Memory, _ = fetch(mem)
+	resp.Disk, _ = fetch(disk)
+	var netInUnits, netOutUnits string
+	resp.NetIn, netInUnits = fetch(netIn)
+	resp.NetOut, netOutUnits = fetch(netOut)
+
+	toMBps := func(units string) float64 {
+		switch strings.ToLower(strings.TrimSpace(units)) {
+		case "bps":
+			return 1.0 / 8 / 1048576
+		case "kbps":
+			return 1000.0 / 8 / 1048576
+		case "mbps":
+			return 1000000.0 / 8 / 1048576
+		case "b", "bytes", "byte":
+			return 1.0 / 1048576
+		}
+		return 1
+	}
+	scale := func(points []domain.MetricHistoryPoint, factor float64) {
+		if factor == 1 {
+			return
+		}
+		for i := range points {
+			points[i].Value = math.Round(points[i].Value*factor*100) / 100
+		}
+	}
+	scale(resp.NetIn, toMBps(netInUnits))
+	scale(resp.NetOut, toMBps(netOutUnits))
 	return resp, nil
 }
 
