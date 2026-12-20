@@ -35,6 +35,9 @@ func TestApplyZabbixItemValues(t *testing.T) {
 	if m.DiskPct == nil || *m.DiskPct != 55.5 {
 		t.Fatalf("unexpected disk pct: %v", m.DiskPct)
 	}
+	if len(m.Disks) != 1 || m.Disks[0].Mountpoint != "/" || m.Disks[0].UsagePct != 55.5 {
+		t.Fatalf("unexpected mounted disks: %+v", m.Disks)
+	}
 	if m.CPUCount != 8 || m.CPULoad1m == nil || *m.CPULoad1m != 0.75 {
 		t.Fatalf("unexpected cpu info: cores=%d load=%v", m.CPUCount, m.CPULoad1m)
 	}
@@ -63,15 +66,19 @@ func TestSelectZabbixHistoryItems(t *testing.T) {
 		{ID: "6", Key: "net.if.in[eth0]"},
 		{ID: "7", Key: "net.if.out[eth0]"},
 	}
-	cpu, mem, disk, netIn, netOut := selectZabbixHistoryItems(items)
-	if cpu == nil || cpu.ID != "2" {
-		t.Fatalf("expected non-idle cpu item, got %+v", cpu)
+	cpu, mem, disk, netIn, netOut, cpuIdle := selectZabbixHistoryItems(items)
+	if cpu == nil || cpu.ID != "2" || cpuIdle {
+		t.Fatalf("expected non-idle cpu item, got %+v idle=%v", cpu, cpuIdle)
 	}
 	if mem == nil || mem.ID != "3" || disk == nil || disk.ID != "4" {
 		t.Fatalf("unexpected mem/disk selection: %+v %+v", mem, disk)
 	}
 	if netIn == nil || netIn.ID != "6" || netOut == nil || netOut.ID != "7" {
 		t.Fatalf("unexpected net selection: %+v %+v", netIn, netOut)
+	}
+	idleCPU, _, _, _, _, idle := selectZabbixHistoryItems([]domain.ZabbixItem{{ID: "9", Key: "system.cpu.util[,idle]"}})
+	if idleCPU == nil || idleCPU.ID != "9" || !idle {
+		t.Fatalf("expected idle cpu fallback, got %+v idle=%v", idleCPU, idle)
 	}
 }
 
