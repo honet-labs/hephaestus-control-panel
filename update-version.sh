@@ -136,7 +136,18 @@ if [ "$BUILD_SUCCESS" = false ]; then
     exit 1
 fi
 
-$COMPOSE_CMD up -d
+# Remove stale/stopped containers left over from interrupted updates so compose can recreate them cleanly.
+for c in hephaestus-engine hephaestus-panel; do
+    if docker ps -a --format '{{.Names}}' | grep -qx "$c"; then
+        STATE=$(docker inspect -f '{{.State.Status}}' "$c" 2>/dev/null || true)
+        if [ "$STATE" != "running" ]; then
+            echo -e "${YELLOW}[*] Removing stale container ${c} (${STATE:-unknown})...${NC}"
+            docker rm -f "$c" >/dev/null 2>&1 || true
+        fi
+    fi
+done
+
+$COMPOSE_CMD up -d --remove-orphans
 
 echo -e "\n${BLUE}[3/4] Cleaning Up Dangling Docker Images...${NC}"
 docker image prune -f || true
