@@ -523,6 +523,13 @@ configure_firewall() {
     fi
 }
 
+check_time_sync() {
+    if [ -f "$INSTALL_DIR/scripts/check-ntp.sh" ]; then
+        bash "$INSTALL_DIR/scripts/check-ntp.sh" || true
+    fi
+}
+
+check_time_sync
 setup_configuration
 setup_ssl_certificates
 configure_firewall

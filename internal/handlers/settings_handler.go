@@ -25,6 +25,7 @@ type SettingsHandler struct {
 	configRepo    *repository.ConfigRepository
 	userRepo      *repository.UserRepository
 	systemService *services.SystemService
+	authService   *services.AuthService
 	shareRepo     *repository.ConnectionShareRepository
 }
 
@@ -32,13 +33,29 @@ func NewSettingsHandler(
 	configRepo *repository.ConfigRepository,
 	userRepo *repository.UserRepository,
 	systemService *services.SystemService,
+	authService *services.AuthService,
 ) *SettingsHandler {
 	return &SettingsHandler{
 		configRepo:    configRepo,
 		userRepo:      userRepo,
 		systemService: systemService,
+		authService:   authService,
 		shareRepo:     repository.NewConnectionShareRepository(),
 	}
+}
+
+// ResetMFA allows an admin to disable MFA for another user.
+func (h *SettingsHandler) ResetMFA(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid user ID"})
+		return
+	}
+	if err := h.authService.MFAResetByAdmin(c.Request.Context(), c.GetInt("userId"), id, c.ClientIP()); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "MFA reset successfully."})
 }
 
 // System Stats
