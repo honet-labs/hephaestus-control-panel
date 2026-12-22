@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/base64"
 	"errors"
 	"net/http"
 	"strings"
@@ -8,6 +9,7 @@ import (
 	"go-hephaestus/internal/services"
 
 	"github.com/gin-gonic/gin"
+	qrcode "github.com/skip2/go-qrcode"
 )
 
 type AuthHandler struct {
@@ -197,9 +199,14 @@ func (h *AuthHandler) MFASetup(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": err.Error()})
 		return
 	}
+	qrDataURL := ""
+	if png, err := qrcode.Encode(uri, qrcode.Medium, 256); err == nil {
+		qrDataURL = "data:image/png;base64," + base64.StdEncoding.EncodeToString(png)
+	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{
 		"secret":          secret,
 		"provisioningUri": uri,
+		"qrDataUrl":       qrDataURL,
 	}})
 }
 

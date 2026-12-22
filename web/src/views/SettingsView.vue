@@ -880,15 +880,12 @@ const loadingUsers = ref(false);
 const loadingRoles = ref(false);
 
 const selfMfaEnabled = ref(false);
-const mfaSetupData = ref<{ secret: string; provisioningUri: string } | null>(null);
+const mfaSetupData = ref<{ secret: string; provisioningUri: string; qrDataUrl?: string } | null>(null);
 const mfaCodeInput = ref('');
 const mfaDisableOpen = ref(false);
 const mfaError = ref('');
 
-const mfaQrUrl = computed(() => {
-  if (!mfaSetupData.value?.provisioningUri) return '';
-  return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(mfaSetupData.value.provisioningUri)}`;
-});
+const mfaQrUrl = computed(() => mfaSetupData.value?.qrDataUrl || '');
 
 const fetchMFAStatus = async () => {
   try {
@@ -1742,7 +1739,7 @@ onUnmounted(() => {
             1. Scan this QR code or add the secret manually in your authenticator app.
           </p>
           <div class="flex flex-col sm:flex-row items-start gap-4">
-            <img :src="mfaQrUrl" alt="MFA QR" class="w-40 h-40 rounded-lg bg-white p-1 border border-slate-200" />
+            <img v-if="mfaQrUrl" :src="mfaQrUrl" alt="MFA QR" class="w-40 h-40 rounded-lg bg-white p-1 border border-slate-200 dark:border-slate-700" />
             <div class="space-y-2 text-xs">
               <div>
                 <span class="text-slate-400">Secret:</span>
@@ -1757,7 +1754,7 @@ onUnmounted(() => {
                   placeholder="123456"
                   class="w-28 bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 font-mono text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-500"
                 />
-                <button @click="confirmMFAEnable" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold cursor-pointer">Confirm</button>
+                <button @click="confirmMFAEnable" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition cursor-pointer">Confirm</button>
                 <button @click="mfaSetupData = null; mfaError = ''" class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">Cancel</button>
               </div>
             </div>
