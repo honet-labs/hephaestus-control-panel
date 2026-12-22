@@ -24,6 +24,7 @@ import {
   Copy,
   ShieldCheck,
   Shield,
+  RefreshCw,
   Eye,
   Edit3,
   Network,
@@ -846,6 +847,7 @@ interface UserItem {
   role: string;
   permissions?: Record<string, string>;
   forcePasswordChange: boolean;
+  mfaEnabled: boolean;
   createdAt: string;
 }
 
@@ -876,6 +878,67 @@ const users = ref<UserItem[]>([]);
 const roles = ref<SystemRole[]>([]);
 const loadingUsers = ref(false);
 const loadingRoles = ref(false);
+
+const selfMfaEnabled = ref(false);
+const mfaSetupData = ref<{ secret: string; provisioningUri: string } | null>(null);
+const mfaCodeInput = ref('');
+const mfaDisableOpen = ref(false);
+const mfaError = ref('');
+
+const mfaQrUrl = computed(() => {
+  if (!mfaSetupData.value?.provisioningUri) return '';
+  return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(mfaSetupData.value.provisioningUri)}`;
+});
+
+const fetchMFAStatus = async () => {
+  try {
+    const res = await axios.get('/api/v1/auth/mfa/status');
+    if (res.data.success) selfMfaEnabled.value = !!res.data.data.enabled;
+  } catch (_) {}
+};
+
+const startMFASetup = async () => {
+  mfaError.value = '';
+  try {
+    const res = await axios.post('/api/v1/auth/mfa/setup');
+    if (res.data.success) {
+      mfaSetupData.value = res.data.data;
+      mfaCodeInput.value = '';
+    }
+  } catch (err: any) {
+    mfaError.value = err.response?.data?.error || 'Failed to start MFA setup.';
+  }
+};
+
+const confirmMFAEnable = async () => {
+  mfaError.value = '';
+  try {
+    const res = await axios.post('/api/v1/auth/mfa/enable', { code: mfaCodeInput.value.trim() });
+    if (res.data.success) {
+      selfMfaEnabled.value = true;
+      mfaSetupData.value = null;
+      mfaCodeInput.value = '';
+      showUserNotification('MFA enabled successfully.', 'success');
+    }
+  } catch (err: any) {
+    mfaError.value = err.response?.data?.error || 'Invalid code.';
+  }
+};
+
+const confirmMFADisable = async () => {
+  mfaError.value = '';
+  try {
+    const res = await axios.post('/api/v1/auth/mfa/disable', { code: mfaCodeInput.value.trim() });
+    if (res.data.success) {
+      selfMfaEnabled.value = false;
+      mfaDisableOpen.value = false;
+      mfaCodeInput.value = '';
+      showUserNotification('MFA disabled successfully.', 'success');
+    }
+  } catch (err: any) {
+    mfaError.value = err.response?.data?.error || 'Invalid code.';
+  }
+};
 
 const isUserModalOpen = ref(false);
 const newUserForm = ref({ username: '', password: '', role: 'OPERATOR', forcePasswordChange: false });
@@ -1065,6 +1128,21 @@ const executeDeleteUser = async () => {
   }
 };
 
+const resetUserMFA = async (user: UserItem) => {
+  if (!window.confirm(`Reset MFA for "${user.username}"? Their active sessions will be signed out.`)) return;
+  try {
+    const res = await axios.post(`/api/v1/settings/users/${user.id}/mfa/reset`);
+    if (res.data.success) {
+      user.mfaEnabled = false;
+      showUserNotification(`MFA reset for "${user.username}".`, 'success');
+    } else {
+      showUserNotification(res.data?.error || 'Failed to reset MFA.', 'error');
+    }
+  } catch (err: any) {
+    showUserNotification(err.response?.data?.error || err.message || 'Failed to reset MFA.', 'error');
+  }
+};
+
 const updateUserRole = async (user: UserItem, newRole: string) => {
   try {
     const res = await axios.put(`/api/v1/settings/users/${user.id}/role`, { role: newRole });
@@ -1194,6 +1272,7 @@ onMounted(() => {
     activeTab.value = 'database';
   }
   fetchUsers();
+  fetchMFAStatus();
   fetchRoles();
   fetchAuditLogs();
   fetchSystemLogs();
@@ -1545,6 +1624,12 @@ onUnmounted(() => {
                         <span v-if="u.forcePasswordChange" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">
                           RESET PENDING
                         </span>
+                        <span
+                          class="px-1.5 py-0.2 rounded text-[9px] font-bold"
+                          :class="u.mfaEnabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'"
+                        >
+                          {{ u.mfaEnabled ? 'MFA ON' : 'MFA OFF' }}
+                        </span>
                       </div>
                       <span class="text-[10px] text-slate-400 font-mono">UID: #{{ u.id }}</span>
                     </div>
@@ -1592,6 +1677,14 @@ onUnmounted(() => {
                       <Edit3 class="w-4 h-4" />
                     </button>
                     <button
+                      v-if="u.mfaEnabled && u.id !== authStore.user?.id"
+                      @click="resetUserMFA(u)"
+                      class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                      title="Reset MFA"
+                    >
+                      <RefreshCw class="w-4 h-4" />
+                    </button>
+                    <button
                       v-if="u.id !== authStore.user?.id"
                       @click="openDeleteUserModal(u)"
                       class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
@@ -1608,7 +1701,88 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- Section 2: Roles & Granular Permission Matrix -->
+      <!-- Section 2: My Account MFA -->
+      <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+              <Lock class="w-4 h-4 text-slate-500" />
+              <span>My Account - Two-Factor Authentication (TOTP)</span>
+            </h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Protect your sign-in with an authenticator app (Google Authenticator, Authy, 1Password, etc.).
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span
+              class="text-[10px] font-bold px-2 py-0.5 rounded"
+              :class="selfMfaEnabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'"
+            >
+              {{ selfMfaEnabled ? 'ENABLED' : 'DISABLED' }}
+            </span>
+            <button
+              v-if="!selfMfaEnabled"
+              @click="startMFASetup"
+              class="px-3 py-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-lg text-xs font-bold cursor-pointer"
+            >
+              Enable MFA
+            </button>
+            <button
+              v-else
+              @click="mfaDisableOpen = true; mfaCodeInput = ''; mfaError = ''"
+              class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold cursor-pointer"
+            >
+              Disable MFA
+            </button>
+          </div>
+        </div>
+
+        <div v-if="mfaSetupData" class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#141824] space-y-3">
+          <p class="text-xs text-slate-600 dark:text-slate-300">
+            1. Scan this QR code or add the secret manually in your authenticator app.
+          </p>
+          <div class="flex flex-col sm:flex-row items-start gap-4">
+            <img :src="mfaQrUrl" alt="MFA QR" class="w-40 h-40 rounded-lg bg-white p-1 border border-slate-200" />
+            <div class="space-y-2 text-xs">
+              <div>
+                <span class="text-slate-400">Secret:</span>
+                <code class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-800 dark:text-slate-200">{{ mfaSetupData.secret }}</code>
+              </div>
+              <p class="text-slate-500 dark:text-slate-400">2. Enter the 6-digit code from the app to confirm.</p>
+              <div class="flex items-center gap-2">
+                <input
+                  v-model="mfaCodeInput"
+                  maxlength="6"
+                  inputmode="numeric"
+                  placeholder="123456"
+                  class="w-28 bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 font-mono text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-500"
+                />
+                <button @click="confirmMFAEnable" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold cursor-pointer">Confirm</button>
+                <button @click="mfaSetupData = null; mfaError = ''" class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="mfaDisableOpen" class="p-4 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/5 space-y-2">
+          <p class="text-xs text-slate-700 dark:text-slate-300">Enter your current authenticator code to disable MFA.</p>
+          <div class="flex items-center gap-2">
+            <input
+              v-model="mfaCodeInput"
+              maxlength="6"
+              inputmode="numeric"
+              placeholder="123456"
+              class="w-28 bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 font-mono text-sm text-slate-900 dark:text-white focus:outline-none focus:border-rose-500"
+            />
+            <button @click="confirmMFADisable" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold cursor-pointer">Disable</button>
+            <button @click="mfaDisableOpen = false; mfaError = ''" class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">Cancel</button>
+          </div>
+        </div>
+
+        <p v-if="mfaError" class="text-xs text-rose-600 dark:text-rose-400">{{ mfaError }}</p>
+      </div>
+
+      <!-- Section 3: Roles & Granular Permission Matrix -->
       <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>

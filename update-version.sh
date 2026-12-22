@@ -47,6 +47,11 @@ if [ -z "$HCP_UPDATE_RELOADED" ]; then
     exec bash "$SCRIPT_FILE" "$@"
 fi
 
+# Verify host time sync before rebuilding/TLS work
+if [ -f "$INSTALL_DIR/scripts/check-ntp.sh" ]; then
+    bash "$INSTALL_DIR/scripts/check-ntp.sh" || true
+fi
+
 # Detect Compose Command
 if docker compose version &> /dev/null; then
     COMPOSE_CMD="docker compose"

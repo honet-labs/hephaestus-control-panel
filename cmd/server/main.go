@@ -148,7 +148,7 @@ func main() {
 	otelHandler := handlers.NewOTelHandler(otelService, otelRepo)
 	vaultwardenHandler := handlers.NewVaultwardenHandler(vaultwardenService, vaultwardenRepo)
 	dockerHandler := handlers.NewDockerHandler(dockerService, dockerRepo)
-	settingsHandler := handlers.NewSettingsHandler(configRepo, userRepo, systemService)
+	settingsHandler := handlers.NewSettingsHandler(configRepo, userRepo, systemService, authService)
 	zabbixHandler := handlers.NewZabbixHandler(zabbixRepo, zabbixSvc)
 	logsHandler := handlers.NewLogsHandler(authService)
 	queueHandler := handlers.NewQueueHandler()
@@ -244,6 +244,10 @@ func main() {
 		// User & Profile
 		api.GET("/auth/me", authHandler.GetCurrentUser)
 		api.POST("/auth/change-password", authHandler.ChangePassword)
+		api.GET("/auth/mfa/status", authHandler.MFAStatus)
+		api.POST("/auth/mfa/setup", authHandler.MFASetup)
+		api.POST("/auth/mfa/enable", authHandler.MFAEnable)
+		api.POST("/auth/mfa/disable", authHandler.MFADisable)
 
 		// Remote Hosts & SFTP (Feature: remote_servers)
 		api.GET("/remote-host", middleware.RequirePermission("remote_servers", "read"), remoteHostHandler.List)
@@ -472,6 +476,7 @@ func main() {
 		api.PUT("/settings/users/:id", middleware.RequireRole("ADMIN"), settingsHandler.UpdateUser)
 		api.PUT("/settings/users/:id/role", middleware.RequireRole("ADMIN"), settingsHandler.UpdateUserRole)
 		api.DELETE("/settings/users/:id", middleware.RequireRole("ADMIN"), settingsHandler.DeleteUser)
+		api.POST("/settings/users/:id/mfa/reset", middleware.RequireRole("ADMIN"), settingsHandler.ResetMFA)
 		api.GET("/settings/roles", middleware.RequireRole("ADMIN"), settingsHandler.ListRoles)
 		api.POST("/settings/roles", middleware.RequireRole("ADMIN"), settingsHandler.SaveRole)
 		api.DELETE("/settings/roles/:id", middleware.RequireRole("ADMIN"), settingsHandler.DeleteRole)

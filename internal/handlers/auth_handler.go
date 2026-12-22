@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"net/http"
 	"strings"
 
@@ -30,6 +31,7 @@ func (h *AuthHandler) setSessionCookie(c *gin.Context, token string, maxAge int)
 type LoginRequest struct {
 	Username    string `json:"username" binding:"required"`
 	Password    string `json:"password" binding:"required"`
+	MFACode     string `json:"mfaCode"`
 	NeverExpire bool   `json:"neverExpire"`
 	RememberMe  bool   `json:"rememberMe"`
 }
@@ -46,11 +48,17 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	}
 
 	neverExpire := req.NeverExpire || req.RememberMe
-	user, token, err := h.authService.Login(c.Request.Context(), strings.TrimSpace(req.Username), req.Password, neverExpire, c.ClientIP())
+	user, token, err := h.authService.Login(c.Request.Context(), strings.TrimSpace(req.Username), req.Password, strings.TrimSpace(req.MFACode), neverExpire, c.ClientIP())
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
+		status := http.StatusUnauthorized
+		errCode := "Unauthorized"
+		if errors.Is(err, services.ErrMFARequired) {
+			status = http.StatusUnprocessableEntity
+			errCode = "MFA_REQUIRED"
+		}
+		c.JSON(status, gin.H{
 			"success": false,
-			"error":   "Unauthorized",
+			"error":   errCode,
 			"message": err.Error(),
 		})
 		return
@@ -73,6 +81,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 				"role":                user.Role,
 				"permissions":         user.Permissions,
 				"forcePasswordChange": user.ForcePasswordChange,
+				"mfaEnabled":          user.MFAEnabled,
 			},
 		},
 	})
@@ -167,4 +176,59 @@ func (h *SetupHandler) CompleteSetup(c *gin.Context) {
 			"user": user,
 		},
 	})
+}
+
+// ==================== MFA ====================
+
+func (h *AuthHandler) MFAStatus(c *gin.Context) {
+	userID := c.GetInt("userId")
+	enabled, err := h.authService.MFAStatus(c.Request.Context(), userID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{"enabled": enabled}})
+}
+
+func (h *AuthHandler) MFASetup(c *gin.Context) {
+	userID := c.GetInt("userId")
+	secret, uri, err := h.authService.MFASetup(c.Request.Context(), userID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{
+		"secret":          secret,
+		"provisioningUri": uri,
+	}})
+}
+
+func (h *AuthHandler) MFAEnable(c *gin.Context) {
+	var req struct {
+		Code string `json:"code" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Authenticator code is required"})
+		return
+	}
+	if err := h.authService.MFAEnable(c.Request.Context(), c.GetInt("userId"), strings.TrimSpace(req.Code), c.ClientIP()); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "MFA enabled successfully."})
+}
+
+func (h *AuthHandler) MFADisable(c *gin.Context) {
+	var req struct {
+		Code string `json:"code" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Authenticator code is required"})
+		return
+	}
+	if err := h.authService.MFADisable(c.Request.Context(), c.GetInt("userId"), strings.TrimSpace(req.Code), c.ClientIP()); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "MFA disabled successfully."})
 }

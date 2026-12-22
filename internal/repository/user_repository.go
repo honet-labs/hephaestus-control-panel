@@ -24,7 +24,8 @@ func (r *UserRepository) GetByUsername(ctx context.Context, username string) (*d
 	}
 
 	query := `SELECT u.id, u.username, u.password_hash, u.role, u.force_password_change, u.created_at,
-                     COALESCE(sr.permissions, '{}'::jsonb)
+                     COALESCE(sr.permissions, '{}'::jsonb),
+                     u.mfa_enabled, COALESCE(u.mfa_secret, ''), u.mfa_last_step
               FROM users u
               LEFT JOIN system_roles sr ON LOWER(u.role) = LOWER(sr.name)
               WHERE LOWER(u.username) = LOWER($1)`
@@ -32,7 +33,7 @@ func (r *UserRepository) GetByUsername(ctx context.Context, username string) (*d
 
 	var u domain.User
 	var rawPerms []byte
-	if err := row.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms); err != nil {
+	if err := row.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms, &u.MFAEnabled, &u.MFASecret, &u.MFALastStep); err != nil {
 		return nil, err
 	}
 
@@ -54,7 +55,8 @@ func (r *UserRepository) GetByID(ctx context.Context, id int) (*domain.User, err
 	}
 
 	query := `SELECT u.id, u.username, u.password_hash, u.role, u.force_password_change, u.created_at,
-                     COALESCE(sr.permissions, '{}'::jsonb)
+                     COALESCE(sr.permissions, '{}'::jsonb),
+                     u.mfa_enabled, COALESCE(u.mfa_secret, ''), u.mfa_last_step
               FROM users u
               LEFT JOIN system_roles sr ON LOWER(u.role) = LOWER(sr.name)
               WHERE u.id = $1`
@@ -62,7 +64,7 @@ func (r *UserRepository) GetByID(ctx context.Context, id int) (*domain.User, err
 
 	var u domain.User
 	var rawPerms []byte
-	if err := row.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms); err != nil {
+	if err := row.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms, &u.MFAEnabled, &u.MFASecret, &u.MFALastStep); err != nil {
 		return nil, err
 	}
 
@@ -84,7 +86,7 @@ func (r *UserRepository) List(ctx context.Context) ([]domain.User, error) {
 	}
 
 	rows, err := pool.Query(ctx, `SELECT u.id, u.username, u.role, u.force_password_change, u.created_at,
-                                         COALESCE(sr.permissions, '{}'::jsonb)
+                                         COALESCE(sr.permissions, '{}'::jsonb), u.mfa_enabled
                                   FROM users u
                                   LEFT JOIN system_roles sr ON LOWER(u.role) = LOWER(sr.name)
                                   ORDER BY u.id ASC`)
@@ -97,7 +99,7 @@ func (r *UserRepository) List(ctx context.Context) ([]domain.User, error) {
 	for rows.Next() {
 		var u domain.User
 		var rawPerms []byte
-		if err := rows.Scan(&u.ID, &u.Username, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms); err != nil {
+		if err := rows.Scan(&u.ID, &u.Username, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms, &u.MFAEnabled); err != nil {
 			return nil, err
 		}
 		u.Permissions = make(map[string]string)
@@ -449,5 +451,43 @@ func (r *UserRepository) UpdateUserRole(ctx context.Context, userID int, role st
 		return err
 	}
 	_, err = pool.Exec(ctx, `UPDATE users SET role = $1 WHERE id = $2`, role, userID)
+	return err
+}
+
+// ==================== MFA ====================
+
+func (r *UserRepository) SetPendingMFASecret(ctx context.Context, id int, secret string) error {
+	pool, err := database.GetPool()
+	if err != nil {
+		return err
+	}
+	_, err = pool.Exec(ctx, `UPDATE users SET mfa_secret = $1, mfa_enabled = false, mfa_last_step = 0 WHERE id = $2`, secret, id)
+	return err
+}
+
+func (r *UserRepository) EnableMFA(ctx context.Context, id int, step int64) error {
+	pool, err := database.GetPool()
+	if err != nil {
+		return err
+	}
+	_, err = pool.Exec(ctx, `UPDATE users SET mfa_enabled = true, mfa_last_step = $1 WHERE id = $2 AND COALESCE(mfa_secret, '') <> ''`, step, id)
+	return err
+}
+
+func (r *UserRepository) DisableMFA(ctx context.Context, id int) error {
+	pool, err := database.GetPool()
+	if err != nil {
+		return err
+	}
+	_, err = pool.Exec(ctx, `UPDATE users SET mfa_enabled = false, mfa_secret = '', mfa_last_step = 0 WHERE id = $1`, id)
+	return err
+}
+
+func (r *UserRepository) UpdateMFALastStep(ctx context.Context, id int, step int64) error {
+	pool, err := database.GetPool()
+	if err != nil {
+		return err
+	}
+	_, err = pool.Exec(ctx, `UPDATE users SET mfa_last_step = $1 WHERE id = $2`, step, id)
 	return err
 }
