@@ -25,6 +25,7 @@ import {
   ShieldCheck,
   Shield,
   RefreshCw,
+  Mail,
   Eye,
   Edit3,
   Network,
@@ -844,6 +845,8 @@ interface SystemRole {
 interface UserItem {
   id: number;
   username: string;
+  email?: string;
+  emailVerified?: boolean;
   role: string;
   permissions?: Record<string, string>;
   forcePasswordChange: boolean;
@@ -878,6 +881,48 @@ const users = ref<UserItem[]>([]);
 const roles = ref<SystemRole[]>([]);
 const loadingUsers = ref(false);
 const loadingRoles = ref(false);
+
+const smtpConfig = ref({ enabled: false, host: '', port: 587, username: '', password: '', hasPassword: false, from: '', tlsMode: 'starttls' });
+const smtpTestTo = ref('');
+const smtpLoading = ref(false);
+const smtpNotify = ref<{ message: string; type: 'success' | 'error' } | null>(null);
+
+const fetchSMTP = async () => {
+  try {
+    const res = await axios.get('/api/v1/settings/smtp');
+    if (res.data.success) {
+      smtpConfig.value = { ...res.data.data, password: '' };
+      smtpTestTo.value = smtpConfig.value.from || '';
+    }
+  } catch (_) {}
+};
+
+const saveSMTP = async () => {
+  smtpLoading.value = true;
+  smtpNotify.value = null;
+  try {
+    const res = await axios.put('/api/v1/settings/smtp', smtpConfig.value);
+    smtpNotify.value = { message: res.data.message || 'SMTP settings saved.', type: 'success' };
+    fetchSMTP();
+  } catch (err: any) {
+    smtpNotify.value = { message: err.response?.data?.error || 'Failed to save SMTP settings.', type: 'error' };
+  } finally {
+    smtpLoading.value = false;
+  }
+};
+
+const testSMTP = async () => {
+  smtpLoading.value = true;
+  smtpNotify.value = null;
+  try {
+    const res = await axios.post('/api/v1/settings/smtp/test', { to: smtpTestTo.value.trim() });
+    smtpNotify.value = { message: res.data.message || 'Test email sent.', type: 'success' };
+  } catch (err: any) {
+    smtpNotify.value = { message: err.response?.data?.error || 'Failed to send test email.', type: 'error' };
+  } finally {
+    smtpLoading.value = false;
+  }
+};
 
 const selfMfaEnabled = ref(false);
 const mfaSetupData = ref<{ secret: string; provisioningUri: string; qrDataUrl?: string } | null>(null);
@@ -938,7 +983,7 @@ const confirmMFADisable = async () => {
 };
 
 const isUserModalOpen = ref(false);
-const newUserForm = ref({ username: '', password: '', role: 'OPERATOR', forcePasswordChange: false });
+const newUserForm = ref({ username: '', password: '', email: '', role: 'OPERATOR', forcePasswordChange: false });
 const userActionLoading = ref(false);
 const userErrorMsg = ref('');
 
@@ -948,6 +993,7 @@ const editingUser = ref<UserItem | null>(null);
 const editUserForm = ref({
   id: 0,
   username: '',
+  email: '',
   password: '',
   confirmPassword: '',
   role: 'OPERATOR',
@@ -1029,8 +1075,8 @@ const createUser = async () => {
     const res = await axios.post('/api/v1/settings/users', newUserForm.value);
     if (res.data && res.data.success) {
       isUserModalOpen.value = false;
-      newUserForm.value = { username: '', password: '', role: roles.value[0]?.name || 'OPERATOR', forcePasswordChange: false };
-      showUserNotification('User created successfully.', 'success');
+      newUserForm.value = { username: '', password: '', email: '', role: roles.value[0]?.name || 'OPERATOR', forcePasswordChange: false };
+      showUserNotification(res.data.warning ? `User created, but email not sent: ${res.data.warning}` : 'User created successfully.', res.data.warning ? 'error' : 'success');
       fetchUsers();
     } else {
       userErrorMsg.value = res.data?.error || 'Failed to create user.';
@@ -1047,6 +1093,7 @@ const openEditUserModal = (user: UserItem) => {
   editUserForm.value = {
     id: user.id,
     username: user.username,
+    email: user.email || '',
     password: '',
     confirmPassword: '',
     role: user.role || 'OPERATOR',
@@ -1077,6 +1124,7 @@ const saveEditUser = async () => {
   try {
     const payload: any = {
       username: editUserForm.value.username.trim(),
+      email: editUserForm.value.email.trim(),
       role: editUserForm.value.role,
       forcePasswordChange: editUserForm.value.forcePasswordChange,
     };
@@ -1087,7 +1135,7 @@ const saveEditUser = async () => {
     const res = await axios.put(`/api/v1/settings/users/${editUserForm.value.id}`, payload);
     if (res.data && res.data.success) {
       isEditUserModalOpen.value = false;
-      showUserNotification('User account updated successfully.', 'success');
+      showUserNotification(res.data.warning ? `User updated, but email not sent: ${res.data.warning}` : 'User account updated successfully.', res.data.warning ? 'error' : 'success');
       await fetchUsers();
       if (editUserForm.value.id === authStore.user?.id) {
         await authStore.fetchUser();
@@ -1122,6 +1170,20 @@ const executeDeleteUser = async () => {
     showUserNotification(err.response?.data?.error || err.message || 'Failed to delete user.', 'error');
   } finally {
     deletingUser.value = false;
+  }
+};
+
+const resendVerification = async (user: UserItem) => {
+  if (!user.email) return;
+  try {
+    const res = await axios.post(`/api/v1/settings/users/${user.id}/verify-email/resend`);
+    if (res.data.success) {
+      showUserNotification(res.data.message || 'Verification email sent.', 'success');
+    } else {
+      showUserNotification(res.data?.error || 'Failed to send verification email.', 'error');
+    }
+  } catch (err: any) {
+    showUserNotification(err.response?.data?.error || err.message || 'Failed to send verification email.', 'error');
   }
 };
 
@@ -1270,6 +1332,7 @@ onMounted(() => {
   }
   fetchUsers();
   fetchMFAStatus();
+  fetchSMTP();
   fetchRoles();
   fetchAuditLogs();
   fetchSystemLogs();
@@ -1627,8 +1690,15 @@ onUnmounted(() => {
                         >
                           {{ u.mfaEnabled ? 'MFA ON' : 'MFA OFF' }}
                         </span>
+                        <span
+                          v-if="u.email"
+                          class="px-1.5 py-0.2 rounded text-[9px] font-bold"
+                          :class="u.emailVerified ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'"
+                        >
+                          {{ u.emailVerified ? 'EMAIL VERIFIED' : 'EMAIL UNVERIFIED' }}
+                        </span>
                       </div>
-                      <span class="text-[10px] text-slate-400 font-mono">UID: #{{ u.id }}</span>
+                      <span class="text-[10px] text-slate-400 font-mono">UID: #{{ u.id }}<template v-if="u.email"> · {{ u.email }}</template></span>
                     </div>
                   </div>
                 </td>
@@ -1672,6 +1742,14 @@ onUnmounted(() => {
                       title="Edit User Account"
                     >
                       <Edit3 class="w-4 h-4" />
+                    </button>
+                    <button
+                      v-if="u.email && !u.emailVerified"
+                      @click="resendVerification(u)"
+                      class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                      title="Resend verification email"
+                    >
+                      <Mail class="w-4 h-4" />
                     </button>
                     <button
                       v-if="u.mfaEnabled && u.id !== authStore.user?.id"
@@ -1777,6 +1855,70 @@ onUnmounted(() => {
         </div>
 
         <p v-if="mfaError" class="text-xs text-rose-600 dark:text-rose-400">{{ mfaError }}</p>
+      </div>
+
+      <!-- Section: Email delivery / SMTP -->
+      <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <Mail class="w-4 h-4 text-slate-500" />
+            <span>Email Delivery (SMTP) &amp; Verification</span>
+          </h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Configure the SMTP server used for account email verification. When enabled, users with an unverified email cannot sign in.
+          </p>
+        </div>
+
+        <div v-if="smtpNotify" class="p-2.5 rounded-lg text-xs border" :class="smtpNotify.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'">
+          {{ smtpNotify.message }}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-white dark:bg-[#14161b] border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" v-model="smtpConfig.enabled" class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0 cursor-pointer" />
+            <span class="font-semibold text-slate-700 dark:text-slate-300">Enable outgoing email</span>
+          </label>
+          <div>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">SMTP Host</label>
+            <input v-model="smtpConfig.host" placeholder="smtp.example.com" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Port</label>
+            <input v-model.number="smtpConfig.port" type="number" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Username</label>
+            <input v-model="smtpConfig.username" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Password</label>
+            <input v-model="smtpConfig.password" type="password" :placeholder="smtpConfig.hasPassword ? '•••••••• (unchanged)' : ''" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Sender (From)</label>
+            <input v-model="smtpConfig.from" type="email" placeholder="HCP <no-reply@example.com>" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Encryption</label>
+            <select v-model="smtpConfig.tlsMode" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-blue-500">
+              <option value="starttls">STARTTLS (587)</option>
+              <option value="tls">TLS (465)</option>
+              <option value="none">None (insecure)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-1">
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Test recipient</label>
+            <input v-model="smtpTestTo" type="email" placeholder="you@example.com" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <button @click="testSMTP" :disabled="smtpLoading" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer disabled:opacity-50">
+              Send Test Email
+            </button>
+            <button @click="saveSMTP" :disabled="smtpLoading" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer disabled:opacity-50">
+              {{ smtpLoading ? 'Saving...' : 'Save SMTP' }}
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Section 3: Roles & Granular Permission Matrix -->
@@ -2498,6 +2640,19 @@ onUnmounted(() => {
           </div>
 
           <div>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold flex items-center justify-between">
+              <span>Email</span>
+              <span class="text-[10px] text-slate-400 font-normal">Optional · needed for verification</span>
+            </label>
+            <input
+              v-model="newUserForm.email"
+              type="email"
+              placeholder="user@example.com"
+              class="w-full bg-slate-50 dark:bg-[#14161b] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
             <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Password</label>
             <input
               v-model="newUserForm.password"
@@ -2584,6 +2739,19 @@ onUnmounted(() => {
               v-model="editUserForm.username"
               required
               placeholder="e.g. jdoe_ops"
+              class="w-full bg-slate-50 dark:bg-[#14161b] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold flex items-center justify-between">
+              <span>Email</span>
+              <span v-if="editingUser?.emailVerified && editingUser?.email === editUserForm.email" class="text-[10px] text-emerald-600 dark:text-emerald-400 font-normal">Verified</span>
+            </label>
+            <input
+              v-model="editUserForm.email"
+              type="email"
+              placeholder="user@example.com"
               class="w-full bg-slate-50 dark:bg-[#14161b] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500"
             />
           </div>

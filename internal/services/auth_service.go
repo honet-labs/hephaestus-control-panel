@@ -17,20 +17,25 @@ import (
 )
 
 type AuthService struct {
-	userRepo   *repository.UserRepository
-	configRepo *repository.ConfigRepository
-	setupMu    sync.Mutex
+	userRepo     *repository.UserRepository
+	configRepo   *repository.ConfigRepository
+	emailService *EmailService
+	setupMu      sync.Mutex
 }
 
-func NewAuthService(userRepo *repository.UserRepository, configRepo *repository.ConfigRepository) *AuthService {
+func NewAuthService(userRepo *repository.UserRepository, configRepo *repository.ConfigRepository, emailService *EmailService) *AuthService {
 	return &AuthService{
-		userRepo:   userRepo,
-		configRepo: configRepo,
+		userRepo:     userRepo,
+		configRepo:   configRepo,
+		emailService: emailService,
 	}
 }
 
 // ErrMFARequired signals that the password is valid but a TOTP code is needed.
 var ErrMFARequired = errors.New("MFA code required")
+
+// ErrEmailNotVerified signals that the account email must be verified first.
+var ErrEmailNotVerified = errors.New("email address is not verified; check your inbox or ask an admin to resend the verification email")
 
 func (s *AuthService) Login(ctx context.Context, username, password, mfaCode string, neverExpire bool, ipAddress ...string) (*domain.User, string, error) {
 	ip := ""
@@ -51,6 +56,10 @@ func (s *AuthService) Login(ctx context.Context, username, password, mfaCode str
 		logger.Warn("Auth", fmt.Sprintf("Login failed: Incorrect password for user '%s'", username))
 		_ = s.userRepo.LogActivity(ctx, "Auth", "Login Failed", fmt.Sprintf("Incorrect password for '%s'", username), "FAILED", &user.ID, ip)
 		return nil, "", errors.New("invalid username or password")
+	}
+
+	if user.Email != "" && !user.EmailVerified && s.emailService != nil && s.emailService.Enabled(ctx) {
+		return nil, "", ErrEmailNotVerified
 	}
 
 	if user.MFAEnabled {
@@ -298,5 +307,49 @@ func (s *AuthService) MFAResetByAdmin(ctx context.Context, actorID, targetID int
 	}
 	_ = s.userRepo.DeleteUserSessions(ctx, targetID)
 	_ = s.userRepo.LogActivity(ctx, "Auth", "MFA Reset", fmt.Sprintf("Admin reset MFA for user '%s'", user.Username), "SUCCESS", &actorID, ip)
+	return nil
+}
+
+// ==================== Email verification ====================
+
+// IssueEmailVerification stores a fresh token and emails a verification link.
+func (s *AuthService) IssueEmailVerification(ctx context.Context, userID int, baseURL string) error {
+	user, err := s.userRepo.GetByID(ctx, userID)
+	if err != nil {
+		return errors.New("user not found")
+	}
+	if user.Email == "" {
+		return errors.New("user has no email address")
+	}
+	if s.emailService == nil || !s.emailService.Enabled(ctx) {
+		return errors.New("SMTP is not configured or disabled")
+	}
+
+	buf := make([]byte, 32)
+	if _, err := rand.Read(buf); err != nil {
+		return err
+	}
+	raw := hex.EncodeToString(buf)
+	if err := s.userRepo.CreateEmailToken(ctx, userID, config.HashToken(raw), 24*time.Hour); err != nil {
+		return err
+	}
+	link := strings.TrimRight(baseURL, "/") + "/verify-email?token=" + raw
+	if err := s.emailService.SendVerification(ctx, user.Email, user.Username, link); err != nil {
+		return fmt.Errorf("failed to send verification email: %w", err)
+	}
+	return nil
+}
+
+// VerifyEmail consumes a verification token and marks the account email verified.
+func (s *AuthService) VerifyEmail(ctx context.Context, rawToken string) error {
+	rawToken = strings.TrimSpace(rawToken)
+	if rawToken == "" {
+		return errors.New("verification token is required")
+	}
+	userID, err := s.userRepo.ConsumeEmailToken(ctx, config.HashToken(rawToken))
+	if err != nil {
+		return errors.New("invalid or expired verification link")
+	}
+	_ = s.userRepo.LogActivity(ctx, "Auth", "Email Verified", fmt.Sprintf("User ID %d verified email", userID), "SUCCESS", &userID)
 	return nil
 }

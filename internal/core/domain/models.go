@@ -14,6 +14,8 @@ type User struct {
 	Role                string            `json:"role"`
 	Permissions         map[string]string `json:"permissions"`
 	ForcePasswordChange bool              `json:"forcePasswordChange"`
+	Email               string            `json:"email"`
+	EmailVerified       bool              `json:"emailVerified"`
 	MFAEnabled          bool              `json:"mfaEnabled"`
 	MFASecret           string            `json:"-"`
 	MFALastStep         int64             `json:"-"`

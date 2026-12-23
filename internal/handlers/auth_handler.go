@@ -57,6 +57,9 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		if errors.Is(err, services.ErrMFARequired) {
 			status = http.StatusUnprocessableEntity
 			errCode = "MFA_REQUIRED"
+		} else if errors.Is(err, services.ErrEmailNotVerified) {
+			status = http.StatusForbidden
+			errCode = "EMAIL_NOT_VERIFIED"
 		}
 		c.JSON(status, gin.H{
 			"success": false,
@@ -238,4 +241,20 @@ func (h *AuthHandler) MFADisable(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "message": "MFA disabled successfully."})
+}
+
+// VerifyEmail consumes a public verification token from the emailed link.
+func (h *AuthHandler) VerifyEmail(c *gin.Context) {
+	var req struct {
+		Token string `json:"token" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Verification token is required"})
+		return
+	}
+	if err := h.authService.VerifyEmail(c.Request.Context(), req.Token); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Email verified successfully. You can sign in now."})
 }
