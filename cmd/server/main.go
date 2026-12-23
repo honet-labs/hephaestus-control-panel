@@ -103,7 +103,8 @@ func main() {
 	cronSched := scheduler.InitCronScheduler(backupRepo, userRepo)
 
 	// 6. Initialize Services
-	authService := services.NewAuthService(userRepo, configRepo)
+	emailService := services.NewEmailService(configRepo)
+	authService := services.NewAuthService(userRepo, configRepo, emailService)
 	sshService := services.NewSSHService(remoteRepo)
 	wsService := services.NewWsTerminalService(sshService)
 	dockerService := services.NewDockerService(dockerRepo, remoteRepo, sshService)
@@ -148,7 +149,7 @@ func main() {
 	otelHandler := handlers.NewOTelHandler(otelService, otelRepo)
 	vaultwardenHandler := handlers.NewVaultwardenHandler(vaultwardenService, vaultwardenRepo)
 	dockerHandler := handlers.NewDockerHandler(dockerService, dockerRepo)
-	settingsHandler := handlers.NewSettingsHandler(configRepo, userRepo, systemService, authService)
+	settingsHandler := handlers.NewSettingsHandler(configRepo, userRepo, systemService, authService, emailService)
 	zabbixHandler := handlers.NewZabbixHandler(zabbixRepo, zabbixSvc)
 	logsHandler := handlers.NewLogsHandler(authService)
 	queueHandler := handlers.NewQueueHandler()
@@ -226,6 +227,7 @@ func main() {
 
 	// Public Auth routes (with brute-force protection)
 	r.POST("/api/v1/auth/login", middleware.AuthRateLimitMiddleware(), authHandler.Login)
+	r.POST("/api/v1/auth/verify-email", middleware.AuthRateLimitMiddleware(), authHandler.VerifyEmail)
 	r.POST("/api/v1/auth/logout", authHandler.Logout)
 
 	// Public Status Page Endpoint (accessible publicly or checks auth if private)
@@ -477,6 +479,10 @@ func main() {
 		api.PUT("/settings/users/:id/role", middleware.RequireRole("ADMIN"), settingsHandler.UpdateUserRole)
 		api.DELETE("/settings/users/:id", middleware.RequireRole("ADMIN"), settingsHandler.DeleteUser)
 		api.POST("/settings/users/:id/mfa/reset", middleware.RequireRole("ADMIN"), settingsHandler.ResetMFA)
+		api.POST("/settings/users/:id/verify-email/resend", middleware.RequireRole("ADMIN"), settingsHandler.ResendEmailVerification)
+		api.GET("/settings/smtp", middleware.RequireRole("ADMIN"), settingsHandler.GetSMTP)
+		api.PUT("/settings/smtp", middleware.RequireRole("ADMIN"), settingsHandler.SaveSMTP)
+		api.POST("/settings/smtp/test", middleware.RequireRole("ADMIN"), settingsHandler.TestSMTP)
 		api.GET("/settings/roles", middleware.RequireRole("ADMIN"), settingsHandler.ListRoles)
 		api.POST("/settings/roles", middleware.RequireRole("ADMIN"), settingsHandler.SaveRole)
 		api.DELETE("/settings/roles/:id", middleware.RequireRole("ADMIN"), settingsHandler.DeleteRole)

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/mail"
 	"strconv"
 	"strings"
 	"time"
@@ -26,6 +27,7 @@ type SettingsHandler struct {
 	userRepo      *repository.UserRepository
 	systemService *services.SystemService
 	authService   *services.AuthService
+	emailService  *services.EmailService
 	shareRepo     *repository.ConnectionShareRepository
 }
 
@@ -34,12 +36,14 @@ func NewSettingsHandler(
 	userRepo *repository.UserRepository,
 	systemService *services.SystemService,
 	authService *services.AuthService,
+	emailService *services.EmailService,
 ) *SettingsHandler {
 	return &SettingsHandler{
 		configRepo:    configRepo,
 		userRepo:      userRepo,
 		systemService: systemService,
 		authService:   authService,
+		emailService:  emailService,
 		shareRepo:     repository.NewConnectionShareRepository(),
 	}
 }
@@ -91,6 +95,7 @@ func (h *SettingsHandler) CreateUser(c *gin.Context) {
 	var req struct {
 		Username            string `json:"username" binding:"required"`
 		Password            string `json:"password" binding:"required"`
+		Email               string `json:"email"`
 		Role                string `json:"role"`
 		ForcePasswordChange bool   `json:"forcePasswordChange"`
 	}
@@ -110,6 +115,13 @@ func (h *SettingsHandler) CreateUser(c *gin.Context) {
 	if req.Role == "" {
 		req.Role = "OPERATOR"
 	}
+	req.Email = strings.TrimSpace(req.Email)
+	if req.Email != "" {
+		if _, err := mail.ParseAddress(req.Email); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid email address"})
+			return
+		}
+	}
 
 	hash, err := config.HashPassword(req.Password)
 	if err != nil {
@@ -117,7 +129,7 @@ func (h *SettingsHandler) CreateUser(c *gin.Context) {
 		return
 	}
 
-	user, err := h.userRepo.Create(c.Request.Context(), req.Username, hash, req.Role, req.ForcePasswordChange)
+	user, err := h.userRepo.Create(c.Request.Context(), req.Username, hash, req.Role, req.ForcePasswordChange, req.Email)
 	if err != nil {
 		if strings.Contains(strings.ToLower(err.Error()), "duplicate") || strings.Contains(strings.ToLower(err.Error()), "unique") {
 			c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Username already exists"})
@@ -132,7 +144,14 @@ func (h *SettingsHandler) CreateUser(c *gin.Context) {
 	details := fmt.Sprintf("Admin '%s' created user '%s' (role: %s)", adminUsername, user.Username, user.Role)
 	_ = h.userRepo.LogActivity(c.Request.Context(), "Users", "Create", details, "success", &currentUserID, c.ClientIP())
 
-	c.JSON(http.StatusOK, gin.H{"success": true, "message": "User created successfully.", "data": user})
+	message := "User created successfully."
+	warning := ""
+	if req.Email != "" {
+		if err := h.authService.IssueEmailVerification(c.Request.Context(), user.ID, requestBaseURL(c)); err != nil {
+			warning = err.Error()
+		}
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": message, "warning": warning, "data": user})
 }
 
 func (h *SettingsHandler) UpdateUser(c *gin.Context) {
@@ -145,6 +164,7 @@ func (h *SettingsHandler) UpdateUser(c *gin.Context) {
 	var req struct {
 		Username            string `json:"username"`
 		Password            string `json:"password"`
+		Email               string `json:"email"`
 		Role                string `json:"role"`
 		ForcePasswordChange *bool  `json:"forcePasswordChange"`
 	}
@@ -155,6 +175,13 @@ func (h *SettingsHandler) UpdateUser(c *gin.Context) {
 
 	req.Username = strings.TrimSpace(req.Username)
 	req.Role = strings.TrimSpace(req.Role)
+	req.Email = strings.TrimSpace(req.Email)
+	if req.Email != "" {
+		if _, err := mail.ParseAddress(req.Email); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid email address"})
+			return
+		}
+	}
 
 	existing, err := h.userRepo.GetByID(c.Request.Context(), id)
 	if err != nil || existing == nil {
@@ -185,13 +212,21 @@ func (h *SettingsHandler) UpdateUser(c *gin.Context) {
 		passwordHash = hash
 	}
 
-	if err := h.userRepo.UpdateUser(c.Request.Context(), id, req.Username, passwordHash, req.Role, req.ForcePasswordChange); err != nil {
+	emailChanged := req.Email != "" && !strings.EqualFold(req.Email, existing.Email)
+	if err := h.userRepo.UpdateUser(c.Request.Context(), id, req.Username, passwordHash, req.Role, req.ForcePasswordChange, req.Email); err != nil {
 		if strings.Contains(strings.ToLower(err.Error()), "duplicate") || strings.Contains(strings.ToLower(err.Error()), "unique") {
 			c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Username is already taken by another account"})
 			return
 		}
 		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": err.Error()})
 		return
+	}
+
+	warning := ""
+	if emailChanged {
+		if err := h.authService.IssueEmailVerification(c.Request.Context(), id, requestBaseURL(c)); err != nil {
+			warning = err.Error()
+		}
 	}
 
 	// Invalidate active sessions if password was updated (except current user if editing self)
@@ -207,6 +242,7 @@ func (h *SettingsHandler) UpdateUser(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "User updated successfully.",
+		"warning": warning,
 		"data":    updatedUser,
 	})
 }
@@ -1002,4 +1038,81 @@ func (h *SettingsHandler) UpdateServiceThreads(c *gin.Context) {
 		"message": "Service thread concurrency settings applied successfully.",
 		"data":    appCfg.GetServiceThreads(),
 	})
+}
+
+// ==================== Email verification & SMTP settings ====================
+
+func requestBaseURL(c *gin.Context) string {
+	scheme := "https"
+	if proto := c.GetHeader("X-Forwarded-Proto"); proto != "" {
+		scheme = strings.TrimSpace(strings.Split(proto, ",")[0])
+	} else if c.Request.TLS == nil {
+		scheme = "http"
+	}
+	host := c.GetHeader("X-Forwarded-Host")
+	if host == "" {
+		host = c.Request.Host
+	}
+	return scheme + "://" + host
+}
+
+func (h *SettingsHandler) ResendEmailVerification(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid user ID"})
+		return
+	}
+	user, err := h.userRepo.GetByID(c.Request.Context(), id)
+	if err != nil || user == nil {
+		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "User not found"})
+		return
+	}
+	if user.Email == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "User has no email address"})
+		return
+	}
+	if user.EmailVerified {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Email is already verified"})
+		return
+	}
+	if err := h.authService.IssueEmailVerification(c.Request.Context(), id, requestBaseURL(c)); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Verification email sent to " + user.Email})
+}
+
+func (h *SettingsHandler) GetSMTP(c *gin.Context) {
+	cfg := h.emailService.GetConfig(c.Request.Context())
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": cfg})
+}
+
+func (h *SettingsHandler) SaveSMTP(c *gin.Context) {
+	var req services.SMTPConfig
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid SMTP configuration"})
+		return
+	}
+	if err := h.emailService.SaveConfig(c.Request.Context(), req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "SMTP settings saved."})
+}
+
+func (h *SettingsHandler) TestSMTP(c *gin.Context) {
+	var req struct {
+		To string `json:"to"`
+	}
+	_ = c.ShouldBindJSON(&req)
+	if _, err := mail.ParseAddress(req.To); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid recipient email address"})
+		return
+	}
+	body := `<p style="font-family:Arial,sans-serif;font-size:14px">This is a test email from Hephaestus Control Panel. SMTP delivery works.</p>`
+	if err := h.emailService.Send(c.Request.Context(), req.To, "HCP SMTP test", body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Test email sent to " + req.To})
 }

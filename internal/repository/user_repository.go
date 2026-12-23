@@ -25,7 +25,8 @@ func (r *UserRepository) GetByUsername(ctx context.Context, username string) (*d
 
 	query := `SELECT u.id, u.username, u.password_hash, u.role, u.force_password_change, u.created_at,
                      COALESCE(sr.permissions, '{}'::jsonb),
-                     u.mfa_enabled, COALESCE(u.mfa_secret, ''), u.mfa_last_step
+                     u.mfa_enabled, COALESCE(u.mfa_secret, ''), u.mfa_last_step,
+                     COALESCE(u.email, ''), COALESCE(u.email_verified, false)
               FROM users u
               LEFT JOIN system_roles sr ON LOWER(u.role) = LOWER(sr.name)
               WHERE LOWER(u.username) = LOWER($1)`
@@ -33,7 +34,7 @@ func (r *UserRepository) GetByUsername(ctx context.Context, username string) (*d
 
 	var u domain.User
 	var rawPerms []byte
-	if err := row.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms, &u.MFAEnabled, &u.MFASecret, &u.MFALastStep); err != nil {
+	if err := row.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms, &u.MFAEnabled, &u.MFASecret, &u.MFALastStep, &u.Email, &u.EmailVerified); err != nil {
 		return nil, err
 	}
 
@@ -56,7 +57,8 @@ func (r *UserRepository) GetByID(ctx context.Context, id int) (*domain.User, err
 
 	query := `SELECT u.id, u.username, u.password_hash, u.role, u.force_password_change, u.created_at,
                      COALESCE(sr.permissions, '{}'::jsonb),
-                     u.mfa_enabled, COALESCE(u.mfa_secret, ''), u.mfa_last_step
+                     u.mfa_enabled, COALESCE(u.mfa_secret, ''), u.mfa_last_step,
+                     COALESCE(u.email, ''), COALESCE(u.email_verified, false)
               FROM users u
               LEFT JOIN system_roles sr ON LOWER(u.role) = LOWER(sr.name)
               WHERE u.id = $1`
@@ -64,7 +66,7 @@ func (r *UserRepository) GetByID(ctx context.Context, id int) (*domain.User, err
 
 	var u domain.User
 	var rawPerms []byte
-	if err := row.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms, &u.MFAEnabled, &u.MFASecret, &u.MFALastStep); err != nil {
+	if err := row.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms, &u.MFAEnabled, &u.MFASecret, &u.MFALastStep, &u.Email, &u.EmailVerified); err != nil {
 		return nil, err
 	}
 
@@ -86,7 +88,8 @@ func (r *UserRepository) List(ctx context.Context) ([]domain.User, error) {
 	}
 
 	rows, err := pool.Query(ctx, `SELECT u.id, u.username, u.role, u.force_password_change, u.created_at,
-                                         COALESCE(sr.permissions, '{}'::jsonb), u.mfa_enabled
+                                         COALESCE(sr.permissions, '{}'::jsonb), u.mfa_enabled,
+                                         COALESCE(u.email, ''), COALESCE(u.email_verified, false)
                                   FROM users u
                                   LEFT JOIN system_roles sr ON LOWER(u.role) = LOWER(sr.name)
                                   ORDER BY u.id ASC`)
@@ -99,7 +102,7 @@ func (r *UserRepository) List(ctx context.Context) ([]domain.User, error) {
 	for rows.Next() {
 		var u domain.User
 		var rawPerms []byte
-		if err := rows.Scan(&u.ID, &u.Username, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms, &u.MFAEnabled); err != nil {
+		if err := rows.Scan(&u.ID, &u.Username, &u.Role, &u.ForcePasswordChange, &u.CreatedAt, &rawPerms, &u.MFAEnabled, &u.Email, &u.EmailVerified); err != nil {
 			return nil, err
 		}
 		u.Permissions = make(map[string]string)
@@ -114,19 +117,24 @@ func (r *UserRepository) List(ctx context.Context) ([]domain.User, error) {
 	return users, nil
 }
 
-func (r *UserRepository) Create(ctx context.Context, username, passwordHash, role string, forceChange bool) (*domain.User, error) {
+func (r *UserRepository) Create(ctx context.Context, username, passwordHash, role string, forceChange bool, email ...string) (*domain.User, error) {
 	pool, err := database.GetPool()
 	if err != nil {
 		return nil, err
 	}
 
-	query := `INSERT INTO users (username, password_hash, role, force_password_change) 
-              VALUES ($1, $2, $3, $4) RETURNING id, created_at`
+	mail := ""
+	if len(email) > 0 {
+		mail = strings.TrimSpace(email[0])
+	}
+	query := `INSERT INTO users (username, password_hash, role, force_password_change, email) 
+              VALUES ($1, $2, $3, $4, $5) RETURNING id, created_at`
 	var u domain.User
 	u.Username = username
 	u.Role = role
+	u.Email = mail
 	u.ForcePasswordChange = forceChange
-	err = pool.QueryRow(ctx, query, username, passwordHash, role, forceChange).Scan(&u.ID, &u.CreatedAt)
+	err = pool.QueryRow(ctx, query, username, passwordHash, role, forceChange, mail).Scan(&u.ID, &u.CreatedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -153,17 +161,23 @@ func (r *UserRepository) UpdatePassword(ctx context.Context, id int, passwordHas
 	return tx.Commit(ctx)
 }
 
-func (r *UserRepository) UpdateUser(ctx context.Context, id int, username string, passwordHash string, role string, forceChange *bool) error {
+func (r *UserRepository) UpdateUser(ctx context.Context, id int, username string, passwordHash string, role string, forceChange *bool, email ...string) error {
 	pool, err := database.GetPool()
 	if err != nil {
 		return err
 	}
 
+	mail := ""
+	if len(email) > 0 {
+		mail = strings.TrimSpace(email[0])
+	}
 	query := `UPDATE users SET 
 		username = COALESCE(NULLIF($1, ''), username),
 		role = COALESCE(NULLIF($2, ''), role),
 		password_hash = CASE WHEN $3 <> '' THEN $3 ELSE password_hash END,
-		force_password_change = COALESCE($4, force_password_change)
+		force_password_change = COALESCE($4, force_password_change),
+		email = COALESCE(NULLIF($6, ''), email),
+		email_verified = CASE WHEN NULLIF($6, '') IS NOT NULL AND COALESCE($6, '') <> COALESCE(email, '') THEN false ELSE email_verified END
 		WHERE id = $5`
 
 	tx, err := pool.Begin(ctx)
@@ -171,7 +185,7 @@ func (r *UserRepository) UpdateUser(ctx context.Context, id int, username string
 		return err
 	}
 	defer tx.Rollback(ctx)
-	res, err := tx.Exec(ctx, query, strings.TrimSpace(username), strings.TrimSpace(role), passwordHash, forceChange, id)
+	res, err := tx.Exec(ctx, query, strings.TrimSpace(username), strings.TrimSpace(role), passwordHash, forceChange, id, mail)
 	if err != nil {
 		return err
 	}
@@ -490,4 +504,47 @@ func (r *UserRepository) UpdateMFALastStep(ctx context.Context, id int, step int
 	}
 	_, err = pool.Exec(ctx, `UPDATE users SET mfa_last_step = $1 WHERE id = $2`, step, id)
 	return err
+}
+
+// ==================== Email verification ====================
+
+func (r *UserRepository) SetEmail(ctx context.Context, id int, email string) error {
+	pool, err := database.GetPool()
+	if err != nil {
+		return err
+	}
+	_, err = pool.Exec(ctx, `UPDATE users SET email = $1, email_verified = false WHERE id = $2`, strings.TrimSpace(email), id)
+	return err
+}
+
+func (r *UserRepository) CreateEmailToken(ctx context.Context, userID int, tokenHash string, duration time.Duration) error {
+	pool, err := database.GetPool()
+	if err != nil {
+		return err
+	}
+	// Only one active token per user.
+	if _, err := pool.Exec(ctx, `DELETE FROM email_tokens WHERE user_id = $1 AND used_at IS NULL`, userID); err != nil {
+		return err
+	}
+	_, err = pool.Exec(ctx, `INSERT INTO email_tokens (user_id, token, expires_at) VALUES ($1, $2, $3)`, userID, tokenHash, time.Now().Add(duration))
+	return err
+}
+
+// ConsumeEmailToken marks the token used and returns the owning user ID. Returns 0 if invalid/expired/used.
+func (r *UserRepository) ConsumeEmailToken(ctx context.Context, tokenHash string) (int, error) {
+	pool, err := database.GetPool()
+	if err != nil {
+		return 0, err
+	}
+	var userID int
+	err = pool.QueryRow(ctx, `UPDATE email_tokens SET used_at = NOW()
+		WHERE token = $1 AND used_at IS NULL AND expires_at > NOW()
+		RETURNING user_id`, tokenHash).Scan(&userID)
+	if err != nil {
+		return 0, err
+	}
+	if _, err := pool.Exec(ctx, `UPDATE users SET email_verified = true WHERE id = $1`, userID); err != nil {
+		return 0, err
+	}
+	return userID, nil
 }

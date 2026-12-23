@@ -19,6 +19,12 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
+      path: '/verify-email',
+      name: 'verify-email',
+      component: () => import('../views/VerifyEmailView.vue'),
+      meta: { requiresAuth: false },
+    },
+    {
       path: '/opensearch-cluster',
       name: 'opensearch-cluster',
       component: () => import('../views/OpenSearchClusterView.vue'),
