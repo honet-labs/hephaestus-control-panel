@@ -41,6 +41,10 @@ cd "$INSTALL_DIR"
 # Safe Self-Reload after git pull to ensure script executes new code from start
 if [ -z "$HCP_UPDATE_RELOADED" ]; then
     export HCP_UPDATE_RELOADED=1
+    # Branch shipped by this checkout; scripts/update-source.sh lets it override HCP_UPDATE_BRANCH.
+    if [ -z "${HCP_UPDATE_BRANCH:-}" ] && [ -f "$INSTALL_DIR/scripts/update-branch.conf" ]; then
+        export HCP_UPDATE_BRANCH="$(tr -d '[:space:]' < "$INSTALL_DIR/scripts/update-branch.conf")"
+    fi
     echo -e "\n${BLUE}[1/4] Updating the selected source branch...${NC}"
     bash "$INSTALL_DIR/scripts/update-source.sh"
     echo -e "${GREEN}[OK] Source updated safely. Reloading update script...${NC}"
