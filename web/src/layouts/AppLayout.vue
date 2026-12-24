@@ -5,7 +5,7 @@ import { useAuthStore } from '../stores/auth';
 import CommandPalette from '../components/CommandPalette.vue';
 import AppLibraryModal from '../components/AppLibraryModal.vue';
 import ThemeToggle from '../components/ThemeToggle.vue';
-import { canReadAppServices, isAppServicesPath } from '../lib/appServices';
+import { canReadAppServices } from '../lib/appServices';
 import {
   LayoutDashboard,
   Link2,
@@ -83,7 +83,8 @@ const isServerSubActive = computed(() =>
 const isDockerSubActive = computed(() =>
   route.path.startsWith('/infrastructure')
 );
-const isAppServicesActive = computed(() => isAppServicesPath(route.path));
+// Active only on the App Services catalog itself; sub-page configs are separate sidebar entries.
+const isAppServicesActive = computed(() => route.path === '/app-services');
 const isNetworkingActive = computed(() => route.path.startsWith('/network-topology') || route.path.startsWith('/ipam'));
 const isToolsActive = computed(() =>
   route.path.startsWith('/snmp') ||
@@ -300,7 +301,7 @@ onUnmounted(() => {
           <!-- Mobile Close Button (X) -->
           <button
             @click="isMobileSidebarOpen = false"
-            class="xl:hidden p-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
+            class="xl:hidden p-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-[#151b2a] transition cursor-pointer"
             aria-label="Close Sidebar"
           >
             <X class="w-5 h-5" />
@@ -322,7 +323,7 @@ onUnmounted(() => {
             :class="[
               route.path === '/'
                 ? 'bg-blue-50 text-blue-700 border-blue-200 font-semibold dark:bg-[#293681]/40 dark:text-[#95CCDD] dark:border-[#4274D9]/50 shadow-xs'
-                : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#121826] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
+                : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
               'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border'
             ]"
           >
@@ -337,7 +338,7 @@ onUnmounted(() => {
             :class="[
               route.path === '/connections'
                 ? 'bg-blue-50 text-blue-700 border-blue-200 font-semibold dark:bg-[#293681]/40 dark:text-[#95CCDD] dark:border-[#4274D9]/50 shadow-xs'
-                : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#121826] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
+                : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
               'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border'
             ]"
           >
@@ -352,7 +353,7 @@ onUnmounted(() => {
               :class="[
                 isInfrastructureActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
-                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#121826] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
+                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
                 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border cursor-pointer'
               ]"
             >
@@ -372,7 +373,7 @@ onUnmounted(() => {
                   :class="[
                     isServerSubActive
                       ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/50 dark:bg-[#293681]/20'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                     'w-full flex items-center justify-between py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
                   ]"
                 >
@@ -391,14 +392,14 @@ onUnmounted(() => {
                     :class="[
                       (route.path === '/inventory-server' || route.path === '/inventory')
                         ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                       'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
                     ]"
                   >
                     <span>Inventory Server/VPS</span>
                   </router-link>
                   <a v-if="authStore.can('remote_servers', 'read')" href="/remote-server" target="_blank" rel="noopener noreferrer" @click="isMobileSidebarOpen = false"
-                    class="flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70">
+                    class="flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70">
                     <span>Remote Server / SSH</span>
                   </a>
                 </div>
@@ -411,7 +412,7 @@ onUnmounted(() => {
                   :class="[
                     isDockerSubActive
                       ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/50 dark:bg-[#293681]/20'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                     'w-full flex items-center justify-between py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
                   ]"
                 >
@@ -431,7 +432,7 @@ onUnmounted(() => {
                     :class="[
                       route.path.startsWith('/infrastructure/containers')
                         ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                       'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
                     ]"
                   >
@@ -446,7 +447,7 @@ onUnmounted(() => {
           <!-- Application services open a dedicated, permission-filtered catalog. -->
           <div v-if="hasAppServices">
             <router-link to="/app-services" active-class="" exact-active-class=""
-              class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border no-underline text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#121826]"
+              class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border no-underline text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a]"
               :class="isAppServicesActive ? 'border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-[#121826] font-semibold' : 'border-transparent'">
               <Layers class="w-4 h-4 text-slate-400" /><span>App Services</span>
             </router-link>
@@ -459,7 +460,7 @@ onUnmounted(() => {
               :class="[
                 isNetworkingActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
-                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#121826] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
+                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
                 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border'
               ]"
             >
@@ -480,7 +481,7 @@ onUnmounted(() => {
                 :class="[
                   route.path === '/network-topology'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
                 ]"
               >
@@ -494,7 +495,7 @@ onUnmounted(() => {
                 :class="[
                   route.path.startsWith('/ipam')
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
                 ]"
               >
@@ -510,7 +511,7 @@ onUnmounted(() => {
               :class="[
                 isToolsActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
-                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#121826] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
+                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
                 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border'
               ]"
             >
@@ -529,7 +530,7 @@ onUnmounted(() => {
                 :class="[
                   route.path === '/snmp'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
                 ]"
               >
@@ -542,7 +543,7 @@ onUnmounted(() => {
                 :class="[
                   route.path === '/grok-debugger'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
                 ]"
               >
@@ -555,7 +556,7 @@ onUnmounted(() => {
                 :class="[
                   route.path === '/backup'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
                 ]"
               >
@@ -571,7 +572,7 @@ onUnmounted(() => {
               :class="[
                 isSecurityActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
-                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#121826] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
+                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
                 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border cursor-pointer'
               ]"
             >
@@ -592,7 +593,7 @@ onUnmounted(() => {
                 :class="[
                   route.path.startsWith('/security/vaultwarden')
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
                 ]"
               >
@@ -608,7 +609,7 @@ onUnmounted(() => {
               :class="[
                 isMonitoringActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
-                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#121826] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
+                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
                 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border'
               ]"
             >
@@ -627,7 +628,7 @@ onUnmounted(() => {
                 :class="[
                   route.path === '/events'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
                 ]"
               >
@@ -640,7 +641,7 @@ onUnmounted(() => {
                 :class="[
                   (route.path.startsWith('/monitoring-instance') || route.path.startsWith('/monitoring/instances'))
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
                 ]"
               >
@@ -653,7 +654,7 @@ onUnmounted(() => {
                 :class="[
                   route.path === '/status-pages'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
                 ]"
               >
@@ -666,7 +667,7 @@ onUnmounted(() => {
                 :class="[
                   route.path === '/slideshow'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
                 ]"
               >
@@ -682,7 +683,7 @@ onUnmounted(() => {
               :class="[
                 isReportsActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
-                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#121826] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
+                  : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
                 'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border cursor-pointer'
               ]"
             >
@@ -701,7 +702,7 @@ onUnmounted(() => {
                 :class="[
                   route.path === '/reports' || route.path === '/reports/visual'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
                 ]"
               >
@@ -714,7 +715,7 @@ onUnmounted(() => {
                 :class="[
                   route.path === '/reports/raw'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#121826]/70',
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
                   'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
                 ]"
               >
@@ -730,7 +731,7 @@ onUnmounted(() => {
             :class="[
               route.path === '/settings'
                 ? 'bg-blue-50 text-blue-700 border-blue-200 font-semibold dark:bg-[#293681]/40 dark:text-[#95CCDD] dark:border-[#4274D9]/50 shadow-xs'
-                : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#121826] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
+                : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
               'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border'
             ]"
           >
@@ -816,7 +817,7 @@ onUnmounted(() => {
           <!-- App Library Button -->
           <button
             @click="isAppLibraryOpen = true"
-            class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#1a2336] rounded-lg border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
+            class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#151b2a] rounded-lg border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
             title="App Library"
           >
             <Boxes class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
@@ -826,7 +827,7 @@ onUnmounted(() => {
           <!-- Quick Search Button -->
           <button
             @click="triggerSearch"
-            class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#1a2336] rounded-lg border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
+            class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#151b2a] rounded-lg border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
             title="Quick Search (Ctrl+K)"
           >
             <Search class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
