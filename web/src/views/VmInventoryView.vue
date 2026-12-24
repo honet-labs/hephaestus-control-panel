@@ -20,7 +20,6 @@ import {
   Copy,
   Check,
   Radio,
-  Columns,
 } from 'lucide-vue-next';
 
 interface ServerInventoryItem {
@@ -92,11 +91,6 @@ const stats = ref<ServerInventoryStats>({
 const remoteHosts = ref<RemoteHostOption[]>([]);
 
 // Filters
-const compact = ref(localStorage.getItem('hcp.inventory.compact') === '1');
-const toggleCompact = () => {
-  compact.value = !compact.value;
-  localStorage.setItem('hcp.inventory.compact', compact.value ? '1' : '0');
-};
 const searchQuery = ref('');
 const statusFilter = ref('all');
 const osTypeFilter = ref('all');
@@ -603,19 +597,6 @@ onMounted(() => {
         </select>
 
         <button
-          @click="toggleCompact"
-          :class="[
-            'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer border',
-            compact
-              ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-500'
-              : 'bg-slate-100 dark:bg-[#141824] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-[#1f283d] hover:text-slate-900 dark:hover:text-white'
-          ]"
-          :title="compact ? 'Show all specification columns' : 'Compact view: hide secondary columns, open View for full specs'"
-        >
-          <Columns class="w-3.5 h-3.5" />
-          <span class="hidden md:inline">{{ compact ? 'Compact' : 'Full' }}</span>
-        </button>
-        <button
           @click="downloadTemplate"
           class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#141824] transition cursor-pointer"
           title="Download CSV Template for Bulk Add"
@@ -633,22 +614,22 @@ onMounted(() => {
           <thead class="bg-slate-50 dark:bg-[#141824] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#1b2234]">
             <tr>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[150px]">Server Name</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[130px]" hidden lg:table-cell>IP Address</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[160px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">OS Version</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[90px]" hidden lg:table-cell>OS Type</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[110px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">Architecture</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[220px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">Processor Model</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[90px]" hidden lg:table-cell>Total Cores</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[110px]" hidden lg:table-cell>Total Memory</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[120px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">DIMM Slots</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[110px]" hidden lg:table-cell>Storage Size</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[160px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">Storage Disks</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[160px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">Network Interfaces</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[170px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">GPU Model</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[100px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">GPU Type</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[100px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">Total VRAM</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[130px] hidden lg:table-cell">IP Address</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[160px] hidden">OS Version</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[90px] hidden lg:table-cell">OS Type</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[110px] hidden">Architecture</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[220px] hidden">Processor Model</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[90px] hidden lg:table-cell">Total Cores</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[110px] hidden lg:table-cell">Total Memory</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[120px] hidden">DIMM Slots</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[110px] hidden lg:table-cell">Storage Size</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[160px] hidden">Storage Disks</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[160px] hidden">Network Interfaces</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[170px] hidden">GPU Model</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[100px] hidden">GPU Type</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[100px] hidden">Total VRAM</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[100px]">Status</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[130px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">Last Synced</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[130px] hidden">Last Synced</th>
               <th class="px-3.5 py-3 font-semibold text-right whitespace-nowrap sticky right-0 bg-slate-50 dark:bg-[#141824] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] min-w-[130px]">Actions</th>
             </tr>
           </thead>
@@ -709,7 +690,7 @@ onMounted(() => {
               </td>
 
               <!-- 2. IP Address -->
-              <td class="px-3.5 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-300 whitespace-nowrap min-w-[130px]" hidden lg:table-cell>
+              <td class="px-3.5 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-300 whitespace-nowrap min-w-[130px] hidden lg:table-cell">
                 <div class="flex items-center gap-1">
                   <span>{{ item.ipAddress }}</span>
                   <button
@@ -724,12 +705,12 @@ onMounted(() => {
               </td>
 
               <!-- 3. OS Version -->
-              <td class="px-3.5 py-3 text-slate-800 dark:text-slate-200 break-words whitespace-normal min-w-[160px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">
+              <td class="px-3.5 py-3 text-slate-800 dark:text-slate-200 break-words whitespace-normal min-w-[160px] hidden">
                 {{ item.osVersion }}
               </td>
 
               <!-- 4. OS Type -->
-              <td class="px-3.5 py-3 whitespace-nowrap min-w-[90px]" hidden lg:table-cell>
+              <td class="px-3.5 py-3 whitespace-nowrap min-w-[90px] hidden lg:table-cell">
                 <span
                   :class="[
                     'px-2 py-0.5 rounded text-[11px] font-medium inline-flex items-center gap-1',
@@ -745,57 +726,57 @@ onMounted(() => {
               </td>
 
               <!-- 5. Architecture Type -->
-              <td class="px-3.5 py-3 text-slate-600 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap min-w-[110px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">
+              <td class="px-3.5 py-3 text-slate-600 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap min-w-[110px] hidden">
                 {{ item.architectureType }}
               </td>
 
               <!-- 6. Processor Model -->
-              <td class="px-3.5 py-3 text-slate-800 dark:text-slate-200 break-words whitespace-normal min-w-[220px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">
+              <td class="px-3.5 py-3 text-slate-800 dark:text-slate-200 break-words whitespace-normal min-w-[220px] hidden">
                 {{ item.processorModel }}
               </td>
 
               <!-- 7. Total Cores -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[90px]" hidden lg:table-cell>
+              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[90px] hidden lg:table-cell">
                 {{ item.totalCore }}
               </td>
 
               <!-- 8. Total Memory -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[110px]" hidden lg:table-cell>
+              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[110px] hidden lg:table-cell">
                 {{ item.totalMemory }}
               </td>
 
               <!-- 9. DIMM Slots -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[120px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">
+              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[120px] hidden">
                 {{ item.totalDimmMemory }}
               </td>
 
               <!-- 10. Storage Size -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[110px]" hidden lg:table-cell>
+              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[110px] hidden lg:table-cell">
                 {{ item.totalStorageSize }}
               </td>
 
               <!-- 11. Storage Disks -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[160px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">
+              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[160px] hidden">
                 {{ item.totalDiskCount }}
               </td>
 
               <!-- 12. Network Interfaces -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] break-words whitespace-normal min-w-[160px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">
+              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] break-words whitespace-normal min-w-[160px] hidden">
                 {{ item.totalNetworkInterfaces }}
               </td>
 
               <!-- 13. GPU Model -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[170px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">
+              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[170px] hidden">
                 {{ item.gpuModel }}
               </td>
 
               <!-- 14. GPU Type -->
-              <td class="px-3.5 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap min-w-[100px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">
+              <td class="px-3.5 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap min-w-[100px] hidden">
                 {{ item.gpuType }}
               </td>
 
               <!-- 15. Total VRAM -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap min-w-[100px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">
+              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap min-w-[100px] hidden">
                 {{ item.totalVram }}
               </td>
 
@@ -822,7 +803,7 @@ onMounted(() => {
               </td>
 
               <!-- 17. Last Synced -->
-              <td class="px-3.5 py-3 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap min-w-[130px]" :class="compact ? 'hidden' : 'hidden md:table-cell'">
+              <td class="px-3.5 py-3 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap min-w-[130px] hidden">
                 {{ formatDate(item.lastSyncedAt) }}
               </td>
 
