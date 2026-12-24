@@ -2,7 +2,8 @@
 # Fast-forward source updates only. Never stash/reset local installation data.
 set -euo pipefail
 
-branch="${HCP_UPDATE_BRANCH:-$(git config --local --get hcp.updateBranch || git branch --show-current)}"
+shipped_branch="$(tr -d '[:space:]' < scripts/update-branch.conf 2>/dev/null || true)"
+branch="${HCP_UPDATE_BRANCH:-$(git config --local --get hcp.updateBranch || echo "${shipped_branch:-$(git branch --show-current)}")}"
 if [ -z "$branch" ] || ! git check-ref-format --branch "$branch" >/dev/null 2>&1; then
     echo '[ERROR] Select an update branch explicitly with HCP_UPDATE_BRANCH (for example dev).' >&2
     exit 1

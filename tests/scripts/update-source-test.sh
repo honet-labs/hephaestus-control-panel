@@ -66,3 +66,12 @@ git remote set-url origin "$tmp/no-such-repository"
 if HCP_UPDATE_BRANCH=dev bash "$helper"; then echo 'FAIL: fetch failure ignored'; exit 1; fi
 test "$(git rev-parse HEAD)" = "$expected"
 echo 'PASS: fetch errors stop update instead of rebuilding stale source'
+
+cd "$tmp"
+git clone -q --branch main "$tmp/origin.git" "$tmp/fresh"
+cd "$tmp/fresh"
+mkdir -p scripts
+printf 'dev\n' > scripts/update-branch.conf
+bash "$helper"
+test "$(git branch --show-current)" = dev
+echo 'PASS: shipped default branch moves a stale main checkout onto dev'

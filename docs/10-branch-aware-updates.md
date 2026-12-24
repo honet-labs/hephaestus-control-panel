@@ -7,6 +7,7 @@ also does not rename/switch the current branch.
 
 The corrected updater uses `scripts/update-source.sh`: select the branch via
 `HCP_UPDATE_BRANCH`, then the saved local Git setting `hcp.updateBranch`, otherwise
+the branch shipped in `scripts/update-branch.conf` (currently `dev`), otherwise
 the current branch. It switches to that branch, allows only fast-forward updates,
 and saves the successful selection for subsequent updates. A fetch failure, dirty
 tracked file, unpushed commit, divergence or downgrade stops the update before a
