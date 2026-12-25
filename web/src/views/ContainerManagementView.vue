@@ -417,6 +417,17 @@ const deployForm = ref({
   visibility: 'private' as 'public' | 'private',
 });
 const deploying = ref(false);
+const deployLogs = ref<{ step: string; status: string; message: string; timestamp: string }[]>([]);
+const deployTerminalRef = ref<HTMLElement | null>(null);
+const deployError = ref('');
+
+const pushDeployLog = (step: string, status: string, message: string, timestamp?: string) => {
+  deployLogs.value.push({ step, status, message, timestamp: timestamp || new Date().toLocaleTimeString('en-US', { hour12: false }) });
+  if (deployLogs.value.length > 300) deployLogs.value.shift();
+  nextTick(() => {
+    if (deployTerminalRef.value) deployTerminalRef.value.scrollTop = deployTerminalRef.value.scrollHeight;
+  });
+};
 
 // Edit Container State
 const showEditModal = ref(false);
@@ -1125,31 +1136,82 @@ const handleDeploy = async () => {
   const cpu = deployForm.value.cpuLimit !== '' && Number(deployForm.value.cpuLimit) > 0 ? Number(deployForm.value.cpuLimit) : 0;
   const mem = deployForm.value.memoryLimitMb !== '' && Number(deployForm.value.memoryLimitMb) > 0 ? Number(deployForm.value.memoryLimitMb) : 0;
 
-  try {
-    const res = await axios.post('/api/v1/docker/containers/deploy', {
-      name: deployForm.value.name.trim(),
-      image: deployForm.value.image.trim(),
-      command: deployForm.value.command ? deployForm.value.command.trim() : '',
-      ports: validPorts,
-      portBindings: validPorts,
-      environment: validEnv,
-      envVars: validEnv,
-      volumes: validVols,
-      volumeBindings: validVols,
-      restartPolicy: deployForm.value.restartPolicy,
-      networkMode: deployForm.value.networkMode,
-      memoryLimitMb: mem,
-      cpuLimit: cpu,
-      autoRemove: deployForm.value.autoRemove,
-      visibility: deployForm.value.visibility,
-    }, {
-      params: { connectionId: selectedConnectionId.value },
-    });
+  deployLogs.value = [];
+  deployError.value = '';
+  pushDeployLog('init', 'info', `Deploying '${deployForm.value.name.trim()}' (${deployForm.value.image.trim()})...`);
 
-    if (res.data?.success) {
-      showToast(`Container "${deployForm.value.name}" deployed successfully`);
-      activeTab.value = 'containers';
-      // Reset form
+  const payload = {
+    name: deployForm.value.name.trim(),
+    image: deployForm.value.image.trim(),
+    command: deployForm.value.command ? deployForm.value.command.trim() : '',
+    ports: validPorts,
+    portBindings: validPorts,
+    environment: validEnv,
+    envVars: validEnv,
+    volumes: validVols,
+    volumeBindings: validVols,
+    restartPolicy: deployForm.value.restartPolicy,
+    networkMode: deployForm.value.networkMode,
+    memoryLimitMb: mem,
+    cpuLimit: cpu,
+    autoRemove: deployForm.value.autoRemove,
+    visibility: deployForm.value.visibility,
+  };
+
+  let success = false;
+  try {
+    const token = authStore.token || '';
+    const response = await fetch(
+      `/api/v1/docker/containers/deploy-stream?connectionId=${encodeURIComponent(selectedConnectionId.value)}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(payload),
+      }
+    );
+
+    if (!response.ok) {
+      let errMsg = `Server returned HTTP ${response.status} ${response.statusText}`;
+      try {
+        const errJson = await response.json();
+        if (errJson.error) errMsg = errJson.error;
+      } catch {}
+      throw new Error(errMsg);
+    }
+    if (!response.body) throw new Error('No streaming response body received from server');
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buffer = '';
+    const handleLine = (line: string) => {
+      if (!line.startsWith('data: ')) return;
+      const dataStr = line.slice(6).trim();
+      if (!dataStr) return;
+      try {
+        const item = JSON.parse(dataStr);
+        pushDeployLog(item.step || 'deploy', item.status || 'info', item.message || '', item.timestamp);
+        if (item.status === 'error') deployError.value = item.message || 'Deployment failed';
+        if (item.step === 'complete' && item.status === 'success') success = true;
+      } catch {
+        pushDeployLog('deploy', 'info', dataStr);
+      }
+    };
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop() || '';
+      for (const part of parts) part.split('\n').forEach(handleLine);
+    }
+    if (buffer.trim()) buffer.split('\n').forEach(handleLine);
+
+    if (success) {
+      showToast(`Container "${payload.name}" deployed successfully`);
       deployForm.value = {
         name: '',
         image: '',
@@ -1164,12 +1226,19 @@ const handleDeploy = async () => {
         autoRemove: false,
         visibility: 'private',
       };
+      activeTab.value = 'containers';
       await fetchData();
+    } else if (!deployError.value) {
+      deployError.value = 'Deployment ended without a success result. Check the log above.';
+      showToast(deployError.value, 'error');
     } else {
-      showToast(res.data?.error || 'Deployment failed', 'error');
+      showToast(deployError.value, 'error');
     }
   } catch (err: any) {
-    showToast(err.response?.data?.error || 'Deployment request failed', 'error');
+    const msg = err.response?.data?.error || err.message || 'Deployment request failed';
+    deployError.value = msg;
+    pushDeployLog('error', 'error', msg);
+    showToast(msg, 'error');
   } finally {
     deploying.value = false;
   }
@@ -2945,6 +3014,26 @@ watch(selectedConnectionId, () => {
             </button>
           </div>
         </form>
+
+        <!-- Live deployment progress -->
+        <div v-if="deployLogs.length" class="border-t border-slate-200 dark:border-[#1b2234] pt-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Deployment Log</h3>
+            <span
+              class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
+              :class="deployError ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : deploying ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'"
+            >
+              {{ deployError ? 'Failed' : deploying ? 'In progress' : 'Success' }}
+            </span>
+          </div>
+          <div ref="deployTerminalRef" class="max-h-64 overflow-y-auto rounded-lg border border-slate-200 dark:border-[#1b2234] bg-slate-950 text-[11px] font-mono p-3 space-y-1">
+            <div v-for="(log, idx) in deployLogs" :key="idx" class="flex gap-2 items-start">
+              <span class="text-slate-500 shrink-0">{{ log.timestamp }}</span>
+              <span class="shrink-0 uppercase" :class="log.status === 'error' ? 'text-rose-400' : log.status === 'success' ? 'text-emerald-400' : log.status === 'progress' ? 'text-slate-300' : 'text-sky-400'">{{ log.step }}</span>
+              <span class="break-all" :class="log.status === 'error' ? 'text-rose-300' : 'text-slate-300'">{{ log.message }}</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- ============================================================= -->
