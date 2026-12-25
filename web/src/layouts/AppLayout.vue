@@ -141,6 +141,7 @@ const currentRouteName = computed(() => {
   if (route.path.startsWith('/remote-server') || route.path.startsWith('/remote-host')) return 'Remote Server';
   if (route.path.startsWith('/network-topology')) return 'Network Topology';
   if (route.path.startsWith('/ipam')) return 'IP Address Management';
+  if (route.path === '/app-templates') return 'App Templates';
   if (route.path.startsWith('/infrastructure')) return 'Management Container';
   if (route.path.startsWith('/dataprepper-config')) return 'Data Prepper Pipelines';
   if (route.path.startsWith('/prometheus-config')) return 'Prometheus Config';
@@ -438,6 +439,18 @@ onUnmounted(() => {
                   >
                     <span>Management Container</span>
                   </a>
+                  <router-link
+                    to="/app-templates"
+                    @click="isMobileSidebarOpen = false"
+                    :class="[
+                      route.path === '/app-templates'
+                        ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
+                      'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
+                    ]"
+                  >
+                    <span>App Templates</span>
+                  </router-link>
                 </div>
               </div>
 
