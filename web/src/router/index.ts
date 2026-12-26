@@ -65,12 +65,6 @@ const router = createRouter({
       meta: { requiresAuth: true, feature: 'infrastructure' },
     },
     {
-      path: '/app-templates',
-      name: 'app-templates',
-      component: () => import('../views/AppTemplatesView.vue'),
-      meta: { requiresAuth: true, feature: 'infrastructure' },
-    },
-    {
       path: '/containers',
       redirect: '/infrastructure/containers',
     },

@@ -54,6 +54,17 @@ interface AppItem {
   defaultVolumes: string[];
   defaultEnv: string[];
   restartPolicy: string;
+  // Multi-container stack: the database runs first on a shared network with a generated password.
+  stack?: {
+    network: string;
+    database: {
+      name: string;
+      image: string;
+      ports: string[];
+      volumes: string[];
+      env: string[];
+    };
+  };
   manualInstall: {
     portsDesc: string;
     runCmd: string;
@@ -110,6 +121,7 @@ const deployLogs = ref<Array<{ timestamp: string; step: string; status: string; 
 const deployTimerSec = ref(0);
 const deployTerminalRef = ref<HTMLElement | null>(null);
 const copiedLogs = ref(false);
+const generatedPassword = ref('');
 let deployTimerInterval: any = null;
 
 // App catalog list
@@ -646,6 +658,117 @@ sudo systemctl status opensearch`,
       ],
     },
   },
+  {
+    id: 'wordpress',
+    name: 'WordPress',
+    category: 'CMS & Blogging » Websites',
+    tag: 'CMS',
+    summary: 'Self-hosted WordPress with a MariaDB database on a private bridge network. One click starts both containers with a generated database password.',
+    officialDocs: 'https://wordpress.org/documentation/',
+    defaultImage: 'wordpress:latest',
+    defaultContainerName: 'hcp-wordpress',
+    defaultPorts: ['8080:80/tcp'],
+    defaultVolumes: ['hcp-wordpress-data:/var/www/html'],
+    defaultEnv: [
+      'WORDPRESS_DB_HOST=hcp-wordpress-db:3306',
+      'WORDPRESS_DB_NAME=wordpress',
+      'WORDPRESS_DB_USER=wordpress',
+      'WORDPRESS_DB_PASSWORD=',
+    ],
+    restartPolicy: 'unless-stopped',
+    stack: {
+      network: 'hcp-wordpress-net',
+      database: {
+        name: 'hcp-wordpress-db',
+        image: 'mariadb:11',
+        ports: [],
+        volumes: ['hcp-wordpress-db:/var/lib/mysql'],
+        env: [
+          'MARIADB_DATABASE=wordpress',
+          'MARIADB_USER=wordpress',
+          'MARIADB_PASSWORD=',
+          'MARIADB_ROOT_PASSWORD=',
+        ],
+      },
+    },
+    manualInstall: {
+      portsDesc: 'Port 8080 on the host mapped to WordPress port 80',
+      runCmd: `docker network create hcp-wordpress-net
+docker run -d --name hcp-wordpress-db --restart unless-stopped \
+  --network hcp-wordpress-net \
+  -v hcp-wordpress-db:/var/lib/mysql \
+  -e MARIADB_DATABASE=wordpress -e MARIADB_USER=wordpress \
+  -e MARIADB_PASSWORD=<password> -e MARIADB_ROOT_PASSWORD=<password> \
+  mariadb:11
+docker run -d --name hcp-wordpress --restart unless-stopped \
+  --network hcp-wordpress-net -p 8080:80 \
+  -v hcp-wordpress-data:/var/www/html \
+  -e WORDPRESS_DB_HOST=hcp-wordpress-db:3306 \
+  -e WORDPRESS_DB_NAME=wordpress -e WORDPRESS_DB_USER=wordpress \
+  -e WORDPRESS_DB_PASSWORD=<password> \
+  wordpress:latest`,
+      composeYaml: `services:
+  db:
+    image: mariadb:11
+    container_name: hcp-wordpress-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: change-me
+      MARIADB_ROOT_PASSWORD: change-me
+    volumes:
+      - db-data:/var/lib/mysql
+    networks: [hcp-wordpress-net]
+
+  wordpress:
+    image: wordpress:latest
+    container_name: hcp-wordpress
+    restart: unless-stopped
+    depends_on: [db]
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: change-me
+    volumes:
+      - wp-data:/var/www/html
+    networks: [hcp-wordpress-net]
+
+volumes:
+  db-data:
+  wp-data:
+
+networks:
+  hcp-wordpress-net:`,
+      systemd: {
+        serviceName: 'wordpress.service',
+        installCmd: `# WordPress is deployed with Docker above; no systemd unit needed.`,
+        serviceUnit: `[Unit]
+Description=WordPress (Docker)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Restart=always
+ExecStart=/usr/bin/docker start -a hcp-wordpress
+ExecStop=/usr/bin/docker stop -t 10 hcp-wordpress
+
+[Install]
+WantedBy=multi-user.target`,
+        manageCmd: `sudo systemctl daemon-reload
+sudo systemctl enable --now wordpress`,
+      },
+      hcpSteps: [
+        'Open App Services in the sidebar and choose the WordPress card.',
+        'Fill in the host port and press Install to Docker. The panel creates the network, starts MariaDB, then WordPress.',
+        'Copy the generated database password from the form before closing the modal.',
+        'Visit http://<host-ip>:8080 and finish the WordPress installer.',
+      ],
+    },
+  },
 ];
 
 // Categories for filtering
@@ -657,6 +780,7 @@ const categories = [
   { id: 'Security', label: 'Security' },
   { id: 'Monitoring', label: 'Monitoring' },
   { id: 'Analytics', label: 'Analytics' },
+  { id: 'CMS', label: 'CMS' },
 ];
 
 const filteredApps = computed(() => {
@@ -701,6 +825,24 @@ const fetchDockerConnections = async () => {
   }
 };
 
+// Random hex password for stacks whose database image needs one.
+const randomPassword = () => {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+};
+
+// Replace empty password values in env lines with the generated password.
+const fillPasswords = (envLines: string[], password: string) =>
+  envLines.map((line) => {
+    const idx = line.indexOf('=');
+    if (idx < 0) return line;
+    const key = line.slice(0, idx);
+    const value = line.slice(idx + 1);
+    if (value === '' && key.toUpperCase().includes('PASSWORD')) return `${key}=${password}`;
+    return line;
+  });
+
 // Open App Details
 const openAppDetail = (app: AppItem) => {
   selectedApp.value = app;
@@ -709,6 +851,7 @@ const openAppDetail = (app: AppItem) => {
   deploySuccess.value = false;
   deployError.value = '';
   deployResultId.value = '';
+  generatedPassword.value = app.stack ? randomPassword() : '';
 
   // Pre-fill deploy form
   deployForm.value = {
@@ -716,7 +859,7 @@ const openAppDetail = (app: AppItem) => {
     image: app.defaultImage,
     portsText: app.defaultPorts.join('\n'),
     volumesText: app.defaultVolumes.join('\n'),
-    envVarsText: app.defaultEnv.join('\n'),
+    envVarsText: fillPasswords(app.defaultEnv, generatedPassword.value).join('\n'),
     restartPolicy: app.restartPolicy || 'unless-stopped',
   };
 };
@@ -801,6 +944,7 @@ const handleInstallToDocker = async () => {
     restartPolicy: deployForm.value.restartPolicy || 'unless-stopped',
     visibility: 'private',
   };
+  const stack = selectedApp.value?.stack;
 
   const addLog = (step: string, status: string, message: string, timestamp?: string) => {
     const timeStr = timestamp || new Date().toLocaleTimeString('en-US', { hour12: false });
@@ -817,8 +961,9 @@ const handleInstallToDocker = async () => {
 
   addLog('init', 'info', `Connecting to deployment service for '${payload.name}'...`);
 
-  try {
-    const token = authStore.token || localStorage.getItem('token') || '';
+  const token = authStore.token || localStorage.getItem('token') || '';
+
+  const deployStreamOnce = async (body: Record<string, unknown>): Promise<boolean> => {
     const response = await fetch(
       `/api/v1/docker/containers/deploy-stream?connectionId=${selectedConnectionId.value}`,
       {
@@ -827,7 +972,7 @@ const handleInstallToDocker = async () => {
           'Content-Type': 'application/json',
           'Authorization': token ? `Bearer ${token}` : '',
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(body),
       }
     );
 
@@ -847,64 +992,92 @@ const handleInstallToDocker = async () => {
     const reader = response.body.getReader();
     const decoder = new TextDecoder('utf-8');
     let buffer = '';
+    let completed = false;
+
+    const handleLine = (line: string) => {
+      if (!line.startsWith('data: ')) return;
+      const dataStr = line.slice(6).trim();
+      if (!dataStr) return;
+      try {
+        const item = JSON.parse(dataStr);
+        addLog(item.step || 'deploy', item.status || 'info', item.message || '', item.timestamp);
+        if (item.status === 'error') {
+          deployError.value = item.message;
+        }
+        if (item.step === 'complete' && item.status === 'success') {
+          completed = true;
+          deployResultId.value = item.containerId || 'OK';
+        }
+      } catch {
+        addLog('deploy', 'info', dataStr);
+      }
+    };
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-
       buffer += decoder.decode(value, { stream: true });
       const parts = buffer.split('\n\n');
       buffer = parts.pop() || '';
+      for (const part of parts) part.split('\n').forEach(handleLine);
+    }
+    if (buffer.trim()) buffer.split('\n').forEach(handleLine);
 
-      for (const part of parts) {
-        const lines = part.split('\n');
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            const dataStr = line.slice(6).trim();
-            if (!dataStr) continue;
-            try {
-              const item = JSON.parse(dataStr);
-              addLog(item.step || 'deploy', item.status || 'info', item.message || '', item.timestamp);
-              if (item.status === 'error') {
-                deployError.value = item.message;
-              }
-              if (item.step === 'complete' && item.status === 'success') {
-                deploySuccess.value = true;
-                deployResultId.value = item.containerId || 'OK';
-              }
-            } catch {
-              addLog('deploy', 'info', dataStr);
-            }
-          }
-        }
+    if (deployError.value) throw new Error(deployError.value);
+    return completed;
+  };
+
+  // A stack (e.g. WordPress + MariaDB) needs its own network and database started first.
+  const ensureStackNetwork = async (name: string) => {
+    const listResp = await axios.get('/api/v1/docker/networks', {
+      params: { connectionId: selectedConnectionId.value },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    const list = listResp.data?.success && Array.isArray(listResp.data.data) ? listResp.data.data : [];
+    if (list.some((n: any) => n.name === name)) return;
+    await axios.post(
+      '/api/v1/docker/networks',
+      { name, driver: 'bridge' },
+      {
+        params: { connectionId: selectedConnectionId.value },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       }
+    );
+  };
+
+  // networkMode is only sent for stacks; the normal single-container form has no network field.
+  const basePayload = { ...payload } as Record<string, unknown>;
+  delete basePayload.networkMode;
+
+  try {
+    if (stack) {
+      addLog('network', 'info', `Ensuring network '${stack.network}' exists...`);
+      await ensureStackNetwork(stack.network);
+      addLog('network', 'success', `Network '${stack.network}' ready`);
+
+      const dbEnv = fillPasswords(stack.database.env, generatedPassword.value);
+      addLog('database', 'info', `Starting database container '${stack.database.name}' (${stack.database.image})...`);
+      const dbOk = await deployStreamOnce({
+        name: stack.database.name.trim(),
+        image: stack.database.image,
+        portBindings: stack.database.ports,
+        volumeBindings: stack.database.volumes,
+        envVars: dbEnv,
+        restartPolicy: 'unless-stopped',
+        networkMode: stack.network,
+        visibility: 'private',
+      });
+      if (deployError.value) throw new Error(deployError.value);
+      if (!dbOk) throw new Error('Database deployment ended without success result');
+      addLog('database', 'success', `Database '${stack.database.name}' is running`);
     }
 
-    // Process leftover buffer
-    if (buffer.trim()) {
-      const lines = buffer.split('\n');
-      for (const line of lines) {
-        if (line.startsWith('data: ')) {
-          try {
-            const item = JSON.parse(line.slice(6).trim());
-            addLog(item.step || 'deploy', item.status || 'info', item.message || '', item.timestamp);
-            if (item.step === 'complete' && item.status === 'success') {
-              deploySuccess.value = true;
-              deployResultId.value = item.containerId || 'OK';
-            }
-          } catch {}
-        }
-      }
-    }
-
-    if (!deploySuccess.value && !deployError.value) {
-      const last = deployLogs.value[deployLogs.value.length - 1];
-      if (last && (last.status === 'success' || last.step === 'complete')) {
-        deploySuccess.value = true;
-        deployResultId.value = 'OK';
-      } else {
-        deployError.value = 'Deployment completed but container status uncertain. Check containers list.';
-      }
+    addLog('deploy', 'info', `Deploying '${payload.name}'...`);
+    const body = stack ? { ...basePayload, networkMode: stack.network } : basePayload;
+    const ok = await deployStreamOnce(body);
+    if (deployError.value) throw new Error(deployError.value);
+    if (ok) {
+      deploySuccess.value = true;
     }
   } catch (err: any) {
     const errorText = err.message || 'Deployment stream interrupted';
@@ -1540,6 +1713,35 @@ onUnmounted(() => {
                   <p class="text-[10px] text-slate-500 dark:text-slate-400">
                     The Docker environment where this container will be spun up.
                   </p>
+                </div>
+
+                <!-- Stack network + generated password notice -->
+                <div v-if="selectedApp?.stack" class="p-3 rounded-lg border border-slate-200 dark:border-[#1e273d] bg-slate-50 dark:bg-[#131a29] space-y-2 text-[11px]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-slate-700 dark:text-slate-200">Multi-container stack</span>
+                    <span class="font-mono text-slate-500 dark:text-slate-400">{{ selectedApp.stack.network }}</span>
+                  </div>
+                  <p class="text-slate-600 dark:text-slate-300">
+                    Starts <strong class="font-semibold">{{ selectedApp.stack.database.name }}</strong>
+                    ({{ selectedApp.stack.database.image }}) on that network first, then this container.
+                  </p>
+                  <div class="space-y-1">
+                    <label class="block font-semibold text-slate-700 dark:text-slate-200">Generated database password</label>
+                    <div class="flex gap-2">
+                      <input
+                        :value="generatedPassword"
+                        readonly
+                        class="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-[#0f1422] border border-slate-200 dark:border-[#1e273d] rounded-lg text-slate-900 dark:text-slate-100 font-mono"
+                      />
+                      <button
+                        type="button"
+                        @click="copyCode(generatedPassword, 'password')"
+                        class="px-3 py-1.5 text-xs font-semibold border border-slate-300 dark:border-[#1e273d] rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#151b2a] cursor-pointer"
+                      >
+                        {{ copiedCodeType === 'password' ? 'Copied' : 'Copy' }}
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Field 2: Container Name & Docker Image -->
