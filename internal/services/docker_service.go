@@ -1269,8 +1269,15 @@ func (s *DockerService) DeployContainerStream(ctx context.Context, connectionID 
 	}
 
 	var cmdParts []string
-	if strings.TrimSpace(req.Command) != "" {
-		cmdParts = strings.Fields(req.Command)
+	if len(req.CommandArgs) > 0 {
+		cmdParts = req.CommandArgs
+	} else if strings.TrimSpace(req.Command) != "" {
+		parsed, err := SplitCommand(req.Command)
+		if err != nil {
+			logFn("init", "error", fmt.Sprintf("Invalid command: %v", err))
+			return "", err
+		}
+		cmdParts = parsed
 	}
 
 	// -------------------------------------------------------------
@@ -1370,6 +1377,14 @@ func (s *DockerService) DeployContainerStream(ctx context.Context, connectionID 
 		if err != nil {
 			logFn("create", "error", fmt.Sprintf("Deployment failed: %v (stderr: %s)", err, stderr))
 			return "", fmt.Errorf("deploy container failed: %w (stderr: %s)", err, stderr)
+		}
+		// A container that was created but exits immediately still returns success above;
+		// surface its exit code and last log lines so the panel does not look healthy.
+		if req.StartAfter == nil || *req.StartAfter {
+			if details := s.remoteContainerExitDetails(ctx, conn, req.Name, containerNameOrID(stdout, req.Name)); details != "" {
+				logFn("start", "error", details)
+				return strings.TrimSpace(stdout), errors.New(details)
+			}
 		}
 		containerID := strings.TrimSpace(stdout)
 		_ = s.dockerRepo.SaveContainerMetadata(ctx, domain.ContainerMetadata{
@@ -1599,6 +1614,12 @@ func (s *DockerService) DeployContainerStream(ctx context.Context, connectionID 
 			errBody, _ := io.ReadAll(startResp.Body)
 			logFn("start", "error", fmt.Sprintf("Start error (%d): %s", startResp.StatusCode, string(errBody)))
 			return result.ID, fmt.Errorf("container created but start failed (%d): %s", startResp.StatusCode, string(errBody))
+		}
+		// Docker accepts `start` for a container that dies instantly (bad command, missing
+		// dependency). Report the exit code and tail of its log instead of success.
+		if details := s.localContainerExitDetails(ctx, client, baseURL, result.ID); details != "" {
+			logFn("start", "error", details)
+			return result.ID, errors.New(details)
 		}
 		logFn("start", "success", fmt.Sprintf("Container '%s' is now running healthy!", req.Name))
 	}
@@ -2410,4 +2431,117 @@ func (s *DockerService) RemoveNetwork(ctx context.Context, connectionID, network
 		return fmt.Errorf("failed to remove network (%d): %s", resp.StatusCode, string(body))
 	}
 	return nil
+}
+
+// containerNameOrID prefers the ID printed by `docker run -d`, falling back to the requested name.
+func containerNameOrID(stdout, name string) string {
+	if trimmed := strings.TrimSpace(stdout); trimmed != "" {
+		return trimmed
+	}
+	return strings.TrimSpace(name)
+}
+
+// logTail keeps Docker's multiplexed log payload readable: drop stream headers, control
+// bytes and colour escapes so the panel shows the last useful lines.
+func logTail(raw []byte, maxLines int) string {
+	cleaned := strings.Map(func(r rune) rune {
+		if r == '\n' || r == '\t' || (r >= 32 && r != 127) {
+			return r
+		}
+		return -1
+	}, string(raw))
+	lines := strings.Split(strings.TrimSpace(cleaned), "\n")
+	if len(lines) > maxLines {
+		lines = lines[len(lines)-maxLines:]
+	}
+	return strings.TrimSpace(strings.Join(lines, "\n"))
+}
+
+// localContainerExitDetails reports why a just-started container is not running, or "" when healthy.
+func (s *DockerService) localContainerExitDetails(ctx context.Context, client *http.Client, baseURL, containerID string) string {
+	// Give init failures a moment to surface before declaring success.
+	time.Sleep(1200 * time.Millisecond)
+
+	inspectURL := fmt.Sprintf("%s/v1.43/containers/%s/json", baseURL, url.PathEscape(containerID))
+	req, err := http.NewRequestWithContext(ctx, "GET", inspectURL, nil)
+	if err != nil {
+		return ""
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return ""
+	}
+	var state struct {
+		State struct {
+			Status       string `json:"Status"`
+			Running      bool   `json:"Running"`
+			Restarting   bool   `json:"Restarting"`
+			ExitCode     int    `json:"ExitCode"`
+			Error        string `json:"Error"`
+			RestartCount int    `json:"RestartCount"`
+		} `json:"State"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&state); err != nil {
+		return ""
+	}
+	st := state.State
+	if st.Running && !st.Restarting {
+		return ""
+	}
+
+	tail := ""
+	logURL := fmt.Sprintf("%s/v1.43/containers/%s/logs?stdout=1&stderr=1&tail=8", baseURL, url.PathEscape(containerID))
+	if logReq, err := http.NewRequestWithContext(ctx, "GET", logURL, nil); err == nil {
+		if logResp, err := client.Do(logReq); err == nil {
+			body, _ := io.ReadAll(io.LimitReader(logResp.Body, 16*1024))
+			logResp.Body.Close()
+			tail = logTail(body, 8)
+		}
+	}
+
+	reason := fmt.Sprintf("Container is not running (status=%s exitCode=%d restarts=%d)", st.Status, st.ExitCode, st.RestartCount)
+	if st.Error != "" {
+		reason += ": " + st.Error
+	}
+	if st.Restarting || st.RestartCount > 0 {
+		reason += " — it is crash-looping, check the Command and required environment variables"
+	}
+	if tail != "" {
+		reason += ". Last output: " + tail
+	}
+	return reason
+}
+
+// remoteContainerExitDetails is the SSH counterpart of localContainerExitDetails.
+func (s *DockerService) remoteContainerExitDetails(ctx context.Context, conn *domain.DockerConnection, name, ref string) string {
+	if ref == "" {
+		return ""
+	}
+	time.Sleep(1200 * time.Millisecond)
+	stdout, _, _ := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("inspect -f '{{.State.Status}} {{.State.ExitCode}} {{.State.RestartCount}}' %s", shellQuote(ref)))
+	fields := strings.Fields(stdout)
+	if len(fields) == 0 || fields[0] == "running" {
+		return ""
+	}
+	reason := fmt.Sprintf("Container is not running (status=%s", fields[0])
+	if len(fields) >= 2 {
+		reason += " exitCode=" + fields[1]
+	}
+	if len(fields) >= 3 {
+		reason += " restarts=" + fields[2]
+	}
+	reason += ")"
+	if logsOut, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("logs --tail 8 %s", shellQuote(ref))); err == nil {
+		if tail := logTail([]byte(logsOut), 8); tail != "" {
+			reason += ". Last output: " + tail
+		}
+	}
+	if name != "" {
+		reason = fmt.Sprintf("Container '%s' failed: %s", name, reason)
+	}
+	return reason
 }

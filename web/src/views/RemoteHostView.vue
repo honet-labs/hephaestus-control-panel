@@ -175,6 +175,7 @@ interface OpenSession {
   outputSequence?: number;
   reconnectAttempts?: number;
   reconnectPendingOnVisible?: boolean;
+  openedAt?: number;
   metrics?: any;
   processes?: any[];
   services?: any[];
@@ -1001,6 +1002,14 @@ const connectWsTerminal = (session: OpenSession, isReconnect: boolean = false, f
     session.lastActivity = Date.now();
     session.lastReceivedAt = Date.now();
     session.isIdle = false;
+    session.openedAt = Date.now();
+
+    // A previous program may have enabled mouse/focus/bracketed-paste reporting and died
+    // without disabling it (or its reset was lost while disconnected). Without this reset,
+    // mouse moves send SGR reports that the plain shell echoes as text like "35;53;20M".
+    if (isReconnect && session.term) {
+      session.term.write('\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1005l\x1b[?1006l\x1b[?1015l\x1b[?1004l');
+    }
 
     // Display connection banner
     if (session.term) {
@@ -1112,6 +1121,19 @@ const connectWsTerminal = (session: OpenSession, isReconnect: boolean = false, f
     if (document.hidden) {
       session.reconnectPendingOnVisible = true;
       return;
+    }
+
+    // Only a connection that stayed up counts as healthy; a socket that drops within
+    // 30s keeps escalating the backoff instead of looping every 1.5s.
+    if (session.openedAt && Date.now() - session.openedAt > 30000) {
+      session.reconnectAttempts = 0;
+    }
+    const reason = ev.reason ? ` (${ev.code}: ${ev.reason})` : ` (code ${ev.code})`;
+    const attempts = session.reconnectAttempts || 0;
+    if (attempts === 0) {
+      session.term?.write(`\r\n\x1b[33m[Connection lost${reason} - reconnecting]\x1b[0m\r\n`);
+    } else if (attempts >= 2) {
+      session.term?.write(`\r\n\x1b[33m[Connection lost${reason}]\x1b[0m\r\n`);
     }
 
     // Normal foreground reconnect with controlled attempts and backoff

@@ -947,7 +947,8 @@ type DeployContainerRequest struct {
 	EnvVars        []string `json:"envVars"`               // e.g. ["FOO=BAR"]
 	Environment    []string `json:"environment,omitempty"` // Frontend alias
 	RestartPolicy  string   `json:"restartPolicy"`         // "always", "unless-stopped", "no"
-	Command        string   `json:"command,omitempty"`
+	Command        string   `json:"command,omitempty"`     // human-typed argv line, quote-aware split
+	CommandArgs    []string `json:"commandArgs,omitempty"` // explicit argv; wins over Command
 	NetworkMode    string   `json:"networkMode,omitempty"`
 	CPULimit       float64  `json:"cpuLimit,omitempty"`      // Cores limit, 0 = unlimited
 	MemoryLimitMB  int64    `json:"memoryLimitMb,omitempty"` // In MB, 0 = unlimited

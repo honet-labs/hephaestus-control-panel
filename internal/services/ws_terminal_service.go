@@ -500,4 +500,5 @@ func (p *persistentSSHSession) detach(ws *websocket.Conn) {
 		p.detachTimer.Stop()
 	}
 	p.detachTimer = time.AfterFunc(15*time.Minute, func() { p.closeSessionAtDetach(epoch) })
+	logger.Info("SSH", fmt.Sprintf("Terminal WebSocket detached (shell kept alive for 15m): %s", p.key))
 }
