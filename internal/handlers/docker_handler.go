@@ -19,16 +19,19 @@ type DockerHandler struct {
 	dockerService *services.DockerService
 	dockerRepo    *repository.DockerRepository
 	shareRepo     *repository.ConnectionShareRepository
+	authService   *services.AuthService
 }
 
 func NewDockerHandler(
 	dockerService *services.DockerService,
 	dockerRepo *repository.DockerRepository,
+	authService *services.AuthService,
 ) *DockerHandler {
 	return &DockerHandler{
 		dockerService: dockerService,
 		dockerRepo:    dockerRepo,
 		shareRepo:     repository.NewConnectionShareRepository(),
+		authService:   authService,
 	}
 }
 

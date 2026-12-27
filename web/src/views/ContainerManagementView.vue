@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import axios from 'axios';
 import ThemeToggle from '../components/ThemeToggle.vue';
 import InfoButton from '../components/InfoButton.vue';
+import ContainerConsoleModal from '../components/ContainerConsoleModal.vue';
 import { useAuthStore } from '../stores/auth';
 import {
   Boxes,
@@ -14,6 +15,7 @@ import {
   Pause,
   Trash2,
   Terminal,
+  SquareTerminal,
   Activity,
   Plus,
   Search,
@@ -222,6 +224,7 @@ const isRevokingShare = ref(false);
 
 // Modals
 const showLogsModal = ref(false);
+const showConsoleModal = ref(false);
 const showStatsModal = ref(false);
 const showDeleteModal = ref(false);
 const showPullModal = ref(false);
@@ -967,6 +970,12 @@ const executeRevokeShare = async () => {
   } finally {
     isRevokingShare.value = false;
   }
+};
+
+// Open interactive shell inside the running container
+const openConsoleModal = (container: DockerContainer) => {
+  activeContainer.value = container;
+  showConsoleModal.value = true;
 };
 
 // Open Logs Modal
@@ -2276,6 +2285,16 @@ watch(selectedConnectionId, () => {
                         title="View Logs"
                       >
                         <Terminal class="w-3.5 h-3.5" />
+                      </button>
+
+                      <!-- Console button (running containers, manage permission) -->
+                      <button
+                        v-if="c.state === 'running' && canManageContainer(c)"
+                        @click="openConsoleModal(c)"
+                        class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        title="Open Console"
+                      >
+                        <SquareTerminal class="w-3.5 h-3.5" />
                       </button>
 
                       <!-- Stats button (all viewers) -->
@@ -4243,6 +4262,14 @@ watch(selectedConnectionId, () => {
     </div>
 
   </div>
+
+  <ContainerConsoleModal
+    :is-open="showConsoleModal"
+    :connection-id="selectedConnectionId"
+    :container-id="activeContainer?.id || ''"
+    :container-name="activeContainer ? getCleanContainerName(activeContainer) : ''"
+    @close="showConsoleModal = false"
+  />
 </template>
 
 <style scoped>

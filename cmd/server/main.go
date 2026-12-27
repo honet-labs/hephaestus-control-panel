@@ -148,7 +148,7 @@ func main() {
 	dpHandler := handlers.NewDataPrepperHandler(dpService)
 	otelHandler := handlers.NewOTelHandler(otelService, otelRepo)
 	vaultwardenHandler := handlers.NewVaultwardenHandler(vaultwardenService, vaultwardenRepo)
-	dockerHandler := handlers.NewDockerHandler(dockerService, dockerRepo)
+	dockerHandler := handlers.NewDockerHandler(dockerService, dockerRepo, authService)
 	settingsHandler := handlers.NewSettingsHandler(configRepo, userRepo, systemService, authService, emailService)
 	zabbixHandler := handlers.NewZabbixHandler(zabbixRepo, zabbixSvc)
 	logsHandler := handlers.NewLogsHandler(authService)
@@ -235,6 +235,7 @@ func main() {
 
 	// WebSocket Endpoints (WebSocket handles auth via handshake message)
 	r.GET("/ws/remote-host", remoteHostHandler.HandleWebSocketTerminal)
+	r.GET("/ws/docker-exec", dockerHandler.HandleContainerExecWS)
 	r.GET("/ws/logs", logsHandler.StreamLogsWebSocket)
 
 	// Protected API Routes (with general rate limiting)
@@ -577,6 +578,7 @@ func main() {
 		api.GET("/docker/containers/:id/stats", middleware.RequirePermission("infrastructure", "read"), dockerHandler.GetStats)
 		api.POST("/docker/containers/deploy", middleware.RequirePermission("infrastructure", "manage"), dockerHandler.DeployContainer)
 		api.POST("/docker/containers/deploy-stream", middleware.RequirePermission("infrastructure", "manage"), dockerHandler.DeployContainerStream)
+		api.POST("/docker/containers/:id/upload", middleware.RequirePermission("infrastructure", "manage"), dockerHandler.UploadToContainer)
 		api.GET("/docker/images", middleware.RequirePermission("infrastructure", "read"), dockerHandler.ListImages)
 		api.POST("/docker/images/pull", middleware.RequirePermission("infrastructure", "manage"), dockerHandler.PullImage)
 		api.DELETE("/docker/images/:id", middleware.RequirePermission("infrastructure", "manage"), dockerHandler.DeleteImage)
