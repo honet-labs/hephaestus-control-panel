@@ -2,7 +2,7 @@
 # Backend Build Stage
 # ==========================================
 ARG REGISTRY_MIRROR=""
-FROM --platform=$BUILDPLATFORM ${REGISTRY_MIRROR}golang:1.27.4-alpine AS builder
+FROM --platform=$BUILDPLATFORM ${REGISTRY_MIRROR}golang:1.27.5-alpine AS builder
 
 ARG TARGETARCH
 
