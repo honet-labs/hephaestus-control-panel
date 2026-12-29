@@ -104,6 +104,31 @@ func shellQuote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'"
 }
 
+// validDockerRef reports whether a reference from the browser is safe to place in
+// a remote shell command or a Docker API URL path. Keeping it to plain reference
+// characters blocks flag injection and ".." path traversal as well as shell syntax.
+func validDockerRef(ref string) bool {
+	if ref == "" || strings.HasPrefix(ref, "-") || strings.Contains(ref, "..") {
+		return false
+	}
+	for _, r := range ref {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9':
+		case r == '-', r == '_', r == '.', r == ':', r == '/', r == '@':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func checkDockerRef(kind, ref string) error {
+	if !validDockerRef(ref) {
+		return fmt.Errorf("invalid %s reference", kind)
+	}
+	return nil
+}
+
 // -------------------------------------------------------------
 // Remote SSH Docker Helper
 // -------------------------------------------------------------
@@ -644,13 +669,16 @@ func (s *DockerService) StartContainer(ctx context.Context, connectionID, contai
 	if err != nil {
 		return err
 	}
-
-	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
-		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("start %s", containerID))
+	if err := checkDockerRef("container", containerID); err != nil {
 		return err
 	}
 
-	return s.doLocalPost(ctx, conn, fmt.Sprintf("/v1.43/containers/%s/start", containerID), nil)
+	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
+		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("start %s", shellQuote(containerID)))
+		return err
+	}
+
+	return s.doLocalPost(ctx, conn, fmt.Sprintf("/v1.43/containers/%s/start", url.PathEscape(containerID)), nil)
 }
 
 func (s *DockerService) StopContainer(ctx context.Context, connectionID, containerID string) error {
@@ -658,13 +686,16 @@ func (s *DockerService) StopContainer(ctx context.Context, connectionID, contain
 	if err != nil {
 		return err
 	}
-
-	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
-		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("stop %s", containerID))
+	if err := checkDockerRef("container", containerID); err != nil {
 		return err
 	}
 
-	return s.doLocalPost(ctx, conn, fmt.Sprintf("/v1.43/containers/%s/stop?t=10", containerID), nil)
+	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
+		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("stop %s", shellQuote(containerID)))
+		return err
+	}
+
+	return s.doLocalPost(ctx, conn, fmt.Sprintf("/v1.43/containers/%s/stop?t=10", url.PathEscape(containerID)), nil)
 }
 
 func (s *DockerService) RestartContainer(ctx context.Context, connectionID, containerID string) error {
@@ -672,13 +703,16 @@ func (s *DockerService) RestartContainer(ctx context.Context, connectionID, cont
 	if err != nil {
 		return err
 	}
-
-	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
-		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("restart %s", containerID))
+	if err := checkDockerRef("container", containerID); err != nil {
 		return err
 	}
 
-	return s.doLocalPost(ctx, conn, fmt.Sprintf("/v1.43/containers/%s/restart?t=10", containerID), nil)
+	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
+		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("restart %s", shellQuote(containerID)))
+		return err
+	}
+
+	return s.doLocalPost(ctx, conn, fmt.Sprintf("/v1.43/containers/%s/restart?t=10", url.PathEscape(containerID)), nil)
 }
 
 func (s *DockerService) PauseContainer(ctx context.Context, connectionID, containerID string) error {
@@ -686,13 +720,16 @@ func (s *DockerService) PauseContainer(ctx context.Context, connectionID, contai
 	if err != nil {
 		return err
 	}
-
-	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
-		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("pause %s", containerID))
+	if err := checkDockerRef("container", containerID); err != nil {
 		return err
 	}
 
-	return s.doLocalPost(ctx, conn, fmt.Sprintf("/v1.43/containers/%s/pause", containerID), nil)
+	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
+		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("pause %s", shellQuote(containerID)))
+		return err
+	}
+
+	return s.doLocalPost(ctx, conn, fmt.Sprintf("/v1.43/containers/%s/pause", url.PathEscape(containerID)), nil)
 }
 
 func (s *DockerService) UnpauseContainer(ctx context.Context, connectionID, containerID string) error {
@@ -700,18 +737,24 @@ func (s *DockerService) UnpauseContainer(ctx context.Context, connectionID, cont
 	if err != nil {
 		return err
 	}
-
-	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
-		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("unpause %s", containerID))
+	if err := checkDockerRef("container", containerID); err != nil {
 		return err
 	}
 
-	return s.doLocalPost(ctx, conn, fmt.Sprintf("/v1.43/containers/%s/unpause", containerID), nil)
+	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
+		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("unpause %s", shellQuote(containerID)))
+		return err
+	}
+
+	return s.doLocalPost(ctx, conn, fmt.Sprintf("/v1.43/containers/%s/unpause", url.PathEscape(containerID)), nil)
 }
 
 func (s *DockerService) RemoveContainer(ctx context.Context, connectionID, containerID string, force bool) error {
 	conn, err := s.resolveConnection(ctx, connectionID)
 	if err != nil {
+		return err
+	}
+	if err := checkDockerRef("container", containerID); err != nil {
 		return err
 	}
 
@@ -720,12 +763,12 @@ func (s *DockerService) RemoveContainer(ctx context.Context, connectionID, conta
 		if force {
 			forceFlag = "-f"
 		}
-		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("rm %s %s", forceFlag, containerID))
+		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("rm %s %s", forceFlag, shellQuote(containerID)))
 		return err
 	}
 
 	client, baseURL := s.getLocalHTTPClient(conn)
-	url := fmt.Sprintf("%s/v1.43/containers/%s?v=1&force=%t", baseURL, containerID, force)
+	url := fmt.Sprintf("%s/v1.43/containers/%s?v=1&force=%t", baseURL, url.PathEscape(containerID), force)
 	req, err := http.NewRequestWithContext(ctx, "DELETE", url, nil)
 	if err != nil {
 		return err
@@ -787,13 +830,16 @@ func (s *DockerService) GetContainerLogs(ctx context.Context, connectionID, cont
 	if err != nil {
 		return "", err
 	}
+	if err := checkDockerRef("container", containerID); err != nil {
+		return "", err
+	}
 
 	if tail <= 0 {
 		tail = 200
 	}
 
 	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
-		stdout, stderr, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("logs --tail %d %s", tail, containerID))
+		stdout, stderr, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("logs --tail %d %s", tail, shellQuote(containerID)))
 		if err != nil {
 			return "", err
 		}
@@ -807,7 +853,7 @@ func (s *DockerService) GetContainerLogs(ctx context.Context, connectionID, cont
 	}
 
 	client, baseURL := s.getLocalHTTPClient(conn)
-	url := fmt.Sprintf("%s/v1.43/containers/%s/logs?stdout=1&stderr=1&tail=%d", baseURL, containerID, tail)
+	url := fmt.Sprintf("%s/v1.43/containers/%s/logs?stdout=1&stderr=1&tail=%d", baseURL, url.PathEscape(containerID), tail)
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
 	if err != nil {
 		return "", err
@@ -867,9 +913,12 @@ func (s *DockerService) GetContainerStats(ctx context.Context, connectionID, con
 	if err != nil {
 		return nil, err
 	}
+	if err := checkDockerRef("container", containerID); err != nil {
+		return nil, err
+	}
 
 	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
-		stdout, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf(`stats --no-stream --format '{{json .}}' %s`, containerID))
+		stdout, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf(`stats --no-stream --format '{{json .}}' %s`, shellQuote(containerID)))
 		if err != nil {
 			return nil, err
 		}
@@ -938,7 +987,7 @@ func (s *DockerService) GetContainerStats(ctx context.Context, connectionID, con
 	}
 
 	client, baseURL := s.getLocalHTTPClient(conn)
-	url := fmt.Sprintf("%s/v1.43/containers/%s/stats?stream=0", baseURL, containerID)
+	url := fmt.Sprintf("%s/v1.43/containers/%s/stats?stream=0", baseURL, url.PathEscape(containerID))
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
 	if err != nil {
 		return nil, err
@@ -1150,14 +1199,17 @@ func (s *DockerService) PullImage(ctx context.Context, connectionID, imageName s
 	if imageName == "" {
 		return errors.New("image name is required")
 	}
+	if err := checkDockerRef("image", imageName); err != nil {
+		return err
+	}
 
 	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
-		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("pull %s", imageName))
+		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("pull %s", shellQuote(imageName)))
 		return err
 	}
 
 	client, baseURL := s.getLocalHTTPClient(conn)
-	url := fmt.Sprintf("%s/v1.43/images/create?fromImage=%s", baseURL, imageName)
+	url := fmt.Sprintf("%s/v1.43/images/create?fromImage=%s", baseURL, url.QueryEscape(imageName))
 	req, err := http.NewRequestWithContext(ctx, "POST", url, nil)
 	if err != nil {
 		return err
@@ -1181,18 +1233,21 @@ func (s *DockerService) RemoveImage(ctx context.Context, connectionID, imageID s
 	if err != nil {
 		return err
 	}
+	if err := checkDockerRef("image", imageID); err != nil {
+		return err
+	}
 
 	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
 		forceFlag := ""
 		if force {
 			forceFlag = "-f"
 		}
-		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("rmi %s %s", forceFlag, imageID))
+		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("rmi %s %s", forceFlag, shellQuote(imageID)))
 		return err
 	}
 
 	client, baseURL := s.getLocalHTTPClient(conn)
-	url := fmt.Sprintf("%s/v1.43/images/%s?force=%t", baseURL, imageID, force)
+	url := fmt.Sprintf("%s/v1.43/images/%s?force=%t", baseURL, url.PathEscape(imageID), force)
 	req, err := http.NewRequestWithContext(ctx, "DELETE", url, nil)
 	if err != nil {
 		return err
@@ -1728,11 +1783,14 @@ func (s *DockerService) InspectContainer(ctx context.Context, connectionID, cont
 	if err != nil {
 		return nil, err
 	}
+	if err := checkDockerRef("container", containerID); err != nil {
+		return nil, err
+	}
 
 	var raw dockerRawInspect
 
 	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
-		stdout, stderr, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("inspect %s", containerID))
+		stdout, stderr, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("inspect %s", shellQuote(containerID)))
 		if err != nil {
 			return nil, fmt.Errorf("docker inspect failed: %w (stderr: %s)", err, stderr)
 		}
@@ -1744,7 +1802,7 @@ func (s *DockerService) InspectContainer(ctx context.Context, connectionID, cont
 		}
 	} else {
 		client, baseURL := s.getLocalHTTPClient(conn)
-		url := fmt.Sprintf("%s/v1.43/containers/%s/json", baseURL, containerID)
+		url := fmt.Sprintf("%s/v1.43/containers/%s/json", baseURL, url.PathEscape(containerID))
 		req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
 		if err != nil {
 			return nil, err
@@ -2399,6 +2457,9 @@ func (s *DockerService) RemoveNetwork(ctx context.Context, connectionID, network
 		return err
 	}
 
+	if err := checkDockerRef("network", networkID); err != nil {
+		return err
+	}
 	if networkID == "" {
 		return errors.New("network ID or Name is required")
 	}
@@ -2409,12 +2470,12 @@ func (s *DockerService) RemoveNetwork(ctx context.Context, connectionID, network
 	}
 
 	if conn.HostType == "ssh" || conn.RemoteHostID != nil {
-		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("network rm %s", networkID))
+		_, _, err := s.runRemoteDockerCommand(ctx, conn, fmt.Sprintf("network rm %s", shellQuote(networkID)))
 		return err
 	}
 
 	client, baseURL := s.getLocalHTTPClient(conn)
-	url := fmt.Sprintf("%s/v1.43/networks/%s", baseURL, networkID)
+	url := fmt.Sprintf("%s/v1.43/networks/%s", baseURL, url.PathEscape(networkID))
 	req, err := http.NewRequestWithContext(ctx, "DELETE", url, nil)
 	if err != nil {
 		return err

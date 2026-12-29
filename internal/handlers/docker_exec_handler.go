@@ -3,6 +3,8 @@ package handlers
 import (
 	"fmt"
 	"net/http"
+	"path"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -162,10 +164,20 @@ func (h *DockerHandler) UploadToContainer(c *gin.Context) {
 	if dest == "" {
 		dest = "/tmp"
 	}
+	// Both values end up in a tar entry / Docker archive path: keep the file inside
+	// the chosen directory and the directory absolute.
+	if !path.IsAbs(dest) || strings.Contains(dest, "..") {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Upload path must be an absolute path without '..'"})
+		return
+	}
 	// The tar entry keeps the uploaded filename, so users can find it with ls.
-	name := header.Filename
-	if name == "" {
-		name = "upload.tar.gz"
+	name := "upload.tar.gz"
+	if strings.TrimSpace(header.Filename) != "" {
+		name = filepath.Base(filepath.Clean(header.Filename))
+	}
+	if name == "" || name == "." || name == ".." || name == "/" || name == "\\" {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid file name"})
+		return
 	}
 
 	tarStream := services.SingleFileTar(name, file, header.Size, time.Now())

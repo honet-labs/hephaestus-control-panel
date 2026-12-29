@@ -3,6 +3,8 @@ package services
 import (
 	"context"
 	"fmt"
+	"net"
+	"regexp"
 	"strings"
 	"time"
 
@@ -16,6 +18,34 @@ import (
 type FirewallService struct {
 	remoteRepo *repository.RemoteHostRepository
 	sshService *SSHService
+}
+
+var firewallPortPattern = regexp.MustCompile(`^\d{1,5}(?:[-,:]\d{1,5})*$`)
+
+// validateFirewallRule keeps every field that ends up in the remote shell command
+// inside the small set of values a firewall rule can actually mean.
+func validateFirewallRule(rule domain.RemoteHostFirewallRule) error {
+	switch strings.ToUpper(strings.TrimSpace(rule.Protocol)) {
+	case "ALL", "TCP", "UDP", "ICMP":
+	default:
+		return fmt.Errorf("invalid protocol %q", rule.Protocol)
+	}
+	switch strings.ToUpper(strings.TrimSpace(rule.Action)) {
+	case "ALLOW", "DENY":
+	default:
+		return fmt.Errorf("invalid action %q", rule.Action)
+	}
+	port := strings.TrimSpace(rule.PortRange)
+	if port != "" && !strings.EqualFold(port, "ALL") && !firewallPortPattern.MatchString(port) {
+		return fmt.Errorf("invalid port range %q", rule.PortRange)
+	}
+	src := strings.TrimSpace(rule.SourceIP)
+	if src != "" && !strings.EqualFold(src, "ALL") {
+		if _, _, err := net.ParseCIDR(src); err != nil && net.ParseIP(src) == nil {
+			return fmt.Errorf("invalid source IP %q", rule.SourceIP)
+		}
+	}
+	return nil
 }
 
 func NewFirewallService(remoteRepo *repository.RemoteHostRepository, sshService *SSHService) *FirewallService {
@@ -251,6 +281,10 @@ func (s *FirewallService) AddFirewallRule(ctx context.Context, hostID string, ru
 		rule.PortRange = "ALL"
 	}
 
+	if err := validateFirewallRule(rule); err != nil {
+		return nil, err
+	}
+
 	// 1. Save to database
 	if err := s.SaveRuleToDB(ctx, rule); err != nil {
 		return nil, fmt.Errorf("failed to save rule in database: %w", err)
@@ -320,7 +354,9 @@ func (s *FirewallService) DeleteFirewallRule(ctx context.Context, hostID string,
 		} else {
 			cmd = fmt.Sprintf(`_s ufw delete %[1]s proto %[2]s from %[3]s to any port %[4]s 2>/dev/null || _s iptables -D INPUT -s %[3]s -p %[2]s --dport %[4]s -j %[5]s 2>/dev/null`, actionLower, protoLower, r.SourceIP, port, r.Action)
 		}
-		_, _, _, _ = s.executeWithSudo(cfg, cmd)
+		if validateFirewallRule(r) == nil {
+			_, _, _, _ = s.executeWithSudo(cfg, cmd)
+		}
 	}
 
 	// Delete from DB

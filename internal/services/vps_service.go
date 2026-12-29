@@ -20,6 +20,9 @@ type netSample struct {
 	timestamp time.Time
 }
 
+// systemd unit names: letters, digits, @ . _ : - (no shell metacharacters).
+var systemdUnitPattern = regexp.MustCompile(`^[A-Za-z0-9@._:-]{1,120}$`)
+
 type VpsService struct {
 	remoteRepo *repository.RemoteHostRepository
 	sshService *SSHService
@@ -402,6 +405,11 @@ func (s *VpsService) ControlService(ctx context.Context, hostID, serviceName, ac
 	cfg, err := s.remoteRepo.GetRawByID(ctx, hostID)
 	if err != nil {
 		return "", err
+	}
+	// The name lands inside a quoted remote shell command; unit names never need
+	// quotes, spaces or shell syntax.
+	if !systemdUnitPattern.MatchString(serviceName) {
+		return "", fmt.Errorf("invalid service name %q", serviceName)
 	}
 
 	var cmd string
