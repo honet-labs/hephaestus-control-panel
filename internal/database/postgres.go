@@ -324,6 +324,18 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool) error {
 		CREATE INDEX IF NOT EXISTS idx_otel_configs_ssh_host ON opentelemetry_configs(ssh_host);
 		CREATE INDEX IF NOT EXISTS idx_otel_config_history_config_id ON opentelemetry_config_history(otel_config_id);
 
+		CREATE TABLE IF NOT EXISTS otel_export_settings (
+			id VARCHAR(20) PRIMARY KEY DEFAULT 'default',
+			traces_enabled BOOLEAN NOT NULL DEFAULT false,
+			logs_enabled BOOLEAN NOT NULL DEFAULT false,
+			endpoint VARCHAR(255) NOT NULL DEFAULT '',
+			protocol VARCHAR(10) NOT NULL DEFAULT 'grpc',
+			insecure BOOLEAN NOT NULL DEFAULT true,
+			headers JSONB NOT NULL DEFAULT '{}'::jsonb,
+			service_name VARCHAR(100) NOT NULL DEFAULT 'hephaestus-control-panel',
+			updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+		);
+
 		CREATE TABLE IF NOT EXISTS dataprepper_pipeline_history (
 			id VARCHAR(50) PRIMARY KEY,
 			instance_id VARCHAR(50) NOT NULL,

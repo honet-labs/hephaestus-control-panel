@@ -137,6 +137,9 @@ func main() {
 	eventService := services.NewEventService(eventRepo, monitoringInstanceService, openSearchService, backupRepo)
 	eventService.StartBackgroundEngine()
 
+	otelExportService := services.NewOTelExportService()
+	otelExportService.Init(context.Background())
+
 	// 7. Initialize HTTP Handlers
 	authHandler := handlers.NewAuthHandler(authService)
 	setupHandler := handlers.NewSetupHandler(authService)
@@ -149,6 +152,7 @@ func main() {
 	grokHandler := handlers.NewGrokHandler(grokService)
 	dpHandler := handlers.NewDataPrepperHandler(dpService)
 	otelHandler := handlers.NewOTelHandler(otelService, otelRepo)
+	otelExportHandler := handlers.NewOTelExportHandler(otelExportService)
 	vaultwardenHandler := handlers.NewVaultwardenHandler(vaultwardenService, vaultwardenRepo)
 	dockerHandler := handlers.NewDockerHandler(dockerService, dockerRepo, authService)
 	settingsHandler := handlers.NewSettingsHandler(configRepo, userRepo, systemService, authService, emailService)
@@ -169,6 +173,7 @@ func main() {
 		gin.SetMode(gin.ReleaseMode)
 	}
 	r := gin.New()
+	r.Use(middleware.TracingMiddleware())
 	r.Use(gin.Recovery())
 	r.Use(middleware.SecurityHeadersMiddleware())
 	r.Use(middleware.RequestLoggerMiddleware())
@@ -473,6 +478,11 @@ func main() {
 		api.DELETE("/otel/hosts/:id/shares/:userId", middleware.RequirePermission("opentelemetry_config", "manage"), otelHandler.DeleteShare)
 		api.POST("/otel/hosts/:id/visibility", middleware.RequirePermission("opentelemetry_config", "manage"), otelHandler.UpdateVisibility)
 
+		// HCP self telemetry export via OpenTelemetry (traces & logs)
+		api.GET("/otel/export", middleware.RequirePermission("opentelemetry_config", "read"), otelExportHandler.Get)
+		api.PUT("/otel/export", middleware.RequirePermission("opentelemetry_config", "manage"), otelExportHandler.Save)
+		api.POST("/otel/export/test", middleware.RequirePermission("opentelemetry_config", "read"), otelExportHandler.Test)
+
 		// Live Logs, Services & Queue (Feature: settings)
 		api.GET("/logs", middleware.RequirePermission("settings", "read"), logsHandler.GetRecentLogs)
 		api.GET("/logs/recent", middleware.RequirePermission("settings", "read"), logsHandler.GetRecentLogs)
@@ -678,6 +688,8 @@ func main() {
 	ipamService.StopBackgroundEngine()
 	eventService.Stop()
 	workerPool.Stop()
+
+	otelExportService.Shutdown(ctxShutdown)
 
 	if err := srv.Shutdown(ctxShutdown); err != nil {
 		logger.Error("Server", "Server forced shutdown", err)

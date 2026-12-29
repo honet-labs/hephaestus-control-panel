@@ -13,7 +13,7 @@ RUN npm run build
 # ==========================================
 # Stage 2: Build Go Backend
 # ==========================================
-FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine AS backend-builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS backend-builder
 ARG TARGETARCH
 WORKDIR /app
 

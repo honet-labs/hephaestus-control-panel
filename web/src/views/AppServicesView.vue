@@ -13,7 +13,7 @@ const pageSizeOptions = [3, 6, 12, 24];
 const pagination = computed(() => getServicePage(services.value, page.value, pageSize.value));
 watch(pageSize, () => { page.value = 1; });
 watch(() => pagination.value.page, value => { page.value = value; });
-const icons = { opensearch: Search, dataprepper: Sliders, prometheus: Flame, opentelemetry: Radio, haproxy: Sliders, wireguard: ShieldCheck };
+const icons = { opensearch: Search, dataprepper: Sliders, prometheus: Flame, opentelemetry: Radio, 'telemetry-export': Radio, haproxy: Sliders, wireguard: ShieldCheck };
 </script>
 
 <template>

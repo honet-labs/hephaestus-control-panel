@@ -30,6 +30,8 @@ var (
 	bufferLock    sync.RWMutex
 	maxBuffer     = 3000
 	activeLogsDir = ""
+	externalSink  func(LogEntry)
+	sinkMu        sync.RWMutex
 )
 
 // InitLogger initializes the structured logger with console, file rotation, and in-memory pub-sub
@@ -75,6 +77,13 @@ func broadcast(entry LogEntry) {
 	}
 	bufferLock.Unlock()
 
+	sinkMu.RLock()
+	sink := externalSink
+	sinkMu.RUnlock()
+	if sink != nil {
+		sink(entry)
+	}
+
 	subLock.RLock()
 	defer subLock.RUnlock()
 	for ch := range subscribers {
@@ -83,6 +92,14 @@ func broadcast(entry LogEntry) {
 		default:
 		}
 	}
+}
+
+// SetSink registers a callback that receives every log entry, used to forward
+// logs to an external sink such as OpenTelemetry. Pass nil to disable.
+func SetSink(fn func(LogEntry)) {
+	sinkMu.Lock()
+	externalSink = fn
+	sinkMu.Unlock()
 }
 
 // Subscribe returns a channel of live LogEntries and an unsubscribe function
