@@ -6,6 +6,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 import { Upload, X, SquareTerminal, RefreshCw } from 'lucide-vue-next';
 import { useAuthStore } from '../stores/auth';
+import { handleTerminalClipboardShortcut } from '../lib/terminalClipboard';
 
 const props = defineProps<{
   isOpen: boolean;
@@ -143,6 +144,22 @@ const initTerminal = async () => {
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: 'input', data }));
     }
+  });
+  // Ctrl+Shift+C/V for the clipboard; plain Ctrl+C stays SIGINT for the container shell.
+  term.attachCustomKeyEventHandler((event: KeyboardEvent) => {
+    const handler = handleTerminalClipboardShortcut(event, {
+      getSelection: () => term?.getSelection() || '',
+      writeText: (text) => navigator.clipboard.writeText(text),
+      readText: () => navigator.clipboard.readText(),
+      canPaste: () => !!ws && ws.readyState === WebSocket.OPEN && terminalHost.value !== null,
+      paste: (text) => term?.paste(text),
+      notify: (text, type) => {
+        statusMessage.value = text;
+        if (type === 'error') statusError.value = text;
+        else statusError.value = '';
+      },
+    });
+    return !handler;
   });
   term.writeln('\x1b[90mOpening shell in container...\x1b[0m');
   connect();

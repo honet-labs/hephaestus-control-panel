@@ -10,14 +10,19 @@ interface ClipboardActions {
 // Called only by the focused xterm instance, not a document-wide DevTools block.
 // Consume synchronously, before clipboard permissions/Promises resolve, so the
 // browser shortcut and xterm's normal input path cannot also handle this event.
+// Ctrl+Shift+C/V is the primary pair; Ctrl+Insert / Shift+Insert are the Windows
+// terminal convention. Plain Ctrl+C intentionally keeps sending SIGINT.
 export function handleTerminalClipboardShortcut(event: KeyboardEvent, actions: ClipboardActions): boolean {
+  if (event.altKey || event.metaKey || event.isComposing) return false;
   const key = event.key.toLowerCase();
-  if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey || event.isComposing || (key !== 'c' && key !== 'v')) return false;
+  const copy = (event.ctrlKey && event.shiftKey && key === 'c') || (event.ctrlKey && !event.shiftKey && event.key === 'Insert');
+  const paste = (event.ctrlKey && event.shiftKey && key === 'v') || (!event.ctrlKey && event.shiftKey && event.key === 'Insert');
+  if (!copy && !paste) return false;
   event.preventDefault();
   event.stopPropagation();
   if (event.type !== 'keydown' || event.repeat) return true;
 
-  if (key === 'c') {
+  if (copy) {
     const selected = actions.getSelection();
     if (!selected) {
       actions.notify('Select terminal text before copying.', 'error');
