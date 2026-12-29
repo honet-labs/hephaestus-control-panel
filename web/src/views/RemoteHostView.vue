@@ -906,7 +906,7 @@ const startSessionHeartbeat = (session: OpenSession, ws: WebSocket) => {
   const heartbeat = () => {
     if (session.ws !== ws || ws.readyState !== WebSocket.OPEN) return;
     // OPEN alone does not mean a socket survived sleep or a network change.
-    if (Date.now() - (session.lastReceivedAt || Date.now()) > 45000) {
+    if (Date.now() - (session.lastReceivedAt || Date.now()) > 120000) {
       ws.close(4000, 'Heartbeat timeout');
       return;
     }
@@ -1358,7 +1358,7 @@ const handleVisibilityOrFocus = () => {
     openSessions.value.forEach((sess) => {
       if (sess.activeView === 'terminal' && sess.term) {
         // If connection is already open and healthy, refit dimensions and do NOT reconnect!
-        if (sess.ws && sess.ws.readyState === WebSocket.OPEN && Date.now() - (sess.lastReceivedAt || 0) <= 45000) {
+        if (sess.ws && sess.ws.readyState === WebSocket.OPEN && Date.now() - (sess.lastReceivedAt || 0) <= 120000) {
           sess.connected = true;
           sess.connecting = false;
           sess.reconnectPendingOnVisible = false;
@@ -1370,7 +1370,7 @@ const handleVisibilityOrFocus = () => {
         }
 
         // If connection was disconnected while in background, seamlessly re-attach to backend persistent session
-        if (sess.reconnectPendingOnVisible || (!sess.connected && !sess.connecting) || (sess.ws?.readyState === WebSocket.OPEN && Date.now() - (sess.lastReceivedAt || 0) > 45000)) {
+        if (sess.reconnectPendingOnVisible || (!sess.connected && !sess.connecting) || (sess.ws?.readyState === WebSocket.OPEN && Date.now() - (sess.lastReceivedAt || 0) > 120000)) {
           sess.reconnectPendingOnVisible = false;
           sess.reconnectAttempts = 0;
           reconnectTerminal(sess);

@@ -36,7 +36,12 @@ type persistentSSHSession struct {
 	sequence     uint64
 }
 
-const terminalHistoryLimit = 1 << 20 // bounded output per live shell (1 MiB)
+const (
+	terminalHistoryLimit = 1 << 20 // bounded output per live shell (1 MiB)
+	// Long commands keep running after the browser detaches. Only reclaim the
+	// shell after a long grace period, not after a short tab switch or screen lock.
+	terminalDetachTTL = 24 * time.Hour
+)
 
 func (p *persistentSSHSession) writeWs(msg domain.WsTerminalMessage) error {
 	p.wsMu.Lock()
@@ -59,8 +64,16 @@ func (p *persistentSSHSession) writeWs(msg domain.WsTerminalMessage) error {
 	if p.activeWs == nil {
 		return nil
 	}
-	_ = p.activeWs.SetWriteDeadline(time.Now().Add(10 * time.Second))
-	return p.activeWs.WriteJSON(msg)
+	ws := p.activeWs
+	_ = ws.SetWriteDeadline(time.Now().Add(30 * time.Second))
+	err := ws.WriteJSON(msg)
+	if err != nil {
+		// A gorilla connection keeps its first write error forever, so leaving it
+		// open would silently stop all output until the client heartbeat fires.
+		_ = ws.Close()
+		logger.Warn("SSH", fmt.Sprintf("Terminal WebSocket write failed (%v), closing for reconnect: %s", err, p.key))
+	}
+	return err
 }
 
 func (p *persistentSSHSession) closeSession() {
@@ -499,6 +512,6 @@ func (p *persistentSSHSession) detach(ws *websocket.Conn) {
 	if p.detachTimer != nil {
 		p.detachTimer.Stop()
 	}
-	p.detachTimer = time.AfterFunc(15*time.Minute, func() { p.closeSessionAtDetach(epoch) })
-	logger.Info("SSH", fmt.Sprintf("Terminal WebSocket detached (shell kept alive for 15m): %s", p.key))
+	p.detachTimer = time.AfterFunc(terminalDetachTTL, func() { p.closeSessionAtDetach(epoch) })
+	logger.Info("SSH", fmt.Sprintf("Terminal WebSocket detached (shell kept alive for %s): %s", terminalDetachTTL, p.key))
 }
