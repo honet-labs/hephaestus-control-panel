@@ -149,71 +149,7 @@ const alertmanagerConfig = ref<AlertmanagerSettings>({
 
 const ruleFiles = ref<string[]>([]);
 
-const scrapeJobs = ref<ScrapeJob[]>([
-  {
-    id: 'job-1',
-    job_name: 'alertmanager',
-    metrics_path: '/metrics',
-    scheme: 'http',
-    scrape_interval: '30s',
-    scrape_timeout: '10s',
-    targets: [
-      { id: 't-1-1', endpoint: 'alertmanager:9093', labels: { app: 'alertmanager' } }
-    ],
-    labels: { app: 'alertmanager' }
-  },
-  {
-    id: 'job-2',
-    job_name: 'node-exporter',
-    metrics_path: '/metrics',
-    scheme: 'http',
-    scrape_interval: '15s',
-    scrape_timeout: '10s',
-    targets: [
-      { id: 't-2-1', endpoint: 'localhost:9100', labels: { env: 'prod', instance: 'node1' } },
-      { id: 't-2-2', endpoint: 'localhost:9100', labels: { env: 'prod', instance: 'node2' } },
-      { id: 't-2-3', endpoint: '192.168.1.10:9100', labels: { env: 'prod', instance: 'node3' } }
-    ],
-    labels: { app: 'node-exporter', env: 'prod' }
-  },
-  {
-    id: 'job-3',
-    job_name: 'prometheus',
-    metrics_path: '/metrics',
-    scheme: 'http',
-    scrape_interval: '15s',
-    scrape_timeout: '10s',
-    targets: [
-      { id: 't-3-1', endpoint: 'localhost:9090', labels: { app: 'prometheus' } }
-    ],
-    labels: { app: 'prometheus' }
-  },
-  {
-    id: 'job-4',
-    job_name: 'kubernetes-nodes',
-    metrics_path: '/metrics',
-    scheme: 'http',
-    scrape_interval: '30s',
-    scrape_timeout: '10s',
-    targets: [
-      { id: 't-4-1', endpoint: 'k8s-node-1:9100', labels: { job: 'k8s', env: 'prod' } },
-      { id: 't-4-2', endpoint: 'k8s-node-2:9100', labels: { job: 'k8s', env: 'prod' } }
-    ],
-    labels: { job: 'k8s', env: 'prod' }
-  },
-  {
-    id: 'job-5',
-    job_name: 'kubernetes-pods',
-    metrics_path: '/metrics',
-    scheme: 'http',
-    scrape_interval: '30s',
-    scrape_timeout: '10s',
-    targets: [
-      { id: 't-5-1', endpoint: 'pod-app-1:8080', labels: { job: 'k8s', tier: 'backend' } }
-    ],
-    labels: { job: 'k8s' }
-  }
-]);
+const scrapeJobs = ref<ScrapeJob[]>([]);
 
 // Initial Original Content (for diff)
 const originalYamlContent = ref('');
@@ -1633,6 +1569,7 @@ onMounted(() => {
       <span>{{ notification.message }}</span>
     </div>
 
+    <template v-if="instances.length > 0">
     <!-- Top Controls: Instance Selector, Search & Action Buttons -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm">
       <!-- Instance Selector & Status -->
@@ -1648,20 +1585,7 @@ onMounted(() => {
           <option v-for="inst in instances" :key="inst.id" :value="inst.id">
             {{ inst.name }}
           </option>
-          <option v-if="instances.length === 0" value="">
-            Prometheus-honet-labs (Default)
-          </option>
         </select>
-
-        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
-          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-          <span>Loaded</span>
-        </span>
-
-        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Healthy</span>
-        </span>
 
         <!-- Search Bar -->
         <div class="relative w-full sm:w-60">
@@ -2961,6 +2885,29 @@ onMounted(() => {
 
 
       </div>
+    </div>
+    </template>
+
+    <!-- Empty State: no Prometheus connection yet -->
+    <div
+      v-else-if="!loading"
+      class="flex flex-col items-center justify-center gap-3 p-12 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm text-center"
+    >
+      <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-[#1a2233] text-slate-500 flex items-center justify-center">
+        <Server class="w-6 h-6" />
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">No Prometheus connection</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Add a Prometheus server connection first to load and edit its config.
+        </p>
+      </div>
+      <button
+        @click="router.push('/connections')"
+        class="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 rounded-lg text-xs font-bold transition cursor-pointer"
+      >
+        Add Connection
+      </button>
     </div>
 
     <!-- ==================== MODALS ==================== -->
