@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
+import InfoButton from '../components/InfoButton.vue';
 import {
   Play,
   Pause,
@@ -482,6 +483,10 @@ onUnmounted(() => {
       <div class="flex items-center gap-4">
         <div class="flex items-center gap-2">
           <Monitor class="w-5 h-5 text-brand-400" />
+          <InfoButton
+            title="Slide Show"
+            description="Create and display embeddable monitoring slideshows."
+          />
           <h1 class="text-sm font-bold text-white tracking-wide">Slide Show (Embed URL)</h1>
         </div>
 

@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import axios from 'axios';
 import ThemeToggle from '../components/ThemeToggle.vue';
 import InfoButton from '../components/InfoButton.vue';
+import TelemetryExportSettings from '../components/TelemetryExportSettings.vue';
 import { useAuthStore } from '../stores/auth';
 import {
   Settings,
@@ -48,7 +49,8 @@ import {
 } from 'lucide-vue-next';
 
 const route = useRoute();
-const activeTab = ref<'services' | 'users' | 'smtp' | 'database' | 'audit'>('services');
+const activeTab = ref<'services' | 'users' | 'smtp' | 'database' | 'telemetry' | 'audit'>('services');
+const canTelemetry = computed(() => authStore.can('opentelemetry_config', 'read'));
 
 // =================================================================
 // 1. STATUS SERVICES STATE & METHODS
@@ -1333,6 +1335,8 @@ onMounted(() => {
     activeTab.value = 'smtp';
   } else if (route.query.tab === 'database') {
     activeTab.value = 'database';
+  } else if (route.query.tab === 'telemetry') {
+    activeTab.value = 'telemetry';
   }
   fetchUsers();
   fetchMFAStatus();
@@ -1407,13 +1411,13 @@ onUnmounted(() => {
     <!-- Header -->
     <div class="border-b border-slate-200 dark:border-slate-800 pb-4 flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          System Settings & Services
-        </h1>
         <InfoButton
           title="System Settings & Services"
           description="Manage HCP system parameters, background service daemons, user access control, database connection, and audit trail."
-        />
+          />
+        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          System Settings & Services
+        </h1>
       </div>
 
       <div>
@@ -1481,6 +1485,22 @@ onUnmounted(() => {
       >
         <Database class="w-3.5 h-3.5" />
         <span>PostgreSQL Connection</span>
+      </button>
+
+      <button
+        v-if="canTelemetry"
+        role="tab"
+        :aria-selected="activeTab === 'telemetry'"
+        @click="activeTab = 'telemetry'"
+        :class="[
+          'px-4 py-2 rounded-xl font-semibold transition flex items-center gap-2 cursor-pointer',
+          activeTab === 'telemetry'
+            ? 'bg-[#4274D9] text-white border border-[#4274D9] shadow-sm font-bold'
+            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent'
+        ]"
+      >
+        <Radio class="w-3.5 h-3.5" />
+        <span>Telemetry Export</span>
       </button>
 
       <button
@@ -2177,6 +2197,16 @@ onUnmounted(() => {
     <!-- ============================================================= -->
     <!-- TAB 4: ACTIVITY LOGS & AUDIT TRAIL -->
     <!-- ============================================================= -->
+    <div v-if="activeTab === 'telemetry'" class="space-y-4 animate-in fade-in duration-150">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Telemetry Export</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Send HCP traces and logs over OpenTelemetry (OTLP). Traces and logs can target different endpoints.
+        </p>
+      </div>
+      <TelemetryExportSettings />
+    </div>
+
     <div v-if="activeTab === 'audit'" class="space-y-4 animate-in fade-in duration-150">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex items-center gap-3">

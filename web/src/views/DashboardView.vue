@@ -102,13 +102,13 @@ onMounted(() => {
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-4">
       <div class="flex items-center gap-2">
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          System Overview
-        </h1>
         <InfoButton
           title="System Overview"
           description="Quick actions, background services health, and recent database backups."
-        />
+          />
+        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          System Overview
+        </h1>
       </div>
     </div>
 

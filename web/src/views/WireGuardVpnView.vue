@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
+import InfoButton from '../components/InfoButton.vue';
 import { AlertCircle, CheckCircle2, Copy, Download, Plus, QrCode, RefreshCw, Save, ShieldCheck, Trash2, Upload, X } from 'lucide-vue-next';
 
 interface Peer {
@@ -167,7 +168,13 @@ onMounted(async () => {
   <div class="space-y-6 max-w-7xl mx-auto font-sans">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
       <div>
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">WireGuard VPN</h1>
+        <div class="flex items-center gap-2">
+          <InfoButton
+            title="WireGuard VPN"
+            description="Manage the VPN interface, peers, and client configs on a registered remote server."
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">WireGuard VPN</h1>
+        </div>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage the VPN interface and client peers on a remote server.</p>
       </div>
       <div class="flex items-center gap-2">

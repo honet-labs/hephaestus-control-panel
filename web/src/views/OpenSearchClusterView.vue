@@ -39,6 +39,7 @@ import {
   Edit3,
 } from 'lucide-vue-next';
 import ThemeToggle from '../components/ThemeToggle.vue';
+import InfoButton from '../components/InfoButton.vue';
 import { useAuthStore } from '../stores/auth';
 
 const router = useRouter();
@@ -2585,7 +2586,11 @@ onUnmounted(() => {
     >
       <!-- Left: Title and Health Status -->
       <div class="flex flex-wrap items-center gap-3">
-        <div>
+        <div class="flex items-center gap-1.5">
+          <InfoButton
+            title="OpenSearch Cluster Monitor"
+            description="OpenSearch cluster health, indices, and search activity for the selected connection."
+          />
           <h1 class="text-xs font-semibold text-slate-900 dark:text-white tracking-wide">
             OpenSearch Cluster Monitor
             <span v-if="isEmbedMode && currentConnection.name" class="text-slate-400 font-normal"> · {{ currentConnection.name }}</span>

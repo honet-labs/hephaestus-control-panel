@@ -1523,13 +1523,13 @@ onBeforeUnmount(() => {
       <!-- Standard HCP Header (Strictly complies with AGENTS.md: No icon in H1) -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
         <div class="flex items-center gap-2">
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Raw Data Report
-          </h1>
           <InfoButton
             title="Raw Data Report"
             description="Create, manage, and monitor operational telemetry reports with Prometheus, Grafana, and OpenSearch."
-          />
+            />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Raw Data Report
+          </h1>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
+import InfoButton from '../components/InfoButton.vue';
 import { AlertCircle, CheckCircle2, Plus, RefreshCw, Save, Trash2, Upload } from 'lucide-vue-next';
 
 interface Frontend { name: string; bind: string; mode: string; defaultBackend: string }
@@ -59,6 +60,15 @@ const loadConfig = async () => {
   }
 };
 
+const syncFromRaw = async () => {
+  if (!config.value.raw.trim()) {
+    notify('error', 'Raw config is empty.');
+    return;
+  }
+  await save();
+  if (notice.value?.type === 'success') config.value.mode = 'form';
+};
+
 const save = async () => {
   saving.value = true;
   notice.value = null;
@@ -110,7 +120,13 @@ onMounted(async () => {
   <div class="space-y-6 max-w-7xl mx-auto font-sans">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
       <div>
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">HAProxy Configuration</h1>
+        <div class="flex items-center gap-2">
+          <InfoButton
+            title="HAProxy Configuration"
+            description="Manage HAProxy frontends, backends, and raw config on a registered remote server."
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">HAProxy Configuration</h1>
+        </div>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage frontends and backends, validate with <span class="font-mono">haproxy -c</span>, then reload the service.</p>
       </div>
       <div class="flex items-center gap-2">
@@ -198,8 +214,16 @@ onMounted(async () => {
                 </section>
               </div>
 
-              <div v-else class="p-4">
-                <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">The whole file is written as-is. Validation and backup still run before install.</p>
+              <div v-else class="p-4 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <p class="text-xs text-slate-500 dark:text-slate-400">The whole file is written as-is. Validation and backup still run before install.</p>
+                  <button
+                    v-if="canManage"
+                    @click="syncFromRaw"
+                    :disabled="saving || applying"
+                    class="shrink-0 inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
+                  >Sync from raw</button>
+                </div>
                 <textarea v-model="config.raw" rows="22" spellcheck="false" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0b0f18] p-3 font-mono text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400" :readonly="!canManage"></textarea>
               </div>
             </div>

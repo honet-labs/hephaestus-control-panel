@@ -1787,7 +1787,6 @@ onMounted(() => {
   <div v-else class="space-y-6 max-w-7xl mx-auto font-sans">    <!-- Header -->
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
       <div class="flex items-center gap-2">
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Backup Manager</h1>
         <button
           type="button"
           @click="openInfoPopup('Backup Manager', 'Automated database & Docker container backups, cross-host container restore, and multi-storage disaster recovery.')"
@@ -1796,6 +1795,7 @@ onMounted(() => {
         >
           <Info class="w-4 h-4" />
         </button>
+        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Backup Manager</h1>
       </div>
 
       <div class="flex items-center gap-2">

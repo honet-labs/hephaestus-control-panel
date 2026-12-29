@@ -934,13 +934,13 @@ onUnmounted(() => {
       <!-- Standard Header (Clean text without icon, matching AGENTS.md) -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
         <div class="flex items-center gap-2">
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Vaultwarden Credentials
-          </h1>
           <InfoButton
             title="Vaultwarden Credentials"
             description="End-to-end encrypted credential vault synchronized from your Vaultwarden instance."
-          />
+            />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Vaultwarden Credentials
+          </h1>
         </div>
 
         <div v-if="isConfigured" class="flex items-center gap-3 shrink-0 flex-wrap sm:flex-nowrap">

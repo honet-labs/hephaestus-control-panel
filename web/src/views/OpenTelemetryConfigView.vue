@@ -863,13 +863,13 @@ onMounted(async () => {
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
       <div class="flex items-center gap-2">
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          OpenTelemetry Remote Config
-        </h1>
         <InfoButton
           title="OpenTelemetry Remote Config"
           description="Manage, validate, and hot-reload OpenTelemetry Collector agents across your multi-host infrastructure."
-        />
+          />
+        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          OpenTelemetry Remote Config
+        </h1>
       </div>
 
       <!-- Header Action Buttons -->

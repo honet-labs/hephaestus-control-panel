@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, nextTick } from 'vue';
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
+import InfoButton from '../components/InfoButton.vue';
 import {
   Server,
   Plus,
@@ -1661,9 +1662,15 @@ onMounted(async () => {
     <!-- Header Section (Standard HCP Header: Clean plain text <h1>, no icons or badges inside <h1>) -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
       <div>
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Visual Config OpenTelemetry (Beta)
-        </h1>
+        <div class="flex items-center gap-2">
+          <InfoButton
+            title="Visual Config OpenTelemetry"
+            description="Interactive visual pipeline topology and remote configuration manager for OpenTelemetry Collector."
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Visual Config OpenTelemetry (Beta)
+          </h1>
+        </div>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Interactive visual pipeline topology and remote configuration manager for OpenTelemetry Collector.
         </p>

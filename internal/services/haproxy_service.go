@@ -83,6 +83,7 @@ func (s *HAProxyService) GetConfig(ctx context.Context, hostID string) (*domain.
 		}
 		cfg.HostID = hostID
 		cfg.UpdatedAt = updatedAt
+		populateHAProxyForm(&cfg)
 		return &cfg, nil
 	}
 
@@ -90,8 +91,96 @@ func (s *HAProxyService) GetConfig(ctx context.Context, hostID string) (*domain.
 	if content, readErr := s.sshService.ReadFile(hostCfg, haproxyConfigPath); readErr == nil && strings.TrimSpace(content) != "" {
 		cfg.Mode = "raw"
 		cfg.Raw = content
+		populateHAProxyForm(cfg)
 	}
 	return cfg, nil
+}
+
+// populateHAProxyForm fills the structured frontends/backends from the raw file
+// when the form is empty, so an existing config shows up in both views.
+func populateHAProxyForm(cfg *domain.HAProxyConfig) {
+	if len(cfg.Frontends) > 0 || len(cfg.Backends) > 0 || strings.TrimSpace(cfg.Raw) == "" {
+		return
+	}
+	cfg.Frontends, cfg.Backends = parseHAProxyConfig(cfg.Raw)
+}
+
+// parseHAProxyConfig extracts frontend and backend sections from a haproxy.cfg
+// body. Other sections (global, defaults, listen, resolvers, ...) are ignored.
+func parseHAProxyConfig(raw string) ([]domain.HAProxyFrontend, []domain.HAProxyBackend) {
+	var frontends []domain.HAProxyFrontend
+	var backends []domain.HAProxyBackend
+	section := ""
+
+	for _, line := range strings.Split(raw, "\n") {
+		if i := strings.IndexByte(line, '#'); i >= 0 {
+			line = line[:i]
+		}
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			continue
+		}
+
+		switch fields[0] {
+		case "frontend", "backend":
+			name := ""
+			if len(fields) > 1 {
+				name = fields[1]
+			}
+			section = fields[0]
+			if section == "frontend" {
+				frontends = append(frontends, domain.HAProxyFrontend{Name: name, Mode: "http"})
+			} else {
+				backends = append(backends, domain.HAProxyBackend{Name: name, Mode: "http"})
+			}
+			continue
+		case "global", "defaults", "listen", "resolvers", "userlist", "peers",
+			"cache", "program", "http-errors", "ring", "log-forward", "mailers", "fcgi-app":
+			section = ""
+			continue
+		}
+
+		switch section {
+		case "frontend":
+			fe := &frontends[len(frontends)-1]
+			switch fields[0] {
+			case "bind":
+				// shortcut: the form holds one bind; extra binds stay in the raw file only.
+				if len(fields) > 1 && fe.Bind == "" {
+					fe.Bind = strings.Join(fields[1:], " ")
+				}
+			case "mode":
+				if len(fields) > 1 {
+					fe.Mode = fields[1]
+				}
+			case "default_backend":
+				if len(fields) > 1 {
+					fe.DefaultBackend = fields[1]
+				}
+			}
+		case "backend":
+			be := &backends[len(backends)-1]
+			switch fields[0] {
+			case "mode":
+				if len(fields) > 1 {
+					be.Mode = fields[1]
+				}
+			case "balance":
+				if len(fields) > 1 {
+					be.Balance = fields[1]
+				}
+			case "server":
+				if len(fields) > 2 {
+					be.Servers = append(be.Servers, domain.HAProxyBackendServer{
+						Name:    fields[1],
+						Address: fields[2],
+						Options: strings.Join(fields[3:], " "),
+					})
+				}
+			}
+		}
+	}
+	return frontends, backends
 }
 
 func validateHAProxyConfig(cfg *domain.HAProxyConfig) error {
@@ -226,6 +315,9 @@ func (s *HAProxyService) SaveConfig(ctx context.Context, hostID string, cfg *dom
 	cfg.HostID = hostID
 	if cfg.Mode == "" {
 		cfg.Mode = "form"
+	}
+	if cfg.Mode == "raw" && strings.TrimSpace(cfg.Raw) != "" {
+		cfg.Frontends, cfg.Backends = parseHAProxyConfig(cfg.Raw)
 	}
 	if err := validateHAProxyConfig(cfg); err != nil {
 		return nil, err

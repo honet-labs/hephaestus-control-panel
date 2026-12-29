@@ -44,7 +44,6 @@ const items = [
   { name: 'App Services / WireGuard VPN', icon: Shield, route: '/wireguard-vpn', feature: 'wireguard_vpn' },
   { name: 'App Services / OpenTelemetry Config', icon: Radio, route: '/opentelemetry-config', feature: 'opentelemetry_config' },
   { name: 'App Services / OpenTelemetry Visual Config', icon: Radio, route: '/opentelemetry-visual', feature: 'opentelemetry_config' },
-  { name: 'App Services / Telemetry Export', icon: Radio, route: '/telemetry-export', feature: 'opentelemetry_config' },
   { name: 'SNMP Browser', icon: Radio, route: '/snmp', feature: 'snmp' },
   { name: 'Grok Debugger', icon: ListTree, route: '/grok-debugger', feature: 'grok_debugger' },
   { name: 'Backup Manager', icon: Database, route: '/backup', feature: 'backup' },

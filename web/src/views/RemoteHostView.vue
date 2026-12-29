@@ -5,6 +5,7 @@ import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
 import { useThemeStore } from '../stores/theme';
 import ThemeToggle from '../components/ThemeToggle.vue';
+import InfoButton from '../components/InfoButton.vue';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
@@ -3018,6 +3019,10 @@ onUnmounted(() => {
     <header class="h-12 bg-white dark:bg-[#1b1e26] border-b border-slate-200 dark:border-slate-800 px-4 flex items-center justify-between shrink-0 shadow-sm">
       <div class="flex items-center gap-2.5">
         <SquareTerminal class="w-4 h-4 text-blue-600 dark:text-brand-400" />
+        <InfoButton
+          title="Remote Server"
+          description="Manage SSH and SFTP remote servers, terminal, firewall, and services."
+        />
         <h1 class="text-xs font-semibold text-slate-900 dark:text-white tracking-wide">Remote Server (SSH & SFTP)</h1>
       </div>
 

@@ -326,15 +326,20 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool) error {
 
 		CREATE TABLE IF NOT EXISTS otel_export_settings (
 			id VARCHAR(20) PRIMARY KEY DEFAULT 'default',
-			traces_enabled BOOLEAN NOT NULL DEFAULT false,
-			logs_enabled BOOLEAN NOT NULL DEFAULT false,
-			endpoint VARCHAR(255) NOT NULL DEFAULT '',
-			protocol VARCHAR(10) NOT NULL DEFAULT 'grpc',
-			insecure BOOLEAN NOT NULL DEFAULT true,
-			headers JSONB NOT NULL DEFAULT '{}'::jsonb,
+			traces_config JSONB NOT NULL DEFAULT '{}'::jsonb,
+			logs_config JSONB NOT NULL DEFAULT '{}'::jsonb,
 			service_name VARCHAR(100) NOT NULL DEFAULT 'hephaestus-control-panel',
 			updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 		);
+		-- Split the single flat exporter config into independent traces/logs configs.
+		ALTER TABLE otel_export_settings ADD COLUMN IF NOT EXISTS traces_config JSONB NOT NULL DEFAULT '{}'::jsonb;
+		ALTER TABLE otel_export_settings ADD COLUMN IF NOT EXISTS logs_config JSONB NOT NULL DEFAULT '{}'::jsonb;
+		ALTER TABLE otel_export_settings DROP COLUMN IF EXISTS traces_enabled;
+		ALTER TABLE otel_export_settings DROP COLUMN IF EXISTS logs_enabled;
+		ALTER TABLE otel_export_settings DROP COLUMN IF EXISTS endpoint;
+		ALTER TABLE otel_export_settings DROP COLUMN IF EXISTS protocol;
+		ALTER TABLE otel_export_settings DROP COLUMN IF EXISTS insecure;
+		ALTER TABLE otel_export_settings DROP COLUMN IF EXISTS headers;
 
 		CREATE TABLE IF NOT EXISTS dataprepper_pipeline_history (
 			id VARCHAR(50) PRIMARY KEY,

@@ -41,6 +41,7 @@ import {
   Share2,
 } from 'lucide-vue-next';
 import ThemeToggle from '../components/ThemeToggle.vue';
+import InfoButton from '../components/InfoButton.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -1382,6 +1383,10 @@ onUnmounted(() => {
         </button>
         <div class="flex items-center gap-2">
           <Network class="w-4 h-4 text-emerald-500" />
+          <InfoButton
+            title="Network Topology"
+            description="Discover and map network topology across subnets and hosts."
+          />
           <h1 class="text-xs font-semibold text-slate-900 dark:text-white tracking-wide">Network Topology</h1>
         </div>
       </div>

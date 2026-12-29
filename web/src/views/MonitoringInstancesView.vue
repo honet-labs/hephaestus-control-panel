@@ -1986,13 +1986,13 @@ onUnmounted(() => {
     <!-- Header (AGENTS.md compliant: No Icon on Title, Clean Pure Text) -->
     <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
       <div class="flex items-center gap-2">
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Monitoring Instances
-        </h1>
         <InfoButton
           title="Monitoring Instances"
           description="Real-time resource metrics from OpenTelemetry & Prometheus for hosts and containers."
-        />
+          />
+        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          Monitoring Instances
+        </h1>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">

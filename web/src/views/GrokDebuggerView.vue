@@ -31,11 +31,11 @@ const testPattern = async () => {
   <div class="space-y-6 max-w-7xl mx-auto font-sans">
     <!-- Header -->
     <div class="border-b border-slate-200 dark:border-[#1b2234] pb-4 flex items-center gap-2">
-      <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Grok Regex Debugger</h1>
       <InfoButton
         title="Grok Regex Debugger"
         description="Test and validate log parsing Grok patterns interactively against sample log lines."
-      />
+        />
+      <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Grok Regex Debugger</h1>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">

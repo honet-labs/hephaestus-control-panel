@@ -163,9 +163,7 @@ const router = createRouter({
         },
         {
           path: 'telemetry-export',
-          name: 'telemetry-export',
-          component: () => import('../views/OTelExportView.vue'),
-          meta: { requiresAuth: true, feature: 'opentelemetry_config' },
+          redirect: '/settings?tab=telemetry',
         },
         {
           path: 'backup',
@@ -390,7 +388,6 @@ router.beforeEach(async (to, _from, next) => {
           { path: '/haproxy-config', feature: 'haproxy_config' },
           { path: '/wireguard-vpn', feature: 'wireguard_vpn' },
           { path: '/opentelemetry-config', feature: 'opentelemetry_config' },
-          { path: '/telemetry-export', feature: 'opentelemetry_config' },
           { path: '/status-pages', feature: 'status_pages' },
           { path: '/slideshow', feature: 'slideshow' },
           { path: '/backup', feature: 'backup' },

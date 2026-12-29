@@ -34,13 +34,18 @@ func (h *OTelExportHandler) Save(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Telemetry export settings saved and applied.", "data": saved})
 }
 
+type otelExportTestRequest struct {
+	services.OTelExportSettings
+	Target string `json:"target"`
+}
+
 func (h *OTelExportHandler) Test(c *gin.Context) {
-	var in services.OTelExportSettings
-	if err := c.ShouldBindJSON(&in); err != nil {
+	var req otelExportTestRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid telemetry export settings"})
 		return
 	}
-	if err := h.svc.TestSettings(c.Request.Context(), in); err != nil {
+	if err := h.svc.TestSettings(c.Request.Context(), req.OTelExportSettings, req.Target); err != nil {
 		c.JSON(http.StatusBadGateway, gin.H{"success": false, "error": err.Error()})
 		return
 	}

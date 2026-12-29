@@ -1778,13 +1778,13 @@ watch(selectedConnectionId, () => {
       <!-- Page Header (Strict AGENTS.md: pure clean text h1, no icons, no badges) -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
         <div class="flex items-center gap-2">
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Management Containers
-          </h1>
           <InfoButton
             title="Management Containers"
             description="Manage Docker containers, lifecycle states, logs, metrics, images, and deployments across local and remote environments."
-          />
+            />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Management Containers
+          </h1>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 shrink-0">

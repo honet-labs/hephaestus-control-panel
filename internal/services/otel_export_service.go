@@ -31,16 +31,22 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+// OTelSignalSettings is the exporter configuration for one telemetry signal.
+// Traces and logs each carry their own endpoint so they can target different backends.
+type OTelSignalSettings struct {
+	Enabled  bool              `json:"enabled"`
+	Endpoint string            `json:"endpoint"`
+	Protocol string            `json:"protocol"`
+	Insecure bool              `json:"insecure"`
+	Headers  map[string]string `json:"headers"`
+}
+
 // OTelExportSettings configures HCP's own OpenTelemetry trace and log export.
 type OTelExportSettings struct {
-	TracesEnabled bool              `json:"tracesEnabled"`
-	LogsEnabled   bool              `json:"logsEnabled"`
-	Endpoint      string            `json:"endpoint"`
-	Protocol      string            `json:"protocol"`
-	Insecure      bool              `json:"insecure"`
-	Headers       map[string]string `json:"headers"`
-	ServiceName   string            `json:"serviceName"`
-	UpdatedAt     time.Time         `json:"updatedAt,omitempty"`
+	Traces      OTelSignalSettings `json:"traces"`
+	Logs        OTelSignalSettings `json:"logs"`
+	ServiceName string             `json:"serviceName"`
+	UpdatedAt   time.Time          `json:"updatedAt,omitempty"`
 }
 
 const (
@@ -61,16 +67,19 @@ func NewOTelExportService() *OTelExportService {
 	return &OTelExportService{settings: defaultOTelExportSettings()}
 }
 
+func defaultOTelSignal() OTelSignalSettings {
+	return OTelSignalSettings{Protocol: "grpc", Insecure: true, Headers: map[string]string{}}
+}
+
 func defaultOTelExportSettings() OTelExportSettings {
 	return OTelExportSettings{
-		Protocol:    "grpc",
-		Insecure:    true,
-		Headers:     map[string]string{},
+		Traces:      defaultOTelSignal(),
+		Logs:        defaultOTelSignal(),
 		ServiceName: otelExportDefaultServiceName,
 	}
 }
 
-func normalizeOTelExportSettings(in OTelExportSettings) (OTelExportSettings, error) {
+func normalizeOTelSignal(in OTelSignalSettings) (OTelSignalSettings, error) {
 	in.Endpoint = strings.TrimSpace(in.Endpoint)
 	in.Protocol = strings.ToLower(strings.TrimSpace(in.Protocol))
 	if in.Protocol == "" {
@@ -79,28 +88,42 @@ func normalizeOTelExportSettings(in OTelExportSettings) (OTelExportSettings, err
 	if in.Protocol != "grpc" && in.Protocol != "http" {
 		return in, fmt.Errorf("invalid protocol %q (use grpc or http)", in.Protocol)
 	}
-	in.ServiceName = strings.TrimSpace(in.ServiceName)
-	if in.ServiceName == "" {
-		in.ServiceName = otelExportDefaultServiceName
-	}
 	if in.Headers == nil {
 		in.Headers = map[string]string{}
 	}
-	if (in.TracesEnabled || in.LogsEnabled) && in.Endpoint == "" {
-		return in, errors.New("an OTLP endpoint is required to enable traces or logs")
+	if in.Enabled && in.Endpoint == "" {
+		return in, errors.New("an OTLP endpoint is required when the exporter is enabled")
 	}
 	if in.Endpoint != "" {
-		if _, _, err := resolveOTLPEndpoint(in); err != nil {
+		if _, _, err := resolveOTLPEndpoint(in.Endpoint, in.Insecure); err != nil {
 			return in, err
 		}
 	}
 	return in, nil
 }
 
+func normalizeOTelExportSettings(in OTelExportSettings) (OTelExportSettings, error) {
+	traces, err := normalizeOTelSignal(in.Traces)
+	if err != nil {
+		return in, fmt.Errorf("traces: %w", err)
+	}
+	logs, err := normalizeOTelSignal(in.Logs)
+	if err != nil {
+		return in, fmt.Errorf("logs: %w", err)
+	}
+	in.Traces = traces
+	in.Logs = logs
+	in.ServiceName = strings.TrimSpace(in.ServiceName)
+	if in.ServiceName == "" {
+		in.ServiceName = otelExportDefaultServiceName
+	}
+	return in, nil
+}
+
 // resolveOTLPEndpoint returns the host:port the OTLP exporter should dial and
 // whether the connection must be plaintext.
-func resolveOTLPEndpoint(cfg OTelExportSettings) (string, bool, error) {
-	raw := strings.TrimSpace(cfg.Endpoint)
+func resolveOTLPEndpoint(endpoint string, insecure bool) (string, bool, error) {
+	raw := strings.TrimSpace(endpoint)
 	if raw == "" {
 		return "", false, errors.New("endpoint is empty")
 	}
@@ -121,7 +144,7 @@ func resolveOTLPEndpoint(cfg OTelExportSettings) (string, bool, error) {
 	if _, _, err := net.SplitHostPort(raw); err != nil {
 		return "", false, fmt.Errorf("endpoint must be host:port or a URL: %v", err)
 	}
-	return raw, cfg.Insecure, nil
+	return raw, insecure, nil
 }
 
 // Init loads the saved settings and starts exporting if enabled.
@@ -164,14 +187,22 @@ func (s *OTelExportService) SaveSettings(ctx context.Context, in OTelExportSetti
 	return norm, nil
 }
 
-// TestSettings sends one span and/or log to the given endpoint without saving.
-func (s *OTelExportService) TestSettings(ctx context.Context, in OTelExportSettings) error {
+// TestSettings exports one span and/or log to the configured endpoints without saving.
+// target is "traces", "logs", or empty to test every enabled signal.
+func (s *OTelExportService) TestSettings(ctx context.Context, in OTelExportSettings, target string) error {
 	norm, err := normalizeOTelExportSettings(in)
 	if err != nil {
 		return err
 	}
-	if norm.Endpoint == "" {
-		return errors.New("an OTLP endpoint is required")
+
+	testTraces := target == "traces"
+	testLogs := target == "logs"
+	if target != "traces" && target != "logs" {
+		testTraces = norm.Traces.Enabled
+		testLogs = norm.Logs.Enabled
+		if !testTraces && !testLogs {
+			testTraces, testLogs = true, true
+		}
 	}
 
 	tctx, cancel := context.WithTimeout(ctx, 20*time.Second)
@@ -182,48 +213,57 @@ func (s *OTelExportService) TestSettings(ctx context.Context, in OTelExportSetti
 		attribute.String("service.namespace", "hephaestus-control-panel"),
 	))
 
-	sendTraces := norm.TracesEnabled
-	sendLogs := norm.LogsEnabled
-	if !sendTraces && !sendLogs {
-		sendTraces, sendLogs = true, true
+	var errs []error
+	if testTraces {
+		errs = append(errs, s.testTrace(tctx, norm.Traces, res))
 	}
-
-	if sendTraces {
-		exp, err := s.newTraceExporter(tctx, norm)
-		if err != nil {
-			return err
-		}
-		tp := sdktrace.NewTracerProvider(sdktrace.WithBatcher(exp), sdktrace.WithResource(res))
-		_, span := tp.Tracer("hcp-otel-test").Start(tctx, "hcp.otel.test")
-		span.End()
-		err = tp.ForceFlush(tctx)
-		_ = tp.Shutdown(tctx)
-		if err != nil {
-			return fmt.Errorf("trace export failed: %w", err)
-		}
+	if testLogs {
+		errs = append(errs, s.testLog(tctx, norm.Logs, res))
 	}
+	return errors.Join(errs...)
+}
 
-	if sendLogs {
-		exp, err := s.newLogExporter(tctx, norm)
-		if err != nil {
-			return err
-		}
-		lp := sdklog.NewLoggerProvider(sdklog.WithProcessor(sdklog.NewBatchProcessor(exp)), sdklog.WithResource(res))
-		lg := lp.Logger("hcp-otel-test")
-		var rec otellog.Record
-		rec.SetTimestamp(time.Now())
-		rec.SetObservedTimestamp(time.Now())
-		rec.SetSeverity(otellog.SeverityInfo)
-		rec.SetSeverityText("INFO")
-		rec.SetBody(attribute.StringValue("hephaestus control panel telemetry export test"))
-		lg.Emit(tctx, rec)
-		err = lp.ForceFlush(tctx)
-		_ = lp.Shutdown(tctx)
-		if err != nil {
-			return fmt.Errorf("log export failed: %w", err)
-		}
+func (s *OTelExportService) testTrace(ctx context.Context, sig OTelSignalSettings, res *resource.Resource) error {
+	if strings.TrimSpace(sig.Endpoint) == "" {
+		return errors.New("traces: endpoint is required")
 	}
+	exp, err := s.newTraceExporter(ctx, sig)
+	if err != nil {
+		return fmt.Errorf("traces: %w", err)
+	}
+	tp := sdktrace.NewTracerProvider(sdktrace.WithBatcher(exp), sdktrace.WithResource(res))
+	_, span := tp.Tracer("hcp-otel-test").Start(ctx, "hcp.otel.test")
+	span.End()
+	err = tp.ForceFlush(ctx)
+	_ = tp.Shutdown(ctx)
+	if err != nil {
+		return fmt.Errorf("trace export failed: %w", err)
+	}
+	return nil
+}
 
+func (s *OTelExportService) testLog(ctx context.Context, sig OTelSignalSettings, res *resource.Resource) error {
+	if strings.TrimSpace(sig.Endpoint) == "" {
+		return errors.New("logs: endpoint is required")
+	}
+	exp, err := s.newLogExporter(ctx, sig)
+	if err != nil {
+		return fmt.Errorf("logs: %w", err)
+	}
+	lp := sdklog.NewLoggerProvider(sdklog.WithProcessor(sdklog.NewBatchProcessor(exp)), sdklog.WithResource(res))
+	lg := lp.Logger("hcp-otel-test")
+	var rec otellog.Record
+	rec.SetTimestamp(time.Now())
+	rec.SetObservedTimestamp(time.Now())
+	rec.SetSeverity(otellog.SeverityInfo)
+	rec.SetSeverityText("INFO")
+	rec.SetBody(attribute.StringValue("hephaestus control panel telemetry export test"))
+	lg.Emit(ctx, rec)
+	err = lp.ForceFlush(ctx)
+	_ = lp.Shutdown(ctx)
+	if err != nil {
+		return fmt.Errorf("log export failed: %w", err)
+	}
 	return nil
 }
 
@@ -236,7 +276,7 @@ func (s *OTelExportService) Shutdown(ctx context.Context) {
 func (s *OTelExportService) reconfigureLocked(ctx context.Context, cfg OTelExportSettings) error {
 	s.shutdownLocked(ctx)
 
-	if cfg.Endpoint == "" || (!cfg.TracesEnabled && !cfg.LogsEnabled) {
+	if !cfg.Traces.Enabled && !cfg.Logs.Enabled {
 		logger.Info("OTelExport", "telemetry export disabled")
 		return nil
 	}
@@ -246,34 +286,39 @@ func (s *OTelExportService) reconfigureLocked(ctx context.Context, cfg OTelExpor
 		attribute.String("service.namespace", "hephaestus-control-panel"),
 	))
 
-	if cfg.TracesEnabled {
-		exp, err := s.newTraceExporter(ctx, cfg)
+	var errs []error
+	if cfg.Traces.Enabled {
+		exp, err := s.newTraceExporter(ctx, cfg.Traces)
 		if err != nil {
-			return fmt.Errorf("trace exporter: %w", err)
+			errs = append(errs, fmt.Errorf("trace exporter: %w", err))
+		} else {
+			tp := sdktrace.NewTracerProvider(sdktrace.WithBatcher(exp), sdktrace.WithResource(res))
+			s.traceTP = tp
+			otel.SetTracerProvider(tp)
 		}
-		tp := sdktrace.NewTracerProvider(sdktrace.WithBatcher(exp), sdktrace.WithResource(res))
-		s.traceTP = tp
-		otel.SetTracerProvider(tp)
 	}
 
-	if cfg.LogsEnabled {
-		exp, err := s.newLogExporter(ctx, cfg)
+	if cfg.Logs.Enabled {
+		exp, err := s.newLogExporter(ctx, cfg.Logs)
 		if err != nil {
-			return fmt.Errorf("log exporter: %w", err)
+			errs = append(errs, fmt.Errorf("log exporter: %w", err))
+		} else {
+			lp := sdklog.NewLoggerProvider(sdklog.WithProcessor(sdklog.NewBatchProcessor(exp)), sdklog.WithResource(res))
+			s.logLP = lp
+			global.SetLoggerProvider(lp)
+			s.setLogEmitter(lp.Logger("hephaestus-control-panel"))
 		}
-		lp := sdklog.NewLoggerProvider(sdklog.WithProcessor(sdklog.NewBatchProcessor(exp)), sdklog.WithResource(res))
-		s.logLP = lp
-		global.SetLoggerProvider(lp)
-		s.setLogEmitter(lp.Logger("hephaestus-control-panel"))
-	} else {
-		global.SetLoggerProvider(noop.NewLoggerProvider())
+	}
+
+	if len(errs) > 0 {
+		return errors.Join(errs...)
 	}
 
 	logger.Info("OTelExport", "telemetry export configured", map[string]interface{}{
-		"endpoint": cfg.Endpoint,
-		"protocol": cfg.Protocol,
-		"traces":   cfg.TracesEnabled,
-		"logs":     cfg.LogsEnabled,
+		"tracesEndpoint": cfg.Traces.Endpoint,
+		"traces":         cfg.Traces.Enabled,
+		"logsEndpoint":   cfg.Logs.Endpoint,
+		"logs":           cfg.Logs.Enabled,
 	})
 	return nil
 }
@@ -341,18 +386,18 @@ func otelSeverity(level string) otellog.Severity {
 	}
 }
 
-func (s *OTelExportService) newTraceExporter(ctx context.Context, cfg OTelExportSettings) (sdktrace.SpanExporter, error) {
-	hostport, insecure, err := resolveOTLPEndpoint(cfg)
+func (s *OTelExportService) newTraceExporter(ctx context.Context, sig OTelSignalSettings) (sdktrace.SpanExporter, error) {
+	hostport, insecure, err := resolveOTLPEndpoint(sig.Endpoint, sig.Insecure)
 	if err != nil {
 		return nil, err
 	}
-	if cfg.Protocol == "http" {
+	if sig.Protocol == "http" {
 		opts := []otlptracehttp.Option{otlptracehttp.WithEndpoint(hostport)}
 		if insecure {
 			opts = append(opts, otlptracehttp.WithInsecure())
 		}
-		if len(cfg.Headers) > 0 {
-			opts = append(opts, otlptracehttp.WithHeaders(cfg.Headers))
+		if len(sig.Headers) > 0 {
+			opts = append(opts, otlptracehttp.WithHeaders(sig.Headers))
 		}
 		return otlptracehttp.New(ctx, opts...)
 	}
@@ -360,24 +405,24 @@ func (s *OTelExportService) newTraceExporter(ctx context.Context, cfg OTelExport
 	if insecure {
 		opts = append(opts, otlptracegrpc.WithInsecure())
 	}
-	if len(cfg.Headers) > 0 {
-		opts = append(opts, otlptracegrpc.WithHeaders(cfg.Headers))
+	if len(sig.Headers) > 0 {
+		opts = append(opts, otlptracegrpc.WithHeaders(sig.Headers))
 	}
 	return otlptracegrpc.New(ctx, opts...)
 }
 
-func (s *OTelExportService) newLogExporter(ctx context.Context, cfg OTelExportSettings) (sdklog.Exporter, error) {
-	hostport, insecure, err := resolveOTLPEndpoint(cfg)
+func (s *OTelExportService) newLogExporter(ctx context.Context, sig OTelSignalSettings) (sdklog.Exporter, error) {
+	hostport, insecure, err := resolveOTLPEndpoint(sig.Endpoint, sig.Insecure)
 	if err != nil {
 		return nil, err
 	}
-	if cfg.Protocol == "http" {
+	if sig.Protocol == "http" {
 		opts := []otlploghttp.Option{otlploghttp.WithEndpoint(hostport)}
 		if insecure {
 			opts = append(opts, otlploghttp.WithInsecure())
 		}
-		if len(cfg.Headers) > 0 {
-			opts = append(opts, otlploghttp.WithHeaders(cfg.Headers))
+		if len(sig.Headers) > 0 {
+			opts = append(opts, otlploghttp.WithHeaders(sig.Headers))
 		}
 		return otlploghttp.New(ctx, opts...)
 	}
@@ -385,8 +430,8 @@ func (s *OTelExportService) newLogExporter(ctx context.Context, cfg OTelExportSe
 	if insecure {
 		opts = append(opts, otlploggrpc.WithInsecure())
 	}
-	if len(cfg.Headers) > 0 {
-		opts = append(opts, otlploggrpc.WithHeaders(cfg.Headers))
+	if len(sig.Headers) > 0 {
+		opts = append(opts, otlploggrpc.WithHeaders(sig.Headers))
 	}
 	return otlploggrpc.New(ctx, opts...)
 }
@@ -397,22 +442,37 @@ func (s *OTelExportService) load(ctx context.Context) (OTelExportSettings, error
 	if err != nil {
 		return st, err
 	}
-	var headers []byte
-	err = pool.QueryRow(ctx, `SELECT traces_enabled, logs_enabled, endpoint, protocol, insecure, headers, service_name, updated_at FROM otel_export_settings WHERE id = $1`, otelExportDefaultID).
-		Scan(&st.TracesEnabled, &st.LogsEnabled, &st.Endpoint, &st.Protocol, &st.Insecure, &headers, &st.ServiceName, &st.UpdatedAt)
+	var tracesRaw, logsRaw []byte
+	err = pool.QueryRow(ctx, `SELECT traces_config, logs_config, service_name, updated_at FROM otel_export_settings WHERE id = $1`, otelExportDefaultID).
+		Scan(&tracesRaw, &logsRaw, &st.ServiceName, &st.UpdatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return st, nil
 	}
 	if err != nil {
 		return st, err
 	}
-	if len(headers) > 0 {
-		_ = json.Unmarshal(headers, &st.Headers)
+	if len(tracesRaw) > 0 {
+		_ = json.Unmarshal(tracesRaw, &st.Traces)
 	}
-	if st.Headers == nil {
-		st.Headers = map[string]string{}
+	if len(logsRaw) > 0 {
+		_ = json.Unmarshal(logsRaw, &st.Logs)
+	}
+	st.Traces = fillOTelSignalDefaults(st.Traces)
+	st.Logs = fillOTelSignalDefaults(st.Logs)
+	if strings.TrimSpace(st.ServiceName) == "" {
+		st.ServiceName = otelExportDefaultServiceName
 	}
 	return st, nil
+}
+
+func fillOTelSignalDefaults(sig OTelSignalSettings) OTelSignalSettings {
+	if sig.Protocol == "" {
+		sig.Protocol = "grpc"
+	}
+	if sig.Headers == nil {
+		sig.Headers = map[string]string{}
+	}
+	return sig
 }
 
 func (s *OTelExportService) persist(ctx context.Context, st OTelExportSettings) error {
@@ -420,22 +480,22 @@ func (s *OTelExportService) persist(ctx context.Context, st OTelExportSettings) 
 	if err != nil {
 		return err
 	}
-	headers, err := json.Marshal(st.Headers)
+	traces, err := json.Marshal(st.Traces)
+	if err != nil {
+		return err
+	}
+	logs, err := json.Marshal(st.Logs)
 	if err != nil {
 		return err
 	}
 	_, err = pool.Exec(ctx, `
-		INSERT INTO otel_export_settings (id, traces_enabled, logs_enabled, endpoint, protocol, insecure, headers, service_name, updated_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
+		INSERT INTO otel_export_settings (id, traces_config, logs_config, service_name, updated_at)
+		VALUES ($1, $2, $3, $4, NOW())
 		ON CONFLICT (id) DO UPDATE SET
-			traces_enabled = EXCLUDED.traces_enabled,
-			logs_enabled = EXCLUDED.logs_enabled,
-			endpoint = EXCLUDED.endpoint,
-			protocol = EXCLUDED.protocol,
-			insecure = EXCLUDED.insecure,
-			headers = EXCLUDED.headers,
+			traces_config = EXCLUDED.traces_config,
+			logs_config = EXCLUDED.logs_config,
 			service_name = EXCLUDED.service_name,
 			updated_at = NOW()`,
-		otelExportDefaultID, st.TracesEnabled, st.LogsEnabled, st.Endpoint, st.Protocol, st.Insecure, headers, st.ServiceName)
+		otelExportDefaultID, traces, logs, st.ServiceName)
 	return err
 }

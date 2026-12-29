@@ -889,13 +889,13 @@ onMounted(() => {
     <!-- Header (Strictly adhering to AGENTS.md: pure text title, no icon, no emoji) -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
       <div class="flex items-center gap-2">
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          IP Address Management (IPAM)
-        </h1>
         <InfoButton
           title="IP Address Management (IPAM)"
           description="Manage subnets, track IP address allocations, and run periodic automated network scans."
-        />
+          />
+        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          IP Address Management (IPAM)
+        </h1>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">

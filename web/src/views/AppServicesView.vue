@@ -3,24 +3,31 @@ import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ChevronLeft, ChevronRight, Flame, Radio, Search, ShieldCheck, Sliders } from 'lucide-vue-next';
 import { useAuthStore } from '../stores/auth';
+import InfoButton from '../components/InfoButton.vue';
 import { appServices, getServicePage } from '../lib/appServices';
 
 const authStore = useAuthStore();
 const services = computed(() => appServices.filter(service => authStore.can(service.feature, 'read')));
 const page = ref(1);
-const pageSize = ref(6);
-const pageSizeOptions = [3, 6, 12, 24];
+const pageSize = ref(24);
+const pageSizeOptions = [12, 24, 48];
 const pagination = computed(() => getServicePage(services.value, page.value, pageSize.value));
 watch(pageSize, () => { page.value = 1; });
 watch(() => pagination.value.page, value => { page.value = value; });
-const icons = { opensearch: Search, dataprepper: Sliders, prometheus: Flame, opentelemetry: Radio, 'telemetry-export': Radio, haproxy: Sliders, wireguard: ShieldCheck };
+const icons = { opensearch: Search, dataprepper: Sliders, prometheus: Flame, opentelemetry: Radio, haproxy: Sliders, wireguard: ShieldCheck };
 </script>
 
 <template>
   <div class="space-y-6 max-w-7xl mx-auto font-sans">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
       <div>
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">App Services</h1>
+        <div class="flex items-center gap-2">
+          <InfoButton
+            title="App Services"
+            description="Access application monitoring, pipelines, and telemetry configuration."
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">App Services</h1>
+        </div>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Access application monitoring, pipelines, and telemetry configuration.</p>
       </div>
     </div>
@@ -48,7 +55,7 @@ const icons = { opensearch: Search, dataprepper: Sliders, prometheus: Flame, ope
     </div>
     <div v-else class="rounded-xl border border-slate-200 dark:border-slate-700 p-6 text-sm text-slate-500 dark:text-slate-400">No application services are available with your current permissions.</div>
 
-    <div role="navigation" aria-label="App Services pagination" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-200 dark:border-[#293247] pt-4 text-xs text-slate-500 dark:text-slate-400">
+    <div v-if="pagination.totalPages > 1" role="navigation" aria-label="App Services pagination" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-200 dark:border-[#293247] pt-4 text-xs text-slate-500 dark:text-slate-400">
       <p aria-live="polite">Showing {{ pagination.start }}–{{ pagination.end }} of {{ services.length }} services</p>
       <div class="flex flex-wrap items-center gap-3">
         <label class="flex items-center gap-2">

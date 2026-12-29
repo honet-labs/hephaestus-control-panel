@@ -542,11 +542,11 @@ onMounted(() => {
     <!-- Header (Strictly adhering to AGENTS.md: pure text title, no icon, no emoji) -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
       <div class="flex items-center gap-2">
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">SNMP Browser</h1>
         <InfoButton
           title="SNMP Browser"
           description="Multi-vendor SNMP telemetry discovery, optical DOM transceiver analytics, interface counters, and MIB registry."
-        />
+          />
+        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">SNMP Browser</h1>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button
