@@ -1011,13 +1011,7 @@ const connectWsTerminal = (session: OpenSession, isReconnect: boolean = false, f
       session.term.write('\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1005l\x1b[?1006l\x1b[?1015l\x1b[?1004l');
     }
 
-    // Display connection banner
     if (session.term) {
-      if (isReconnect) {
-        session.term.write('\r\n\x1b[32m[Connected to ' + session.host.name + ' (' + session.host.host + ')]\x1b[0m\r\n\r\n');
-      } else if (!session.term.buffer.active.cursorY) {
-        session.term.write('\r\n\x1b[32m[Connected to ' + session.host.name + ' (' + session.host.host + ')]\x1b[0m\r\n\r\n');
-      }
       safeFitTerminal(session);
     }
 
@@ -1163,14 +1157,6 @@ const reconnectTerminal = (session: OpenSession, forceNew: boolean = false) => {
   session.connecting = true;
   session.connected = false;
   reconnectMenuSessionId.value = null;
-
-  if (session.term) {
-    if (forceNew) {
-      session.term.write('\r\n\x1b[33m[Resetting terminal shell and reconnecting...]\x1b[0m\r\n');
-    } else {
-      session.term.write('\r\n\x1b[33m[Reconnecting to terminal stream...]\x1b[0m\r\n');
-    }
-  }
 
   // If term already exists in container, reconnect WebSocket directly without wiping buffer or disposing term
   if (session.term && session.fitAddon) {
