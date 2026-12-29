@@ -70,7 +70,7 @@ func (s *FirewallService) GetFirewallStatus(ctx context.Context, hostID string) 
 		return nil, err
 	}
 
-	cmd := `(_s ufw status verbose 2>/dev/null || ufw status verbose 2>/dev/null); echo "===FIREWALLD==="; (_s firewall-cmd --state 2>/dev/null || firewall-cmd --state 2>/dev/null); echo "===IPTABLES==="; (_s iptables -S INPUT 2>/dev/null || iptables -S INPUT 2>/dev/null | head -n 30)`
+	cmd := `(_s ufw status verbose 2>/dev/null || ufw status verbose 2>/dev/null); echo "===FIREWALLD==="; (_s firewall-cmd --state 2>/dev/null || firewall-cmd --state 2>/dev/null); echo "===FWDALL==="; (_s firewall-cmd --list-all 2>/dev/null || firewall-cmd --list-all 2>/dev/null); echo "===IPTABLES==="; (_s iptables -S INPUT 2>/dev/null || iptables -S INPUT 2>/dev/null | head -n 50)`
 
 	stdout, _, _, _ := s.executeWithSudo(cfg, cmd)
 
@@ -80,20 +80,25 @@ func (s *FirewallService) GetFirewallStatus(ctx context.Context, hostID string) 
 
 	parts := strings.Split(stdout, "===FIREWALLD===")
 	ufwPart := strings.TrimSpace(parts[0])
-	var fwdPart, iptPart string
+	var fwdPart, fwdAllPart, iptPart string
 	if len(parts) > 1 {
-		p2 := strings.Split(parts[1], "===IPTABLES===")
+		p2 := strings.Split(parts[1], "===FWDALL===")
 		fwdPart = strings.TrimSpace(p2[0])
 		if len(p2) > 1 {
-			iptPart = strings.TrimSpace(p2[1])
+			p3 := strings.Split(p2[1], "===IPTABLES===")
+			fwdAllPart = strings.TrimSpace(p3[0])
+			if len(p3) > 1 {
+				iptPart = strings.TrimSpace(p3[1])
+			}
 		}
 	}
 
-	if strings.Contains(strings.ToLower(ufwPart), "status: active") {
+	ufwLower := strings.ToLower(ufwPart)
+	if strings.Contains(ufwLower, "status: active") {
 		active = true
 		serviceName = "ufw"
 		rawStatus = "Active (UFW is active and enabled)"
-	} else if strings.Contains(strings.ToLower(ufwPart), "status: inactive") {
+	} else if strings.Contains(ufwLower, "status: inactive") {
 		active = false
 		serviceName = "ufw"
 		rawStatus = "Inactive (UFW is disabled)"
@@ -105,7 +110,7 @@ func (s *FirewallService) GetFirewallStatus(ctx context.Context, hostID string) 
 		active = false
 		serviceName = "firewalld"
 		rawStatus = "Inactive (Firewalld is stopped)"
-	} else if strings.Contains(iptPart, "-P INPUT") {
+	} else if iptPart != "" && (strings.Contains(iptPart, "-A INPUT") || strings.Contains(iptPart, "-P INPUT DROP") || strings.Contains(iptPart, "-P INPUT REJECT")) {
 		serviceName = "iptables"
 		active = true
 		rawStatus = "Active (Iptables active packet filter)"
@@ -113,20 +118,30 @@ func (s *FirewallService) GetFirewallStatus(ctx context.Context, hostID string) 
 		rawStatus = "No active firewall detected or root privileges required"
 	}
 
-	// Fetch rules from database
 	rules, err := s.ListRules(ctx, hostID)
 	if err != nil {
 		rules = []domain.RemoteHostFirewallRule{}
 	}
 
-	// If no rules in DB and UFW output has rules, auto-import them
-	if len(rules) == 0 && strings.Contains(ufwPart, "To") && strings.Contains(ufwPart, "Action") {
-		parsedRules := parseUfwRules(ufwPart, hostID)
-		for _, r := range parsedRules {
+	// First time we see this host, import the live firewall rules so the panel
+	// reflects reality instead of showing an empty table for firewalld/iptables.
+	if len(rules) == 0 && active {
+		var discovered []domain.RemoteHostFirewallRule
+		switch serviceName {
+		case "ufw":
+			if strings.Contains(ufwPart, "To") && strings.Contains(ufwPart, "Action") {
+				discovered = parseUfwRules(ufwPart, hostID)
+			}
+		case "firewalld":
+			discovered = parseFirewalldRules(fwdAllPart, hostID)
+		case "iptables":
+			discovered = parseIptablesRules(iptPart, hostID)
+		}
+		for _, r := range discovered {
 			_ = s.SaveRuleToDB(ctx, r)
 		}
-		if len(parsedRules) > 0 {
-			rules = parsedRules
+		if len(discovered) > 0 {
+			rules = discovered
 		}
 	}
 
@@ -200,6 +215,233 @@ func parseUfwRules(output string, hostID string) []domain.RemoteHostFirewallRule
 	}
 
 	return rules
+}
+
+var firewalldServicePorts = map[string][2]string{
+	"ssh":           {"22", "TCP"},
+	"http":          {"80", "TCP"},
+	"https":         {"443", "TCP"},
+	"cockpit":       {"9090", "TCP"},
+	"smtp":          {"25", "TCP"},
+	"dhcp":          {"67", "UDP"},
+	"dhcpv6-client": {"546", "UDP"},
+	"dns":           {"53", "UDP"},
+}
+
+func newImportedRule(hostID, proto, port, source, action, desc string) domain.RemoteHostFirewallRule {
+	if proto == "" {
+		proto = "TCP"
+	}
+	if source == "" {
+		source = "0.0.0.0/0"
+	}
+	return domain.RemoteHostFirewallRule{
+		ID:          fmt.Sprintf("fwr-%s", uuid.New().String()[:8]),
+		HostID:      hostID,
+		Protocol:    proto,
+		PortRange:   port,
+		SourceIP:    source,
+		Action:      action,
+		Description: desc,
+		IsActive:    true,
+		CreatedAt:   time.Now(),
+	}
+}
+
+func richAttr(line, key string) string {
+	m := regexp.MustCompile(regexp.QuoteMeta(key) + `="([^"]*)"`).FindStringSubmatch(line)
+	if len(m) == 2 {
+		return m[1]
+	}
+	return ""
+}
+
+// parseFirewalldRules reads the output of `firewall-cmd --list-all`.
+func parseFirewalldRules(output, hostID string) []domain.RemoteHostFirewallRule {
+	var rules []domain.RemoteHostFirewallRule
+	for _, raw := range strings.Split(output, "\n") {
+		line := strings.TrimSpace(raw)
+		switch {
+		case strings.HasPrefix(line, "services:"):
+			for _, svc := range strings.Fields(strings.TrimPrefix(line, "services:")) {
+				sp, ok := firewalldServicePorts[svc]
+				if !ok {
+					continue
+				}
+				rules = append(rules, newImportedRule(hostID, sp[1], sp[0], "0.0.0.0/0", "ALLOW", "Imported firewalld service "+svc))
+			}
+		case strings.HasPrefix(line, "ports:"):
+			for _, p := range strings.Fields(strings.TrimPrefix(line, "ports:")) {
+				pp := strings.SplitN(p, "/", 2)
+				if len(pp) != 2 {
+					continue
+				}
+				rules = append(rules, newImportedRule(hostID, strings.ToUpper(pp[1]), pp[0], "0.0.0.0/0", "ALLOW", "Imported firewalld port "+p))
+			}
+		case strings.HasPrefix(line, "rule "):
+			if r, ok := parseFirewalldRichRule(line, hostID); ok {
+				rules = append(rules, r)
+			}
+		}
+	}
+	return rules
+}
+
+func parseFirewalldRichRule(line, hostID string) (domain.RemoteHostFirewallRule, bool) {
+	port := richAttr(line, "port port")
+	proto := richAttr(line, "protocol")
+	if port == "" {
+		return domain.RemoteHostFirewallRule{}, false
+	}
+	if proto == "" {
+		proto = "tcp"
+	}
+	src := richAttr(line, "source address")
+	action := "ALLOW"
+	low := strings.ToLower(line)
+	if strings.Contains(low, " reject") || strings.Contains(low, " drop") {
+		action = "DENY"
+	}
+	return newImportedRule(hostID, strings.ToUpper(proto), port, src, action, "Imported firewalld rich rule"), true
+}
+
+// parseIptablesRules reads the output of `iptables -S INPUT`.
+func parseIptablesRules(output, hostID string) []domain.RemoteHostFirewallRule {
+	var rules []domain.RemoteHostFirewallRule
+	for _, raw := range strings.Split(output, "\n") {
+		fields := strings.Fields(raw)
+		if len(fields) < 2 || fields[0] != "-A" {
+			continue
+		}
+		proto, port, src, target := "tcp", "", "0.0.0.0/0", "ACCEPT"
+		for i := 1; i < len(fields); i++ {
+			switch fields[i] {
+			case "-p", "--protocol":
+				if i+1 < len(fields) {
+					proto = fields[i+1]
+					i++
+				}
+			case "--dport", "--destination-port":
+				if i+1 < len(fields) {
+					port = fields[i+1]
+					i++
+				}
+			case "-s", "--source":
+				if i+1 < len(fields) {
+					src = fields[i+1]
+					i++
+				}
+			case "-j", "--jump":
+				if i+1 < len(fields) {
+					target = strings.ToUpper(fields[i+1])
+					i++
+				}
+			}
+		}
+		if port == "" {
+			continue
+		}
+		action := "ALLOW"
+		switch target {
+		case "ACCEPT":
+		case "DROP", "REJECT":
+			action = "DENY"
+		default:
+			continue
+		}
+		rules = append(rules, newImportedRule(hostID, strings.ToUpper(proto), port, src, action, "Imported iptables rule"))
+	}
+	return rules
+}
+
+// buildFirewallMutation renders the add/remove command for whichever firewall
+// daemon the host runs. The chain tries ufw, then firewalld, then iptables.
+func buildFirewallMutation(rule domain.RemoteHostFirewallRule, add bool) string {
+	action := strings.ToUpper(rule.Action)
+	actionLower := strings.ToLower(action)
+	port := strings.TrimSpace(rule.PortRange)
+	protoLower := strings.ToLower(rule.Protocol)
+	anySrc := rule.SourceIP == "" || rule.SourceIP == "0.0.0.0/0" || strings.EqualFold(rule.SourceIP, "ALL")
+	portAll := port == "" || strings.EqualFold(port, "ALL")
+
+	ufwLead := actionLower
+	iptVerb := "-A"
+	fwVerb := "--add"
+	if !add {
+		ufwLead = "delete " + actionLower
+		iptVerb = "-D"
+		fwVerb = "--remove"
+	}
+
+	var ufwCmd string
+	switch {
+	case rule.Protocol == "ICMP" || portAll:
+		if anySrc {
+			ufwCmd = fmt.Sprintf("ufw %s proto icmp", ufwLead)
+		} else {
+			ufwCmd = fmt.Sprintf("ufw %s from %s", ufwLead, rule.SourceIP)
+		}
+	case anySrc:
+		if protoLower == "all" {
+			ufwCmd = fmt.Sprintf("ufw %s %s", ufwLead, port)
+		} else {
+			ufwCmd = fmt.Sprintf("ufw %s %s/%s", ufwLead, port, protoLower)
+		}
+	default:
+		if protoLower == "all" {
+			ufwCmd = fmt.Sprintf("ufw %s from %s to any port %s", ufwLead, rule.SourceIP, port)
+		} else {
+			ufwCmd = fmt.Sprintf("ufw %s proto %s from %s to any port %s", ufwLead, protoLower, rule.SourceIP, port)
+		}
+	}
+
+	var iptCmd string
+	switch {
+	case rule.Protocol == "ICMP" || portAll:
+		if anySrc {
+			iptCmd = fmt.Sprintf("iptables %s INPUT -p icmp -j %s", iptVerb, action)
+		} else {
+			iptCmd = fmt.Sprintf("iptables %s INPUT -s %s -j %s", iptVerb, rule.SourceIP, action)
+		}
+	case protoLower == "all":
+		iptCmd = fmt.Sprintf("iptables %s INPUT -p tcp --dport %s -j %s", iptVerb, port, action)
+	default:
+		if anySrc {
+			iptCmd = fmt.Sprintf("iptables %s INPUT -p %s --dport %s -j %s", iptVerb, protoLower, port, action)
+		} else {
+			iptCmd = fmt.Sprintf("iptables %s INPUT -s %s -p %s --dport %s -j %s", iptVerb, rule.SourceIP, protoLower, port, action)
+		}
+	}
+
+	var fwCmd string
+	if !portAll && protoLower != "all" && rule.Protocol != "ICMP" {
+		if anySrc {
+			fwCmd = fmt.Sprintf("firewall-cmd %s-port=%s/%s --permanent", fwVerb, port, protoLower)
+		} else {
+			act := "accept"
+			if action == "DENY" {
+				act = "reject"
+			}
+			rich := fmt.Sprintf(`rule family="ipv4" source address="%s" port port="%s" protocol="%s" %s`, rule.SourceIP, port, protoLower, act)
+			fwCmd = fmt.Sprintf(`firewall-cmd %s-rich-rule='%s' --permanent`, fwVerb, rich)
+		}
+	}
+
+	cmds := []string{}
+	if ufwCmd != "" {
+		cmds = append(cmds, "_s "+ufwCmd)
+	}
+	if fwCmd != "" {
+		cmds = append(cmds, "_s "+fwCmd)
+	}
+	if iptCmd != "" {
+		cmds = append(cmds, "_s "+iptCmd)
+	}
+	out := strings.Join(cmds, " 2>/dev/null || ") + " 2>/dev/null"
+	if fwCmd != "" {
+		out += "; _s firewall-cmd --reload 2>/dev/null"
+	}
+	return out
 }
 
 func (s *FirewallService) ListRules(ctx context.Context, hostID string) ([]domain.RemoteHostFirewallRule, error) {
@@ -285,42 +527,12 @@ func (s *FirewallService) AddFirewallRule(ctx context.Context, hostID string, ru
 		return nil, err
 	}
 
-	// 1. Save to database
 	if err := s.SaveRuleToDB(ctx, rule); err != nil {
 		return nil, fmt.Errorf("failed to save rule in database: %w", err)
 	}
 
-	// 2. Apply on remote server via SSH
-	actionLower := strings.ToLower(rule.Action) // allow or deny
-
-	var cmd string
-	port := strings.TrimSpace(rule.PortRange)
-	protoLower := strings.ToLower(rule.Protocol)
-
-	if rule.Protocol == "ICMP" || port == "ALL" {
-		if rule.SourceIP == "0.0.0.0/0" || rule.SourceIP == "ALL" {
-			cmd = fmt.Sprintf(`_s ufw %[1]s proto icmp 2>/dev/null || _s iptables -A INPUT -p icmp -j %[2]s 2>/dev/null`, actionLower, rule.Action)
-		} else {
-			cmd = fmt.Sprintf(`_s ufw %[1]s from %[2]s 2>/dev/null || _s iptables -A INPUT -s %[2]s -j %[3]s 2>/dev/null`, actionLower, rule.SourceIP, rule.Action)
-		}
-	} else {
-		// Port based rule
-		if rule.SourceIP == "0.0.0.0/0" || rule.SourceIP == "ALL" {
-			if protoLower == "all" {
-				cmd = fmt.Sprintf(`_s ufw %[1]s %[2]s 2>/dev/null || _s firewall-cmd --add-port=%[2]s/tcp --permanent 2>/dev/null`, actionLower, port)
-			} else {
-				cmd = fmt.Sprintf(`_s ufw %[1]s %[2]s/%[3]s 2>/dev/null || _s firewall-cmd --add-port=%[2]s/%[3]s --permanent 2>/dev/null || _s iptables -A INPUT -p %[3]s --dport %[2]s -j %[4]s 2>/dev/null`, actionLower, port, protoLower, rule.Action)
-			}
-		} else {
-			if protoLower == "all" {
-				cmd = fmt.Sprintf(`_s ufw %[1]s from %[2]s to any port %[3]s 2>/dev/null || _s iptables -A INPUT -s %[2]s -p tcp --dport %[3]s -j %[4]s 2>/dev/null`, actionLower, rule.SourceIP, port, rule.Action)
-			} else {
-				cmd = fmt.Sprintf(`_s ufw %[1]s proto %[2]s from %[3]s to any port %[4]s 2>/dev/null || _s iptables -A INPUT -s %[3]s -p %[2]s --dport %[4]s -j %[5]s 2>/dev/null`, actionLower, protoLower, rule.SourceIP, port, rule.Action)
-			}
-		}
-	}
-
-	_, _, _, _ = s.executeWithSudo(cfg, cmd)
+	// Apply on the remote host; the builder picks ufw, firewalld or iptables.
+	_, _, _, _ = s.executeWithSudo(cfg, buildFirewallMutation(rule, true))
 	return &rule, nil
 }
 
@@ -338,28 +550,10 @@ func (s *FirewallService) DeleteFirewallRule(ctx context.Context, hostID string,
 	var r domain.RemoteHostFirewallRule
 	query := `SELECT id, host_id, protocol, port_range, source_ip, action, description FROM remote_host_firewall_rules WHERE id = $1 AND host_id = $2`
 	err = pool.QueryRow(ctx, query, ruleID, hostID).Scan(&r.ID, &r.HostID, &r.Protocol, &r.PortRange, &r.SourceIP, &r.Action, &r.Description)
-	if err == nil {
-		// Attempt removal via SSH
-		actionLower := strings.ToLower(r.Action)
-		protoLower := strings.ToLower(r.Protocol)
-		port := strings.TrimSpace(r.PortRange)
-
-		var cmd string
-		if r.SourceIP == "0.0.0.0/0" || r.SourceIP == "ALL" {
-			if protoLower == "all" {
-				cmd = fmt.Sprintf(`_s ufw delete %[1]s %[2]s 2>/dev/null || _s firewall-cmd --remove-port=%[2]s/tcp --permanent 2>/dev/null`, actionLower, port)
-			} else {
-				cmd = fmt.Sprintf(`_s ufw delete %[1]s %[2]s/%[3]s 2>/dev/null || _s firewall-cmd --remove-port=%[2]s/%[3]s --permanent 2>/dev/null || _s iptables -D INPUT -p %[3]s --dport %[2]s -j %[4]s 2>/dev/null`, actionLower, port, protoLower, r.Action)
-			}
-		} else {
-			cmd = fmt.Sprintf(`_s ufw delete %[1]s proto %[2]s from %[3]s to any port %[4]s 2>/dev/null || _s iptables -D INPUT -s %[3]s -p %[2]s --dport %[4]s -j %[5]s 2>/dev/null`, actionLower, protoLower, r.SourceIP, port, r.Action)
-		}
-		if validateFirewallRule(r) == nil {
-			_, _, _, _ = s.executeWithSudo(cfg, cmd)
-		}
+	if err == nil && validateFirewallRule(r) == nil {
+		_, _, _, _ = s.executeWithSudo(cfg, buildFirewallMutation(r, false))
 	}
 
-	// Delete from DB
 	delQuery := `DELETE FROM remote_host_firewall_rules WHERE id = $1 AND host_id = $2`
 	_, err = pool.Exec(ctx, delQuery, ruleID, hostID)
 	return err
