@@ -1,0 +1,329 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import axios from 'axios';
+import { useAuthStore } from '../stores/auth';
+import { AlertCircle, CheckCircle2, Copy, Download, Plus, QrCode, RefreshCw, Save, ShieldCheck, Trash2, Upload, X } from 'lucide-vue-next';
+
+interface Peer {
+  id: string; name: string; publicKey: string; address: string; allowedIps: string; createdAt: string;
+  endpoint?: string; latestHandshake?: number; transferRx?: number; transferTx?: number; connected?: boolean;
+}
+interface WireGuardConfig {
+  hostId: string; interface: string; address: string; listenPort: number; endpoint: string; dns: string;
+  natEnabled: boolean; natInterface: string; serverPublicKey: string; peers: Peer[];
+  updatedAt?: string; installed: boolean; active: boolean; statusMessage?: string;
+}
+interface RemoteHost { id: string; name: string; host: string }
+
+const authStore = useAuthStore();
+const canRead = computed(() => authStore.can('wireguard_vpn', 'read'));
+const canManage = computed(() => authStore.can('wireguard_vpn', 'manage'));
+
+const hosts = ref<RemoteHost[]>([]);
+const selectedHostId = ref('');
+const cfg = ref<WireGuardConfig | null>(null);
+const loading = ref(false);
+const saving = ref(false);
+const applying = ref(false);
+const confirmApply = ref(false);
+const notice = ref<{ type: 'success' | 'error'; message: string } | null>(null);
+
+const peerModal = ref(false);
+const peerForm = ref({ name: '', address: '' });
+const clientModal = ref<{ peer: Peer; config: string; qr: string } | null>(null);
+const deleteTarget = ref<Peer | null>(null);
+
+const notify = (type: 'success' | 'error', message: string) => { notice.value = { type, message }; };
+
+const loadHosts = async () => {
+  const res = await axios.get('/api/v1/remote-host');
+  hosts.value = res.data.data || [];
+  if (!selectedHostId.value && hosts.value.length) selectedHostId.value = hosts.value[0].id;
+};
+
+const load = async () => {
+  if (!selectedHostId.value) return;
+  loading.value = true;
+  try {
+    const res = await axios.get(`/api/v1/wireguard/${selectedHostId.value}`);
+    cfg.value = res.data.data;
+  } catch (err: any) {
+    notify('error', err.response?.data?.error || 'Failed to load WireGuard settings.');
+  } finally {
+    loading.value = false;
+  }
+};
+
+const saveServer = async () => {
+  if (!cfg.value) return;
+  saving.value = true;
+  notice.value = null;
+  try {
+    const payload = {
+      interface: cfg.value.interface, address: cfg.value.address, listenPort: cfg.value.listenPort,
+      endpoint: cfg.value.endpoint, dns: cfg.value.dns, natEnabled: cfg.value.natEnabled, natInterface: cfg.value.natInterface,
+    };
+    const res = await axios.put(`/api/v1/wireguard/${selectedHostId.value}/server`, payload);
+    cfg.value = res.data.data;
+    notify('success', 'Server settings saved.');
+  } catch (err: any) {
+    notify('error', err.response?.data?.error || 'Failed to save server settings.');
+  } finally {
+    saving.value = false;
+  }
+};
+
+const apply = async () => {
+  if (!confirmApply.value) { confirmApply.value = true; return; }
+  confirmApply.value = false;
+  applying.value = true;
+  notice.value = null;
+  try {
+    if (cfg.value) {
+      const payload = {
+        interface: cfg.value.interface, address: cfg.value.address, listenPort: cfg.value.listenPort,
+        endpoint: cfg.value.endpoint, dns: cfg.value.dns, natEnabled: cfg.value.natEnabled, natInterface: cfg.value.natInterface,
+      };
+      await axios.put(`/api/v1/wireguard/${selectedHostId.value}/server`, payload);
+    }
+    const res = await axios.post(`/api/v1/wireguard/${selectedHostId.value}/apply`);
+    notify('success', res.data.message || 'WireGuard applied.');
+    await load();
+  } catch (err: any) {
+    notify('error', err.response?.data?.error || 'Failed to apply WireGuard.');
+  } finally {
+    applying.value = false;
+  }
+};
+
+const openAddPeer = () => { peerForm.value = { name: '', address: '' }; peerModal.value = true; };
+
+const addPeer = async () => {
+  try {
+    const res = await axios.post(`/api/v1/wireguard/${selectedHostId.value}/peers`, peerForm.value);
+    peerModal.value = false;
+    await load();
+    notify('success', `Peer "${res.data.data.name}" added. Apply to activate it.`);
+  } catch (err: any) {
+    notify('error', err.response?.data?.error || 'Failed to add peer.');
+  }
+};
+
+const openClient = async (peer: Peer) => {
+  try {
+    const res = await axios.get(`/api/v1/wireguard/${selectedHostId.value}/peers/${peer.id}/client`);
+    clientModal.value = { peer, config: res.data.data.config, qr: res.data.data.qr };
+  } catch (err: any) {
+    notify('error', err.response?.data?.error || 'Failed to build the client config.');
+  }
+};
+
+const removePeer = async () => {
+  if (!deleteTarget.value) return;
+  try {
+    await axios.delete(`/api/v1/wireguard/${selectedHostId.value}/peers/${deleteTarget.value.id}`);
+    deleteTarget.value = null;
+    await load();
+    notify('success', 'Peer removed. Apply to drop it from the live interface.');
+  } catch (err: any) {
+    notify('error', err.response?.data?.error || 'Failed to remove peer.');
+  }
+};
+
+const copyConfig = async () => {
+  if (!clientModal.value) return;
+  try {
+    await navigator.clipboard.writeText(clientModal.value.config);
+    notify('success', 'Client config copied to clipboard.');
+  } catch {
+    notify('error', 'Clipboard unavailable. Select the text manually.');
+  }
+};
+
+const formatBytes = (n?: number) => {
+  if (!n) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let i = 0; let v = n;
+  while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+  return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+};
+const formatHandshake = (ts?: number) => {
+  if (!ts) return 'never';
+  const secs = Math.max(0, Math.floor(Date.now() / 1000) - ts);
+  if (secs < 60) return `${secs}s ago`;
+  if (secs < 3600) return `${Math.floor(secs / 60)}m ago`;
+  if (secs < 86400) return `${Math.floor(secs / 3600)}h ago`;
+  return `${Math.floor(secs / 86400)}d ago`;
+};
+
+onMounted(async () => {
+  if (!canRead.value) return;
+  await loadHosts();
+  await load();
+});
+</script>
+
+<template>
+  <div class="space-y-6 max-w-7xl mx-auto font-sans">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">WireGuard VPN</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage the VPN interface and client peers on a remote server.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select v-model="selectedHostId" @change="load" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111624] text-xs px-2 py-2 text-slate-700 dark:text-slate-200" aria-label="Target remote host">
+          <option v-for="h in hosts" :key="h.id" :value="h.id">{{ h.name }} ({{ h.host }})</option>
+        </select>
+        <button @click="load" :disabled="loading" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40" aria-label="Reload">
+          <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loading }" />
+        </button>
+      </div>
+    </div>
+
+    <div v-if="!canRead" class="rounded-xl border border-slate-200 dark:border-[#293247] p-6 text-sm text-slate-500 dark:text-slate-400">
+      You do not have access to WireGuard VPN.
+    </div>
+
+    <template v-else>
+      <div v-if="notice" class="flex items-start gap-2 rounded-lg border p-3 text-xs" :class="notice.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300' : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/40 dark:bg-rose-900/20 dark:text-rose-300'">
+        <CheckCircle2 v-if="notice.type === 'success'" class="w-4 h-4 shrink-0" />
+        <AlertCircle v-else class="w-4 h-4 shrink-0" />
+        <span class="whitespace-pre-wrap">{{ notice.message }}</span>
+      </div>
+
+      <div v-if="!hosts.length && !loading" class="rounded-xl border border-slate-200 dark:border-[#293247] p-6 text-sm text-slate-500 dark:text-slate-400">
+        No remote servers registered yet. Add one under Infrastructure → Remote Server.
+      </div>
+
+      <div v-else-if="cfg" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <section class="lg:col-span-1 rounded-xl border border-slate-200 dark:border-[#293247] bg-white dark:bg-[#111624] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Server</h2>
+            <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full border" :class="cfg.active ? 'border-emerald-200 text-emerald-700 bg-emerald-50 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300' : 'border-slate-200 text-slate-600 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-300'">
+              <ShieldCheck class="w-3.5 h-3.5" /> {{ cfg.active ? 'up' : cfg.installed ? 'down' : 'not installed' }}
+            </span>
+          </div>
+          <label class="block text-[11px] text-slate-500 dark:text-slate-400">Interface
+            <input v-model="cfg.interface" :disabled="!canManage" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" />
+          </label>
+          <label class="block text-[11px] text-slate-500 dark:text-slate-400">Server address (CIDR)
+            <input v-model="cfg.address" :disabled="!canManage" placeholder="10.8.0.1/24" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" />
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block text-[11px] text-slate-500 dark:text-slate-400">Listen port
+              <input v-model.number="cfg.listenPort" type="number" :disabled="!canManage" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" />
+            </label>
+            <label class="block text-[11px] text-slate-500 dark:text-slate-400">Endpoint
+              <input v-model="cfg.endpoint" :disabled="!canManage" placeholder="vpn.example.com:51820" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" />
+            </label>
+          </div>
+          <label class="block text-[11px] text-slate-500 dark:text-slate-400">Client DNS
+            <input v-model="cfg.dns" :disabled="!canManage" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" />
+          </label>
+          <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <input type="checkbox" v-model="cfg.natEnabled" :disabled="!canManage" class="rounded border-slate-300" /> NAT internet egress
+          </label>
+          <label v-if="cfg.natEnabled" class="block text-[11px] text-slate-500 dark:text-slate-400">NAT interface
+            <input v-model="cfg.natInterface" :disabled="!canManage" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" />
+          </label>
+          <p v-if="cfg.serverPublicKey" class="text-[11px] text-slate-500 dark:text-slate-400 break-all">Server public key: <span class="font-mono">{{ cfg.serverPublicKey }}</span></p>
+          <p v-if="cfg.statusMessage" class="text-[11px] text-amber-600 dark:text-amber-400">{{ cfg.statusMessage }}</p>
+          <div v-if="canManage" class="space-y-2 pt-1">
+            <button @click="saveServer" :disabled="saving" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold px-3 py-2 hover:opacity-90 disabled:opacity-40">
+              <Save class="w-4 h-4" /> {{ saving ? 'Saving…' : 'Save server' }}
+            </button>
+            <button @click="apply" :disabled="applying" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold px-3 py-2 hover:bg-emerald-700 disabled:opacity-40">
+              <Upload class="w-4 h-4" /> {{ applying ? 'Applying…' : confirmApply ? 'Confirm apply' : 'Write config + apply' }}
+            </button>
+            <p v-if="confirmApply" class="text-[11px] text-amber-600 dark:text-amber-400">Writes <span class="font-mono">/etc/wireguard/&lt;iface&gt;.conf</span> and restarts/syncs the interface. Click again to confirm.</p>
+          </div>
+        </section>
+
+        <section class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-[#293247] bg-white dark:bg-[#111624] overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-[#293247]">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Peers ({{ cfg.peers?.length || 0 }})</h2>
+            <button v-if="canManage" @click="openAddPeer" class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><Plus class="w-3.5 h-3.5" /> Add VPN user</button>
+          </div>
+          <div v-if="!cfg.peers?.length" class="p-6 text-xs text-slate-500 dark:text-slate-400">No peers yet.</div>
+          <div v-else class="overflow-x-auto">
+            <table class="min-w-full text-xs">
+              <thead class="text-slate-500 dark:text-slate-400">
+                <tr class="text-left">
+                  <th class="px-4 py-2 font-medium">Name</th>
+                  <th class="px-4 py-2 font-medium">Address</th>
+                  <th class="px-4 py-2 font-medium">Handshake</th>
+                  <th class="px-4 py-2 font-medium">Transfer</th>
+                  <th class="px-4 py-2 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-[#1b2234] text-slate-700 dark:text-slate-300">
+                <tr v-for="peer in cfg.peers" :key="peer.id">
+                  <td class="px-4 py-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full" :class="peer.connected ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'" aria-hidden="true"></span>
+                      <span class="font-medium">{{ peer.name }}</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-2 font-mono">{{ peer.address }}</td>
+                  <td class="px-4 py-2">{{ formatHandshake(peer.latestHandshake) }}</td>
+                  <td class="px-4 py-2">{{ formatBytes(peer.transferRx) }} / {{ formatBytes(peer.transferTx) }}</td>
+                  <td class="px-4 py-2">
+                    <div class="flex items-center justify-end gap-1">
+                      <button @click="openClient(peer)" class="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Show client config and QR"><QrCode class="w-4 h-4" /></button>
+                      <button v-if="canManage" @click="deleteTarget = peer" class="p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20" aria-label="Remove peer"><Trash2 class="w-4 h-4" /></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </template>
+
+    <div v-if="peerModal" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" @click.self="peerModal = false">
+      <div class="w-full max-w-md rounded-xl bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#293247] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Add VPN user</h2>
+          <button @click="peerModal = false" class="p-1 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close"><X class="w-4 h-4" /></button>
+        </div>
+        <label class="block text-[11px] text-slate-500 dark:text-slate-400">Name
+          <input v-model="peerForm.name" placeholder="phone-budi" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs dark:text-slate-200" />
+        </label>
+        <label class="block text-[11px] text-slate-500 dark:text-slate-400">Address (optional, auto from server subnet)
+          <input v-model="peerForm.address" placeholder="10.8.0.2/32" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" />
+        </label>
+        <div class="flex justify-end gap-2 pt-1">
+          <button @click="peerModal = false" class="text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">Cancel</button>
+          <button @click="addPeer" class="text-xs px-3 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold">Add peer</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="clientModal" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" @click.self="clientModal = null">
+      <div class="w-full max-w-lg rounded-xl bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#293247] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Client config — {{ clientModal.peer.name }}</h2>
+          <button @click="clientModal = null" class="p-1 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close"><X class="w-4 h-4" /></button>
+        </div>
+        <img :src="clientModal.qr" alt="WireGuard QR code" class="mx-auto w-56 h-56 rounded-lg bg-white p-2" />
+        <textarea :value="clientModal.config" readonly rows="10" spellcheck="false" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0b0f18] p-2 font-mono text-[11px] text-slate-800 dark:text-slate-200"></textarea>
+        <div class="flex justify-end gap-2">
+          <button @click="copyConfig" class="inline-flex items-center gap-1 text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"><Copy class="w-3.5 h-3.5" /> Copy</button>
+          <a :href="`data:text/plain;charset=utf-8,${encodeURIComponent(clientModal.config)}`" :download="`${clientModal.peer.name}.conf`" class="inline-flex items-center gap-1 text-xs px-3 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold"><Download class="w-3.5 h-3.5" /> Download .conf</a>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="deleteTarget" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" @click.self="deleteTarget = null">
+      <div class="w-full max-w-sm rounded-xl bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#293247] p-4 space-y-3">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Remove peer</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-300">Remove <span class="font-semibold">{{ deleteTarget.name }}</span> from the saved configuration? The client will lose access after the next apply.</p>
+        <div class="flex justify-end gap-2">
+          <button @click="deleteTarget = null" class="text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">Cancel</button>
+          <button @click="removePeer" class="text-xs px-3 py-2 rounded-lg bg-rose-600 text-white font-semibold">Remove</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

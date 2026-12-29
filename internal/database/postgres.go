@@ -222,8 +222,8 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool) error {
 		ALTER TABLE system_roles ADD COLUMN IF NOT EXISTS permissions JSONB DEFAULT '{}'::jsonb;
 		INSERT INTO system_roles (name, description, is_default, permissions) VALUES 
 			('ADMIN', 'Full system administrator with unrestricted access', true, '{"*": "manage"}'::jsonb),
-			('OPERATOR', 'Operational user with read and manage access to monitoring, servers, and network', true, '{"dashboard": "manage", "remote_servers": "manage", "server_inventory": "manage", "infrastructure": "manage", "network_topology": "manage", "ipam": "manage", "backup": "manage", "connections": "manage", "security": "manage", "status_pages": "manage", "reports": "manage", "snmp": "manage", "opensearch": "manage", "grok_debugger": "manage", "dataprepper_config": "manage", "prometheus_config": "manage", "opentelemetry_config": "manage", "monitoring_instances": "manage", "slideshow": "manage", "settings": "manage"}'::jsonb),
-			('VIEWER', 'Read-only observer access across all monitoring and telemetry views', true, '{"dashboard": "read", "remote_servers": "read", "server_inventory": "read", "infrastructure": "read", "network_topology": "read", "ipam": "read", "backup": "none", "connections": "read", "security": "none", "status_pages": "read", "reports": "read", "snmp": "read", "opensearch": "read", "grok_debugger": "read", "dataprepper_config": "read", "prometheus_config": "read", "opentelemetry_config": "read", "monitoring_instances": "read", "slideshow": "read", "settings": "none"}'::jsonb)
+			('OPERATOR', 'Operational user with read and manage access to monitoring, servers, and network', true, '{"dashboard": "manage", "remote_servers": "manage", "server_inventory": "manage", "infrastructure": "manage", "network_topology": "manage", "ipam": "manage", "backup": "manage", "connections": "manage", "security": "manage", "status_pages": "manage", "reports": "manage", "snmp": "manage", "opensearch": "manage", "grok_debugger": "manage", "dataprepper_config": "manage", "prometheus_config": "manage", "opentelemetry_config": "manage", "haproxy_config": "manage", "wireguard_vpn": "manage", "monitoring_instances": "manage", "slideshow": "manage", "settings": "manage"}'::jsonb),
+			('VIEWER', 'Read-only observer access across all monitoring and telemetry views', true, '{"dashboard": "read", "remote_servers": "read", "server_inventory": "read", "infrastructure": "read", "network_topology": "read", "ipam": "read", "backup": "none", "connections": "read", "security": "none", "status_pages": "read", "reports": "read", "snmp": "read", "opensearch": "read", "grok_debugger": "read", "dataprepper_config": "read", "prometheus_config": "read", "opentelemetry_config": "read", "haproxy_config": "read", "wireguard_vpn": "read", "monitoring_instances": "read", "slideshow": "read", "settings": "none"}'::jsonb)
 		ON CONFLICT (name) DO UPDATE SET 
 			permissions = EXCLUDED.permissions,
 			description = EXCLUDED.description;
@@ -247,6 +247,21 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool) error {
 			created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 		);
 		CREATE INDEX IF NOT EXISTS idx_remote_host_firewall_rules_host_id ON remote_host_firewall_rules(host_id);
+
+		CREATE TABLE IF NOT EXISTS haproxy_configs (
+			host_id VARCHAR(50) PRIMARY KEY REFERENCES remote_host_configs(id) ON DELETE CASCADE,
+			mode VARCHAR(10) NOT NULL DEFAULT 'form',
+			config JSONB NOT NULL DEFAULT '{}'::jsonb,
+			updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+		);
+
+		CREATE TABLE IF NOT EXISTS wireguard_configs (
+			host_id VARCHAR(50) PRIMARY KEY REFERENCES remote_host_configs(id) ON DELETE CASCADE,
+			config JSONB NOT NULL DEFAULT '{}'::jsonb,
+			updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+			updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+		);
 
 		ALTER TABLE remote_host_configs ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
 		CREATE INDEX IF NOT EXISTS idx_remote_host_configs_user_id ON remote_host_configs(user_id);

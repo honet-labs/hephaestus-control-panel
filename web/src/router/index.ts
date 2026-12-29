@@ -124,6 +124,18 @@ const router = createRouter({
           meta: { requiresAuth: true, feature: 'prometheus_config' },
         },
         {
+          path: 'haproxy-config',
+          name: 'haproxy-config',
+          component: () => import('../views/HAProxyConfigView.vue'),
+          meta: { requiresAuth: true, feature: 'haproxy_config' },
+        },
+        {
+          path: 'wireguard-vpn',
+          name: 'wireguard-vpn',
+          component: () => import('../views/WireGuardVpnView.vue'),
+          meta: { requiresAuth: true, feature: 'wireguard_vpn' },
+        },
+        {
           path: 'dataprepper-config',
           name: 'dataprepper-config',
           component: () => import('../views/DataPrepperConfigView.vue'),
@@ -369,6 +381,8 @@ router.beforeEach(async (to, _from, next) => {
           { path: '/ipam', feature: 'ipam' },
           { path: '/dataprepper-config', feature: 'dataprepper_config' },
           { path: '/prometheus-config', feature: 'prometheus_config' },
+          { path: '/haproxy-config', feature: 'haproxy_config' },
+          { path: '/wireguard-vpn', feature: 'wireguard_vpn' },
           { path: '/opentelemetry-config', feature: 'opentelemetry_config' },
           { path: '/status-pages', feature: 'status_pages' },
           { path: '/slideshow', feature: 'slideshow' },

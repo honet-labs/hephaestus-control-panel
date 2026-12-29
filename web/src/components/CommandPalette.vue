@@ -40,6 +40,8 @@ const items = [
   { name: 'IP Address Management', icon: Network, route: '/ipam', feature: 'ipam' },
   { name: 'App Services / Data Prepper Pipelines', icon: Sliders, route: '/dataprepper-config', feature: 'dataprepper_config' },
   { name: 'App Services / Prometheus Config', icon: Sliders, route: '/prometheus-config', feature: 'prometheus_config' },
+  { name: 'App Services / HAProxy Config', icon: Sliders, route: '/haproxy-config', feature: 'haproxy_config' },
+  { name: 'App Services / WireGuard VPN', icon: Shield, route: '/wireguard-vpn', feature: 'wireguard_vpn' },
   { name: 'App Services / OpenTelemetry Config', icon: Radio, route: '/opentelemetry-config', feature: 'opentelemetry_config' },
   { name: 'App Services / OpenTelemetry Visual Config', icon: Radio, route: '/opentelemetry-visual', feature: 'opentelemetry_config' },
   { name: 'SNMP Browser', icon: Radio, route: '/snmp', feature: 'snmp' },

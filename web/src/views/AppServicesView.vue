@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
-import { ChevronLeft, ChevronRight, Flame, Radio, Search, Sliders } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, Flame, Radio, Search, ShieldCheck, Sliders } from 'lucide-vue-next';
 import { useAuthStore } from '../stores/auth';
 import { appServices, getServicePage } from '../lib/appServices';
 
@@ -13,7 +13,7 @@ const pageSizeOptions = [3, 6, 12, 24];
 const pagination = computed(() => getServicePage(services.value, page.value, pageSize.value));
 watch(pageSize, () => { page.value = 1; });
 watch(() => pagination.value.page, value => { page.value = value; });
-const icons = { opensearch: Search, dataprepper: Sliders, prometheus: Flame, opentelemetry: Radio };
+const icons = { opensearch: Search, dataprepper: Sliders, prometheus: Flame, opentelemetry: Radio, haproxy: Sliders, wireguard: ShieldCheck };
 </script>
 
 <template>

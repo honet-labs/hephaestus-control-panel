@@ -3,6 +3,8 @@ export const appServices = [
   { id: 'dataprepper', name: 'Data Prepper', description: 'Configure and manage data ingestion pipelines.', feature: 'dataprepper_config', path: '/dataprepper-config', newTab: false },
   { id: 'prometheus', name: 'Prometheus', description: 'Manage scrape targets and metrics configuration.', feature: 'prometheus_config', path: '/prometheus-config', newTab: false },
   { id: 'opentelemetry', name: 'OpenTelemetry', description: 'Configure collectors, receivers, processors, and exporters.', feature: 'opentelemetry_config', path: '/opentelemetry-config', newTab: false, visualPath: '/opentelemetry-visual' },
+  { id: 'haproxy', name: 'HAProxy', description: 'Manage frontends and backends, validate and reload the load balancer.', feature: 'haproxy_config', path: '/haproxy-config', newTab: false },
+  { id: 'wireguard', name: 'WireGuard VPN', description: 'Manage VPN peers, client configs, and QR codes.', feature: 'wireguard_vpn', path: '/wireguard-vpn', newTab: false },
 ] as const;
 
 export function canReadAppServices(canRead: (feature: string) => boolean): boolean {

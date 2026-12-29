@@ -146,6 +146,8 @@ const currentRouteName = computed(() => {
   if (route.path.startsWith('/prometheus-config')) return 'Prometheus Config';
   if (route.path.startsWith('/opentelemetry-visual')) return 'Visual Config OpenTelemetry (Beta)';
   if (route.path.startsWith('/opentelemetry-config')) return 'OpenTelemetry Config';
+  if (route.path.startsWith('/haproxy-config')) return 'HAProxy Config';
+  if (route.path.startsWith('/wireguard-vpn')) return 'WireGuard VPN';
   if (route.path.startsWith('/snmp')) return 'SNMP Browser';
   if (route.path.startsWith('/grok-debugger')) return 'Grok Debugger';
   if (route.path.startsWith('/backup')) return 'Backup Manager';

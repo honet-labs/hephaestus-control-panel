@@ -1697,3 +1697,71 @@ type BackupEventStats struct {
 	Success24h int `json:"success24h"`
 	Running    int `json:"running"`
 }
+
+// ==================== HAPROXY CONFIG ====================
+
+type HAProxyFrontend struct {
+	Name           string `json:"name"`
+	Bind           string `json:"bind"`
+	Mode           string `json:"mode"` // http or tcp
+	DefaultBackend string `json:"defaultBackend"`
+}
+
+type HAProxyBackendServer struct {
+	Name    string `json:"name"`
+	Address string `json:"address"` // host:port
+	Options string `json:"options"` // e.g. "check weight 10"
+}
+
+type HAProxyBackend struct {
+	Name    string                 `json:"name"`
+	Mode    string                 `json:"mode"` // http or tcp
+	Balance string                 `json:"balance"`
+	Servers []HAProxyBackendServer `json:"servers"`
+}
+
+type HAProxyConfig struct {
+	HostID    string            `json:"hostId"`
+	Mode      string            `json:"mode"` // "form" or "raw"
+	Frontends []HAProxyFrontend `json:"frontends"`
+	Backends  []HAProxyBackend  `json:"backends"`
+	Raw       string            `json:"raw"`
+	UpdatedAt time.Time         `json:"updatedAt"`
+}
+
+// ==================== WIREGUARD VPN ====================
+
+type WireGuardPeer struct {
+	ID           string    `json:"id"`
+	Name         string    `json:"name"`
+	PublicKey    string    `json:"publicKey"`
+	PrivateKey   string    `json:"-"`       // stored encrypted, only used to render the client file
+	PresharedKey string    `json:"-"`       // stored encrypted, never sent in list responses
+	Address      string    `json:"address"` // client address, e.g. 10.8.0.2/32
+	AllowedIPs   string    `json:"allowedIps"`
+	CreatedAt    time.Time `json:"createdAt"`
+	// Live fields filled from wg show
+	Endpoint        string `json:"endpoint,omitempty"`
+	LatestHandshake int64  `json:"latestHandshake,omitempty"`
+	TransferRx      int64  `json:"transferRx,omitempty"`
+	TransferTx      int64  `json:"transferTx,omitempty"`
+	Connected       bool   `json:"connected,omitempty"`
+}
+
+type WireGuardConfig struct {
+	HostID           string          `json:"hostId"`
+	Interface        string          `json:"interface"`
+	Address          string          `json:"address"` // server address, e.g. 10.8.0.1/24
+	ListenPort       int             `json:"listenPort"`
+	Endpoint         string          `json:"endpoint"` // public host:port written into client configs
+	DNS              string          `json:"dns"`
+	NatEnabled       bool            `json:"natEnabled"`
+	NatInterface     string          `json:"natInterface"`
+	ServerPublicKey  string          `json:"serverPublicKey"`
+	ServerPrivateKey string          `json:"-"` // stored encrypted
+	Peers            []WireGuardPeer `json:"peers"`
+	UpdatedAt        time.Time       `json:"updatedAt"`
+	Installed        bool            `json:"installed"`
+	Active           bool            `json:"active"`
+	StatusMessage    string          `json:"statusMessage,omitempty"`
+}
