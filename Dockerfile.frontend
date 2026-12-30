@@ -15,7 +15,7 @@ RUN npm run build
 # ==========================================
 # Frontend Production Nginx Runtime Stage
 # ==========================================
-FROM ${REGISTRY_MIRROR}nginx:1.30.7-alpine
+FROM ${REGISTRY_MIRROR}nginx:1.30.9-alpine
 
 RUN apk upgrade --no-cache && apk add --no-cache openssl tzdata
 
