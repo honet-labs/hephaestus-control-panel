@@ -1,7 +1,7 @@
 # ==========================================
 # Stage 1: Build Vue 3 Frontend
 # ==========================================
-FROM --platform=$BUILDPLATFORM node:24-alpine AS frontend-builder
+FROM --platform=$BUILDPLATFORM node:26-alpine AS frontend-builder
 WORKDIR /app/web
 
 COPY web/package*.json ./
