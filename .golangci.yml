@@ -1,0 +1,41 @@
+version: "2"
+run:
+  timeout: 5m
+linters:
+  default: standard
+  enable:
+    - ineffassign
+  settings:
+    staticcheck:
+      checks: ["all", "-ST1*", "-QF1*"]
+    errcheck:
+      # Close/Rollback errors are handled where they matter (writes are flushed
+      # explicitly); keeping them out avoids 50 noisy findings.
+      exclude-functions:
+        - (io.Closer).Close
+        - (io.ReadCloser).Close
+        - (*os.File).Close
+        - (*net.TCPConn).Close
+        - (*net.UnixConn).Close
+        - (*github.com/pkg/sftp.File).Close
+        - (*github.com/jackc/pgx/v5.Tx).Rollback
+        - (*database/sql.Tx).Rollback
+        - (*database/sql.DB).Close
+        - (*database/sql.Rows).Close
+        - (*compress/gzip.Reader).Close
+        - (*compress/gzip.Writer).Close
+        - (*archive/tar.Writer).Close
+        - (*archive/zip.ReadCloser).Close
+        - (*net/http.Response).Body.Close
+        - (*github.com/gorilla/websocket.Conn).Close
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+      - linters:
+          - errcheck
+        text: "Error return value of .*(Close|Rollback)"
+formatters:
+  enable:
+    - gofmt

@@ -8,3 +8,16 @@ Third-Party Software Attributions & Notices
 This product incorporates third-party open-source components under their respective
 permissive licenses (MIT, Apache 2.0, BSD-3-Clause). All components are used in
 accordance with their licensing terms.
+
+===============================================================================
+Vendor MIB files (data/mibs)
+===============================================================================
+
+The `data/mibs` tree contains SNMP MIB files published by device vendors
+(Cisco, Nokia, Huawei, APC, Fortinet, and others). Those files remain under
+their respective vendor copyright and redistribution terms; they are not
+covered by this project's MIT license.
+
+Downstream redistributors must verify that they may redistribute each vendor
+MIB before shipping this tree. If redistribution is not permitted, remove the
+offending directories or fetch the MIBs directly from the vendor.
