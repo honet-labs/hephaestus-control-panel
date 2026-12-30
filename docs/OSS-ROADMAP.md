@@ -36,9 +36,6 @@ multi-step refactor; each has a concrete next action.
 5. **Split oversized views/services** (`RemoteHostView` 6.2k lines,
    `OpenSearchClusterView` 5k, `monitoring_instance_service.go` 3.4k). One
    extraction per PR; no behaviour change.
-6. **Numbered SQL migrations.** `upgrade.sql` + `currentUpgradeVersion` does not
-   scale past a few contributors. Move to golang-migrate/goose, replay the
-   current file as the baseline, then test a fresh install and an upgrade.
 7. **OpenAPI spec.** Add `docs/openapi.yaml` for the stable core (auth, remote
    hosts, connections, WireGuard, HAProxy) and generate the client types.
    Generating for all 351 routes comes later.

@@ -2,8 +2,13 @@ package database
 
 import (
 	"context"
+	"embed"
 	_ "embed"
 	"fmt"
+	"io/fs"
+	"sort"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -17,16 +22,16 @@ import (
 //go:embed migrations/000001_init_schema.sql
 var schemaSQL string
 
-//go:embed migrations/upgrade.sql
-var upgradeSQL string
+//go:embed migrations/upgrade_*.sql
+var upgradeFS embed.FS
 
-// currentUpgradeVersion identifies the contents of migrations/upgrade.sql.
-// Bump it whenever statements are added so installed databases apply them.
-const currentUpgradeVersion = 6
-
-// applyUpgradeSQL runs the incremental schema and seed statements once per
-// database. Every statement is idempotent, but re-running 800 lines on each
-// boot slows startup and hides ordering bugs between releases.
+// applyUpgradeSQL applies every migrations/upgrade_NNNNNN_*.sql file that this
+// database has not recorded yet, in filename order. Numbered files replace the
+// single grow-only upgrade.sql: contributors add a new file instead of editing
+// a shared one, so two pull requests cannot conflict on the same lines.
+//
+// Rules for new files: the next free number, statements must be idempotent, and
+// never edit a file that has shipped.
 func applyUpgradeSQL(ctx context.Context, pool *pgxpool.Pool) error {
 	if _, err := pool.Exec(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (
 		version INTEGER PRIMARY KEY,
@@ -35,26 +40,62 @@ func applyUpgradeSQL(ctx context.Context, pool *pgxpool.Pool) error {
 		return fmt.Errorf("create schema_migrations: %w", err)
 	}
 
-	tx, err := pool.Begin(ctx)
+	names, err := fs.Glob(upgradeFS, "migrations/upgrade_*.sql")
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback(ctx)
+	sort.Strings(names)
 
-	var applied bool
-	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM schema_migrations WHERE version = $1)`, currentUpgradeVersion).Scan(&applied); err != nil {
-		return err
+	for _, name := range names {
+		version, err := migrationVersion(name)
+		if err != nil {
+			return err
+		}
+
+		var applied bool
+		if err := pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM schema_migrations WHERE version = $1)`, version).Scan(&applied); err != nil {
+			return err
+		}
+		if applied {
+			continue
+		}
+
+		body, err := upgradeFS.ReadFile(name)
+		if err != nil {
+			return err
+		}
+
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, string(body)); err != nil {
+			_ = tx.Rollback(ctx)
+			return fmt.Errorf("migration %s failed: %w", name, err)
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO schema_migrations (version) VALUES ($1)`, version); err != nil {
+			_ = tx.Rollback(ctx)
+			return fmt.Errorf("record migration %s: %w", name, err)
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return fmt.Errorf("commit migration %s: %w", name, err)
+		}
 	}
-	if applied {
-		return nil
+	return nil
+}
+
+// migrationVersion reads NNNNNN from migrations/upgrade_NNNNNN_<name>.sql.
+func migrationVersion(name string) (int, error) {
+	base := strings.TrimSuffix(strings.TrimPrefix(name, "migrations/upgrade_"), ".sql")
+	prefix, _, ok := strings.Cut(base, "_")
+	if !ok {
+		return 0, fmt.Errorf("migration %q must be named upgrade_NNNNNN_description.sql", name)
 	}
-	if _, err := tx.Exec(ctx, upgradeSQL); err != nil {
-		return fmt.Errorf("upgrade SQL v%d failed: %w", currentUpgradeVersion, err)
+	version, err := strconv.Atoi(prefix)
+	if err != nil {
+		return 0, fmt.Errorf("migration %q has a non-numeric version: %w", name, err)
 	}
-	if _, err := tx.Exec(ctx, `INSERT INTO schema_migrations (version) VALUES ($1)`, currentUpgradeVersion); err != nil {
-		return err
-	}
-	return tx.Commit(ctx)
+	return version, nil
 }
 
 var (
@@ -250,9 +291,8 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool) error {
 		return fmt.Errorf("initial schema migration failed: %w", err)
 	}
 
-	// Dynamic incremental updates for existing databases. The SQL lives in
-	// migrations/upgrade.sql; bump currentUpgradeVersion when changing it so it
-	// is applied once per database instead of on every boot.
+	// Incremental updates for existing databases: one numbered file per change,
+	// applied once and recorded in schema_migrations (see applyUpgradeSQL).
 	if err := applyUpgradeSQL(ctx, pool); err != nil {
 		logger.Warn("Database", fmt.Sprintf("Incremental upgrades execution notice: %v", err))
 	}

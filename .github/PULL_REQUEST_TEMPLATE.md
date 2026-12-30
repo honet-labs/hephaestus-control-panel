@@ -13,5 +13,5 @@
 - [ ] No new dead code or commented-out blocks
 - [ ] New/changed behaviour has a test or a manual verification note
 - [ ] Secrets are never logged or stored unencrypted
-- [ ] Incremental SQL lives in `internal/database/migrations/upgrade.sql`
-      and `currentUpgradeVersion` was bumped
+- [ ] Incremental SQL is a new `internal/database/migrations/upgrade_NNNNNN_*.sql`
+      file with the next free number (shipped files are never edited)

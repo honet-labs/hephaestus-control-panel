@@ -52,10 +52,10 @@ roles receive newly added keys with their default permission on the next boot
 ## Database changes
 
 `internal/database/migrations/000001_init_schema.sql` is the baseline schema.
-Incremental changes live in `internal/database/migrations/upgrade.sql` and run
-once per database, tracked in the `schema_migrations` table. When you edit
-`upgrade.sql`, bump `currentUpgradeVersion` in `internal/database/postgres.go`;
-otherwise installed panels will not apply the new statements.
+Incremental changes live in `internal/database/migrations/upgrade_NNNNNN_<name>.sql`,
+one file per change, applied once per database and tracked in `schema_migrations`.
+Add the next free number (`upgrade_000003_...`); never edit a file that has
+already shipped, and never reuse a number.
 
 Every statement must stay idempotent (`IF NOT EXISTS`, `ON CONFLICT`) so a
 partially applied upgrade can be retried.
