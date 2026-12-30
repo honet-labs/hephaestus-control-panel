@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import CommandPalette from '../components/CommandPalette.vue';
 import AppLibraryModal from '../components/AppLibraryModal.vue';
+import PageBreadcrumb from '../components/PageBreadcrumb.vue';
 import ThemeToggle from '../components/ThemeToggle.vue';
 import { canReadAppServices } from '../lib/appServices';
 import {
@@ -809,9 +810,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Desktop Breadcrumb / Active Section Title -->
-          <div class="hidden xl:flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>{{ currentRouteName }}</span>
-          </div>
+          <PageBreadcrumb :page="currentRouteName" class="hidden xl:flex" />
         </div>
 
         <!-- Right Header Actions -->
