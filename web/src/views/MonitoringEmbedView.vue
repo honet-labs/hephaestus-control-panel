@@ -2,16 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from '@/lib/api';
-import {
-  Server,
-  Box,
-  ArrowDown,
-  ArrowUp,
-  RefreshCw,
-  Sun,
-  Moon,
-  Clock,
-} from 'lucide-vue-next';
+import { Server, Box, ArrowDown, ArrowUp, RefreshCw, Sun, Moon, Clock } from 'lucide-vue-next';
 import { useThemeStore } from '../stores/theme';
 
 interface DiskMetric {
@@ -95,7 +86,10 @@ const viewType = computed<'servers' | 'containers'>(() => {
 const filterIds = computed<string[]>(() => {
   const idsStr = (route.query.ids as string) || '';
   if (!idsStr.trim()) return [];
-  return idsStr.split(',').map((s) => s.trim()).filter(Boolean);
+  return idsStr
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
 });
 
 const filterGroup = computed<string>(() => {
@@ -107,7 +101,10 @@ const searchQuery = computed<string>(() => {
 });
 
 const customTitle = computed<string>(() => {
-  return (route.query.title as string) || (viewType.value === 'servers' ? 'Infrastructure Telemetry' : 'Container Fleet Telemetry');
+  return (
+    (route.query.title as string) ||
+    (viewType.value === 'servers' ? 'Infrastructure Telemetry' : 'Container Fleet Telemetry')
+  );
 });
 
 const refreshIntervalSec = computed<number>(() => {
@@ -143,7 +140,7 @@ watch(
     } else if (newTheme === 'dark') {
       themeStore.applyTheme('dark');
     }
-  }
+  },
 );
 
 // Data Fetching
@@ -241,7 +238,7 @@ const displayedServers = computed(() => {
         inst.name.toLowerCase().includes(q) ||
         inst.host.toLowerCase().includes(q) ||
         (inst.ipAddress && inst.ipAddress.toLowerCase().includes(q)) ||
-        (inst.groupName && inst.groupName.toLowerCase().includes(q))
+        (inst.groupName && inst.groupName.toLowerCase().includes(q)),
     );
   }
 
@@ -277,7 +274,7 @@ const displayedContainers = computed(() => {
         c.containerName.toLowerCase().includes(q) ||
         c.imageName.toLowerCase().includes(q) ||
         c.hostname.toLowerCase().includes(q) ||
-        c.ipAddress.toLowerCase().includes(q)
+        c.ipAddress.toLowerCase().includes(q),
     );
   }
 
@@ -318,9 +315,7 @@ const isIgnoredMount = (mount?: string, device?: string, fsType?: string): boole
 
 // Overall Disk Helper
 const getOverallDisk = (inst: MonitoringInstance) => {
-  const disks = (inst.liveMetrics?.disks || []).filter(
-    (d) => !isIgnoredMount(d.mountpoint, d.device, d.fsType)
-  );
+  const disks = (inst.liveMetrics?.disks || []).filter((d) => !isIgnoredMount(d.mountpoint, d.device, d.fsType));
   if (disks.length === 0) {
     return {
       pct: inst.liveMetrics?.diskPct != null ? Math.round(inst.liveMetrics.diskPct * 10) / 10 : null,
@@ -387,15 +382,25 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 font-sans p-4 sm:p-6 transition-colors">
+  <div
+    class="min-h-screen bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 font-sans p-4 sm:p-6 transition-colors"
+  >
     <!-- Top Bar: Title, Live Status, Controls -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200 dark:border-[#1a2337]">
+    <div
+      class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200 dark:border-[#1a2337]"
+    >
       <div class="flex items-center gap-3">
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <h1
+            class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2"
+          >
             <span>{{ customTitle }}</span>
-            <span class="text-xs px-2 py-0.5 rounded-full font-mono bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-              {{ viewType === 'servers' ? `${displayedServers.length} Nodes` : `${displayedContainers.length} Containers` }}
+            <span
+              class="text-xs px-2 py-0.5 rounded-full font-mono bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+            >
+              {{
+                viewType === 'servers' ? `${displayedServers.length} Nodes` : `${displayedContainers.length} Containers`
+              }}
             </span>
           </h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2">
@@ -420,7 +425,10 @@ onUnmounted(() => {
           class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#161c2d] hover:bg-slate-50 dark:hover:bg-[#1f283d] border border-slate-200 dark:border-[#1f283d] text-slate-700 dark:text-slate-200 text-xs font-medium transition cursor-pointer disabled:opacity-50 shadow-2xs"
           title="Refresh telemetry now"
         >
-          <RefreshCw class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" :class="{ 'animate-spin': loading || refreshing }" />
+          <RefreshCw
+            class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400"
+            :class="{ 'animate-spin': loading || refreshing }"
+          />
           <span class="hidden sm:inline">{{ refreshing ? 'Refreshing...' : 'Refresh' }}</span>
         </button>
 
@@ -445,10 +453,15 @@ onUnmounted(() => {
     <!-- ===================================================================== -->
     <!-- VIEW 1: SERVERS / INSTANCES TABLE VIEW (Exact User Screenshot Style)   -->
     <!-- ===================================================================== -->
-    <div v-else-if="viewType === 'servers'" class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl shadow-xs overflow-hidden">
+    <div
+      v-else-if="viewType === 'servers'"
+      class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl shadow-xs overflow-hidden"
+    >
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50/75 dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1f283d] text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
+          <thead
+            class="bg-slate-50/75 dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1f283d] text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap"
+          >
             <tr>
               <th class="py-3 px-3.5 min-w-[170px]">System Name</th>
               <th class="py-3 px-3 min-w-[100px]">Group / Tags</th>
@@ -468,7 +481,7 @@ onUnmounted(() => {
               class="hover:bg-slate-50/80 dark:hover:bg-[#151c2d] transition"
               :class="[
                 getServerStatus(inst).severity === 'critical' ? 'bg-rose-50/30 dark:bg-rose-950/20' : '',
-                getServerStatus(inst).severity === 'warning' ? 'bg-amber-50/30 dark:bg-amber-950/20' : ''
+                getServerStatus(inst).severity === 'warning' ? 'bg-amber-50/30 dark:bg-amber-950/20' : '',
               ]"
             >
               <!-- System Name Column -->
@@ -509,13 +522,16 @@ onUnmounted(() => {
                     {{ inst.groupName }}
                   </span>
                   <span
-                    v-for="t in (inst.tags || [])"
+                    v-for="t in inst.tags || []"
                     :key="t"
                     class="px-1.5 py-0.5 rounded text-[9px] font-normal bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
                   >
                     {{ t }}
                   </span>
-                  <span v-if="!inst.groupName && (!inst.tags || inst.tags.length === 0)" class="text-slate-400 text-[11px] font-mono">
+                  <span
+                    v-if="!inst.groupName && (!inst.tags || inst.tags.length === 0)"
+                    class="text-slate-400 text-[11px] font-mono"
+                  >
                     -
                   </span>
                 </div>
@@ -524,7 +540,11 @@ onUnmounted(() => {
               <!-- Hostname Column -->
               <td class="py-3.5 px-3 whitespace-nowrap">
                 <span class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  {{ inst.liveMetrics?.detectedHostname || inst.hostname || (inst.host !== inst.ipAddress ? inst.host : '-') }}
+                  {{
+                    inst.liveMetrics?.detectedHostname ||
+                    inst.hostname ||
+                    (inst.host !== inst.ipAddress ? inst.host : '-')
+                  }}
                 </span>
               </td>
 
@@ -576,7 +596,8 @@ onUnmounted(() => {
                   v-if="inst.liveMetrics?.memTotalBytes"
                   class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono"
                 >
-                  {{ (inst.liveMetrics.memUsedBytes / 1073741824).toFixed(1) }} / {{ (inst.liveMetrics.memTotalBytes / 1073741824).toFixed(1) }} GB
+                  {{ (inst.liveMetrics.memUsedBytes / 1073741824).toFixed(1) }} /
+                  {{ (inst.liveMetrics.memTotalBytes / 1073741824).toFixed(1) }} GB
                 </div>
               </td>
 
@@ -584,7 +605,9 @@ onUnmounted(() => {
               <td class="py-3.5 px-3 whitespace-nowrap">
                 <div class="flex items-center gap-2">
                   <span class="w-10 font-bold font-mono text-slate-900 dark:text-white text-xs">
-                    {{ getOverallDisk(inst).pct?.toFixed(1) != null ? `${getOverallDisk(inst).pct?.toFixed(1)}%` : 'N/A' }}
+                    {{
+                      getOverallDisk(inst).pct?.toFixed(1) != null ? `${getOverallDisk(inst).pct?.toFixed(1)}%` : 'N/A'
+                    }}
                   </span>
                   <div class="w-14 bg-slate-100 dark:bg-[#1a2133] h-1.5 rounded-full overflow-hidden">
                     <div
@@ -598,7 +621,8 @@ onUnmounted(() => {
                   v-if="getOverallDisk(inst).totalBytes > 0"
                   class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono"
                 >
-                  {{ (getOverallDisk(inst).usedBytes / 1073741824).toFixed(1) }} / {{ (getOverallDisk(inst).totalBytes / 1073741824).toFixed(1) }} GB
+                  {{ (getOverallDisk(inst).usedBytes / 1073741824).toFixed(1) }} /
+                  {{ (getOverallDisk(inst).totalBytes / 1073741824).toFixed(1) }} GB
                 </div>
               </td>
 
@@ -623,8 +647,12 @@ onUnmounted(() => {
             <tr v-if="displayedServers.length === 0">
               <td colspan="9" class="py-12 text-center text-slate-400">
                 <Server class="w-8 h-8 mx-auto text-slate-400 mb-2" />
-                <div class="font-bold text-sm text-slate-700 dark:text-slate-300">No Monitored Servers Match Criteria</div>
-                <p class="text-xs text-slate-500 mt-1">Check your filter parameters or ensure servers are registered.</p>
+                <div class="font-bold text-sm text-slate-700 dark:text-slate-300">
+                  No Monitored Servers Match Criteria
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                  Check your filter parameters or ensure servers are registered.
+                </p>
               </td>
             </tr>
           </tbody>
@@ -635,10 +663,15 @@ onUnmounted(() => {
     <!-- ===================================================================== -->
     <!-- VIEW 2: DOCKER CONTAINERS TABLE VIEW                                  -->
     <!-- ===================================================================== -->
-    <div v-else class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl shadow-xs overflow-hidden">
+    <div
+      v-else
+      class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl shadow-xs overflow-hidden"
+    >
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50/75 dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1f283d] text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
+          <thead
+            class="bg-slate-50/75 dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1f283d] text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap"
+          >
             <tr>
               <th class="py-3 px-3.5 min-w-[180px]">Container</th>
               <th class="py-3 px-3 min-w-[120px]">Node & IP</th>
@@ -657,12 +690,18 @@ onUnmounted(() => {
               class="hover:bg-slate-50/80 dark:hover:bg-[#151c2d] transition"
               :class="[
                 Math.max(c.cpuPct ?? 0, c.memPct ?? 0) >= criticalThreshold ? 'bg-rose-50/30 dark:bg-rose-950/20' : '',
-                Math.max(c.cpuPct ?? 0, c.memPct ?? 0) >= warningThreshold && Math.max(c.cpuPct ?? 0, c.memPct ?? 0) < criticalThreshold ? 'bg-amber-50/30 dark:bg-amber-950/20' : ''
+                Math.max(c.cpuPct ?? 0, c.memPct ?? 0) >= warningThreshold &&
+                Math.max(c.cpuPct ?? 0, c.memPct ?? 0) < criticalThreshold
+                  ? 'bg-amber-50/30 dark:bg-amber-950/20'
+                  : '',
               ]"
             >
               <!-- Container Name & Image -->
               <td class="py-3.5 px-3.5">
-                <div class="font-bold text-slate-900 dark:text-white text-xs truncate max-w-[200px]" :title="c.containerName">
+                <div
+                  class="font-bold text-slate-900 dark:text-white text-xs truncate max-w-[200px]"
+                  :title="c.containerName"
+                >
                   {{ c.containerName }}
                 </div>
                 <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[220px]">
@@ -678,7 +717,9 @@ onUnmounted(() => {
 
               <!-- Status -->
               <td class="py-3.5 px-3">
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border border-emerald-300/50 dark:border-emerald-500/30">
+                <span
+                  class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border border-emerald-300/50 dark:border-emerald-500/30"
+                >
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                   <span>Online</span>
                 </span>
@@ -749,8 +790,12 @@ onUnmounted(() => {
             <tr v-if="displayedContainers.length === 0">
               <td colspan="8" class="py-12 text-center text-slate-400">
                 <Box class="w-8 h-8 mx-auto text-slate-400 mb-2" />
-                <div class="font-bold text-sm text-slate-700 dark:text-slate-300">No Docker Containers Match Criteria</div>
-                <p class="text-xs text-slate-500 mt-1">Ensure Docker containers are running and OpenTelemetry/Docker stats are active.</p>
+                <div class="font-bold text-sm text-slate-700 dark:text-slate-300">
+                  No Docker Containers Match Criteria
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                  Ensure Docker containers are running and OpenTelemetry/Docker stats are active.
+                </p>
               </td>
             </tr>
           </tbody>

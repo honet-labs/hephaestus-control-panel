@@ -125,13 +125,13 @@ interface GraphLink {
 // Curated distinct color tokens for multi-pipeline topology disambiguation
 const PIPELINE_PALETTE = [
   { stroke: '#10b981', glow: '#10b981', name: 'emerald' }, // Green (metrics/host)
-  { stroke: '#a855f7', glow: '#a855f7', name: 'purple' },  // Violet/Purple (metrics/haproxy)
-  { stroke: '#06b6d4', glow: '#06b6d4', name: 'cyan' },    // Cyan/Teal
-  { stroke: '#f59e0b', glow: '#f59e0b', name: 'amber' },   // Amber/Gold
-  { stroke: '#f43f5e', glow: '#f43f5e', name: 'rose' },    // Rose
-  { stroke: '#3b82f6', glow: '#3b82f6', name: 'blue' },    // Blue
-  { stroke: '#14b8a6', glow: '#14b8a6', name: 'teal' },    // Teal
-  { stroke: '#ec4899', glow: '#ec4899', name: 'pink' },    // Pink
+  { stroke: '#a855f7', glow: '#a855f7', name: 'purple' }, // Violet/Purple (metrics/haproxy)
+  { stroke: '#06b6d4', glow: '#06b6d4', name: 'cyan' }, // Cyan/Teal
+  { stroke: '#f59e0b', glow: '#f59e0b', name: 'amber' }, // Amber/Gold
+  { stroke: '#f43f5e', glow: '#f43f5e', name: 'rose' }, // Rose
+  { stroke: '#3b82f6', glow: '#3b82f6', name: 'blue' }, // Blue
+  { stroke: '#14b8a6', glow: '#14b8a6', name: 'teal' }, // Teal
+  { stroke: '#ec4899', glow: '#ec4899', name: 'pink' }, // Pink
 ];
 
 const getPipelineColor = (pipeIdOrName: string, index?: number) => {
@@ -423,7 +423,9 @@ const parsedModel = computed(() => {
   };
 
   const cleanVal = (val: string): string => {
-    return stripComment(val).trim().replace(/^['"]|['"]$/g, '');
+    return stripComment(val)
+      .trim()
+      .replace(/^['"]|['"]$/g, '');
   };
 
   const finalizeComponent = () => {
@@ -573,7 +575,11 @@ const parsedModel = computed(() => {
         } else if (trimmed.startsWith('listen_address:') || trimmed.startsWith('listening_address:')) {
           const addr = cleanVal(trimmed.slice(trimmed.indexOf(':') + 1));
           if (addr) (currentComponent as any)._listenAddress = addr;
-        } else if (trimmed.startsWith('address:') || trimmed.startsWith('addr:') || trimmed.startsWith('bind_address:')) {
+        } else if (
+          trimmed.startsWith('address:') ||
+          trimmed.startsWith('addr:') ||
+          trimmed.startsWith('bind_address:')
+        ) {
           const addr = cleanVal(trimmed.slice(trimmed.indexOf(':') + 1));
           if (addr) (currentComponent as any)._listenAddress = addr;
         } else if (trimmed.startsWith('hostname:') || trimmed.startsWith('host:')) {
@@ -582,7 +588,11 @@ const parsedModel = computed(() => {
         } else if (trimmed.startsWith('port:')) {
           const p = cleanVal(trimmed.slice('port:'.length));
           if (p) (currentComponent as any)._port = p;
-        } else if (trimmed.startsWith('collection_interval:') || trimmed.startsWith('interval:') || trimmed.startsWith('scrape_interval:')) {
+        } else if (
+          trimmed.startsWith('collection_interval:') ||
+          trimmed.startsWith('interval:') ||
+          trimmed.startsWith('scrape_interval:')
+        ) {
           currentComponent.interval = cleanVal(trimmed.slice(trimmed.indexOf(':') + 1));
         } else if (trimmed.startsWith('timeout:') || trimmed.startsWith('check_interval:')) {
           currentComponent.timeout = cleanVal(trimmed.slice(trimmed.indexOf(':') + 1));
@@ -597,7 +607,10 @@ const parsedModel = computed(() => {
         } else if (trimmed.startsWith('include:')) {
           const m = trimmed.match(/\[(.*)\]/);
           if (m && m[1]) {
-            currentComponent.paths = m[1].split(',').map((s) => cleanVal(s)).filter(Boolean);
+            currentComponent.paths = m[1]
+              .split(',')
+              .map((s) => cleanVal(s))
+              .filter(Boolean);
           } else {
             const singlePath = cleanVal(trimmed.slice('include:'.length));
             if (singlePath) currentComponent.paths = [singlePath];
@@ -605,14 +618,22 @@ const parsedModel = computed(() => {
         } else if (trimmed.startsWith('targets:') || trimmed.startsWith('brokers:')) {
           const m = trimmed.match(/\[(.*)\]/);
           if (m && m[1]) {
-            const targets = m[1].split(',').map((s) => cleanVal(s)).filter(Boolean);
+            const targets = m[1]
+              .split(',')
+              .map((s) => cleanVal(s))
+              .filter(Boolean);
             if (targets.length > 0 && !currentComponent.endpoint) {
               currentComponent.endpoint = targets.join(', ');
             }
           }
         } else if (trimmed.endsWith(':') && componentLines.some((l) => l.includes('scrapers:'))) {
           const scraperName = cleanVal(trimmed.slice(0, -1));
-          if (scraperName && scraperName !== 'metrics' && scraperName !== 'scrapers' && !currentComponent.scrapers?.includes(scraperName)) {
+          if (
+            scraperName &&
+            scraperName !== 'metrics' &&
+            scraperName !== 'scrapers' &&
+            !currentComponent.scrapers?.includes(scraperName)
+          ) {
             currentComponent.scrapers?.push(scraperName);
           }
         } else if (trimmed.startsWith('- key:') || trimmed.startsWith('value:')) {
@@ -647,7 +668,13 @@ const parsedModel = computed(() => {
         const isPipelineKeyword = KEYWORDS.includes(potentialKey.toLowerCase());
 
         // Check if this line is an in-pipeline field (receivers:, processors:, exporters:)
-        if (currentPipeline && (isPipelineKeyword || trimmedNoComment.startsWith('receivers:') || trimmedNoComment.startsWith('processors:') || trimmedNoComment.startsWith('exporters:'))) {
+        if (
+          currentPipeline &&
+          (isPipelineKeyword ||
+            trimmedNoComment.startsWith('receivers:') ||
+            trimmedNoComment.startsWith('processors:') ||
+            trimmedNoComment.startsWith('exporters:'))
+        ) {
           if (trimmedNoComment.startsWith('receivers:') || potentialKey === 'receivers') {
             inListField = 'receivers';
             const rest = trimmedNoComment.replace(/^receivers:\s*/, '');
@@ -668,18 +695,26 @@ const parsedModel = computed(() => {
         if (currentPipeline && trimmedNoComment.startsWith('-') && inListField) {
           const val = cleanVal(trimmedNoComment.replace(/^-\s*/, ''));
           if (val) {
-            if (inListField === 'receivers' && !currentPipeline.receivers!.includes(val)) currentPipeline.receivers!.push(val);
-            if (inListField === 'processors' && !currentPipeline.processors!.includes(val)) currentPipeline.processors!.push(val);
-            if (inListField === 'exporters' && !currentPipeline.exporters!.includes(val)) currentPipeline.exporters!.push(val);
+            if (inListField === 'receivers' && !currentPipeline.receivers!.includes(val))
+              currentPipeline.receivers!.push(val);
+            if (inListField === 'processors' && !currentPipeline.processors!.includes(val))
+              currentPipeline.processors!.push(val);
+            if (inListField === 'exporters' && !currentPipeline.exporters!.includes(val))
+              currentPipeline.exporters!.push(val);
           }
           continue;
         }
 
         // New pipeline definition: line ending with colon and NOT a keyword like receivers/processors/exporters
         const lowerPotKey = potentialKey.toLowerCase();
-        const isValidSignal = lowerPotKey.startsWith('metrics') || lowerPotKey.startsWith('logs') || lowerPotKey.startsWith('traces');
+        const isValidSignal =
+          lowerPotKey.startsWith('metrics') || lowerPotKey.startsWith('logs') || lowerPotKey.startsWith('traces');
 
-        if (trimmedNoComment.endsWith(':') && !isPipelineKeyword && (isValidSignal || lineIndent > pipelinesBaseIndent)) {
+        if (
+          trimmedNoComment.endsWith(':') &&
+          !isPipelineKeyword &&
+          (isValidSignal || lineIndent > pipelinesBaseIndent)
+        ) {
           finalizePipeline();
           currentPipelineKey = potentialKey;
           let signal: 'metrics' | 'logs' | 'traces' = 'metrics';
@@ -821,9 +856,15 @@ const graphData = computed(() => {
     for (let pIdx = 0; pIdx < pipelines.length; pIdx++) {
       const p = pipelines[pIdx];
       if (!p) continue;
-      const matchRx = (p.receivers || []).some((r) => r && (r.toLowerCase().includes(cName) || cName.includes(r.toLowerCase())));
-      const matchPr = (p.processors || []).some((pr) => pr && (pr.toLowerCase().includes(cName) || cName.includes(pr.toLowerCase())));
-      const matchEx = (p.exporters || []).some((e) => e && (e.toLowerCase().includes(cName) || cName.includes(e.toLowerCase())));
+      const matchRx = (p.receivers || []).some(
+        (r) => r && (r.toLowerCase().includes(cName) || cName.includes(r.toLowerCase())),
+      );
+      const matchPr = (p.processors || []).some(
+        (pr) => pr && (pr.toLowerCase().includes(cName) || cName.includes(pr.toLowerCase())),
+      );
+      const matchEx = (p.exporters || []).some(
+        (e) => e && (e.toLowerCase().includes(cName) || cName.includes(e.toLowerCase())),
+      );
       if (matchRx || matchPr || matchEx) return pIdx;
     }
     return 999;
@@ -841,7 +882,9 @@ const graphData = computed(() => {
   processors.forEach((comp) => processorByName.set((comp.name || '').toLowerCase(), comp));
 
   const findProcessor = (name: string): OTelComponent | undefined => {
-    const clean = String(name || '').toLowerCase().trim();
+    const clean = String(name || '')
+      .toLowerCase()
+      .trim();
     if (!clean) return undefined;
     if (processorByName.has(clean)) return processorByName.get(clean);
     for (const [n, comp] of processorByName) {
@@ -868,9 +911,8 @@ const graphData = computed(() => {
     if (!changed) break;
   }
 
-  const layerCount = processors.length > 0
-    ? Math.max(...processors.map((comp) => processorLayerOf.get(comp.name) || 0)) + 1
-    : 0;
+  const layerCount =
+    processors.length > 0 ? Math.max(...processors.map((comp) => processorLayerOf.get(comp.name) || 0)) + 1 : 0;
 
   const rowHeight = 150;
   const xGap = 250;
@@ -926,7 +968,9 @@ const graphData = computed(() => {
   // Helper to resolve a node by name or fuzzy type
   const resolveNode = (category: 'receiver' | 'processor' | 'exporter', name: string): GraphNode | undefined => {
     if (!name) return undefined;
-    const clean = String(name).trim().replace(/^['"]|['"]$/g, '');
+    const clean = String(name)
+      .trim()
+      .replace(/^['"]|['"]$/g, '');
 
     // 1. Exact match
     const direct = nodeMap.get(`${category}:${clean}`);
@@ -935,7 +979,12 @@ const graphData = computed(() => {
     // 2. Case-insensitive exact match
     const lower = clean.toLowerCase();
     for (const node of nodeMap.values()) {
-      if (node.category === category && node.component && node.component.name && node.component.name.toLowerCase() === lower) {
+      if (
+        node.category === category &&
+        node.component &&
+        node.component.name &&
+        node.component.name.toLowerCase() === lower
+      ) {
         return node;
       }
     }
@@ -972,7 +1021,7 @@ const graphData = computed(() => {
     pipeName: string,
     signal: 'metrics' | 'logs' | 'traces',
     badgeLabel?: string,
-    isInferred = false
+    isInferred = false,
   ) => {
     if (!source || !target) return;
     // Avoid duplicate links and track all pipelines sharing this link
@@ -988,7 +1037,12 @@ const graphData = computed(() => {
 
     const isVertical = Math.abs(source.x - target.x) < 25;
     let pathD = '';
-    let sx = 0, sy = 0, tx = 0, ty = 0, midX = 0, midY = 0;
+    let sx = 0,
+      sy = 0,
+      tx = 0,
+      ty = 0,
+      midX = 0,
+      midY = 0;
 
     if (isVertical) {
       // Clean straight vertical connector between chained processors in the same column
@@ -1072,21 +1126,16 @@ const graphData = computed(() => {
   pipelines.forEach((pipe) => {
     if (!pipe) return;
     const pipeReceivers = (pipe.receivers || []).map((r) => resolveNode('receiver', r)).filter(Boolean) as GraphNode[];
-    const pipeProcessors = (pipe.processors || []).map((p) => resolveNode('processor', p)).filter(Boolean) as GraphNode[];
+    const pipeProcessors = (pipe.processors || [])
+      .map((p) => resolveNode('processor', p))
+      .filter(Boolean) as GraphNode[];
     const pipeExporters = (pipe.exporters || []).map((e) => resolveNode('exporter', e)).filter(Boolean) as GraphNode[];
 
     if (pipeProcessors.length > 0) {
       // Receiver -> First Processor
       pipeReceivers.forEach((rx) => {
         const firstProc = pipeProcessors[0];
-        createLink(
-          rx,
-          firstProc,
-          pipe.id,
-          pipe.name,
-          pipe.signal,
-          getReceiverBadge(rx)
-        );
+        createLink(rx, firstProc, pipe.id, pipe.name, pipe.signal, getReceiverBadge(rx));
       });
 
       // Sequential Processors (if more than 1)
@@ -1097,34 +1146,20 @@ const graphData = computed(() => {
           pipe.id,
           pipe.name,
           pipe.signal,
-          undefined // No badge on vertical processor chain
+          undefined, // No badge on vertical processor chain
         );
       }
 
       // Last Processor -> Exporters
       const lastProc = pipeProcessors[pipeProcessors.length - 1];
       pipeExporters.forEach((ex) => {
-        createLink(
-          lastProc,
-          ex,
-          pipe.id,
-          pipe.name,
-          pipe.signal,
-          getExporterBadge(ex)
-        );
+        createLink(lastProc, ex, pipe.id, pipe.name, pipe.signal, getExporterBadge(ex));
       });
     } else {
       // Direct Receiver -> Exporters (no processors in pipeline)
       pipeReceivers.forEach((rx) => {
         pipeExporters.forEach((ex) => {
-          createLink(
-            rx,
-            ex,
-            pipe.id,
-            pipe.name,
-            pipe.signal,
-            getReceiverBadge(rx) || getExporterBadge(ex)
-          );
+          createLink(rx, ex, pipe.id, pipe.name, pipe.signal, getReceiverBadge(rx) || getExporterBadge(ex));
         });
       });
     }
@@ -1134,7 +1169,12 @@ const graphData = computed(() => {
   // Clean 1-to-1 parallel telemetry pipelines instead of full-mesh crossing lines
   let hasInferredLinks = false;
 
-  if (autoConnectEnabled.value && (links.length === 0 || receiverNodes.some((r) => !links.some((l) => l.sourceNodeId === r.id)) || exporterNodes.some((e) => !links.some((l) => l.targetNodeId === e.id)))) {
+  if (
+    autoConnectEnabled.value &&
+    (links.length === 0 ||
+      receiverNodes.some((r) => !links.some((l) => l.sourceNodeId === r.id)) ||
+      exporterNodes.some((e) => !links.some((l) => l.targetNodeId === e.id)))
+  ) {
     const connectedSources = new Set(links.map((l) => l.sourceNodeId));
     const connectedTargets = new Set(links.map((l) => l.targetNodeId));
 
@@ -1161,7 +1201,15 @@ const graphData = computed(() => {
           createLink(rx, targetProc, 'auto', 'inferred', 'metrics', getReceiverBadge(rx), true);
           createLink(targetProc, matchedEx, 'auto', 'inferred', 'metrics', getExporterBadge(matchedEx), true);
         } else if (matchedEx) {
-          createLink(rx, matchedEx, 'auto', 'inferred', 'metrics', getReceiverBadge(rx) || getExporterBadge(matchedEx), true);
+          createLink(
+            rx,
+            matchedEx,
+            'auto',
+            'inferred',
+            'metrics',
+            getReceiverBadge(rx) || getExporterBadge(matchedEx),
+            true,
+          );
         }
       });
     } else {
@@ -1170,14 +1218,26 @@ const graphData = computed(() => {
         if (exporterNodes.length === 0) return;
         hasInferredLinks = true;
         const rxName = (rx.component?.name || '').toLowerCase();
-        let matchedEx = orphanExporters.find((ex) => (ex.component?.name || '').toLowerCase().includes(rxName)) || orphanExporters[0] || exporterNodes[Math.min(idx, exporterNodes.length - 1)];
+        let matchedEx =
+          orphanExporters.find((ex) => (ex.component?.name || '').toLowerCase().includes(rxName)) ||
+          orphanExporters[0] ||
+          exporterNodes[Math.min(idx, exporterNodes.length - 1)];
         if (matchedEx) {
-          const targetProc = processorNodes.length > 0 ? processorNodes[Math.min(idx, processorNodes.length - 1)] : null;
+          const targetProc =
+            processorNodes.length > 0 ? processorNodes[Math.min(idx, processorNodes.length - 1)] : null;
           if (targetProc) {
             createLink(rx, targetProc, 'orphan', 'inferred', 'metrics', getReceiverBadge(rx), true);
             createLink(targetProc, matchedEx, 'orphan', 'inferred', 'metrics', getExporterBadge(matchedEx), true);
           } else {
-            createLink(rx, matchedEx, 'orphan', 'inferred', 'metrics', getReceiverBadge(rx) || getExporterBadge(matchedEx), true);
+            createLink(
+              rx,
+              matchedEx,
+              'orphan',
+              'inferred',
+              'metrics',
+              getReceiverBadge(rx) || getExporterBadge(matchedEx),
+              true,
+            );
           }
         }
       });
@@ -1187,14 +1247,25 @@ const graphData = computed(() => {
         if (!links.some((l) => l.targetNodeId === ex.id)) {
           hasInferredLinks = true;
           const exName = (ex.component?.name || '').toLowerCase();
-          const matchedRx = receiverNodes.find((rx) => exName.includes((rx.component?.name || '').toLowerCase())) || receiverNodes[Math.min(idx, receiverNodes.length - 1)];
+          const matchedRx =
+            receiverNodes.find((rx) => exName.includes((rx.component?.name || '').toLowerCase())) ||
+            receiverNodes[Math.min(idx, receiverNodes.length - 1)];
           if (matchedRx) {
-            const targetProc = processorNodes.length > 0 ? processorNodes[Math.min(idx, processorNodes.length - 1)] : null;
+            const targetProc =
+              processorNodes.length > 0 ? processorNodes[Math.min(idx, processorNodes.length - 1)] : null;
             if (targetProc) {
               createLink(matchedRx, targetProc, 'orphan', 'inferred', 'metrics', getReceiverBadge(matchedRx), true);
               createLink(targetProc, ex, 'orphan', 'inferred', 'metrics', getExporterBadge(ex), true);
             } else {
-              createLink(matchedRx, ex, 'orphan', 'inferred', 'metrics', getReceiverBadge(matchedRx) || getExporterBadge(ex), true);
+              createLink(
+                matchedRx,
+                ex,
+                'orphan',
+                'inferred',
+                'metrics',
+                getReceiverBadge(matchedRx) || getExporterBadge(ex),
+                true,
+              );
             }
           }
         }
@@ -1461,7 +1532,11 @@ const loadHostConfig = async (hostId: string) => {
     if (res.data?.success && typeof res.data.data === 'string' && res.data.data.trim()) {
       yamlContent.value = res.data.data;
       initialLoadedContent.value = res.data.data;
-      setFeedback('success', 'Host Config Loaded', `Successfully loaded remote config from ${selectedHost.value?.name || 'host'}.`);
+      setFeedback(
+        'success',
+        'Host Config Loaded',
+        `Successfully loaded remote config from ${selectedHost.value?.name || 'host'}.`,
+      );
     } else {
       // Empty remote file
       yamlContent.value = '';
@@ -1491,7 +1566,11 @@ const validateRemoteConfig = async () => {
   }
 
   if (!yamlSyntaxCheck.value.valid) {
-    setFeedback('error', 'Syntax Error', yamlSyntaxCheck.value.error || 'Please fix YAML syntax errors before validating.');
+    setFeedback(
+      'error',
+      'Syntax Error',
+      yamlSyntaxCheck.value.error || 'Please fix YAML syntax errors before validating.',
+    );
     return;
   }
 
@@ -1506,7 +1585,11 @@ const validateRemoteConfig = async () => {
     if (res.data?.success && res.data.data) {
       validationResult.value = res.data.data;
       if (res.data.data.valid) {
-        setFeedback('success', 'Configuration Valid', 'OpenTelemetry Collector validated the configuration syntax successfully.');
+        setFeedback(
+          'success',
+          'Configuration Valid',
+          'OpenTelemetry Collector validated the configuration syntax successfully.',
+        );
       } else {
         setFeedback('error', 'Validation Failed', res.data.data.error || 'Syntax errors detected.');
       }
@@ -1543,7 +1626,11 @@ const deployConfig = async () => {
     if (res.data?.success) {
       initialLoadedContent.value = yamlContent.value;
       configSummary.value = '';
-      setFeedback('success', 'Configuration Deployed', 'Configuration was saved to the remote host and agent was restarted.');
+      setFeedback(
+        'success',
+        'Configuration Deployed',
+        'Configuration was saved to the remote host and agent was restarted.',
+      );
       if (selectedHost.value) {
         selectedHost.value.lastStatus = 'active';
       }
@@ -1565,7 +1652,11 @@ const restartService = async () => {
       mode: 'restart',
     });
     if (res.data?.success) {
-      setFeedback('success', 'Service Restarted', `OpenTelemetry agent on ${selectedHost.value.name} restarted successfully.`);
+      setFeedback(
+        'success',
+        'Service Restarted',
+        `OpenTelemetry agent on ${selectedHost.value.name} restarted successfully.`,
+      );
       selectedHost.value.lastStatus = 'active';
     } else {
       setFeedback('error', 'Restart Failed', res.data?.data?.error || 'Failed to restart remote agent.');
@@ -1580,7 +1671,8 @@ const restartService = async () => {
 // ==================== TEMPLATE & CONFIRMATION HELPERS ====================
 const promptApplyTemplate = (templateContent: string, templateTitle: string) => {
   confirmTitle.value = `Load ${templateTitle}?`;
-  confirmDescription.value = 'This will replace the current visual topology and YAML editor with this template. Any unsaved changes will be overwritten.';
+  confirmDescription.value =
+    'This will replace the current visual topology and YAML editor with this template. Any unsaved changes will be overwritten.';
   confirmAction.value = () => {
     yamlContent.value = templateContent;
     showTemplateModal.value = false;
@@ -1630,7 +1722,11 @@ const restoreHistoryVersion = (item: OTelHistoryItem) => {
     yamlContent.value = item.content;
     showHistoryModal.value = false;
     showConfirmModal.value = false;
-    setFeedback('success', 'Version Restored', 'Past configuration restored into editor. Click Save & Deploy to apply.');
+    setFeedback(
+      'success',
+      'Version Restored',
+      'Past configuration restored into editor. Click Save & Deploy to apply.',
+    );
   };
   showConfirmModal.value = true;
 };
@@ -1660,7 +1756,9 @@ onMounted(async () => {
   <!-- Root Container adhering strictly to AGENTS.md (No double padding, full responsive width max-w-[1600px]) -->
   <div class="space-y-6 w-full max-w-[1600px] mx-auto font-sans">
     <!-- Header Section (Standard HCP Header: Clean plain text <h1>, no icons or badges inside <h1>) -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
@@ -1705,7 +1803,9 @@ onMounted(async () => {
             v-if="showHostDropdown"
             class="absolute left-0 sm:right-0 sm:left-auto mt-1 w-64 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl shadow-xl z-50 p-2 space-y-1 animate-in fade-in"
           >
-            <div class="px-2 py-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <div
+              class="px-2 py-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider"
+            >
               OTel Fleet Agents ({{ hosts.length }})
             </div>
             <div class="max-h-56 overflow-y-auto space-y-0.5">
@@ -1714,7 +1814,11 @@ onMounted(async () => {
                 :key="h.id"
                 @click="selectHost(h.id)"
                 class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-left transition hover:bg-slate-100 dark:hover:bg-[#192133] cursor-pointer"
-                :class="selectedHostId === h.id ? 'bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-semibold' : 'text-slate-700 dark:text-slate-300'"
+                :class="
+                  selectedHostId === h.id
+                    ? 'bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-semibold'
+                    : 'text-slate-700 dark:text-slate-300'
+                "
               >
                 <div class="flex items-center gap-2 truncate">
                   <span
@@ -1736,7 +1840,8 @@ onMounted(async () => {
                   :class="{
                     'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400': h.lastStatus === 'active',
                     'bg-rose-500/10 text-rose-600 dark:text-rose-400': h.lastStatus === 'failed',
-                    'bg-slate-100 dark:bg-slate-800 text-slate-500': h.lastStatus !== 'active' && h.lastStatus !== 'failed',
+                    'bg-slate-100 dark:bg-slate-800 text-slate-500':
+                      h.lastStatus !== 'active' && h.lastStatus !== 'failed',
                   }"
                 >
                   {{ h.lastStatus || 'idle' }}
@@ -1819,7 +1924,8 @@ onMounted(async () => {
       v-if="feedbackMsg"
       class="p-3 rounded-xl border flex items-center justify-between gap-3 text-xs animate-in fade-in"
       :class="{
-        'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300': feedbackMsg.type === 'success',
+        'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300':
+          feedbackMsg.type === 'success',
         'bg-rose-500/10 border-rose-500/30 text-rose-800 dark:text-rose-300': feedbackMsg.type === 'error',
         'bg-blue-500/10 border-blue-500/30 text-blue-800 dark:text-blue-300': feedbackMsg.type === 'info',
       }"
@@ -1834,7 +1940,9 @@ onMounted(async () => {
     </div>
 
     <!-- View Mode Switcher & Pipeline Filter Tabs Toolbar -->
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-[#0e1320] p-3 rounded-2xl border border-slate-200 dark:border-[#1b2234] shadow-xs">
+    <div
+      class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-[#0e1320] p-3 rounded-2xl border border-slate-200 dark:border-[#1b2234] shadow-xs"
+    >
       <!-- Left: Pipeline Filter Tabs -->
       <div class="flex flex-wrap items-center gap-1.5">
         <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1.5 flex items-center gap-1">
@@ -1899,36 +2007,63 @@ onMounted(async () => {
         <button
           v-if="viewMode !== 'code'"
           @click="autoConnectEnabled = !autoConnectEnabled"
-          :title="autoConnectEnabled ? 'Smart Auto-Link is Active (Connects unlinked components)' : 'Smart Auto-Link is Disabled (Strict explicit pipelines only)'"
+          :title="
+            autoConnectEnabled
+              ? 'Smart Auto-Link is Active (Connects unlinked components)'
+              : 'Smart Auto-Link is Disabled (Strict explicit pipelines only)'
+          "
           class="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
-          :class="autoConnectEnabled ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20' : 'text-slate-500 hover:text-slate-700'"
+          :class="
+            autoConnectEnabled
+              ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20'
+              : 'text-slate-500 hover:text-slate-700'
+          "
         >
           <Network class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
           <span class="text-[11px]">Auto-Link</span>
         </button>
 
-
-
         <!-- Zoom Controls (for Visual Mode) -->
-        <div v-if="viewMode !== 'code'" class="flex items-center border border-slate-200 dark:border-[#1b2234] rounded-lg overflow-hidden bg-slate-50 dark:bg-[#121826]">
-          <button @click="handleZoomOut" title="Zoom Out (or Scroll Down on canvas)" class="p-1 hover:bg-slate-200 dark:hover:bg-[#1a2336] text-slate-500 cursor-pointer">
+        <div
+          v-if="viewMode !== 'code'"
+          class="flex items-center border border-slate-200 dark:border-[#1b2234] rounded-lg overflow-hidden bg-slate-50 dark:bg-[#121826]"
+        >
+          <button
+            @click="handleZoomOut"
+            title="Zoom Out (or Scroll Down on canvas)"
+            class="p-1 hover:bg-slate-200 dark:hover:bg-[#1a2336] text-slate-500 cursor-pointer"
+          >
             <ZoomOut class="w-3.5 h-3.5" />
           </button>
-          <button @click="handleResetZoom" title="Reset View (100% or Double Click canvas)" class="px-1.5 text-[10px] font-mono text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1a2336] cursor-pointer">
+          <button
+            @click="handleResetZoom"
+            title="Reset View (100% or Double Click canvas)"
+            class="px-1.5 text-[10px] font-mono text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1a2336] cursor-pointer"
+          >
             {{ Math.round(zoomLevel * 100) }}%
           </button>
-          <button @click="handleZoomIn" title="Zoom In (or Scroll Up on canvas)" class="p-1 hover:bg-slate-200 dark:hover:bg-[#1a2336] text-slate-500 cursor-pointer">
+          <button
+            @click="handleZoomIn"
+            title="Zoom In (or Scroll Up on canvas)"
+            class="p-1 hover:bg-slate-200 dark:hover:bg-[#1a2336] text-slate-500 cursor-pointer"
+          >
             <ZoomIn class="w-3.5 h-3.5" />
           </button>
         </div>
 
         <!-- Mode Switcher -->
-        <div class="flex items-center bg-slate-100 dark:bg-[#161d2d] p-0.5 rounded-lg border border-slate-200 dark:border-[#1b2234]">
+        <div
+          class="flex items-center bg-slate-100 dark:bg-[#161d2d] p-0.5 rounded-lg border border-slate-200 dark:border-[#1b2234]"
+        >
           <button
             @click="viewMode = 'visual'"
             title="Visual Topology Graph"
             class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center gap-1"
-            :class="viewMode === 'visual' ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'"
+            :class="
+              viewMode === 'visual'
+                ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
+            "
           >
             <Radio class="w-3.5 h-3.5" />
             <span class="hidden sm:inline">Topology</span>
@@ -1938,7 +2073,11 @@ onMounted(async () => {
             @click="viewMode = 'split'"
             title="Split: Topology & Code Editor"
             class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center gap-1"
-            :class="viewMode === 'split' ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'"
+            :class="
+              viewMode === 'split'
+                ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
+            "
           >
             <Columns class="w-3.5 h-3.5" />
             <span class="hidden sm:inline">Split</span>
@@ -1948,7 +2087,11 @@ onMounted(async () => {
             @click="viewMode = 'code'"
             title="Raw YAML Code Editor"
             class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center gap-1"
-            :class="viewMode === 'code' ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'"
+            :class="
+              viewMode === 'code'
+                ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
+            "
           >
             <FileCode class="w-3.5 h-3.5" />
             <span class="hidden sm:inline">YAML Editor</span>
@@ -1975,21 +2118,31 @@ onMounted(async () => {
         }"
       >
         <!-- Canvas Stage Legend & Metrics Header -->
-        <div class="px-4 py-2.5 bg-slate-50/70 dark:bg-[#0f1422] border-b border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs z-10 shrink-0">
+        <div
+          class="px-4 py-2.5 bg-slate-50/70 dark:bg-[#0f1422] border-b border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs z-10 shrink-0"
+        >
           <div class="flex items-center gap-4 text-slate-500 dark:text-slate-400">
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <span class="font-semibold text-slate-700 dark:text-slate-300">Receivers ({{ (graphData.nodes || []).filter(n => n.category === 'receiver').length }})</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-300"
+                >Receivers ({{ (graphData.nodes || []).filter((n) => n.category === 'receiver').length }})</span
+              >
             </div>
             <ArrowRight class="w-3 h-3 text-slate-400" />
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-blue-500" />
-              <span class="font-semibold text-slate-700 dark:text-slate-300">Processors ({{ (graphData.nodes || []).filter(n => n.category === 'processor').length }})</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-300"
+                >Processors ({{ (graphData.nodes || []).filter((n) => n.category === 'processor').length }})</span
+              >
             </div>
             <ArrowRight class="w-3 h-3 text-slate-400" />
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-amber-500" />
-              <span class="font-semibold text-slate-700 dark:text-slate-300">Targets / Exporters ({{ (graphData.nodes || []).filter(n => n.category === 'exporter').length }})</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-300"
+                >Targets / Exporters ({{
+                  (graphData.nodes || []).filter((n) => n.category === 'exporter').length
+                }})</span
+              >
             </div>
           </div>
 
@@ -1999,7 +2152,9 @@ onMounted(async () => {
               class="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-semibold flex items-center gap-1.5"
             >
               <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-              <span>Active: <strong class="font-mono">{{ selectedPipelineFilter }}</strong></span>
+              <span
+                >Active: <strong class="font-mono">{{ selectedPipelineFilter }}</strong></span
+              >
               <button
                 @click="selectedPipelineFilter = 'all'"
                 class="hover:text-blue-800 dark:hover:text-white cursor-pointer ml-0.5 text-xs font-bold leading-none"
@@ -2015,7 +2170,14 @@ onMounted(async () => {
             >
               Auto-Routed
             </span>
-            <span>{{ selectedPipelineFilter === 'all' ? (graphData.links || []).length : (graphData.links || []).filter(l => isLinkInActivePipeline(l)).length }} active links</span>
+            <span
+              >{{
+                selectedPipelineFilter === 'all'
+                  ? (graphData.links || []).length
+                  : (graphData.links || []).filter((l) => isLinkInActivePipeline(l)).length
+              }}
+              active links</span
+            >
           </div>
         </div>
 
@@ -2045,8 +2207,12 @@ onMounted(async () => {
             v-if="!selectedHost && (!yamlContent || !yamlContent.trim())"
             class="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center pointer-events-auto bg-slate-50/70 dark:bg-[#080c14]/85 backdrop-blur-xs"
           >
-            <div class="max-w-md p-6 bg-white dark:bg-[#111624] rounded-2xl border border-slate-200 dark:border-[#1f283d] shadow-xl space-y-4">
-              <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#161d2d] border border-slate-200 dark:border-[#1f283d] flex items-center justify-center mx-auto text-slate-500 dark:text-slate-400">
+            <div
+              class="max-w-md p-6 bg-white dark:bg-[#111624] rounded-2xl border border-slate-200 dark:border-[#1f283d] shadow-xl space-y-4"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#161d2d] border border-slate-200 dark:border-[#1f283d] flex items-center justify-center mx-auto text-slate-500 dark:text-slate-400"
+              >
                 <Network class="w-6 h-6" />
               </div>
               <div class="space-y-1.5">
@@ -2054,9 +2220,11 @@ onMounted(async () => {
                   {{ hosts.length === 0 ? 'No Remote Hosts Registered' : 'No Host Selected' }}
                 </h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {{ hosts.length === 0
-                    ? 'No remote OpenTelemetry Collector hosts are connected yet. Register a host via Remote Connections, or load a sample template to explore pipeline topology.'
-                    : 'Please select an OpenTelemetry host from the dropdown in the top header to view and manage its pipeline topology.' }}
+                  {{
+                    hosts.length === 0
+                      ? 'No remote OpenTelemetry Collector hosts are connected yet. Register a host via Remote Connections, or load a sample template to explore pipeline topology.'
+                      : 'Please select an OpenTelemetry host from the dropdown in the top header to view and manage its pipeline topology.'
+                  }}
                 </p>
               </div>
               <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -2092,16 +2260,19 @@ onMounted(async () => {
             v-else-if="selectedHost && (!yamlContent || !yamlContent.trim())"
             class="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center pointer-events-auto bg-slate-50/70 dark:bg-[#080c14]/85 backdrop-blur-xs"
           >
-            <div class="max-w-md p-6 bg-white dark:bg-[#111624] rounded-2xl border border-slate-200 dark:border-[#1f283d] shadow-xl space-y-4">
-              <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#161d2d] border border-slate-200 dark:border-[#1f283d] flex items-center justify-center mx-auto text-slate-500 dark:text-slate-400">
+            <div
+              class="max-w-md p-6 bg-white dark:bg-[#111624] rounded-2xl border border-slate-200 dark:border-[#1f283d] shadow-xl space-y-4"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#161d2d] border border-slate-200 dark:border-[#1f283d] flex items-center justify-center mx-auto text-slate-500 dark:text-slate-400"
+              >
                 <FileCode class="w-6 h-6" />
               </div>
               <div class="space-y-1.5">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-                  No Pipeline Configuration Found
-                </h3>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">No Pipeline Configuration Found</h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Host <strong class="text-slate-700 dark:text-slate-300">{{ selectedHost.name }}</strong> does not have an active OpenTelemetry configuration yet.
+                  Host <strong class="text-slate-700 dark:text-slate-300">{{ selectedHost.name }}</strong> does not have
+                  an active OpenTelemetry configuration yet.
                 </p>
               </div>
               <div class="flex items-center justify-center gap-2 pt-1">
@@ -2148,13 +2319,28 @@ onMounted(async () => {
 
             <!-- Column Header Labels inside Graph -->
             <g v-if="(graphData.nodes || []).length > 0" class="pointer-events-none select-none">
-              <text :x="graphData.colX?.receiver || 220" y="45" text-anchor="middle" class="text-[12px] font-bold fill-slate-400 dark:fill-slate-500 uppercase tracking-widest">
+              <text
+                :x="graphData.colX?.receiver || 220"
+                y="45"
+                text-anchor="middle"
+                class="text-[12px] font-bold fill-slate-400 dark:fill-slate-500 uppercase tracking-widest"
+              >
                 RECEIVERS
               </text>
-              <text :x="graphData.colX?.processor || 770" y="45" text-anchor="middle" class="text-[12px] font-bold fill-slate-400 dark:fill-slate-500 uppercase tracking-widest">
+              <text
+                :x="graphData.colX?.processor || 770"
+                y="45"
+                text-anchor="middle"
+                class="text-[12px] font-bold fill-slate-400 dark:fill-slate-500 uppercase tracking-widest"
+              >
                 PROCESSORS
               </text>
-              <text :x="graphData.colX?.exporter || 1320" y="45" text-anchor="middle" class="text-[12px] font-bold fill-slate-400 dark:fill-slate-500 uppercase tracking-widest">
+              <text
+                :x="graphData.colX?.exporter || 1320"
+                y="45"
+                text-anchor="middle"
+                class="text-[12px] font-bold fill-slate-400 dark:fill-slate-500 uppercase tracking-widest"
+              >
                 TARGETS
               </text>
             </g>
@@ -2188,7 +2374,7 @@ onMounted(async () => {
                   :stroke-width="isLinkHighlighted(link) && selectedPipelineFilter !== 'all' ? 3.5 : 2.5"
                   class="transition-all duration-300"
                   :class="isLinkDimmed(link) ? 'stroke-slate-300/30 dark:stroke-slate-700/30' : ''"
-                  :stroke="isLinkDimmed(link) ? undefined : (link.color || '#10b981')"
+                  :stroke="isLinkDimmed(link) ? undefined : link.color || '#10b981'"
                   stroke-dasharray="7 5"
                 />
 
@@ -2209,9 +2395,9 @@ onMounted(async () => {
                   class="cursor-pointer transition-opacity duration-300"
                 >
                   <rect
-                    :x="-Math.max(28, (link.badgeLabel.length * 3.8) + 12)"
+                    :x="-Math.max(28, link.badgeLabel.length * 3.8 + 12)"
                     y="-11"
-                    :width="Math.max(56, (link.badgeLabel.length * 7.6) + 24)"
+                    :width="Math.max(56, link.badgeLabel.length * 7.6 + 24)"
                     height="22"
                     rx="11"
                     ry="11"
@@ -2221,7 +2407,7 @@ onMounted(async () => {
                   />
                   <!-- Small colored indicator dot inside badge -->
                   <circle
-                    :cx="-Math.max(28, (link.badgeLabel.length * 3.8) + 12) + 9"
+                    :cx="-Math.max(28, link.badgeLabel.length * 3.8 + 12) + 9"
                     cy="0"
                     r="2.5"
                     :fill="link.color || '#10b981'"
@@ -2269,7 +2455,9 @@ onMounted(async () => {
                   class="transition-all duration-200"
                   :class="{
                     'scale-115 stroke-[3]': isNodeInActivePipeline(node) && selectedPipelineFilter !== 'all',
-                    'scale-110': (hoveredNodeId === node.id || inspectedNode?.name === node.component?.name) && selectedPipelineFilter === 'all',
+                    'scale-110':
+                      (hoveredNodeId === node.id || inspectedNode?.name === node.component?.name) &&
+                      selectedPipelineFilter === 'all',
                   }"
                   :fill="getNodeColor(node.category).haloFill"
                   :stroke="getNodeColor(node.category).haloStroke"
@@ -2305,9 +2493,15 @@ onMounted(async () => {
                   class="text-[12px] font-bold fill-slate-900 dark:fill-white tracking-tight"
                 >
                   <title>{{ node.component?.name || '' }}</title>
-                  <template v-if="(node.component?.name || '').length > 32 && (node.component?.name || '').includes('/')">
-                    <tspan x="0" dy="0">{{ (node.component?.name || '').slice(0, (node.component?.name || '').indexOf('/') + 1) }}</tspan>
-                    <tspan x="0" dy="13">{{ (node.component?.name || '').slice((node.component?.name || '').indexOf('/') + 1) }}</tspan>
+                  <template
+                    v-if="(node.component?.name || '').length > 32 && (node.component?.name || '').includes('/')"
+                  >
+                    <tspan x="0" dy="0">
+                      {{ (node.component?.name || '').slice(0, (node.component?.name || '').indexOf('/') + 1) }}
+                    </tspan>
+                    <tspan x="0" dy="13">
+                      {{ (node.component?.name || '').slice((node.component?.name || '').indexOf('/') + 1) }}
+                    </tspan>
                   </template>
                   <template v-else>
                     {{ node.component?.name || '' }}
@@ -2323,14 +2517,22 @@ onMounted(async () => {
                 >
                   <title v-if="node.component?.endpoint">{{ node.component.endpoint }}</title>
                   <tspan v-if="node.component?.endpoint">
-                    {{ (node.component.endpoint || '').length > 38 ? (node.component.endpoint || '').slice(0, 36) + '…' : node.component.endpoint }}
+                    {{
+                      (node.component.endpoint || '').length > 38
+                        ? (node.component.endpoint || '').slice(0, 36) + '…'
+                        : node.component.endpoint
+                    }}
                   </tspan>
                   <tspan v-else-if="node.component?.interval">
-                    {{ (node.component.interval || '').includes('interval') || (node.component.interval || '').includes('batch') || (node.component.interval || '').includes('limit') ? node.component.interval : node.component.interval + ' interval' }}
+                    {{
+                      (node.component.interval || '').includes('interval') ||
+                      (node.component.interval || '').includes('batch') ||
+                      (node.component.interval || '').includes('limit')
+                        ? node.component.interval
+                        : node.component.interval + ' interval'
+                    }}
                   </tspan>
-                  <tspan v-else-if="node.component?.timeout">
-                    {{ node.component.timeout }} timeout
-                  </tspan>
+                  <tspan v-else-if="node.component?.timeout">{{ node.component.timeout }} timeout</tspan>
                   <tspan v-else-if="node.component?.scrapers && node.component.scrapers.length > 0">
                     {{ node.component.scrapers.length }} scrapers
                   </tspan>
@@ -2349,7 +2551,10 @@ onMounted(async () => {
           </svg>
 
           <!-- Floating Helper Note at Bottom of Canvas -->
-          <div v-if="(graphData.nodes || []).length > 0" class="absolute bottom-3 left-3 pointer-events-none text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 bg-white/80 dark:bg-black/60 px-2.5 py-1 rounded-lg backdrop-blur-xs border border-slate-200/50 dark:border-slate-800/50">
+          <div
+            v-if="(graphData.nodes || []).length > 0"
+            class="absolute bottom-3 left-3 pointer-events-none text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 bg-white/80 dark:bg-black/60 px-2.5 py-1 rounded-lg backdrop-blur-xs border border-slate-200/50 dark:border-slate-800/50"
+          >
             <Info class="w-3.5 h-3.5 text-slate-400" />
             <span>Scroll wheel to zoom, drag to pan, click any node to inspect configuration.</span>
           </div>
@@ -2394,7 +2599,10 @@ onMounted(async () => {
                 <span v-if="inspectedNode.scrapers && inspectedNode.scrapers.length" class="flex items-center gap-1">
                   <strong class="text-slate-400">Scrapers:</strong> {{ inspectedNode.scrapers.join(', ') }}
                 </span>
-                <span v-if="inspectedNode.paths && inspectedNode.paths.length" class="flex items-center gap-1 font-mono">
+                <span
+                  v-if="inspectedNode.paths && inspectedNode.paths.length"
+                  class="flex items-center gap-1 font-mono"
+                >
                   <strong class="text-slate-400">Files:</strong> {{ inspectedNode.paths.join(', ') }}
                 </span>
                 <span v-if="inspectedNode.actions && inspectedNode.actions.length" class="flex items-center gap-1">
@@ -2441,7 +2649,9 @@ onMounted(async () => {
             v-if="showNodeRawYaml"
             class="relative rounded-xl border border-slate-200 dark:border-[#1e273a] bg-slate-900 dark:bg-[#070b14] overflow-hidden shadow-xs"
           >
-            <div class="flex items-center justify-between px-3 py-1.5 bg-slate-800/80 dark:bg-[#0c1220] border-b border-slate-700/60 dark:border-[#192236] text-[11px] text-slate-400">
+            <div
+              class="flex items-center justify-between px-3 py-1.5 bg-slate-800/80 dark:bg-[#0c1220] border-b border-slate-700/60 dark:border-[#192236] text-[11px] text-slate-400"
+            >
               <div class="flex items-center gap-1.5 font-mono">
                 <FileCode class="w-3 h-3 text-slate-400" />
                 <span>{{ inspectedNode.category }}s / {{ inspectedNode.name }}</span>
@@ -2451,7 +2661,9 @@ onMounted(async () => {
               </span>
             </div>
 
-            <div class="p-3 overflow-x-auto max-h-52 font-mono text-xs leading-relaxed text-emerald-400 dark:text-emerald-300 selection:bg-blue-500/30">
+            <div
+              class="p-3 overflow-x-auto max-h-52 font-mono text-xs leading-relaxed text-emerald-400 dark:text-emerald-300 selection:bg-blue-500/30"
+            >
               <pre class="whitespace-pre font-mono"><code>{{ formattedInspectedSnippet }}</code></pre>
             </div>
           </div>
@@ -2468,11 +2680,16 @@ onMounted(async () => {
         }"
       >
         <!-- Editor Header -->
-        <div class="px-4 py-2.5 bg-slate-50 dark:bg-[#0f1422] border-b border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs shrink-0">
+        <div
+          class="px-4 py-2.5 bg-slate-50 dark:bg-[#0f1422] border-b border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs shrink-0"
+        >
           <div class="flex items-center gap-2">
             <FileCode class="w-4 h-4 text-slate-400" />
             <span class="font-bold text-slate-800 dark:text-slate-200">OpenTelemetry YAML Configuration</span>
-            <span v-if="hasUnsavedChanges" class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-bold uppercase">
+            <span
+              v-if="hasUnsavedChanges"
+              class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-bold uppercase"
+            >
               Unsaved
             </span>
           </div>
@@ -2499,7 +2716,11 @@ onMounted(async () => {
         <div
           v-if="validationResult"
           class="px-3 py-2 text-xs border-b flex items-center justify-between"
-          :class="validationResult.valid ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300' : 'bg-rose-500/10 border-rose-500/20 text-rose-800 dark:text-rose-300'"
+          :class="
+            validationResult.valid
+              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+              : 'bg-rose-500/10 border-rose-500/20 text-rose-800 dark:text-rose-300'
+          "
         >
           <div class="flex items-center gap-1.5">
             <CheckCircle2 v-if="validationResult.valid" class="w-3.5 h-3.5 text-emerald-500 shrink-0" />
@@ -2522,7 +2743,8 @@ onMounted(async () => {
               :key="num"
               class="leading-5 h-5 text-[11px]"
               :class="{
-                'bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold': yamlSyntaxCheck.line === num || validationResult?.line === num,
+                'bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold':
+                  yamlSyntaxCheck.line === num || validationResult?.line === num,
               }"
             >
               {{ num }}
@@ -2547,7 +2769,9 @@ onMounted(async () => {
       v-if="showTemplateModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3">
           <div class="flex items-center gap-2">
             <Sparkles class="w-4 h-4 text-slate-400" />
@@ -2568,12 +2792,15 @@ onMounted(async () => {
               <span class="text-xs font-bold text-slate-900 dark:text-white">
                 Docker Containers, Host Metrics & WordPress Logs
               </span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-mono uppercase">
+              <span
+                class="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-mono uppercase"
+              >
                 4 Pipelines
               </span>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              Complete production pipeline parsing hostmetrics, docker_stats, and wordpress JSON filelogs. Dual exporters to Prometheus (:8889, :8886) and OTLP OpenSearch (:4940, :4942).
+              Complete production pipeline parsing hostmetrics, docker_stats, and wordpress JSON filelogs. Dual
+              exporters to Prometheus (:8889, :8886) and OTLP OpenSearch (:4940, :4942).
             </p>
           </div>
 
@@ -2586,12 +2813,15 @@ onMounted(async () => {
               <span class="text-xs font-bold text-slate-900 dark:text-white">
                 Basic Host Metrics & Prometheus Exporter
               </span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-mono uppercase">
+              <span
+                class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-mono uppercase"
+              >
                 1 Pipeline
               </span>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              Clean starting point with CPU, memory, disk, and network scrapers batched and exposed on port 8889 for Prometheus scraping.
+              Clean starting point with CPU, memory, disk, and network scrapers batched and exposed on port 8889 for
+              Prometheus scraping.
             </p>
           </div>
         </div>
@@ -2612,7 +2842,9 @@ onMounted(async () => {
       v-if="showHistoryModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-3xl shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-3xl shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3">
           <div class="flex items-center gap-2">
             <History class="w-4 h-4 text-slate-400" />
@@ -2642,7 +2874,11 @@ onMounted(async () => {
               :key="item.id"
               @click="previewHistoryItem = item"
               class="w-full text-left p-2.5 rounded-xl border text-xs transition cursor-pointer"
-              :class="previewHistoryItem?.id === item.id ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/30' : 'border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#151b2a]'"
+              :class="
+                previewHistoryItem?.id === item.id
+                  ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/30'
+                  : 'border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#151b2a]'
+              "
             >
               <div class="font-bold text-slate-800 dark:text-slate-200">
                 {{ new Date(item.createdAt).toLocaleString() }}
@@ -2654,8 +2890,12 @@ onMounted(async () => {
           </div>
 
           <!-- Right preview -->
-          <div class="md:col-span-7 flex flex-col border border-slate-200 dark:border-[#1f283d] rounded-xl overflow-hidden bg-slate-50/50 dark:bg-[#0a0e17]">
-            <div class="px-3 py-2 bg-slate-100 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1f283d] flex items-center justify-between text-xs">
+          <div
+            class="md:col-span-7 flex flex-col border border-slate-200 dark:border-[#1f283d] rounded-xl overflow-hidden bg-slate-50/50 dark:bg-[#0a0e17]"
+          >
+            <div
+              class="px-3 py-2 bg-slate-100 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1f283d] flex items-center justify-between text-xs"
+            >
               <span class="font-semibold text-slate-700 dark:text-slate-300">Configuration Preview</span>
               <button
                 v-if="previewHistoryItem"
@@ -2665,7 +2905,9 @@ onMounted(async () => {
                 Revert to this Version
               </button>
             </div>
-            <pre class="p-3 text-xs font-mono overflow-auto flex-1 max-h-[380px] text-slate-800 dark:text-slate-200">{{ previewHistoryItem?.content }}</pre>
+            <pre class="p-3 text-xs font-mono overflow-auto flex-1 max-h-[380px] text-slate-800 dark:text-slate-200">{{
+              previewHistoryItem?.content
+            }}</pre>
           </div>
         </div>
 
@@ -2685,7 +2927,9 @@ onMounted(async () => {
       v-if="showConfirmModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <!-- Center Icon Circle -->
         <div class="w-12 h-12 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center mx-auto">
           <Info class="w-6 h-6" />

@@ -3,15 +3,15 @@ import { ref, computed, onMounted } from 'vue';
 import axios from '@/lib/api';
 import { useAuthStore } from '../stores/auth';
 import InfoButton from '../components/InfoButton.vue';
-import { 
-  Database, 
-  Terminal, 
-  Link2, 
-  ExternalLink, 
-  ArrowRight, 
+import {
+  Database,
+  Terminal,
+  Link2,
+  ExternalLink,
+  ArrowRight,
   RefreshCw,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
 } from 'lucide-vue-next';
 
 const authStore = useAuthStore();
@@ -100,18 +100,20 @@ onMounted(() => {
 <template>
   <div class="space-y-6 font-sans max-w-7xl mx-auto">
     <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
             title="System Overview"
             description="Quick actions, background services health, and recent database backups."
-            />
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            System Overview
-          </h1>
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">System Overview</h1>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Quick actions, background services health, and recent database backups.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Quick actions, background services health, and recent database backups.
+        </p>
       </div>
     </div>
 
@@ -123,19 +125,13 @@ onMounted(() => {
         :class="[
           serviceStats.running === serviceStats.total
             ? 'hover:border-emerald-500/60'
-            : 'border-amber-400 dark:border-amber-600/50 hover:border-amber-600'
+            : 'border-amber-400 dark:border-amber-600/50 hover:border-amber-600',
         ]"
       >
         <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
           <span class="text-xs font-semibold text-slate-700 dark:text-[#D0E7E6]">Status Service</span>
-          <CheckCircle2
-            v-if="serviceStats.running === serviceStats.total"
-            class="w-4 h-4 text-emerald-500"
-          />
-          <AlertTriangle
-            v-else
-            class="w-4 h-4 text-amber-500"
-          />
+          <CheckCircle2 v-if="serviceStats.running === serviceStats.total" class="w-4 h-4 text-emerald-500" />
+          <AlertTriangle v-else class="w-4 h-4 text-amber-500" />
         </div>
 
         <div class="flex items-baseline gap-2">
@@ -149,14 +145,19 @@ onMounted(() => {
             class="text-xs font-medium"
             :class="serviceStats.running === serviceStats.total ? 'text-emerald-500' : 'text-amber-500'"
           >
-            {{ serviceStats.running === serviceStats.total ? 'Active (100%)' : `${serviceStats.total - serviceStats.running} Inactive` }}
+            {{
+              serviceStats.running === serviceStats.total
+                ? 'Active (100%)'
+                : `${serviceStats.total - serviceStats.running} Inactive`
+            }}
           </span>
         </div>
 
         <p class="text-[11px] text-slate-500 dark:text-slate-400">
-          {{ serviceStats.running === serviceStats.total
-            ? 'Normal telemetry heartbeat verified'
-            : `${serviceStats.total - serviceStats.running} service(s) stopped or degraded`
+          {{
+            serviceStats.running === serviceStats.total
+              ? 'Normal telemetry heartbeat verified'
+              : `${serviceStats.total - serviceStats.running} service(s) stopped or degraded`
           }}
         </p>
       </router-link>
@@ -171,23 +172,14 @@ onMounted(() => {
             ? 'hover:border-emerald-500/60'
             : (eventSummary.criticalCount || 0) > 0
               ? 'border-rose-400 dark:border-rose-600/50 hover:border-rose-600'
-              : 'border-amber-400 dark:border-amber-600/50 hover:border-amber-600'
+              : 'border-amber-400 dark:border-amber-600/50 hover:border-amber-600',
         ]"
       >
         <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
           <span class="text-xs font-semibold text-slate-700 dark:text-[#D0E7E6]">Active Incidents</span>
-          <CheckCircle2
-            v-if="!eventSummary || totalActiveCount === 0"
-            class="w-4 h-4 text-emerald-500"
-          />
-          <AlertTriangle
-            v-else-if="(eventSummary.criticalCount || 0) > 0"
-            class="w-4 h-4 text-rose-500"
-          />
-          <AlertTriangle
-            v-else
-            class="w-4 h-4 text-amber-500"
-          />
+          <CheckCircle2 v-if="!eventSummary || totalActiveCount === 0" class="w-4 h-4 text-emerald-500" />
+          <AlertTriangle v-else-if="(eventSummary.criticalCount || 0) > 0" class="w-4 h-4 text-rose-500" />
+          <AlertTriangle v-else class="w-4 h-4 text-amber-500" />
         </div>
 
         <div class="flex items-baseline gap-2">
@@ -198,7 +190,7 @@ onMounted(() => {
                 ? 'text-emerald-500'
                 : (eventSummary.criticalCount || 0) > 0
                   ? 'text-rose-500'
-                  : 'text-amber-500'
+                  : 'text-amber-500',
             ]"
           >
             {{ totalActiveCount }}
@@ -210,27 +202,38 @@ onMounted(() => {
                 ? 'text-emerald-500'
                 : (eventSummary.criticalCount || 0) > 0
                   ? 'text-rose-500'
-                  : 'text-amber-500'
+                  : 'text-amber-500',
             ]"
           >
-            {{ !eventSummary || totalActiveCount === 0 ? 'All Systems Healthy' : `${eventSummary.criticalCount || 0} Critical, ${eventSummary.warningCount || 0} Warning` }}
+            {{
+              !eventSummary || totalActiveCount === 0
+                ? 'All Systems Healthy'
+                : `${eventSummary.criticalCount || 0} Critical, ${eventSummary.warningCount || 0} Warning`
+            }}
           </span>
         </div>
 
         <p class="text-[11px] text-slate-500 dark:text-slate-400">
-          {{ !eventSummary || totalActiveCount === 0
-            ? 'No active issues across instances, docker, opensearch, or backup'
-            : 'Click to review active alerts and operational events'
+          {{
+            !eventSummary || totalActiveCount === 0
+              ? 'No active issues across instances, docker, opensearch, or backup'
+              : 'Click to review active alerts and operational events'
           }}
         </p>
       </router-link>
     </div>
 
     <!-- QUICK ACTIONS (Dedicated Options) -->
-    <div v-if="authStore.can('remote_servers', 'read') || authStore.can('connections', 'read') || authStore.can('backup', 'read')" class="space-y-3">
+    <div
+      v-if="
+        authStore.can('remote_servers', 'read') ||
+        authStore.can('connections', 'read') ||
+        authStore.can('backup', 'read')
+      "
+      class="space-y-3"
+    >
       <h2 class="text-xs font-bold text-blue-800 dark:text-[#95CCDD] uppercase tracking-wider">Quick Actions</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        
         <!-- Action 1: Remote Server -->
         <a
           v-if="authStore.can('remote_servers', 'read')"
@@ -239,20 +242,26 @@ onMounted(() => {
           class="p-5 rounded-xl bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] hover:border-blue-400 dark:hover:border-[#4274D9]/60 hover:bg-slate-50 dark:hover:bg-[#121724] transition group flex flex-col justify-between"
         >
           <div class="space-y-3">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center text-blue-600 dark:text-[#95CCDD] group-hover:text-blue-700 dark:group-hover:text-white transition">
+            <div
+              class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center text-blue-600 dark:text-[#95CCDD] group-hover:text-blue-700 dark:group-hover:text-white transition"
+            >
               <Terminal class="w-5 h-5" />
             </div>
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <span>Remote Server</span>
-                <ExternalLink class="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-[#95CCDD] transition" />
+                <ExternalLink
+                  class="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-[#95CCDD] transition"
+                />
               </h3>
               <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
                 SSH remote terminal, system resource telemetry, and bidirectional SFTP file transfer.
               </p>
             </div>
           </div>
-          <div class="pt-4 mt-2 border-t border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs font-semibold text-blue-700 dark:text-[#95CCDD]">
+          <div
+            class="pt-4 mt-2 border-t border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs font-semibold text-blue-700 dark:text-[#95CCDD]"
+          >
             <span>Launch Remote Console</span>
             <ArrowRight class="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
           </div>
@@ -265,7 +274,9 @@ onMounted(() => {
           class="p-5 rounded-xl bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] hover:border-blue-400 dark:hover:border-[#4274D9]/60 hover:bg-slate-50 dark:hover:bg-[#121724] transition group flex flex-col justify-between"
         >
           <div class="space-y-3">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center text-blue-600 dark:text-[#4274D9] group-hover:text-blue-700 dark:group-hover:text-[#95CCDD] transition">
+            <div
+              class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center text-blue-600 dark:text-[#4274D9] group-hover:text-blue-700 dark:group-hover:text-[#95CCDD] transition"
+            >
               <Link2 class="w-5 h-5" />
             </div>
             <div>
@@ -275,7 +286,9 @@ onMounted(() => {
               </p>
             </div>
           </div>
-          <div class="pt-4 mt-2 border-t border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs font-semibold text-blue-700 dark:text-[#95CCDD]">
+          <div
+            class="pt-4 mt-2 border-t border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs font-semibold text-blue-700 dark:text-[#95CCDD]"
+          >
             <span>Manage Integrations</span>
             <ArrowRight class="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
           </div>
@@ -288,7 +301,9 @@ onMounted(() => {
           class="p-5 rounded-xl bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] hover:border-blue-400 dark:hover:border-[#4274D9]/60 hover:bg-slate-50 dark:hover:bg-[#121724] transition group flex flex-col justify-between"
         >
           <div class="space-y-3">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center text-blue-600 dark:text-[#D0E7E6] group-hover:text-blue-700 dark:group-hover:text-white transition">
+            <div
+              class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center text-blue-600 dark:text-[#D0E7E6] group-hover:text-blue-700 dark:group-hover:text-white transition"
+            >
               <Database class="w-5 h-5" />
             </div>
             <div>
@@ -298,24 +313,36 @@ onMounted(() => {
               </p>
             </div>
           </div>
-          <div class="pt-4 mt-2 border-t border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs font-semibold text-blue-700 dark:text-[#95CCDD]">
+          <div
+            class="pt-4 mt-2 border-t border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs font-semibold text-blue-700 dark:text-[#95CCDD]"
+          >
             <span>Open Backup Manager</span>
             <ArrowRight class="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
           </div>
         </router-link>
-
       </div>
     </div>
 
     <!-- 3. TABLE RECENT BACKUPS MANAGER -->
-    <div v-if="authStore.can('backup', 'read')" class="p-5 rounded-xl bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] space-y-4">
+    <div
+      v-if="authStore.can('backup', 'read')"
+      class="p-5 rounded-xl bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] space-y-4"
+    >
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
         <div>
-          <h2 class="text-xs font-bold text-blue-800 dark:text-[#95CCDD] uppercase tracking-wider">Recent Database Backups</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Execution log of database dumps and cloud storage synchronization</p>
+          <h2 class="text-xs font-bold text-blue-800 dark:text-[#95CCDD] uppercase tracking-wider">
+            Recent Database Backups
+          </h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Execution log of database dumps and cloud storage synchronization
+          </p>
         </div>
         <div class="flex items-center gap-3">
-          <button @click="fetchDashboardData" class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white transition" title="Refresh Backup History">
+          <button
+            @click="fetchDashboardData"
+            class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white transition"
+            title="Refresh Backup History"
+          >
             <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
           </button>
           <router-link to="/backup" class="text-xs text-blue-700 dark:text-[#95CCDD] font-semibold hover:underline">
@@ -327,7 +354,9 @@ onMounted(() => {
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
           <thead>
-            <tr class="border-b border-slate-200 dark:border-[#1b2234] text-slate-600 dark:text-[#95CCDD]/80 font-bold uppercase text-[10px] tracking-wider">
+            <tr
+              class="border-b border-slate-200 dark:border-[#1b2234] text-slate-600 dark:text-[#95CCDD]/80 font-bold uppercase text-[10px] tracking-wider"
+            >
               <th class="pb-2.5">Database</th>
               <th class="pb-2.5">Destination</th>
               <th class="pb-2.5">File Size</th>
@@ -337,18 +366,30 @@ onMounted(() => {
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-[#1b2234]/60 text-slate-700 dark:text-slate-300">
             <tr v-for="h in backupHistory" :key="h.id" class="hover:bg-slate-50 dark:hover:bg-[#121724] transition">
-              <td class="py-3 font-bold text-slate-900 dark:text-white">{{ h.dbName }} <span class="text-slate-500 font-normal">({{ h.dbType }})</span></td>
-              <td class="py-3 uppercase font-mono text-[10px] text-blue-700 dark:text-[#95CCDD] font-semibold">{{ h.destType }}</td>
-              <td class="py-3 font-mono text-slate-500 dark:text-slate-400">{{ (h.fileSize / 1024 / 1024).toFixed(2) }} MB</td>
+              <td class="py-3 font-bold text-slate-900 dark:text-white">
+                {{ h.dbName }} <span class="text-slate-500 font-normal">({{ h.dbType }})</span>
+              </td>
+              <td class="py-3 uppercase font-mono text-[10px] text-blue-700 dark:text-[#95CCDD] font-semibold">
+                {{ h.destType }}
+              </td>
+              <td class="py-3 font-mono text-slate-500 dark:text-slate-400">
+                {{ (h.fileSize / 1024 / 1024).toFixed(2) }} MB
+              </td>
               <td class="py-3">
-                <span :class="[
-                  h.status === 'success' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-500/20' : 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-500/20',
-                  'px-2 py-0.5 rounded text-[10px] font-bold uppercase border'
-                ]">
+                <span
+                  :class="[
+                    h.status === 'success'
+                      ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-500/20'
+                      : 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-500/20',
+                    'px-2 py-0.5 rounded text-[10px] font-bold uppercase border',
+                  ]"
+                >
                   {{ h.status }}
                 </span>
               </td>
-              <td class="py-3 text-slate-500 dark:text-slate-400 font-mono text-[11px]">{{ new Date(h.startedAt).toLocaleString() }}</td>
+              <td class="py-3 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
+                {{ new Date(h.startedAt).toLocaleString() }}
+              </td>
             </tr>
             <tr v-if="backupHistory.length === 0 && !loading">
               <td colspan="5" class="py-8 text-center text-slate-500 space-y-1">
@@ -360,6 +401,5 @@ onMounted(() => {
         </table>
       </div>
     </div>
-
   </div>
 </template>

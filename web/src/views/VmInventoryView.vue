@@ -70,10 +70,11 @@ interface RemoteHostOption {
 const isRdpRemoteHost = (h: RemoteHostOption) => h.port === 3389 || h.tags?.includes('rdp');
 
 const authStore = useAuthStore();
-const canManage = computed(() =>
-  authStore.can('server_inventory', 'manage') ||
-  authStore.can('connections', 'manage') ||
-  authStore.can('infrastructure', 'manage')
+const canManage = computed(
+  () =>
+    authStore.can('server_inventory', 'manage') ||
+    authStore.can('connections', 'manage') ||
+    authStore.can('infrastructure', 'manage'),
 );
 
 // State
@@ -347,9 +348,7 @@ const triggerSyncRemote = async (remoteHostId: string, hostName: string) => {
 };
 
 const getHostInventoryStatus = (host: RemoteHostOption) => {
-  return inventoryList.value.find(
-    (i) => i.remoteHostId === host.id || i.ipAddress === host.host
-  );
+  return inventoryList.value.find((i) => i.remoteHostId === host.id || i.ipAddress === host.host);
 };
 
 const triggerSyncAll = async () => {
@@ -360,13 +359,10 @@ const triggerSyncAll = async () => {
     if (result.errors && result.errors.length > 0) {
       showNotification(
         'success',
-        `Synchronized ${result.totalHosts} remote servers (${result.syncedSuccess} active, ${result.errors.length} unreachable/offline).`
+        `Synchronized ${result.totalHosts} remote servers (${result.syncedSuccess} active, ${result.errors.length} unreachable/offline).`,
       );
     } else {
-      showNotification(
-        'success',
-        `All ${result.totalHosts} remote servers synchronized successfully.`
-      );
+      showNotification('success', `All ${result.totalHosts} remote servers synchronized successfully.`);
     }
     await fetchData();
     showSyncModal.value = false;
@@ -410,10 +406,7 @@ const submitImportCSV = async () => {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
     importResult.value = res.data;
-    showNotification(
-      'success',
-      `Import complete: ${res.data.createdCount} created, ${res.data.updatedCount} updated.`
-    );
+    showNotification('success', `Import complete: ${res.data.createdCount} created, ${res.data.updatedCount} updated.`);
     await fetchData();
   } catch (err: any) {
     showNotification('error', err.response?.data?.error || 'Failed importing CSV file.');
@@ -492,7 +485,10 @@ onMounted(() => {
               : 'bg-rose-50/90 text-rose-800 border-rose-300 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800',
           ]"
         >
-          <CheckCircle2 v-if="notification.type === 'success'" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <CheckCircle2
+            v-if="notification.type === 'success'"
+            class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+          />
           <AlertCircle v-else class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
           <span>{{ notification.message }}</span>
         </div>
@@ -500,18 +496,20 @@ onMounted(() => {
     </Teleport>
 
     <!-- Standard Header (AGENTS.md: Pure text h1, no icons, no badges) -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
             title="Server Inventory"
             description="Comprehensive hardware, CPU architecture, memory DIMMs, storage disks, and GPU specifications."
-            />
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Server Inventory
-          </h1>
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Server Inventory</h1>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Hardware, CPU, memory DIMMs, storage disks, and GPU specifications.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Hardware, CPU, memory DIMMs, storage disks, and GPU specifications.
+        </p>
       </div>
 
       <!-- Action Buttons Toolbar -->
@@ -564,7 +562,9 @@ onMounted(() => {
     </div>
 
     <!-- Filters & Search Toolbar -->
-    <div class="flex flex-col sm:flex-row gap-3 items-center justify-between bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl p-3 shadow-sm">
+    <div
+      class="flex flex-col sm:flex-row gap-3 items-center justify-between bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl p-3 shadow-sm"
+    >
       <div class="relative w-full sm:w-80">
         <Search class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
         <input
@@ -611,10 +611,14 @@ onMounted(() => {
     </div>
 
     <!-- Inventory Table -->
-    <div class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm overflow-hidden">
+    <div
+      class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm overflow-hidden"
+    >
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 dark:bg-[#141824] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#1b2234]">
+          <thead
+            class="bg-slate-50 dark:bg-[#141824] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#1b2234]"
+          >
             <tr>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[150px]">Server Name</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[130px] hidden lg:table-cell">IP Address</th>
@@ -623,9 +627,13 @@ onMounted(() => {
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[110px] hidden">Architecture</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[220px] hidden">Processor Model</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[90px] hidden lg:table-cell">Total Cores</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[110px] hidden lg:table-cell">Total Memory</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[110px] hidden lg:table-cell">
+                Total Memory
+              </th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[120px] hidden">DIMM Slots</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[110px] hidden lg:table-cell">Storage Size</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[110px] hidden lg:table-cell">
+                Storage Size
+              </th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[160px] hidden">Storage Disks</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[160px] hidden">Network Interfaces</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[170px] hidden">GPU Model</th>
@@ -633,7 +641,11 @@ onMounted(() => {
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[100px] hidden">Total VRAM</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[100px]">Status</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[130px] hidden">Last Synced</th>
-              <th class="px-3.5 py-3 font-semibold text-right whitespace-nowrap sticky right-0 bg-slate-50 dark:bg-[#141824] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] min-w-[130px]">Actions</th>
+              <th
+                class="px-3.5 py-3 font-semibold text-right whitespace-nowrap sticky right-0 bg-slate-50 dark:bg-[#141824] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] min-w-[130px]"
+              >
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-[#192132]">
@@ -674,7 +686,9 @@ onMounted(() => {
               class="hover:bg-slate-50/80 dark:hover:bg-[#131926]/50 transition"
             >
               <!-- 1. Server Name -->
-              <td class="px-3.5 py-3 font-semibold text-slate-900 dark:text-white break-words whitespace-normal min-w-[150px]">
+              <td
+                class="px-3.5 py-3 font-semibold text-slate-900 dark:text-white break-words whitespace-normal min-w-[150px]"
+              >
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span>{{ item.serverName }}</span>
                   <span
@@ -683,9 +697,13 @@ onMounted(() => {
                       'px-1.5 py-0.2 rounded text-[10px] border',
                       item.osType === 'Windows' || item.notes?.toLowerCase().includes('rdp')
                         ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20'
-                        : 'bg-slate-100 dark:bg-[#161d2d] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-[#222c42]'
+                        : 'bg-slate-100 dark:bg-[#161d2d] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-[#222c42]',
                     ]"
-                    :title="item.osType === 'Windows' || item.notes?.toLowerCase().includes('rdp') ? 'Linked to Remote Desktop (RDP)' : 'Linked to Remote SSH Host'"
+                    :title="
+                      item.osType === 'Windows' || item.notes?.toLowerCase().includes('rdp')
+                        ? 'Linked to Remote Desktop (RDP)'
+                        : 'Linked to Remote SSH Host'
+                    "
                   >
                     {{ item.osType === 'Windows' || item.notes?.toLowerCase().includes('rdp') ? 'RDP' : 'SSH' }}
                   </span>
@@ -693,7 +711,9 @@ onMounted(() => {
               </td>
 
               <!-- 2. IP Address -->
-              <td class="px-3.5 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-300 whitespace-nowrap min-w-[130px] hidden lg:table-cell">
+              <td
+                class="px-3.5 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-300 whitespace-nowrap min-w-[130px] hidden lg:table-cell"
+              >
                 <div class="flex items-center gap-1">
                   <span>{{ item.ipAddress }}</span>
                   <button
@@ -708,7 +728,9 @@ onMounted(() => {
               </td>
 
               <!-- 3. OS Version -->
-              <td class="px-3.5 py-3 text-slate-800 dark:text-slate-200 break-words whitespace-normal min-w-[160px] hidden">
+              <td
+                class="px-3.5 py-3 text-slate-800 dark:text-slate-200 break-words whitespace-normal min-w-[160px] hidden"
+              >
                 {{ item.osVersion }}
               </td>
 
@@ -720,8 +742,8 @@ onMounted(() => {
                     item.osType === 'Windows'
                       ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20'
                       : item.osType === 'Linux'
-                      ? 'bg-slate-100 dark:bg-[#182133] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#222d42]'
-                      : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                        ? 'bg-slate-100 dark:bg-[#182133] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#222d42]'
+                        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20',
                   ]"
                 >
                   {{ item.osType }}
@@ -729,47 +751,65 @@ onMounted(() => {
               </td>
 
               <!-- 5. Architecture Type -->
-              <td class="px-3.5 py-3 text-slate-600 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap min-w-[110px] hidden">
+              <td
+                class="px-3.5 py-3 text-slate-600 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap min-w-[110px] hidden"
+              >
                 {{ item.architectureType }}
               </td>
 
               <!-- 6. Processor Model -->
-              <td class="px-3.5 py-3 text-slate-800 dark:text-slate-200 break-words whitespace-normal min-w-[220px] hidden">
+              <td
+                class="px-3.5 py-3 text-slate-800 dark:text-slate-200 break-words whitespace-normal min-w-[220px] hidden"
+              >
                 {{ item.processorModel }}
               </td>
 
               <!-- 7. Total Cores -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[90px] hidden lg:table-cell">
+              <td
+                class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[90px] hidden lg:table-cell"
+              >
                 {{ item.totalCore }}
               </td>
 
               <!-- 8. Total Memory -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[110px] hidden lg:table-cell">
+              <td
+                class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[110px] hidden lg:table-cell"
+              >
                 {{ item.totalMemory }}
               </td>
 
               <!-- 9. DIMM Slots -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[120px] hidden">
+              <td
+                class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[120px] hidden"
+              >
                 {{ item.totalDimmMemory }}
               </td>
 
               <!-- 10. Storage Size -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[110px] hidden lg:table-cell">
+              <td
+                class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] whitespace-nowrap min-w-[110px] hidden lg:table-cell"
+              >
                 {{ item.totalStorageSize }}
               </td>
 
               <!-- 11. Storage Disks -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[160px] hidden">
+              <td
+                class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[160px] hidden"
+              >
                 {{ item.totalDiskCount }}
               </td>
 
               <!-- 12. Network Interfaces -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] break-words whitespace-normal min-w-[160px] hidden">
+              <td
+                class="px-3.5 py-3 text-slate-700 dark:text-slate-300 font-mono text-[11px] break-words whitespace-normal min-w-[160px] hidden"
+              >
                 {{ item.totalNetworkInterfaces }}
               </td>
 
               <!-- 13. GPU Model -->
-              <td class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[170px] hidden">
+              <td
+                class="px-3.5 py-3 text-slate-700 dark:text-slate-300 break-words whitespace-normal min-w-[170px] hidden"
+              >
                 {{ item.gpuModel }}
               </td>
 
@@ -791,14 +831,18 @@ onMounted(() => {
                     item.status === 'active'
                       ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                       : item.status === 'maintenance'
-                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                      : 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
+                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                        : 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
                   ]"
                 >
                   <span
                     :class="[
                       'w-1.5 h-1.5 rounded-full',
-                      item.status === 'active' ? 'bg-emerald-500' : item.status === 'maintenance' ? 'bg-amber-500' : 'bg-rose-500',
+                      item.status === 'active'
+                        ? 'bg-emerald-500'
+                        : item.status === 'maintenance'
+                          ? 'bg-amber-500'
+                          : 'bg-rose-500',
                     ]"
                   ></span>
                   <span>{{ item.status }}</span>
@@ -806,12 +850,16 @@ onMounted(() => {
               </td>
 
               <!-- 17. Last Synced -->
-              <td class="px-3.5 py-3 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap min-w-[130px] hidden">
+              <td
+                class="px-3.5 py-3 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap min-w-[130px] hidden"
+              >
                 {{ formatDate(item.lastSyncedAt) }}
               </td>
 
               <!-- 18. Actions (Sticky Right) -->
-              <td class="px-3.5 py-3 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#0e121c] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] min-w-[130px] border-l border-slate-100 dark:border-[#192132]">
+              <td
+                class="px-3.5 py-3 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#0e121c] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] min-w-[130px] border-l border-slate-100 dark:border-[#192132]"
+              >
                 <div class="inline-flex items-center gap-1">
                   <button
                     @click="openDetail(item)"
@@ -861,12 +909,17 @@ onMounted(() => {
       v-if="showAddModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <h2 class="text-sm font-bold text-slate-900 dark:text-white">
             {{ isEditing ? 'Edit Server Specifications' : 'Add Server to Inventory' }}
           </h2>
-          <button @click="showAddModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showAddModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-5 h-5" />
           </button>
         </div>
@@ -896,7 +949,9 @@ onMounted(() => {
 
           <!-- Linked Remote Host -->
           <div class="md:col-span-2">
-            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Link to Remote Host (SSH / RDP Sync)</label>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >Link to Remote Host (SSH / RDP Sync)</label
+            >
             <select
               v-model="formData.remoteHostId"
               @change="onRemoteHostSelect"
@@ -1103,7 +1158,9 @@ onMounted(() => {
       v-if="showSyncModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-xl shadow-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-xl shadow-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div>
             <h2 class="text-sm font-bold text-slate-900 dark:text-white">Sync from Remote Servers</h2>
@@ -1111,15 +1168,22 @@ onMounted(() => {
               Discovers hardware specs, CPU cores, memory DIMMs, disks, and GPU via SSH and Remote Desktop (RDP).
             </p>
           </div>
-          <button @click="showSyncModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showSyncModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-5 h-5" />
           </button>
         </div>
 
-        <div class="flex items-center justify-between bg-slate-50 dark:bg-[#141824] p-3 rounded-xl border border-slate-200 dark:border-[#1f283d]">
+        <div
+          class="flex items-center justify-between bg-slate-50 dark:bg-[#141824] p-3 rounded-xl border border-slate-200 dark:border-[#1f283d]"
+        >
           <div>
             <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Sync All Available Hosts</p>
-            <p class="text-[11px] text-slate-500">Run parallel discovery probe across all {{ remoteHosts.length }} registered SSH & RDP servers</p>
+            <p class="text-[11px] text-slate-500">
+              Run parallel discovery probe across all {{ remoteHosts.length }} registered SSH & RDP servers
+            </p>
           </div>
           <button
             @click="triggerSyncAll"
@@ -1131,7 +1195,9 @@ onMounted(() => {
         </div>
 
         <div class="space-y-2">
-          <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Registered Remote Hosts ({{ remoteHosts.length }})</p>
+          <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            Registered Remote Hosts ({{ remoteHosts.length }})
+          </p>
           <div v-if="remoteHosts.length === 0" class="text-center py-6 text-xs text-slate-500">
             No remote hosts configured yet. Please add connections in the Remote Host menu first.
           </div>
@@ -1148,7 +1214,7 @@ onMounted(() => {
                     'text-[9px] px-1.5 py-0.5 rounded font-mono font-semibold',
                     isRdpRemoteHost(host)
                       ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20'
-                      : 'bg-slate-100 dark:bg-[#161d2d] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#222c42]'
+                      : 'bg-slate-100 dark:bg-[#161d2d] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#222c42]',
                   ]"
                 >
                   {{ isRdpRemoteHost(host) ? 'RDP' : 'SSH' }}
@@ -1159,7 +1225,7 @@ onMounted(() => {
                     'text-[9px] px-1.5 py-0.5 rounded font-semibold uppercase',
                     getHostInventoryStatus(host)?.status === 'active'
                       ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                      : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                      : 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
                   ]"
                 >
                   {{ getHostInventoryStatus(host)?.status }}
@@ -1171,7 +1237,9 @@ onMounted(() => {
                   Not In Inventory
                 </span>
               </div>
-              <p class="text-[11px] text-slate-500 font-mono mt-0.5">{{ host.username }}@{{ host.host }}:{{ host.port }}</p>
+              <p class="text-[11px] text-slate-500 font-mono mt-0.5">
+                {{ host.username }}@{{ host.host }}:{{ host.port }}
+              </p>
             </div>
             <button
               @click="triggerSyncRemote(host.id, host.name)"
@@ -1199,7 +1267,9 @@ onMounted(() => {
       v-if="showImportModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div>
             <h2 class="text-sm font-bold text-slate-900 dark:text-white">Bulk Import Servers (CSV)</h2>
@@ -1207,17 +1277,20 @@ onMounted(() => {
               Upload a CSV file containing multiple server hardware profiles.
             </p>
           </div>
-          <button @click="showImportModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showImportModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-5 h-5" />
           </button>
         </div>
 
         <div class="space-y-3">
-          <div class="border-2 border-dashed border-slate-200 dark:border-[#222c42] rounded-xl p-6 text-center hover:border-blue-500 transition cursor-pointer">
+          <div
+            class="border-2 border-dashed border-slate-200 dark:border-[#222c42] rounded-xl p-6 text-center hover:border-blue-500 transition cursor-pointer"
+          >
             <FileSpreadsheet class="w-8 h-8 mx-auto text-slate-400 mb-2" />
-            <p class="text-xs font-medium text-slate-800 dark:text-slate-200">
-              Select or drop your CSV file here
-            </p>
+            <p class="text-xs font-medium text-slate-800 dark:text-slate-200">Select or drop your CSV file here</p>
             <p class="text-[10px] text-slate-400 mt-0.5">Maximum file size: 10MB</p>
             <input
               type="file"
@@ -1259,7 +1332,10 @@ onMounted(() => {
               </div>
             </div>
 
-            <div v-if="importResult.errors && importResult.errors.length > 0" class="mt-2 text-[11px] text-rose-500 max-h-24 overflow-y-auto space-y-1">
+            <div
+              v-if="importResult.errors && importResult.errors.length > 0"
+              class="mt-2 text-[11px] text-rose-500 max-h-24 overflow-y-auto space-y-1"
+            >
               <p v-for="(err, idx) in importResult.errors" :key="idx">• {{ err }}</p>
             </div>
           </div>
@@ -1288,7 +1364,9 @@ onMounted(() => {
       v-if="showDetailModal && selectedDetailItem"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div>
             <h2 class="text-base font-bold text-slate-900 dark:text-white">
@@ -1296,19 +1374,26 @@ onMounted(() => {
             </h2>
             <p class="text-xs text-slate-500 font-mono">{{ selectedDetailItem.ipAddress }}</p>
           </div>
-          <button @click="showDetailModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showDetailModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-5 h-5" />
           </button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <!-- OS & Platform -->
-          <div class="bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2">
+          <div
+            class="bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2"
+          >
             <p class="font-semibold text-slate-700 dark:text-slate-300">Operating System</p>
             <div class="space-y-1 text-slate-600 dark:text-slate-400">
               <div class="flex justify-between">
                 <span>Distribution:</span>
-                <span class="font-medium text-slate-900 dark:text-white text-right">{{ selectedDetailItem.osVersion }}</span>
+                <span class="font-medium text-slate-900 dark:text-white text-right">{{
+                  selectedDetailItem.osVersion
+                }}</span>
               </div>
               <div class="flex justify-between">
                 <span>Kernel / Type:</span>
@@ -1316,18 +1401,25 @@ onMounted(() => {
               </div>
               <div class="flex justify-between">
                 <span>Architecture:</span>
-                <span class="font-medium text-slate-900 dark:text-white">{{ selectedDetailItem.architectureType }}</span>
+                <span class="font-medium text-slate-900 dark:text-white">{{
+                  selectedDetailItem.architectureType
+                }}</span>
               </div>
             </div>
           </div>
 
           <!-- Compute & Processor -->
-          <div class="bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2">
+          <div
+            class="bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2"
+          >
             <p class="font-semibold text-slate-700 dark:text-slate-300">CPU & Compute</p>
             <div class="space-y-1 text-slate-600 dark:text-slate-400">
               <div class="flex justify-between">
                 <span>Model:</span>
-                <span class="font-medium text-slate-900 dark:text-white text-right max-w-[180px] truncate" :title="selectedDetailItem.processorModel">
+                <span
+                  class="font-medium text-slate-900 dark:text-white text-right max-w-[180px] truncate"
+                  :title="selectedDetailItem.processorModel"
+                >
                   {{ selectedDetailItem.processorModel }}
                 </span>
               </div>
@@ -1339,7 +1431,9 @@ onMounted(() => {
           </div>
 
           <!-- Memory & RAM -->
-          <div class="bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2">
+          <div
+            class="bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2"
+          >
             <p class="font-semibold text-slate-700 dark:text-slate-300">Memory & DIMMs</p>
             <div class="space-y-1 text-slate-600 dark:text-slate-400">
               <div class="flex justify-between">
@@ -1354,16 +1448,23 @@ onMounted(() => {
           </div>
 
           <!-- Storage Disks -->
-          <div class="bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2">
+          <div
+            class="bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2"
+          >
             <p class="font-semibold text-slate-700 dark:text-slate-300">Storage & Disks</p>
             <div class="space-y-1 text-slate-600 dark:text-slate-400">
               <div class="flex justify-between">
                 <span>Total Storage Size:</span>
-                <span class="font-medium text-slate-900 dark:text-white">{{ selectedDetailItem.totalStorageSize }}</span>
+                <span class="font-medium text-slate-900 dark:text-white">{{
+                  selectedDetailItem.totalStorageSize
+                }}</span>
               </div>
               <div class="flex justify-between">
                 <span>Disk Listing:</span>
-                <span class="font-medium text-slate-900 dark:text-white text-right max-w-[180px] truncate" :title="selectedDetailItem.totalDiskCount">
+                <span
+                  class="font-medium text-slate-900 dark:text-white text-right max-w-[180px] truncate"
+                  :title="selectedDetailItem.totalDiskCount"
+                >
                   {{ selectedDetailItem.totalDiskCount }}
                 </span>
               </div>
@@ -1371,7 +1472,9 @@ onMounted(() => {
           </div>
 
           <!-- Network Interfaces -->
-          <div class="md:col-span-2 bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2">
+          <div
+            class="md:col-span-2 bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2"
+          >
             <p class="font-semibold text-slate-700 dark:text-slate-300">Network Interfaces</p>
             <p class="text-slate-800 dark:text-slate-200 font-mono text-[11px] leading-relaxed">
               {{ selectedDetailItem.totalNetworkInterfaces }}
@@ -1379,7 +1482,9 @@ onMounted(() => {
           </div>
 
           <!-- GPU & Acceleration -->
-          <div class="md:col-span-2 bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2">
+          <div
+            class="md:col-span-2 bg-slate-50 dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200/60 dark:border-[#1f283d] space-y-2"
+          >
             <p class="font-semibold text-slate-700 dark:text-slate-300">GPU & Acceleration</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-slate-600 dark:text-slate-400">
               <div>
@@ -1398,7 +1503,10 @@ onMounted(() => {
           </div>
         </div>
 
-        <div v-if="selectedDetailItem.notes" class="text-xs text-slate-500 bg-slate-50 dark:bg-[#141824] p-3 rounded-xl border border-slate-200/60 dark:border-[#1f283d]">
+        <div
+          v-if="selectedDetailItem.notes"
+          class="text-xs text-slate-500 bg-slate-50 dark:bg-[#141824] p-3 rounded-xl border border-slate-200/60 dark:border-[#1f283d]"
+        >
           <span class="font-semibold text-slate-700 dark:text-slate-300">Notes:</span>
           <p class="mt-0.5">{{ selectedDetailItem.notes }}</p>
         </div>
@@ -1411,7 +1519,10 @@ onMounted(() => {
             Close
           </button>
           <button
-            @click="openEditModal(selectedDetailItem); showDetailModal = false"
+            @click="
+              openEditModal(selectedDetailItem);
+              showDetailModal = false;
+            "
             class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer transition shadow-sm"
           >
             Edit Specifications
@@ -1425,7 +1536,9 @@ onMounted(() => {
       v-if="showDeleteModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <!-- Icon Lingkaran Merah di Tengah Atas -->
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
@@ -1435,7 +1548,10 @@ onMounted(() => {
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Server Inventory?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ deleteTargetItem?.serverName }}</strong> ({{ deleteTargetItem?.ipAddress }})? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ deleteTargetItem?.serverName }}</strong> ({{
+              deleteTargetItem?.ipAddress
+            }})? This action cannot be undone.
           </p>
         </div>
 

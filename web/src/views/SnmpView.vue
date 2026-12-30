@@ -21,7 +21,7 @@ import {
   CheckCircle2,
   AlertCircle,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
 } from 'lucide-vue-next';
 
 // ==================== TABS & NAVIGATION ====================
@@ -67,56 +67,73 @@ const profiles = ref<DiscoveryProfile[]>([
     id: 'provisioning',
     name: 'Provisioning (Fast)',
     description: 'Fast production scan for device identity, basic interface speeds, and optics.',
-    modules: ['system', 'interfaces', 'optical_dom', 'environment']
+    modules: ['system', 'interfaces', 'optical_dom', 'environment'],
   },
   {
     id: 'network',
     name: 'Network & Interfaces',
     description: 'Full network scan: interface states, 64-bit HC traffic counters, drops, and optical DOM.',
-    modules: ['system', 'interfaces', 'interface_stats', 'optical_dom']
+    modules: ['system', 'interfaces', 'interface_stats', 'optical_dom'],
   },
   {
     id: 'optical_dom',
     name: 'Optical DOM / Transceivers',
     description: 'Targeted SFP/XFP/QSFP transceiver diagnostics: RX/TX Power, Temperature, Voltage, and Bias Current.',
-    modules: ['optical_dom', 'gpon_optics']
+    modules: ['optical_dom', 'gpon_optics'],
   },
   {
     id: 'router_switch',
     name: 'Router & Switch',
-    description: 'Comprehensive switch/router telemetry: Interfaces, Bandwidth usage, Optical DOM, CPU, Memory, and Fans.',
-    modules: ['system', 'interfaces', 'interface_stats', 'optical_dom', 'cpu', 'memory', 'environment']
+    description:
+      'Comprehensive switch/router telemetry: Interfaces, Bandwidth usage, Optical DOM, CPU, Memory, and Fans.',
+    modules: ['system', 'interfaces', 'interface_stats', 'optical_dom', 'cpu', 'memory', 'environment'],
   },
   {
     id: 'system',
     name: 'System & Resources',
     description: 'Server and OS metrics: CPU cores, RAM, Swap, Storage/Disks, Processes, and Uptime.',
-    modules: ['system', 'cpu', 'memory', 'storage']
+    modules: ['system', 'cpu', 'memory', 'storage'],
   },
   {
     id: 'olt',
     name: 'OLT & Telecom GPON',
     description: 'GPON OLT and ONT telemetry: PON ports, ONT optical receive power, and OLT transceivers.',
-    modules: ['system', 'optical_dom', 'gpon_optics']
+    modules: ['system', 'optical_dom', 'gpon_optics'],
   },
   {
     id: 'rectifier',
     name: 'Rectifier & Power Systems',
     description: 'DC power system scan: AC Phase Voltages, Battery Voltage/Current, System Power, and Load Current.',
-    modules: ['system', 'rectifier', 'environment']
+    modules: ['system', 'rectifier', 'environment'],
   },
   {
     id: 'printer',
     name: 'Printer & Consumables',
     description: 'Targeted printer scan: Supplies, Toner/Ink levels, Paper trays, and Page counters.',
-    modules: ['system', 'printer']
+    modules: ['system', 'printer'],
   },
   {
     id: 'full',
     name: 'Full Comprehensive Scan',
-    description: 'Runs all discovery modules: interfaces, optics, CPU/RAM, storage, power, IP routing, printers, processes, and vendor enterprise telemetry.',
-    modules: ['system', 'interfaces', 'interface_stats', 'optical_dom', 'cpu', 'memory', 'storage', 'environment', 'gpon_optics', 'rectifier', 'printer', 'network_ip', 'software_processes', 'enterprise_telemetry']
-  }
+    description:
+      'Runs all discovery modules: interfaces, optics, CPU/RAM, storage, power, IP routing, printers, processes, and vendor enterprise telemetry.',
+    modules: [
+      'system',
+      'interfaces',
+      'interface_stats',
+      'optical_dom',
+      'cpu',
+      'memory',
+      'storage',
+      'environment',
+      'gpon_optics',
+      'rectifier',
+      'printer',
+      'network_ip',
+      'software_processes',
+      'enterprise_telemetry',
+    ],
+  },
 ]);
 
 const discoveryForm = ref({
@@ -136,7 +153,7 @@ const sensorFilterSearch = ref('');
 const selectedSensorClass = ref<string>('all');
 
 const selectedProfileInfo = computed(() => {
-  return profiles.value.find(p => p.id === discoveryForm.value.profile);
+  return profiles.value.find((p) => p.id === discoveryForm.value.profile);
 });
 
 const runDiscovery = async () => {
@@ -150,7 +167,10 @@ const runDiscovery = async () => {
     const res = await axios.post('/api/v1/snmp/discover', discoveryForm.value);
     if (res.data.success) {
       discoveryResult.value = res.data.data;
-      showNotification('success', `Discovery completed in ${res.data.data.durationSec}s. Found ${res.data.data.sensorCount} sensors.`);
+      showNotification(
+        'success',
+        `Discovery completed in ${res.data.data.durationSec}s. Found ${res.data.data.sensorCount} sensors.`,
+      );
     }
   } catch (err: any) {
     discoveryError.value = err.response?.data?.error || err.message || 'SNMP Discovery failed';
@@ -179,13 +199,14 @@ const filteredSensors = computed(() => {
 
   const q = sensorFilterSearch.value.trim().toLowerCase();
   if (q) {
-    list = list.filter((s: any) =>
-      (s.sensorName && s.sensorName.toLowerCase().includes(q)) ||
-      (s.oid && s.oid.toLowerCase().includes(q)) ||
-      (s.oidName && s.oidName.toLowerCase().includes(q)) ||
-      (s.interfaceName && s.interfaceName.toLowerCase().includes(q)) ||
-      (s.sensorType && s.sensorType.toLowerCase().includes(q)) ||
-      (s.rawValue && String(s.rawValue).toLowerCase().includes(q))
+    list = list.filter(
+      (s: any) =>
+        (s.sensorName && s.sensorName.toLowerCase().includes(q)) ||
+        (s.oid && s.oid.toLowerCase().includes(q)) ||
+        (s.oidName && s.oidName.toLowerCase().includes(q)) ||
+        (s.interfaceName && s.interfaceName.toLowerCase().includes(q)) ||
+        (s.sensorType && s.sensorType.toLowerCase().includes(q)) ||
+        (s.rawValue && String(s.rawValue).toLowerCase().includes(q)),
     );
   }
 
@@ -228,9 +249,22 @@ const exportDiscovery = (format: 'json' | 'csv') => {
     dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(discoveryResult.value, null, 2));
     filename += '.json';
   } else {
-    const headers = ['Sensor Class', 'Sensor Name', 'Sensor Type', 'Interface', 'Reading / Value', 'SNMP OID', 'OID Translate', 'Raw Value'];
+    const headers = [
+      'Sensor Class',
+      'Sensor Name',
+      'Sensor Type',
+      'Interface',
+      'Reading / Value',
+      'SNMP OID',
+      'OID Translate',
+      'Raw Value',
+    ];
     const rows = (discoveryResult.value.sensors || []).map((s: any) => {
-      const valStr = s.metadata?.display || (s.normalizedValue !== undefined ? `${s.normalizedValue}${s.unit ? ' ' + s.unit : ''}` : `${s.rawValue || ''}${s.unit ? ' ' + s.unit : ''}`);
+      const valStr =
+        s.metadata?.display ||
+        (s.normalizedValue !== undefined
+          ? `${s.normalizedValue}${s.unit ? ' ' + s.unit : ''}`
+          : `${s.rawValue || ''}${s.unit ? ' ' + s.unit : ''}`);
       return [
         `"${s.sensorClass || ''}"`,
         `"${s.sensorName || ''}"`,
@@ -239,7 +273,7 @@ const exportDiscovery = (format: 'json' | 'csv') => {
         `"${valStr}"`,
         `"${s.oid || ''}"`,
         `"${s.oidName || ''}"`,
-        `"${s.rawValue || ''}"`
+        `"${s.rawValue || ''}"`,
       ];
     });
     const csvContent = [headers.join(','), ...rows.map((r: string[]) => r.join(','))].join('\n');
@@ -293,11 +327,12 @@ const filteredSubnetHosts = computed(() => {
   if (!subnetResult.value || !subnetResult.value.hosts) return [];
   const q = subnetFilterSearch.value.trim().toLowerCase();
   if (!q) return subnetResult.value.hosts;
-  return subnetResult.value.hosts.filter((h: any) =>
-    (h.ipAddress && h.ipAddress.toLowerCase().includes(q)) ||
-    (h.hostname && h.hostname.toLowerCase().includes(q)) ||
-    (h.vendor && h.vendor.toLowerCase().includes(q)) ||
-    (h.sysDescr && h.sysDescr.toLowerCase().includes(q))
+  return subnetResult.value.hosts.filter(
+    (h: any) =>
+      (h.ipAddress && h.ipAddress.toLowerCase().includes(q)) ||
+      (h.hostname && h.hostname.toLowerCase().includes(q)) ||
+      (h.vendor && h.vendor.toLowerCase().includes(q)) ||
+      (h.sysDescr && h.sysDescr.toLowerCase().includes(q)),
   );
 });
 
@@ -341,7 +376,7 @@ const queryError = ref<string | null>(null);
 const querySearch = ref('');
 const showQueryAdvanced = ref(false);
 
-const applyPreset = (preset: typeof presets[0]) => {
+const applyPreset = (preset: (typeof presets)[0]) => {
   queryForm.value.oid = preset.oid;
   queryForm.value.operation = preset.op;
 };
@@ -357,7 +392,8 @@ const executeQuery = async () => {
     if (res.data.success) {
       queryResults.value = res.data.data || [];
       if (queryResults.value.length === 0) {
-        queryError.value = 'Query returned 0 OID records. The agent may not support this OID subtree or returned an empty table.';
+        queryError.value =
+          'Query returned 0 OID records. The agent may not support this OID subtree or returned an empty table.';
       }
     }
   } catch (err: any) {
@@ -370,10 +406,11 @@ const executeQuery = async () => {
 const filteredQueryResults = computed(() => {
   const q = querySearch.value.trim().toLowerCase();
   if (!q) return queryResults.value;
-  return queryResults.value.filter(r =>
-    (r.name && r.name.toLowerCase().includes(q)) ||
-    (r.oid && r.oid.toLowerCase().includes(q)) ||
-    (r.value && String(r.value).toLowerCase().includes(q))
+  return queryResults.value.filter(
+    (r) =>
+      (r.name && r.name.toLowerCase().includes(q)) ||
+      (r.oid && r.oid.toLowerCase().includes(q)) ||
+      (r.value && String(r.value).toLowerCase().includes(q)),
   );
 });
 
@@ -414,7 +451,7 @@ const filteredMibs = computed(() => {
     return mibs.value;
   }
   const q = mibSearch.value.trim().toLowerCase();
-  return mibs.value.filter(m => m.name.toLowerCase().includes(q));
+  return mibs.value.filter((m) => m.name.toLowerCase().includes(q));
 });
 
 const totalMibPages = computed(() => {
@@ -496,7 +533,7 @@ const submitMibUpload = async () => {
   try {
     const res = await axios.post('/api/v1/snmp/mibs', {
       name: uploadName.value.trim(),
-      content: uploadContent.value
+      content: uploadContent.value,
     });
     if (res.data.success) {
       showNotification('success', `MIB '${uploadName.value}' uploaded and compiled successfully.`);
@@ -540,16 +577,20 @@ onMounted(() => {
 <template>
   <div class="space-y-6 max-w-[1600px] w-full mx-auto font-sans">
     <!-- Header (Strictly adhering to AGENTS.md: pure text title, no icon, no emoji) -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
             title="SNMP Browser"
             description="Multi-vendor SNMP telemetry discovery, optical DOM transceiver analytics, interface counters, and MIB registry."
-            />
+          />
           <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">SNMP Browser</h1>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Multi-vendor SNMP discovery, optical transceiver analytics, interface counters, and MIB registry.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Multi-vendor SNMP discovery, optical transceiver analytics, interface counters, and MIB registry.
+        </p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button
@@ -586,7 +627,7 @@ onMounted(() => {
         'p-3 rounded-lg text-xs font-medium flex items-center gap-2 transition animate-in fade-in',
         notification.type === 'success'
           ? 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300'
-          : 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-800 dark:text-rose-300'
+          : 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-800 dark:text-rose-300',
       ]"
     >
       <CheckCircle2 v-if="notification.type === 'success'" class="w-4 h-4 text-emerald-500 shrink-0" />
@@ -595,14 +636,16 @@ onMounted(() => {
     </div>
 
     <!-- Main Navigation Tabs -->
-    <div class="flex items-center gap-1 border-b border-slate-200 dark:border-[#1b2234] pb-px overflow-x-auto text-xs font-semibold">
+    <div
+      class="flex items-center gap-1 border-b border-slate-200 dark:border-[#1b2234] pb-px overflow-x-auto text-xs font-semibold"
+    >
       <button
         @click="activeTab = 'discovery'"
         :class="[
           'px-4 py-2 border-b-2 transition flex items-center gap-2 cursor-pointer shrink-0',
           activeTab === 'discovery'
             ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
-            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
         ]"
       >
         <Activity class="w-4 h-4 text-slate-500" />
@@ -615,7 +658,7 @@ onMounted(() => {
           'px-4 py-2 border-b-2 transition flex items-center gap-2 cursor-pointer shrink-0',
           activeTab === 'subnet'
             ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
-            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
         ]"
       >
         <Globe class="w-4 h-4 text-slate-500" />
@@ -628,7 +671,7 @@ onMounted(() => {
           'px-4 py-2 border-b-2 transition flex items-center gap-2 cursor-pointer shrink-0',
           activeTab === 'walk'
             ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
-            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
         ]"
       >
         <Radio class="w-4 h-4 text-slate-500" />
@@ -641,12 +684,14 @@ onMounted(() => {
           'px-4 py-2 border-b-2 transition flex items-center gap-2 cursor-pointer shrink-0',
           activeTab === 'mibs'
             ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
-            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
         ]"
       >
         <FileText class="w-4 h-4 text-slate-500" />
         <span>MIB Module Registry</span>
-        <span class="ml-1 px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-[#1a2233] text-[10px] text-slate-600 dark:text-slate-300 font-mono">
+        <span
+          class="ml-1 px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-[#1a2233] text-[10px] text-slate-600 dark:text-slate-300 font-mono"
+        >
           {{ mibs.length }}
         </span>
       </button>
@@ -655,7 +700,9 @@ onMounted(() => {
     <!-- ==================== TAB 1: DEVICE DISCOVERY & TELEMETRY ==================== -->
     <div v-if="activeTab === 'discovery'" class="space-y-6">
       <!-- Target Configuration Card -->
-      <div class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4">
+      <div
+        class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4"
+      >
         <!-- Row 1: Host & SNMP Connection Credentials -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3.5">
           <!-- Target Host -->
@@ -785,7 +832,9 @@ onMounted(() => {
           <AlertTriangle class="w-4 h-4 text-rose-500 shrink-0" />
           <span>Device Discovery Failed</span>
         </div>
-        <p class="font-mono text-[11px] p-2 bg-white/60 dark:bg-black/30 rounded border border-rose-200 dark:border-rose-900/40">
+        <p
+          class="font-mono text-[11px] p-2 bg-white/60 dark:bg-black/30 rounded border border-rose-200 dark:border-rose-900/40"
+        >
           {{ discoveryError }}
         </p>
       </div>
@@ -794,7 +843,9 @@ onMounted(() => {
       <div v-if="discoveryResult" class="space-y-4">
         <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
           <!-- Hostname & IP -->
-          <div class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1">
+          <div
+            class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1"
+          >
             <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Device Host</span>
             <div class="text-xs font-bold text-slate-900 dark:text-white truncate">
               {{ discoveryResult.device?.hostname }}
@@ -805,40 +856,47 @@ onMounted(() => {
           </div>
 
           <!-- Vendor Adapter -->
-          <div class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1">
+          <div
+            class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1"
+          >
             <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Vendor Profile</span>
             <div class="text-xs font-bold text-slate-900 dark:text-white">
               {{ discoveryResult.vendor }}
             </div>
-            <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate" :title="discoveryResult.device?.sysObjectId">
+            <div
+              class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate"
+              :title="discoveryResult.device?.sysObjectId"
+            >
               {{ discoveryResult.device?.sysObjectId || 'Generic' }}
             </div>
           </div>
 
           <!-- System Uptime -->
-          <div class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1">
+          <div
+            class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1"
+          >
             <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">System Uptime</span>
             <div class="text-xs font-bold text-slate-900 dark:text-white truncate">
               {{ discoveryResult.device?.sysUptime || 'Unknown' }}
             </div>
-            <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
-              Host Alive
-            </div>
+            <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Host Alive</div>
           </div>
 
           <!-- Total Sensors Discovered -->
-          <div class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1">
+          <div
+            class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1"
+          >
             <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Total Sensors</span>
             <div class="text-lg font-bold text-slate-900 dark:text-white font-mono">
               {{ discoveryResult.sensorCount }}
             </div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400">
-              Across all categories
-            </div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">Across all categories</div>
           </div>
 
           <!-- Discovery Profile -->
-          <div class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1">
+          <div
+            class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1"
+          >
             <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Scan Profile</span>
             <div class="text-xs font-bold text-slate-900 dark:text-white capitalize truncate">
               {{ discoveryResult.profile }}
@@ -849,18 +907,27 @@ onMounted(() => {
           </div>
 
           <!-- System Description Preview -->
-          <div class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1">
+          <div
+            class="p-3.5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1"
+          >
             <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Hardware / OS</span>
-            <div class="text-[11px] text-slate-700 dark:text-slate-300 font-mono line-clamp-2" :title="discoveryResult.device?.sysDescr">
+            <div
+              class="text-[11px] text-slate-700 dark:text-slate-300 font-mono line-clamp-2"
+              :title="discoveryResult.device?.sysDescr"
+            >
               {{ discoveryResult.device?.sysDescr || 'N/A' }}
             </div>
           </div>
         </div>
 
         <!-- Sensor Inventory Table & Category Filter -->
-        <div class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4">
+        <div
+          class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4"
+        >
           <!-- Subcategory Filter Pills & Search Input -->
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-3">
+          <div
+            class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-3"
+          >
             <div class="flex items-center gap-1.5 overflow-x-auto text-xs font-semibold">
               <button
                 @click="selectedSensorClass = 'all'"
@@ -868,7 +935,7 @@ onMounted(() => {
                   'px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer shrink-0',
                   selectedSensorClass === 'all'
                     ? 'bg-blue-600 text-white'
-                    : 'bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 All ({{ getSensorCountByClass('all') }})
@@ -882,7 +949,7 @@ onMounted(() => {
                   'px-3 py-1 rounded-lg text-xs font-semibold capitalize transition cursor-pointer shrink-0',
                   selectedSensorClass === c
                     ? 'bg-blue-600 text-white'
-                    : 'bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 {{ c.replace('_', ' ') }} ({{ getSensorCountByClass(c) }})
@@ -910,7 +977,9 @@ onMounted(() => {
           <!-- Sensors Table -->
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs min-w-[900px]">
-              <thead class="bg-slate-50 dark:bg-[#121826] border-y border-slate-200 dark:border-[#1b2234] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <thead
+                class="bg-slate-50 dark:bg-[#121826] border-y border-slate-200 dark:border-[#1b2234] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+              >
                 <tr>
                   <th class="py-2.5 px-3 w-28 whitespace-nowrap">Class</th>
                   <th class="py-2.5 px-3 min-w-[220px]">Sensor Component / Metric</th>
@@ -928,7 +997,9 @@ onMounted(() => {
                 >
                   <!-- Class Badge -->
                   <td class="py-2.5 px-3 whitespace-nowrap">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+                    <span
+                      class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800"
+                    >
                       {{ sensor.sensorClass }}
                     </span>
                   </td>
@@ -950,25 +1021,35 @@ onMounted(() => {
                       v-if="sensor.sensorType === 'oper_status' || (sensor.metadata && sensor.metadata.oper_status)"
                       :class="[
                         'px-2.5 py-0.5 rounded-full text-[10px] font-bold border',
-                        (sensor.rawValue === '1' || sensor.metadata?.oper_status === 'up')
+                        sensor.rawValue === '1' || sensor.metadata?.oper_status === 'up'
                           ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30'
-                          : (sensor.rawValue === '2' || sensor.metadata?.oper_status === 'down')
+                          : sensor.rawValue === '2' || sensor.metadata?.oper_status === 'down'
                             ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/30'
-                            : 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/30'
+                            : 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/30',
                       ]"
                     >
-                      {{ sensor.metadata?.display || (sensor.rawValue === '1' ? 'UP' : sensor.rawValue === '2' ? 'DOWN' : sensor.rawValue) }}
+                      {{
+                        sensor.metadata?.display ||
+                        (sensor.rawValue === '1' ? 'UP' : sensor.rawValue === '2' ? 'DOWN' : sensor.rawValue)
+                      }}
                     </span>
 
                     <!-- Case 2: Display string if available (e.g. speed formatted, memory formatted) -->
-                    <div v-else-if="sensor.metadata && sensor.metadata.display" class="font-mono font-bold text-slate-900 dark:text-white">
+                    <div
+                      v-else-if="sensor.metadata && sensor.metadata.display"
+                      class="font-mono font-bold text-slate-900 dark:text-white"
+                    >
                       {{ sensor.metadata.display }}
                     </div>
 
                     <!-- Case 3: Standard reading with unit -->
                     <div v-else class="font-mono font-bold text-slate-900 dark:text-white">
                       {{ sensor.normalizedValue !== undefined ? sensor.normalizedValue : sensor.rawValue }}
-                      <span v-if="sensor.unit" class="text-[10px] font-medium text-slate-500 dark:text-slate-400 ml-0.5">{{ sensor.unit }}</span>
+                      <span
+                        v-if="sensor.unit"
+                        class="text-[10px] font-medium text-slate-500 dark:text-slate-400 ml-0.5"
+                        >{{ sensor.unit }}</span
+                      >
                     </div>
                   </td>
 
@@ -1004,14 +1085,19 @@ onMounted(() => {
                   </td>
 
                   <!-- Raw Value -->
-                  <td class="py-2.5 pl-3 pr-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 text-right whitespace-nowrap">
+                  <td
+                    class="py-2.5 pl-3 pr-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 text-right whitespace-nowrap"
+                  >
                     {{ sensor.rawValue }}
                   </td>
                 </tr>
               </tbody>
             </table>
 
-            <div v-if="filteredSensors.length === 0" class="py-12 text-center text-slate-500 dark:text-slate-400 text-xs">
+            <div
+              v-if="filteredSensors.length === 0"
+              class="py-12 text-center text-slate-500 dark:text-slate-400 text-xs"
+            >
               No sensors found matching filter "{{ sensorFilterSearch }}".
             </div>
           </div>
@@ -1022,7 +1108,11 @@ onMounted(() => {
             class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-[#1b2234] text-xs text-slate-500 dark:text-slate-400"
           >
             <div class="flex items-center gap-2">
-              <span>Showing {{ (sensorPage - 1) * sensorPageSize + 1 }} to {{ Math.min(sensorPage * sensorPageSize, filteredSensors.length) }} of {{ filteredSensors.length }} sensors</span>
+              <span
+                >Showing {{ (sensorPage - 1) * sensorPageSize + 1 }} to
+                {{ Math.min(sensorPage * sensorPageSize, filteredSensors.length) }} of
+                {{ filteredSensors.length }} sensors</span
+              >
               <label class="flex items-center gap-1.5 ml-2 font-medium">
                 <span>Per page:</span>
                 <select
@@ -1068,14 +1158,17 @@ onMounted(() => {
         <Activity class="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">Run SNMP Telemetry Discovery</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-          Specify a target host and profile above, then click <strong>Run Discovery</strong> to automatically discover transceivers (DOM), traffic statistics, interface states, and hardware metrics.
+          Specify a target host and profile above, then click <strong>Run Discovery</strong> to automatically discover
+          transceivers (DOM), traffic statistics, interface states, and hardware metrics.
         </p>
       </div>
     </div>
 
     <!-- ==================== TAB 2: SUBNET IP SCANNER ==================== -->
     <div v-if="activeTab === 'subnet'" class="space-y-6">
-      <div class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4">
+      <div
+        class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4"
+      >
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
           <!-- CIDR Input -->
           <div class="md:col-span-4">
@@ -1088,7 +1181,9 @@ onMounted(() => {
               placeholder="192.168.1.0/24 or 10.0.0.1-10.0.0.30"
             />
             <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-              Supports CIDR (e.g. <code class="font-mono">192.168.1.0/24</code>), Range (<code class="font-mono">10.0.0.1-10.0.0.50</code>), or comma-separated IPs. Capped at 512 IPs per scan.
+              Supports CIDR (e.g. <code class="font-mono">192.168.1.0/24</code>), Range (<code class="font-mono"
+                >10.0.0.1-10.0.0.50</code
+              >), or comma-separated IPs. Capped at 512 IPs per scan.
             </p>
           </div>
 
@@ -1157,14 +1252,23 @@ onMounted(() => {
       </div>
 
       <!-- Subnet Results -->
-      <div v-if="subnetResult" class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-3">
+      <div
+        v-if="subnetResult"
+        class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4"
+      >
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-3"
+        >
           <div class="flex items-center gap-3">
             <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
               Discovered Devices
             </h2>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold border border-emerald-200 dark:border-emerald-500/30">
-              {{ subnetResult.activeHosts }} Active of {{ subnetResult.scannedIps }} IPs ({{ subnetResult.durationSec }}s)
+            <span
+              class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold border border-emerald-200 dark:border-emerald-500/30"
+            >
+              {{ subnetResult.activeHosts }} Active of {{ subnetResult.scannedIps }} IPs ({{
+                subnetResult.durationSec
+              }}s)
             </span>
           </div>
 
@@ -1180,7 +1284,9 @@ onMounted(() => {
 
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs min-w-[900px]">
-            <thead class="bg-slate-50 dark:bg-[#121826] border-y border-slate-200 dark:border-[#1b2234] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <thead
+              class="bg-slate-50 dark:bg-[#121826] border-y border-slate-200 dark:border-[#1b2234] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+            >
               <tr>
                 <th class="py-2.5 px-3">Status</th>
                 <th class="py-2.5 px-3">IP Address</th>
@@ -1225,7 +1331,10 @@ onMounted(() => {
 
                 <!-- Vendor -->
                 <td class="py-2.5 px-3 whitespace-nowrap">
-                  <span v-if="host.vendor && host.vendor !== 'Generic MIB-2'" class="font-semibold text-blue-600 dark:text-blue-400">
+                  <span
+                    v-if="host.vendor && host.vendor !== 'Generic MIB-2'"
+                    class="font-semibold text-blue-600 dark:text-blue-400"
+                  >
                     {{ host.vendor }}
                   </span>
                   <span v-else class="text-slate-400">
@@ -1234,7 +1343,10 @@ onMounted(() => {
                 </td>
 
                 <!-- SysDescr -->
-                <td class="py-2.5 px-3 font-mono text-[10px] text-slate-600 dark:text-slate-400 max-w-xs truncate" :title="host.sysDescr">
+                <td
+                  class="py-2.5 px-3 font-mono text-[10px] text-slate-600 dark:text-slate-400 max-w-xs truncate"
+                  :title="host.sysDescr"
+                >
                   {{ host.sysDescr || '-' }}
                 </td>
 
@@ -1263,9 +1375,13 @@ onMounted(() => {
     <!-- ==================== TAB 3: RAW OID WALK & QUERY ==================== -->
     <div v-if="activeTab === 'walk'" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Query Panel (Left) -->
-      <div class="lg:col-span-4 p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-4 shadow-sm flex flex-col">
+      <div
+        class="lg:col-span-4 p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-4 shadow-sm flex flex-col"
+      >
         <div class="border-b border-slate-200 dark:border-[#1b2234] pb-3">
-          <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+          <h2
+            class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5"
+          >
             <Radio class="w-3.5 h-3.5 text-slate-500" />
             <span>Raw Query Parameters</span>
           </h2>
@@ -1273,7 +1389,9 @@ onMounted(() => {
 
         <div class="space-y-3 text-xs">
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Target Host / IP</label>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider"
+              >Target Host / IP</label
+            >
             <input
               v-model="queryForm.host"
               class="w-full bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white font-mono placeholder-slate-400 focus:outline-none focus:border-blue-500"
@@ -1283,7 +1401,9 @@ onMounted(() => {
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Port</label>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider"
+                >Port</label
+              >
               <input
                 v-model.number="queryForm.port"
                 type="number"
@@ -1291,7 +1411,9 @@ onMounted(() => {
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Version</label>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider"
+                >Version</label
+              >
               <select
                 v-model="queryForm.version"
                 class="w-full bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:border-blue-500"
@@ -1303,7 +1425,9 @@ onMounted(() => {
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Community String</label>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider"
+              >Community String</label
+            >
             <input
               v-model="queryForm.community"
               class="w-full bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white font-mono placeholder-slate-400 focus:outline-none focus:border-blue-500"
@@ -1313,9 +1437,17 @@ onMounted(() => {
 
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">OID / Subtree</label>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
+                >OID / Subtree</label
+              >
               <select
-                @change="(e: any) => { const p = presets.find(x => x.oid === e.target.value); if (p) applyPreset(p); e.target.value = ''; }"
+                @change="
+                  (e: any) => {
+                    const p = presets.find((x) => x.oid === e.target.value);
+                    if (p) applyPreset(p);
+                    e.target.value = '';
+                  }
+                "
                 class="text-[10px] bg-slate-100 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded px-1.5 py-0.5 font-medium cursor-pointer"
               >
                 <option value="" disabled selected>Presets ▾</option>
@@ -1330,7 +1462,9 @@ onMounted(() => {
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Operation</label>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider"
+              >Operation</label
+            >
             <select
               v-model="queryForm.operation"
               class="w-full bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:border-blue-500"
@@ -1347,7 +1481,9 @@ onMounted(() => {
               @click="showQueryAdvanced = !showQueryAdvanced"
               class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 cursor-pointer"
             >
-              <span>{{ showQueryAdvanced ? '▾ Hide Advanced Settings' : '▸ Advanced Settings (Timeout & Retries)' }}</span>
+              <span>{{
+                showQueryAdvanced ? '▾ Hide Advanced Settings' : '▸ Advanced Settings (Timeout & Retries)'
+              }}</span>
             </button>
 
             <div v-if="showQueryAdvanced" class="grid grid-cols-2 gap-3 mt-2">
@@ -1386,19 +1522,29 @@ onMounted(() => {
       </div>
 
       <!-- Results Table (Right) -->
-      <div class="lg:col-span-8 p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-4 shadow-sm flex flex-col min-w-0">
+      <div
+        class="lg:col-span-8 p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-4 shadow-sm flex flex-col min-w-0"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div class="flex items-center gap-2">
-            <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Walk Results
-            </h2>
-            <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 text-[10px] font-mono border border-slate-200 dark:border-slate-800 font-bold">
-              {{ querySearch ? `${filteredQueryResults.length} of ${queryResults.length} items` : `${queryResults.length} items` }}
+            <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Walk Results</h2>
+            <span
+              class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 text-[10px] font-mono border border-slate-200 dark:border-slate-800 font-bold"
+            >
+              {{
+                querySearch
+                  ? `${filteredQueryResults.length} of ${queryResults.length} items`
+                  : `${queryResults.length} items`
+              }}
             </span>
           </div>
           <button
             v-if="queryResults.length > 0"
-            @click="queryResults = []; queryError = null; querySearch = ''"
+            @click="
+              queryResults = [];
+              queryError = null;
+              querySearch = '';
+            "
             class="text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-white font-medium cursor-pointer"
           >
             Clear Results
@@ -1431,13 +1577,17 @@ onMounted(() => {
             <AlertTriangle class="w-4 h-4 text-rose-500 shrink-0" />
             <span>SNMP Query Unsuccessful</span>
           </div>
-          <p class="font-mono text-[11px] p-2 bg-white/60 dark:bg-black/30 rounded border border-rose-200 dark:border-rose-900/40">
+          <p
+            class="font-mono text-[11px] p-2 bg-white/60 dark:bg-black/30 rounded border border-rose-200 dark:border-rose-900/40"
+          >
             {{ queryError }}
           </p>
         </div>
 
         <!-- Result List Cards -->
-        <div class="flex-1 bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] rounded-lg p-3 overflow-y-auto font-mono text-[11px] min-h-[420px]">
+        <div
+          class="flex-1 bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] rounded-lg p-3 overflow-y-auto font-mono text-[11px] min-h-[420px]"
+        >
           <div
             v-for="(res, idx) in paginatedQueryResults"
             :key="idx"
@@ -1468,12 +1618,17 @@ onMounted(() => {
                 </button>
               </div>
             </div>
-            <div class="text-slate-900 dark:text-slate-200 break-all bg-slate-50 dark:bg-[#121826] px-2.5 py-1.5 rounded border border-slate-200 dark:border-[#1b2234]/60 font-semibold">
+            <div
+              class="text-slate-900 dark:text-slate-200 break-all bg-slate-50 dark:bg-[#121826] px-2.5 py-1.5 rounded border border-slate-200 dark:border-[#1b2234]/60 font-semibold"
+            >
               {{ res.value }}
             </div>
           </div>
 
-          <div v-if="queryResults.length === 0 && !queryLoading" class="h-64 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs gap-2">
+          <div
+            v-if="queryResults.length === 0 && !queryLoading"
+            class="h-64 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs gap-2"
+          >
             <Radio class="w-8 h-8 text-slate-300 dark:text-slate-600" />
             <span>Run an SNMP walk or get query to view raw records here</span>
           </div>
@@ -1485,7 +1640,11 @@ onMounted(() => {
           class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-[#1b2234] text-xs text-slate-500 dark:text-slate-400"
         >
           <div class="flex items-center gap-2">
-            <span>Showing {{ (walkPage - 1) * walkPageSize + 1 }} to {{ Math.min(walkPage * walkPageSize, filteredQueryResults.length) }} of {{ filteredQueryResults.length }} records</span>
+            <span
+              >Showing {{ (walkPage - 1) * walkPageSize + 1 }} to
+              {{ Math.min(walkPage * walkPageSize, filteredQueryResults.length) }} of
+              {{ filteredQueryResults.length }} records</span
+            >
             <label class="flex items-center gap-1.5 ml-2 font-medium">
               <span>Per page:</span>
               <select
@@ -1526,7 +1685,9 @@ onMounted(() => {
     <!-- ==================== TAB 4: MIB MODULE REGISTRY ==================== -->
     <div v-if="activeTab === 'mibs'" class="space-y-6">
       <!-- OID Translator Tool Card -->
-      <div class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-3">
+      <div
+        class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-3"
+      >
         <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
           <Search class="w-3.5 h-3.5 text-slate-500" />
           <span>OID Name Translator</span>
@@ -1546,15 +1707,29 @@ onMounted(() => {
           </button>
         </div>
 
-        <div v-if="translateResult" class="p-3 bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] rounded-lg text-xs font-mono space-y-1">
-          <div><span class="text-slate-500">Symbolic Name:</span> <strong class="text-slate-900 dark:text-white">{{ translateResult.name || 'Not mapped in local MIBs' }}</strong></div>
-          <div v-if="translateResult.info"><span class="text-slate-500">MIB Info:</span> {{ translateResult.info }}</div>
+        <div
+          v-if="translateResult"
+          class="p-3 bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] rounded-lg text-xs font-mono space-y-1"
+        >
+          <div>
+            <span class="text-slate-500">Symbolic Name:</span>
+            <strong class="text-slate-900 dark:text-white">{{
+              translateResult.name || 'Not mapped in local MIBs'
+            }}</strong>
+          </div>
+          <div v-if="translateResult.info">
+            <span class="text-slate-500">MIB Info:</span> {{ translateResult.info }}
+          </div>
         </div>
       </div>
 
       <!-- MIB Modules Table -->
-      <div class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-3">
+      <div
+        class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4"
+      >
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-3"
+        >
           <div>
             <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
               Imported MIB Modules
@@ -1586,7 +1761,9 @@ onMounted(() => {
 
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 dark:bg-[#121826] border-y border-slate-200 dark:border-[#1b2234] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <thead
+              class="bg-slate-50 dark:bg-[#121826] border-y border-slate-200 dark:border-[#1b2234] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+            >
               <tr>
                 <th class="py-2.5 px-3">MIB Module Name</th>
                 <th class="py-2.5 px-3">Indexed Nodes</th>
@@ -1603,9 +1780,7 @@ onMounted(() => {
                 <td class="py-2.5 px-3 font-bold font-mono text-slate-900 dark:text-white">
                   {{ m.name }}
                 </td>
-                <td class="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-300">
-                  {{ m.nodeCount }} nodes
-                </td>
+                <td class="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-300">{{ m.nodeCount }} nodes</td>
                 <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">
                   {{ m.importedAt ? new Date(m.importedAt).toLocaleDateString() : '-' }}
                 </td>
@@ -1629,9 +1804,15 @@ onMounted(() => {
         </div>
 
         <!-- Pagination Controls -->
-        <div v-if="filteredMibs.length > 0" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-[#1b2234] text-xs text-slate-500 dark:text-slate-400">
+        <div
+          v-if="filteredMibs.length > 0"
+          class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-[#1b2234] text-xs text-slate-500 dark:text-slate-400"
+        >
           <div class="flex items-center gap-2">
-            <span>Showing {{ (mibPage - 1) * mibPageSize + 1 }} - {{ Math.min(mibPage * mibPageSize, filteredMibs.length) }} of {{ filteredMibs.length }}</span>
+            <span
+              >Showing {{ (mibPage - 1) * mibPageSize + 1 }} -
+              {{ Math.min(mibPage * mibPageSize, filteredMibs.length) }} of {{ filteredMibs.length }}</span
+            >
             <span class="text-slate-300 dark:text-slate-700">|</span>
             <label class="flex items-center gap-1.5">
               <span>Per page:</span>
@@ -1674,17 +1855,24 @@ onMounted(() => {
       v-if="uploadModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Import MIB Definition</h3>
-          <button @click="uploadModalOpen = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <button
+            @click="uploadModalOpen = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
 
         <div class="space-y-3 text-xs">
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Upload File (.mib / .txt)</label>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1"
+              >Upload File (.mib / .txt)</label
+            >
             <input
               type="file"
               accept=".mib,.txt,.my"
@@ -1694,7 +1882,9 @@ onMounted(() => {
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">MIB Module Name</label>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1"
+              >MIB Module Name</label
+            >
             <input
               v-model="uploadName"
               placeholder="e.g. HUAWEI-ENTITY-EXTENT-MIB"
@@ -1736,7 +1926,9 @@ onMounted(() => {
       v-if="deleteModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <!-- Red circle icon center top -->
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
@@ -1746,7 +1938,8 @@ onMounted(() => {
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete MIB Definition?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ mibToDelete }}</strong>? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ mibToDelete }}</strong>? This action cannot be undone.
           </p>
         </div>
 

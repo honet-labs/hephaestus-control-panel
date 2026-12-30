@@ -263,7 +263,7 @@ const selectableHostsForGroup = computed(() => {
     (h) =>
       h.name.toLowerCase().includes(q) ||
       h.host.toLowerCase().includes(q) ||
-      (h.groupName && h.groupName.toLowerCase().includes(q))
+      (h.groupName && h.groupName.toLowerCase().includes(q)),
   );
 });
 
@@ -273,7 +273,7 @@ const toggleSelectAllHostsForGroup = () => {
   const allSelected = currentSelectable.every((h) => selectedHostIdsForGroup.value.includes(h.id));
   if (allSelected) {
     selectedHostIdsForGroup.value = selectedHostIdsForGroup.value.filter(
-      (id) => !currentSelectable.some((h) => h.id === id)
+      (id) => !currentSelectable.some((h) => h.id === id),
     );
   } else {
     const set = new Set([...selectedHostIdsForGroup.value, ...currentSelectable.map((h) => h.id)]);
@@ -285,9 +285,7 @@ const toggleSelectAllHostsForGroup = () => {
 const selectedProtocolPreset = ref<'ssh' | 'rdp'>('ssh');
 
 const isRdpHost = (h: RemoteHost) =>
-  h.port === 3389 ||
-  h.tags?.some((t: string) => t.toLowerCase() === 'rdp') ||
-  (h as any).protocol === 'rdp';
+  h.port === 3389 || h.tags?.some((t: string) => t.toLowerCase() === 'rdp') || (h as any).protocol === 'rdp';
 
 // New Host Form
 const hostForm = ref<any>({
@@ -366,7 +364,7 @@ const handleTestConnection = async () => {
       authType: hostForm.value.authType || 'password',
       password: hostForm.value.password || '',
       sshKey: hostForm.value.sshKey || '',
-      tags: selectedProtocolPreset.value === 'rdp' ? ['rdp'] : (hostForm.value.tags || []),
+      tags: selectedProtocolPreset.value === 'rdp' ? ['rdp'] : hostForm.value.tags || [],
     };
     const res = await axios.post('/api/v1/remote-host/test', payload);
     if (res.data) {
@@ -452,7 +450,7 @@ const filteredHosts = computed(() => {
       h.name.toLowerCase().includes(q) ||
       h.host.toLowerCase().includes(q) ||
       h.username.toLowerCase().includes(q) ||
-      (h.ownerUsername && h.ownerUsername.toLowerCase().includes(q))
+      (h.ownerUsername && h.ownerUsername.toLowerCase().includes(q)),
   );
 });
 
@@ -480,7 +478,7 @@ const filteredServices = computed(() => {
   if (!serviceSearch.value) return activeSession.value.services;
   const q = serviceSearch.value.toLowerCase();
   return activeSession.value.services.filter(
-    (s) => s.name.toLowerCase().includes(q) || (s.description && s.description.toLowerCase().includes(q))
+    (s) => s.name.toLowerCase().includes(q) || (s.description && s.description.toLowerCase().includes(q)),
   );
 });
 
@@ -499,7 +497,7 @@ const filteredListeningPorts = computed(() => {
         (item.localAddr && item.localAddr.toLowerCase().includes(q)) ||
         (item.port && item.port.toString().toLowerCase().includes(q)) ||
         (item.process && item.process.toLowerCase().includes(q)) ||
-        (item.pid && item.pid.toString().toLowerCase().includes(q))
+        (item.pid && item.pid.toString().toLowerCase().includes(q)),
     );
   }
   return list;
@@ -507,16 +505,14 @@ const filteredListeningPorts = computed(() => {
 
 const tcpPortsCount = computed(() => {
   if (!activeSession.value?.networkInfo?.listeningPorts) return 0;
-  return activeSession.value.networkInfo.listeningPorts.filter(
-    (p) => p.proto && p.proto.toUpperCase().includes('TCP')
-  ).length;
+  return activeSession.value.networkInfo.listeningPorts.filter((p) => p.proto && p.proto.toUpperCase().includes('TCP'))
+    .length;
 });
 
 const udpPortsCount = computed(() => {
   if (!activeSession.value?.networkInfo?.listeningPorts) return 0;
-  return activeSession.value.networkInfo.listeningPorts.filter(
-    (p) => p.proto && p.proto.toUpperCase().includes('UDP')
-  ).length;
+  return activeSession.value.networkInfo.listeningPorts.filter((p) => p.proto && p.proto.toUpperCase().includes('UDP'))
+    .length;
 });
 
 // Filtered Network Interfaces
@@ -887,7 +883,7 @@ const startIdleDetection = () => {
     const now = Date.now();
     openSessions.value.forEach((sess) => {
       if (sess.connected && sess.lastActivity) {
-        sess.isIdle = (now - sess.lastActivity) > 12000;
+        sess.isIdle = now - sess.lastActivity > 12000;
       }
     });
   }, 3000);
@@ -911,7 +907,11 @@ const startSessionHeartbeat = (session: OpenSession, ws: WebSocket) => {
       ws.close(4000, 'Heartbeat timeout');
       return;
     }
-    try { ws.send(JSON.stringify({ type: 'ping' })); } catch (_) { ws.close(); }
+    try {
+      ws.send(JSON.stringify({ type: 'ping' }));
+    } catch (_) {
+      ws.close();
+    }
   };
 
   // A worker reduces normal background throttling, but cannot prevent suspension.
@@ -1029,7 +1029,7 @@ const connectWsTerminal = (session: OpenSession, isReconnect: boolean = false, f
         rows: activeRows,
         forceNew: forceNew,
         sequence: session.outputSequence || 0,
-      })
+      }),
     );
 
     // Send explicit resize message to ensure PTY adopts dimensions immediately
@@ -1039,7 +1039,7 @@ const connectWsTerminal = (session: OpenSession, isReconnect: boolean = false, f
           type: 'resize',
           cols: activeCols,
           rows: activeRows,
-        })
+        }),
       );
     }
 
@@ -1202,15 +1202,25 @@ const initXterm = (session: OpenSession) => {
   // Override copy/paste only while xterm owns keyboard focus. Ctrl+C remains SIGINT.
   term.attachCustomKeyEventHandler((event: KeyboardEvent) => {
     const socketAtShortcut = session.ws;
-    if (handleTerminalClipboardShortcut(event, {
-      getSelection: () => term.getSelection(),
-      writeText: (text) => navigator.clipboard.writeText(text),
-      readText: () => navigator.clipboard.readText(),
-      canPaste: () => session.term === term && activeSession.value?.id === session.id && session.activeView === 'terminal' && term.textarea === document.activeElement && session.connected && session.ws === socketAtShortcut && socketAtShortcut?.readyState === WebSocket.OPEN,
-      // Use xterm's paste path: preserves bracketed-paste mode and newline handling.
-      paste: (text) => term.paste(text),
-      notify: showNotice,
-    })) return false;
+    if (
+      handleTerminalClipboardShortcut(event, {
+        getSelection: () => term.getSelection(),
+        writeText: (text) => navigator.clipboard.writeText(text),
+        readText: () => navigator.clipboard.readText(),
+        canPaste: () =>
+          session.term === term &&
+          activeSession.value?.id === session.id &&
+          session.activeView === 'terminal' &&
+          term.textarea === document.activeElement &&
+          session.connected &&
+          session.ws === socketAtShortcut &&
+          socketAtShortcut?.readyState === WebSocket.OPEN,
+        // Use xterm's paste path: preserves bracketed-paste mode and newline handling.
+        paste: (text) => term.paste(text),
+        notify: showNotice,
+      })
+    )
+      return false;
     if (event.ctrlKey || event.metaKey) {
       if (event.key === '=' || event.key === '+' || event.code === 'Equal' || event.code === 'NumpadAdd') {
         if (event.type === 'keydown') {
@@ -1247,7 +1257,7 @@ const initXterm = (session: OpenSession) => {
         }
       }
     },
-    { passive: false }
+    { passive: false },
   );
 
   session.term = term;
@@ -1314,17 +1324,14 @@ const initXterm = (session: OpenSession) => {
 };
 
 // Watch activeSession changes to ensure fitted terminal
-watch(
-  [activeSessionIndex, () => activeSession.value?.activeView],
-  async () => {
-    if (!activeSession.value) return;
-    if (activeSession.value.activeView === 'terminal') {
-      await ensureTerminalReady(activeSession.value);
-      scheduleFitTerminal(activeSession.value);
-    }
-    saveSessionsState();
+watch([activeSessionIndex, () => activeSession.value?.activeView], async () => {
+  if (!activeSession.value) return;
+  if (activeSession.value.activeView === 'terminal') {
+    await ensureTerminalReady(activeSession.value);
+    scheduleFitTerminal(activeSession.value);
   }
-);
+  saveSessionsState();
+});
 
 // Watch theme changes to update xterm.js theme in real-time
 watch(
@@ -1336,7 +1343,7 @@ watch(
         s.term.options.theme = activeTheme;
       }
     });
-  }
+  },
 );
 
 // Auto-recover disconnected terminal WebSockets on tab focus / visibilitychange
@@ -1357,7 +1364,11 @@ const handleVisibilityOrFocus = () => {
         }
 
         // If connection was disconnected while in background, seamlessly re-attach to backend persistent session
-        if (sess.reconnectPendingOnVisible || (!sess.connected && !sess.connecting) || (sess.ws?.readyState === WebSocket.OPEN && Date.now() - (sess.lastReceivedAt || 0) > 120000)) {
+        if (
+          sess.reconnectPendingOnVisible ||
+          (!sess.connected && !sess.connecting) ||
+          (sess.ws?.readyState === WebSocket.OPEN && Date.now() - (sess.lastReceivedAt || 0) > 120000)
+        ) {
           sess.reconnectPendingOnVisible = false;
           sess.reconnectAttempts = 0;
           reconnectTerminal(sess);
@@ -1556,7 +1567,7 @@ const resetDrag = () => {
 
 // Group actions
 const createGroupForSession = (session: OpenSession, name?: string) => {
-  const color = CHROME_COLORS[(tabGroups.value.length) % CHROME_COLORS.length].hex;
+  const color = CHROME_COLORS[tabGroups.value.length % CHROME_COLORS.length].hex;
   const groupName = name || session.host.name;
   const newGroup: TabGroup = {
     id: `tg-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -1706,7 +1717,12 @@ const handleGlobalKeydown = (e: KeyboardEvent) => {
   }
 
   // Keyboard shortcut to reconnect active terminal (Ctrl/Cmd + Shift + R)
-  if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'R' || e.key === 'r') && activeSession.value?.activeView === 'terminal') {
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    e.shiftKey &&
+    (e.key === 'R' || e.key === 'r') &&
+    activeSession.value?.activeView === 'terminal'
+  ) {
     e.preventDefault();
     reconnectTerminal(activeSession.value, true);
     return;
@@ -1727,7 +1743,10 @@ const handleGlobalKeydown = (e: KeyboardEvent) => {
   }
 };
 
-const switchActiveView = async (session: OpenSession, viewName: 'terminal' | 'dashboard' | 'processes' | 'services' | 'network' | 'sftp' | 'firewall') => {
+const switchActiveView = async (
+  session: OpenSession,
+  viewName: 'terminal' | 'dashboard' | 'processes' | 'services' | 'network' | 'sftp' | 'firewall',
+) => {
   if (viewName === 'sftp') {
     openSftpModal(session.host.id);
     return;
@@ -1809,7 +1828,9 @@ const downloadRdpFile = (host?: RemoteHost) => {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showNotice(`.rdp file for "${host.name || host.host}" downloaded successfully. Please launch the file to connect via Remote Desktop.`);
+  showNotice(
+    `.rdp file for "${host.name || host.host}" downloaded successfully. Please launch the file to connect via Remote Desktop.`,
+  );
 };
 
 // Fetch Host Telemetry
@@ -1898,7 +1919,10 @@ const handleAddFirewallRule = async () => {
   }
   isFirewallSubmitting.value = true;
   try {
-    const res = await axios.post(`/api/v1/remote-host/${activeSession.value.host.id}/firewall/rules`, firewallForm.value);
+    const res = await axios.post(
+      `/api/v1/remote-host/${activeSession.value.host.id}/firewall/rules`,
+      firewallForm.value,
+    );
     if (res.data?.success) {
       isFirewallModalOpen.value = false;
       await fetchHostTelemetry(activeSession.value);
@@ -1924,7 +1948,8 @@ const handleDeleteFirewallRule = async (ruleId: string) => {
 const handleToggleFirewall = async (enable: boolean) => {
   if (!activeSession.value) return;
   const actionText = enable ? 'enable' : 'disable';
-  if (!confirm(`Are you sure you want to ${actionText} the firewall service on ${activeSession.value.host.name}?`)) return;
+  if (!confirm(`Are you sure you want to ${actionText} the firewall service on ${activeSession.value.host.name}?`))
+    return;
   isFirewallToggling.value = true;
   try {
     await axios.post(`/api/v1/remote-host/${activeSession.value.host.id}/firewall/toggle`, { enable });
@@ -1941,11 +1966,12 @@ const filteredFirewallRules = computed(() => {
   let list = activeSession.value.firewall.rules;
   if (firewallSearch.value) {
     const q = firewallSearch.value.toLowerCase();
-    list = list.filter((r: any) =>
-      (r.protocol && r.protocol.toLowerCase().includes(q)) ||
-      (r.portRange && r.portRange.toLowerCase().includes(q)) ||
-      (r.sourceIp && r.sourceIp.toLowerCase().includes(q)) ||
-      (r.description && r.description.toLowerCase().includes(q))
+    list = list.filter(
+      (r: any) =>
+        (r.protocol && r.protocol.toLowerCase().includes(q)) ||
+        (r.portRange && r.portRange.toLowerCase().includes(q)) ||
+        (r.sourceIp && r.sourceIp.toLowerCase().includes(q)) ||
+        (r.description && r.description.toLowerCase().includes(q)),
     );
   }
   return list;
@@ -2118,7 +2144,10 @@ const fetchSourceSftpFiles = async (path?: string) => {
       sftpSourceCurrentPath.value = res.data.currentPath || targetPath || '/';
       sftpSourceInputPath.value = sftpSourceCurrentPath.value;
       selectedSourceFile.value = null;
-      logSftp('response', `[Source: ${host.name}] Directory listing of "${sftpSourceCurrentPath.value}" OK (${sftpSourceFiles.value.length} items).`);
+      logSftp(
+        'response',
+        `[Source: ${host.name}] Directory listing of "${sftpSourceCurrentPath.value}" OK (${sftpSourceFiles.value.length} items).`,
+      );
     } else {
       sftpSourceFiles.value = [];
     }
@@ -2151,7 +2180,10 @@ const fetchDestSftpFiles = async (path?: string) => {
       sftpDestCurrentPath.value = res.data.currentPath || targetPath || '/';
       sftpDestInputPath.value = sftpDestCurrentPath.value;
       selectedRemoteFile.value = null;
-      logSftp('response', `[Destination: ${host.name}] Directory listing of "${sftpDestCurrentPath.value}" OK (${sftpDestFiles.value.length} items).`);
+      logSftp(
+        'response',
+        `[Destination: ${host.name}] Directory listing of "${sftpDestCurrentPath.value}" OK (${sftpDestFiles.value.length} items).`,
+      );
     } else {
       sftpDestFiles.value = [];
     }
@@ -2248,7 +2280,10 @@ const transferSourceFileToDest = async (fileName: string) => {
         queueItem.status = 'success';
         queueItem.progress = 100;
         queueItem.size = 'Completed';
-        logSftp('response', `FXP Transfer of "${fileName}" from [${srcHost.name}] to [${dstHost.name}] completed successfully.`);
+        logSftp(
+          'response',
+          `FXP Transfer of "${fileName}" from [${srcHost.name}] to [${dstHost.name}] completed successfully.`,
+        );
         showNotice(`Transfer "${fileName}" to [${dstHost.name}] completed.`);
         await fetchDestSftpFiles();
       }
@@ -2294,7 +2329,10 @@ const transferDestFileToSource = async (fileName: string) => {
       queueItem.status = 'success';
       queueItem.progress = 100;
       queueItem.size = 'Completed';
-      logSftp('response', `FXP Transfer of "${fileName}" from [${srcHost.name}] to [${dstHost.name}] completed successfully.`);
+      logSftp(
+        'response',
+        `FXP Transfer of "${fileName}" from [${srcHost.name}] to [${dstHost.name}] completed successfully.`,
+      );
       showNotice(`Transfer "${fileName}" to [${dstHost.name}] completed.`);
       await fetchSourceSftpFiles();
     }
@@ -2385,7 +2423,10 @@ const uploadAllStagedFiles = async () => {
 const canTransferLeftToRight = computed(() => {
   if (!destHostObj.value) return false;
   if (sftpMode.value === 'local-remote') {
-    return localStagedFiles.value.some((f) => f.status === 'ready' || f.status === 'failed') || selectedLocalId.value !== null;
+    return (
+      localStagedFiles.value.some((f) => f.status === 'ready' || f.status === 'failed') ||
+      selectedLocalId.value !== null
+    );
   } else {
     return !!sourceHostObj.value && !!selectedSourceFile.value && !selectedSourceFile.value.isDir;
   }
@@ -2482,7 +2523,10 @@ const clearLocalStagedFiles = () => {
 const confirmDeleteRemoteItem = (file: any) => {
   const host = destHostObj.value;
   if (!host) return;
-  const filePath = sftpDestCurrentPath.value === '/' ? `/${file.name}` : `${sftpDestCurrentPath.value.replace(/\/+$/, '')}/${file.name}`;
+  const filePath =
+    sftpDestCurrentPath.value === '/'
+      ? `/${file.name}`
+      : `${sftpDestCurrentPath.value.replace(/\/+$/, '')}/${file.name}`;
   sftpItemToDelete.value = {
     name: file.name,
     path: filePath,
@@ -2527,7 +2571,10 @@ const executeCreateFolder = async () => {
   if (!host || !sftpNewFolderName.value.trim()) return;
   creatingSftpFolder.value = true;
   const folderName = sftpNewFolderName.value.trim();
-  const targetPath = sftpDestCurrentPath.value === '/' ? `/${folderName}` : `${sftpDestCurrentPath.value.replace(/\/+$/, '')}/${folderName}`;
+  const targetPath =
+    sftpDestCurrentPath.value === '/'
+      ? `/${folderName}`
+      : `${sftpDestCurrentPath.value.replace(/\/+$/, '')}/${folderName}`;
   try {
     const res = await axios.post(`/api/v1/remote-host/${host.id}/sftp/mkdir`, {
       path: targetPath,
@@ -3007,16 +3054,22 @@ onUnmounted(() => {
       s.ws.close();
       s.ws = undefined;
     }
-    if (s.term) { s.term.dispose(); s.term = undefined; }
+    if (s.term) {
+      s.term.dispose();
+      s.term = undefined;
+    }
   });
 });
 </script>
 
 <template>
-  <div class="h-screen w-screen bg-slate-100 dark:bg-[#14161b] text-slate-800 dark:text-slate-200 font-sans flex flex-col overflow-hidden selection:bg-brand-500/30">
-    
+  <div
+    class="h-screen w-screen bg-slate-100 dark:bg-[#14161b] text-slate-800 dark:text-slate-200 font-sans flex flex-col overflow-hidden selection:bg-brand-500/30"
+  >
     <!-- Top Header Bar -->
-    <header class="h-12 bg-white dark:bg-[#1b1e26] border-b border-slate-200 dark:border-slate-800 px-4 flex items-center justify-between shrink-0 shadow-sm">
+    <header
+      class="h-12 bg-white dark:bg-[#1b1e26] border-b border-slate-200 dark:border-slate-800 px-4 flex items-center justify-between shrink-0 shadow-sm"
+    >
       <div class="flex items-center gap-2.5">
         <SquareTerminal class="w-4 h-4 text-blue-600 dark:text-brand-400" />
         <InfoButton
@@ -3039,7 +3092,9 @@ onUnmounted(() => {
     </header>
 
     <!-- Sub-Header Tabs & Quick Actions Bar -->
-    <div class="h-10 bg-slate-50 dark:bg-[#1b1e26] border-b border-slate-200 dark:border-slate-800/80 px-2 sm:px-3 flex items-center gap-1.5 text-xs shrink-0 select-none overflow-hidden">
+    <div
+      class="h-10 bg-slate-50 dark:bg-[#1b1e26] border-b border-slate-200 dark:border-slate-800/80 px-2 sm:px-3 flex items-center gap-1.5 text-xs shrink-0 select-none overflow-hidden"
+    >
       <!-- Left Fixed Group: SERVERS, Add (+), SFTP Transfer -->
       <div class="flex items-center gap-1.5 shrink-0 pr-2 border-r border-slate-200 dark:border-slate-800/80">
         <!-- Servers Menu Button -->
@@ -3049,7 +3104,7 @@ onUnmounted(() => {
             'shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium transition text-xs border whitespace-nowrap h-7 cursor-pointer',
             activeSessionIndex === -1
               ? 'bg-white text-blue-700 border-slate-300 dark:bg-slate-800 dark:text-white dark:border-slate-700 shadow-xs font-bold'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/50'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/50',
           ]"
         >
           <Server class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
@@ -3080,7 +3135,6 @@ onUnmounted(() => {
 
       <!-- Center Flexible Tabs Scroller Strip -->
       <div class="relative flex items-center flex-1 min-w-0 h-full overflow-hidden mx-1">
-        
         <!-- Left Scroll Button (Visible when scrolled to the right) -->
         <button
           v-if="canScrollLeft"
@@ -3106,15 +3160,17 @@ onUnmounted(() => {
           @wheel.passive="handleTabBarWheel"
           @scroll="updateTabScrollState"
         >
-          <template v-for="cluster in tabClusters" :key="cluster.type === 'group' ? cluster.group.id : cluster.session.id">
-            
+          <template
+            v-for="cluster in tabClusters"
+            :key="cluster.type === 'group' ? cluster.group.id : cluster.session.id"
+          >
             <!-- CHROME TAB GROUP -->
             <div
               v-if="cluster.type === 'group'"
               class="shrink-0 flex items-center gap-1 p-0.5 rounded-lg border transition h-7.5"
               :style="{
                 borderColor: cluster.group.color + '55',
-                backgroundColor: cluster.group.color + '10'
+                backgroundColor: cluster.group.color + '10',
               }"
             >
               <!-- Group Header Pill -->
@@ -3125,16 +3181,21 @@ onUnmounted(() => {
                 @drop.prevent="handleGroupPillDrop($event, cluster.group)"
                 :class="[
                   'shrink-0 flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-bold font-mono transition cursor-pointer select-none group/grp whitespace-nowrap h-6.5',
-                  dragOverGroupId === cluster.group.id ? 'ring-2 ring-white scale-105' : ''
+                  dragOverGroupId === cluster.group.id ? 'ring-2 ring-white scale-105' : '',
                 ]"
                 :style="{
                   backgroundColor: cluster.group.color + '25',
                   color: cluster.group.color,
-                  border: '1.5px solid ' + cluster.group.color + '70'
+                  border: '1.5px solid ' + cluster.group.color + '70',
                 }"
-                :title="'Click to ' + (cluster.group.collapsed ? 'expand' : 'collapse') + ' | Right click to configure group'"
+                :title="
+                  'Click to ' + (cluster.group.collapsed ? 'expand' : 'collapse') + ' | Right click to configure group'
+                "
               >
-                <span class="w-2 h-2 rounded-full shadow-sm shrink-0" :style="{ backgroundColor: cluster.group.color }"></span>
+                <span
+                  class="w-2 h-2 rounded-full shadow-sm shrink-0"
+                  :style="{ backgroundColor: cluster.group.color }"
+                ></span>
                 <span class="truncate max-w-[120px]">{{ cluster.group.name }}</span>
                 <span
                   v-if="cluster.group.collapsed"
@@ -3142,10 +3203,7 @@ onUnmounted(() => {
                 >
                   {{ cluster.sessions.length }}
                 </span>
-                <ChevronDown
-                  v-else
-                  class="w-3 h-3 opacity-60 group-hover/grp:opacity-100 transition shrink-0"
-                />
+                <ChevronDown v-else class="w-3 h-3 opacity-60 group-hover/grp:opacity-100 transition shrink-0" />
               </div>
 
               <!-- Member Tabs (Hidden when group is collapsed) -->
@@ -3163,25 +3221,47 @@ onUnmounted(() => {
                   :class="[
                     'shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono transition cursor-pointer select-none relative group/tab border h-6.5 max-w-[200px]',
                     draggedGlobalIndex === sItem.globalIndex ? 'opacity-40 scale-95' : '',
-                    dragOverGlobalIndex === sItem.globalIndex && dragDropPosition === 'left' ? 'border-l-2 border-l-white' : '',
-                    dragOverGlobalIndex === sItem.globalIndex && dragDropPosition === 'right' ? 'border-r-2 border-r-white' : '',
+                    dragOverGlobalIndex === sItem.globalIndex && dragDropPosition === 'left'
+                      ? 'border-l-2 border-l-white'
+                      : '',
+                    dragOverGlobalIndex === sItem.globalIndex && dragDropPosition === 'right'
+                      ? 'border-r-2 border-r-white'
+                      : '',
                     activeSessionIndex === sItem.globalIndex
                       ? 'active-session-tab bg-white dark:bg-[#242833] border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
-                      : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800/40'
+                      : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800/40',
                   ]"
                   :style="{
                     borderLeftColor: activeSessionIndex === sItem.globalIndex ? cluster.group.color : undefined,
-                    borderLeftWidth: activeSessionIndex === sItem.globalIndex ? '3px' : undefined
+                    borderLeftWidth: activeSessionIndex === sItem.globalIndex ? '3px' : undefined,
                   }"
                   :title="sItem.session.displayName || sItem.session.host.name"
                 >
-                  <GripVertical class="w-2.5 h-2.5 opacity-20 group-hover/tab:opacity-70 text-slate-400 cursor-grab shrink-0" />
+                  <GripVertical
+                    class="w-2.5 h-2.5 opacity-20 group-hover/tab:opacity-70 text-slate-400 cursor-grab shrink-0"
+                  />
                   <span
                     class="w-1.5 h-1.5 rounded-full transition-all shrink-0"
-                    :class="sItem.session.connected ? (sItem.session.isIdle ? 'animate-pulse' : '') : (sItem.session.connecting ? 'animate-pulse' : 'ring-1 ring-red-500')"
-                    :style="{ backgroundColor: sItem.session.connected ? cluster.group.color : (sItem.session.connecting ? cluster.group.color : '#ef4444') }"
+                    :class="
+                      sItem.session.connected
+                        ? sItem.session.isIdle
+                          ? 'animate-pulse'
+                          : ''
+                        : sItem.session.connecting
+                          ? 'animate-pulse'
+                          : 'ring-1 ring-red-500'
+                    "
+                    :style="{
+                      backgroundColor: sItem.session.connected
+                        ? cluster.group.color
+                        : sItem.session.connecting
+                          ? cluster.group.color
+                          : '#ef4444',
+                    }"
                   ></span>
-                  <span class="truncate whitespace-nowrap text-[11px]">{{ sItem.session.displayName || sItem.session.host.name }}</span>
+                  <span class="truncate whitespace-nowrap text-[11px]">{{
+                    sItem.session.displayName || sItem.session.host.name
+                  }}</span>
 
                   <!-- Duplicate Tab Button -->
                   <button
@@ -3217,20 +3297,36 @@ onUnmounted(() => {
               :class="[
                 'shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono transition cursor-pointer select-none relative group/tab border h-7.5 max-w-[210px]',
                 draggedGlobalIndex === cluster.globalIndex ? 'opacity-40 scale-95' : '',
-                dragOverGlobalIndex === cluster.globalIndex && dragDropPosition === 'left' ? 'border-l-2 border-l-blue-500' : '',
-                dragOverGlobalIndex === cluster.globalIndex && dragDropPosition === 'right' ? 'border-r-2 border-r-blue-500' : '',
+                dragOverGlobalIndex === cluster.globalIndex && dragDropPosition === 'left'
+                  ? 'border-l-2 border-l-blue-500'
+                  : '',
+                dragOverGlobalIndex === cluster.globalIndex && dragDropPosition === 'right'
+                  ? 'border-r-2 border-r-blue-500'
+                  : '',
                 activeSessionIndex === cluster.globalIndex
                   ? 'active-session-tab bg-white dark:bg-[#242833] border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
-                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800/40'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800/40',
               ]"
               :title="cluster.session.displayName || cluster.session.host.name"
             >
-              <GripVertical class="w-2.5 h-2.5 opacity-20 group-hover/tab:opacity-70 text-slate-400 cursor-grab shrink-0" />
+              <GripVertical
+                class="w-2.5 h-2.5 opacity-20 group-hover/tab:opacity-70 text-slate-400 cursor-grab shrink-0"
+              />
               <span
                 class="w-2 h-2 rounded-full transition-colors shrink-0"
-                :class="cluster.session.connected ? (cluster.session.isIdle ? 'bg-emerald-500 animate-pulse' : 'bg-emerald-500') : (cluster.session.connecting ? 'bg-amber-500 animate-pulse' : 'bg-red-500')"
+                :class="
+                  cluster.session.connected
+                    ? cluster.session.isIdle
+                      ? 'bg-emerald-500 animate-pulse'
+                      : 'bg-emerald-500'
+                    : cluster.session.connecting
+                      ? 'bg-amber-500 animate-pulse'
+                      : 'bg-red-500'
+                "
               ></span>
-              <span class="truncate whitespace-nowrap text-[11px]">{{ cluster.session.displayName || cluster.session.host.name }}</span>
+              <span class="truncate whitespace-nowrap text-[11px]">{{
+                cluster.session.displayName || cluster.session.host.name
+              }}</span>
 
               <!-- Duplicate Tab Button -->
               <button
@@ -3250,7 +3346,6 @@ onUnmounted(() => {
                 <X class="w-3 h-3" />
               </button>
             </div>
-
           </template>
         </div>
 
@@ -3272,7 +3367,10 @@ onUnmounted(() => {
       </div>
 
       <!-- Right Fixed Global Actions: Auto Group & New Tab -->
-      <div v-if="openSessions.length > 0" class="flex items-center gap-1.5 shrink-0 pl-2 border-l border-slate-200 dark:border-slate-800/80">
+      <div
+        v-if="openSessions.length > 0"
+        class="flex items-center gap-1.5 shrink-0 pl-2 border-l border-slate-200 dark:border-slate-800/80"
+      >
         <!-- Auto Group Helper Button (shown when 2+ sessions open) -->
         <button
           v-if="openSessions.length > 1"
@@ -3299,9 +3397,11 @@ onUnmounted(() => {
 
     <!-- Main Workspace Body -->
     <div class="flex-1 flex overflow-hidden min-h-0 w-full h-full">
-      
       <!-- VIEW 1: SERVER LIST / DISCOVERY -->
-      <div v-if="activeSessionIndex === -1" class="flex-1 px-4 sm:px-6 lg:px-8 xl:px-10 py-6 overflow-y-auto w-full max-w-[1720px] mx-auto space-y-6">
+      <div
+        v-if="activeSessionIndex === -1"
+        class="flex-1 px-4 sm:px-6 lg:px-8 xl:px-10 py-6 overflow-y-auto w-full max-w-[1720px] mx-auto space-y-6"
+      >
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div class="relative flex-1">
             <Search class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -3333,13 +3433,19 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div v-if="hosts.length === 0" class="p-12 bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800/80 rounded-xl text-center space-y-3 shadow-sm">
-          <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mx-auto">
+        <div
+          v-if="hosts.length === 0"
+          class="p-12 bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800/80 rounded-xl text-center space-y-3 shadow-sm"
+        >
+          <div
+            class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mx-auto"
+          >
             <Server class="w-6 h-6" />
           </div>
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">No Remote Servers Configured</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            Add your first SSH server or VPS to manage interactive terminal sessions, telemetry metrics, and system services.
+            Add your first SSH server or VPS to manage interactive terminal sessions, telemetry metrics, and system
+            services.
           </p>
         </div>
 
@@ -3364,7 +3470,7 @@ onUnmounted(() => {
                 'p-3.5 border rounded-xl flex items-center justify-between gap-3 cursor-pointer transition shadow-xs select-none',
                 selectedGroupFilter === gName
                   ? 'bg-blue-50/90 dark:bg-[#1a2337] border-blue-500 dark:border-blue-500 ring-2 ring-blue-500/25 dark:ring-blue-500/35 shadow-sm'
-                  : 'bg-white dark:bg-[#111624] border-slate-200 dark:border-[#1f283d] hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/60 dark:hover:bg-[#151c2d]/60'
+                  : 'bg-white dark:bg-[#111624] border-slate-200 dark:border-[#1f283d] hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/60 dark:hover:bg-[#151c2d]/60',
               ]"
             >
               <div class="flex items-center gap-3 min-w-0">
@@ -3373,7 +3479,7 @@ onUnmounted(() => {
                     'p-2.5 rounded-lg transition shrink-0',
                     selectedGroupFilter === gName
                       ? 'bg-blue-600 text-white shadow-xs'
-                      : 'bg-slate-100 dark:bg-[#151c2d] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-[#1f283d]'
+                      : 'bg-slate-100 dark:bg-[#151c2d] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-[#1f283d]',
                   ]"
                 >
                   <Server class="w-4 h-4" />
@@ -3384,7 +3490,7 @@ onUnmounted(() => {
                       'text-xs truncate transition',
                       selectedGroupFilter === gName
                         ? 'font-bold text-blue-700 dark:text-blue-300'
-                        : 'font-bold text-slate-900 dark:text-white'
+                        : 'font-bold text-slate-900 dark:text-white',
                     ]"
                   >
                     {{ gName }}
@@ -3394,7 +3500,7 @@ onUnmounted(() => {
                       'text-[11px] transition',
                       selectedGroupFilter === gName
                         ? 'text-blue-600 dark:text-blue-400 font-semibold'
-                        : 'text-slate-500 dark:text-slate-400'
+                        : 'text-slate-500 dark:text-slate-400',
                     ]"
                   >
                     {{ gHosts.length }} Host{{ gHosts.length > 1 ? 's' : '' }}
@@ -3422,24 +3528,38 @@ onUnmounted(() => {
             </h3>
 
             <!-- Ownership Filter Tabs -->
-            <div class="flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs shadow-xs">
+            <div
+              class="flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs shadow-xs"
+            >
               <button
                 @click="hostOwnershipFilter = 'all'"
-                :class="hostOwnershipFilter === 'all' ? 'bg-white text-slate-800 dark:bg-slate-800 dark:text-white font-semibold shadow-xs border border-slate-200/80 dark:border-slate-700' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'"
+                :class="
+                  hostOwnershipFilter === 'all'
+                    ? 'bg-white text-slate-800 dark:bg-slate-800 dark:text-white font-semibold shadow-xs border border-slate-200/80 dark:border-slate-700'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                "
                 class="px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer"
               >
                 ALL ({{ hosts.length }})
               </button>
               <button
                 @click="hostOwnershipFilter = 'mine'"
-                :class="hostOwnershipFilter === 'mine' ? 'bg-white text-slate-800 dark:bg-slate-800 dark:text-white font-semibold shadow-xs border border-slate-200/80 dark:border-slate-700' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'"
+                :class="
+                  hostOwnershipFilter === 'mine'
+                    ? 'bg-white text-slate-800 dark:bg-slate-800 dark:text-white font-semibold shadow-xs border border-slate-200/80 dark:border-slate-700'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                "
                 class="px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer"
               >
                 MY HOSTS ({{ myHostsCount }})
               </button>
               <button
                 @click="hostOwnershipFilter = 'shared'"
-                :class="hostOwnershipFilter === 'shared' ? 'bg-white text-slate-800 dark:bg-slate-800 dark:text-white font-semibold shadow-xs border border-slate-200/80 dark:border-slate-700' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'"
+                :class="
+                  hostOwnershipFilter === 'shared'
+                    ? 'bg-white text-slate-800 dark:bg-slate-800 dark:text-white font-semibold shadow-xs border border-slate-200/80 dark:border-slate-700'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                "
                 class="px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer"
               >
                 SHARED ({{ sharedHostsCount }})
@@ -3448,11 +3568,15 @@ onUnmounted(() => {
           </div>
 
           <!-- Enterprise Server List Table -->
-          <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl overflow-hidden shadow-xs">
+          <div
+            class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl overflow-hidden shadow-xs"
+          >
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr class="border-b border-slate-200 dark:border-[#1f283d] bg-slate-50/80 dark:bg-[#151c2d]/80 text-slate-500 dark:text-slate-400 font-semibold text-[11px] uppercase tracking-wider">
+                  <tr
+                    class="border-b border-slate-200 dark:border-[#1f283d] bg-slate-50/80 dark:bg-[#151c2d]/80 text-slate-500 dark:text-slate-400 font-semibold text-[11px] uppercase tracking-wider"
+                  >
                     <th class="py-3 px-4">Server Name</th>
                     <th class="py-3 px-4">IP Server</th>
                     <th class="py-3 px-4">Protocol</th>
@@ -3471,10 +3595,15 @@ onUnmounted(() => {
                     <!-- Server Name -->
                     <td class="py-3 px-4 min-w-[180px]">
                       <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-[11px] shrink-0 font-mono">
+                        <div
+                          class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-[11px] shrink-0 font-mono"
+                        >
                           {{ host.name.substring(0, 2).toUpperCase() }}
                         </div>
-                        <span class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition truncate" :title="host.name">
+                        <span
+                          class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition truncate"
+                          :title="host.name"
+                        >
                           {{ host.name }}
                         </span>
                       </div>
@@ -3500,13 +3629,19 @@ onUnmounted(() => {
                       >
                         <SquareTerminal class="w-3 h-3 text-slate-500 dark:text-slate-400" />
                         <span>Linux SSH</span>
-                        <span v-if="host.authType === 'key'" class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">· Key</span>
+                        <span
+                          v-if="host.authType === 'key'"
+                          class="text-[10px] text-slate-500 dark:text-slate-400 font-mono"
+                          >· Key</span
+                        >
                       </span>
                     </td>
 
                     <!-- Group -->
                     <td class="py-3 px-4 whitespace-nowrap">
-                      <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60">
+                      <span
+                        class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
+                      >
                         {{ host.groupName || 'Default' }}
                       </span>
                     </td>
@@ -3528,7 +3663,11 @@ onUnmounted(() => {
                           @{{ host.ownerUsername || 'User' }}
                         </span>
                         <span
-                          v-if="host.sharesCount && host.sharesCount > 0 && (host.isOwner || authStore.user?.role === 'ADMIN')"
+                          v-if="
+                            host.sharesCount &&
+                            host.sharesCount > 0 &&
+                            (host.isOwner || authStore.user?.role === 'ADMIN')
+                          "
                           class="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 flex items-center gap-1 font-mono"
                           title="Shared users count"
                         >
@@ -3604,7 +3743,9 @@ onUnmounted(() => {
       <template v-for="(session, sIdx) in openSessions" :key="session.id">
         <div v-show="activeSessionIndex === sIdx" class="flex-1 flex overflow-hidden min-h-0 w-full h-full">
           <!-- Left Vertical Icon Nav Bar -->
-          <aside class="w-12 bg-white dark:bg-[#1b1e26] border-r border-slate-200 dark:border-slate-800 flex flex-col items-center py-3 gap-2 shrink-0 shadow-sm">
+          <aside
+            class="w-12 bg-white dark:bg-[#1b1e26] border-r border-slate-200 dark:border-slate-800 flex flex-col items-center py-3 gap-2 shrink-0 shadow-sm"
+          >
             <button
               @click="switchActiveView(session, 'terminal')"
               title="Interactive Terminal"
@@ -3612,7 +3753,7 @@ onUnmounted(() => {
                 'p-2.5 rounded-lg transition cursor-pointer',
                 session.activeView === 'terminal'
                   ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800',
               ]"
             >
               <SquareTerminal class="w-4 h-4" />
@@ -3625,7 +3766,7 @@ onUnmounted(() => {
                 'p-2.5 rounded-lg transition',
                 session.activeView === 'dashboard'
                   ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800',
               ]"
             >
               <LayoutGrid class="w-4 h-4" />
@@ -3638,7 +3779,7 @@ onUnmounted(() => {
                 'p-2.5 rounded-lg transition',
                 session.activeView === 'processes'
                   ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800',
               ]"
             >
               <Activity class="w-4 h-4" />
@@ -3651,7 +3792,7 @@ onUnmounted(() => {
                 'p-2.5 rounded-lg transition',
                 session.activeView === 'services'
                   ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800',
               ]"
             >
               <Settings class="w-4 h-4" />
@@ -3664,7 +3805,7 @@ onUnmounted(() => {
                 'p-2.5 rounded-lg transition',
                 session.activeView === 'network'
                   ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800',
               ]"
             >
               <Wifi class="w-4 h-4" />
@@ -3677,7 +3818,7 @@ onUnmounted(() => {
                 'p-2.5 rounded-lg transition',
                 session.activeView === 'firewall'
                   ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800',
               ]"
             >
               <Shield class="w-4 h-4" />
@@ -3694,9 +3835,11 @@ onUnmounted(() => {
 
           <!-- Host Content Pane -->
           <div class="flex-1 flex flex-col overflow-hidden bg-slate-50 dark:bg-[#090d16] min-h-0 w-full h-full">
-            
             <!-- 1. TERMINAL VIEW (Always mounted, no blank screens) -->
-            <div v-show="session.activeView === 'terminal'" class="flex-1 flex flex-col relative w-full h-full min-h-0 min-w-0 overflow-hidden">
+            <div
+              v-show="session.activeView === 'terminal'"
+              class="flex-1 flex flex-col relative w-full h-full min-h-0 min-w-0 overflow-hidden"
+            >
               <div class="absolute top-3 right-5 z-20 flex items-center gap-2">
                 <!-- Terminal Font Zoom Controls -->
                 <div
@@ -3743,7 +3886,7 @@ onUnmounted(() => {
                   :class="[
                     !session.connected && !session.connecting
                       ? 'border-blue-600 bg-blue-600 text-white'
-                      : 'border-slate-300/80 dark:border-slate-700 bg-white/90 dark:bg-[#1b1e26]/90 text-slate-700 dark:text-slate-300'
+                      : 'border-slate-300/80 dark:border-slate-700 bg-white/90 dark:bg-[#1b1e26]/90 text-slate-700 dark:text-slate-300',
                   ]"
                 >
                   <button
@@ -3754,10 +3897,16 @@ onUnmounted(() => {
                       'flex items-center gap-1.5 px-2.5 py-0.5 rounded-l transition cursor-pointer disabled:opacity-50 text-[11px] font-mono leading-tight',
                       !session.connected && !session.connecting
                         ? 'hover:bg-blue-500 font-bold'
-                        : 'hover:bg-slate-100 dark:hover:bg-slate-700'
+                        : 'hover:bg-slate-100 dark:hover:bg-slate-700',
                     ]"
                   >
-                    <RotateCw :class="['w-3 h-3', !session.connected && !session.connecting ? 'text-white' : 'text-slate-400 dark:text-slate-500', session.connecting ? 'animate-spin' : '']" />
+                    <RotateCw
+                      :class="[
+                        'w-3 h-3',
+                        !session.connected && !session.connecting ? 'text-white' : 'text-slate-400 dark:text-slate-500',
+                        session.connecting ? 'animate-spin' : '',
+                      ]"
+                    />
                     <span>{{ session.connecting ? 'Connecting...' : 'Reconnect' }}</span>
                   </button>
                   <button
@@ -3767,7 +3916,7 @@ onUnmounted(() => {
                       'flex items-center justify-center px-1.5 rounded-r transition cursor-pointer border-l text-[10px]',
                       !session.connected && !session.connecting
                         ? 'border-blue-500/60 hover:bg-blue-500 text-white'
-                        : 'border-slate-300/60 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
+                        : 'border-slate-300/60 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200',
                     ]"
                   >
                     <ChevronDown class="w-3 h-3" />
@@ -3810,7 +3959,9 @@ onUnmounted(() => {
                     title="Session is idle. Cloudflare Tunnel & SSH Keep-Alive packets are actively maintaining connection."
                   >
                     <span class="relative flex h-2 w-2">
-                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span
+                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"
+                      ></span>
                       <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                     </span>
                     <span>Idle &middot; Keep-Alive</span>
@@ -3859,7 +4010,9 @@ onUnmounted(() => {
                 >
                   <!-- Beacon Radar Pulse -->
                   <span class="relative flex h-2 w-2">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span
+                      class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"
+                    ></span>
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                   </span>
 
@@ -3867,8 +4020,12 @@ onUnmounted(() => {
                   <div class="flex items-end gap-0.5 h-3">
                     <span class="w-0.5 h-2 bg-emerald-400/70 rounded-full animate-pulse"></span>
                     <span class="w-0.5 h-3 bg-emerald-400 rounded-full animate-pulse [animation-delay:150ms]"></span>
-                    <span class="w-0.5 h-1.5 bg-emerald-400/50 rounded-full animate-pulse [animation-delay:300ms]"></span>
-                    <span class="w-0.5 h-2.5 bg-emerald-400/90 rounded-full animate-pulse [animation-delay:450ms]"></span>
+                    <span
+                      class="w-0.5 h-1.5 bg-emerald-400/50 rounded-full animate-pulse [animation-delay:300ms]"
+                    ></span>
+                    <span
+                      class="w-0.5 h-2.5 bg-emerald-400/90 rounded-full animate-pulse [animation-delay:450ms]"
+                    ></span>
                   </div>
 
                   <span class="text-[10px] text-slate-300 tracking-wider font-semibold uppercase">
@@ -3900,7 +4057,9 @@ onUnmounted(() => {
               <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
                 <div>
                   <h2 class="text-sm font-bold text-slate-900 dark:text-white tracking-wide">Utilization</h2>
-                  <span class="text-xs font-mono text-slate-500 dark:text-slate-400">{{ session.host.name }} ({{ session.host.host }})</span>
+                  <span class="text-xs font-mono text-slate-500 dark:text-slate-400"
+                    >{{ session.host.name }} ({{ session.host.host }})</span
+                  >
                 </div>
 
                 <button
@@ -3914,7 +4073,9 @@ onUnmounted(() => {
               </div>
 
               <!-- System Information Strip -->
-              <div class="bg-[#1b1e26] border border-slate-800/80 rounded-xl p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 shadow-lg text-xs font-mono">
+              <div
+                class="bg-[#1b1e26] border border-slate-800/80 rounded-xl p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 shadow-lg text-xs font-mono"
+              >
                 <div>
                   <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">OS Distribution</p>
                   <p class="text-white font-semibold truncate mt-0.5" :title="session.metrics?.osName || 'Linux'">
@@ -3933,7 +4094,10 @@ onUnmounted(() => {
                 </div>
                 <div>
                   <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Hostname</p>
-                  <p class="text-slate-300 font-semibold truncate mt-0.5" :title="session.metrics?.hostname || session.host.name">
+                  <p
+                    class="text-slate-300 font-semibold truncate mt-0.5"
+                    :title="session.metrics?.hostname || session.host.name"
+                  >
                     {{ session.metrics?.hostname || session.host.name }}
                   </p>
                 </div>
@@ -3957,7 +4121,13 @@ onUnmounted(() => {
                   <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                     <div
                       class="h-full transition-all duration-300"
-                      :class="(session.metrics?.cpuUsage || 0) > 85 ? 'bg-rose-500' : (session.metrics?.cpuUsage || 0) > 70 ? 'bg-amber-400' : 'bg-blue-500'"
+                      :class="
+                        (session.metrics?.cpuUsage || 0) > 85
+                          ? 'bg-rose-500'
+                          : (session.metrics?.cpuUsage || 0) > 70
+                            ? 'bg-amber-400'
+                            : 'bg-blue-500'
+                      "
                       :style="{ width: `${Math.min(session.metrics?.cpuUsage || 0, 100)}%` }"
                     ></div>
                   </div>
@@ -3967,13 +4137,23 @@ onUnmounted(() => {
                 <div class="p-4 bg-[#1b1e26] border border-slate-800/80 rounded-xl space-y-2 shadow-lg">
                   <div class="flex justify-between items-center">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Memory</p>
-                    <span class="text-xs font-mono text-slate-300">{{ session.metrics?.memUsed || '0 B' }} / {{ session.metrics?.memTotal || '0 B' }}</span>
+                    <span class="text-xs font-mono text-slate-300"
+                      >{{ session.metrics?.memUsed || '0 B' }} / {{ session.metrics?.memTotal || '0 B' }}</span
+                    >
                   </div>
-                  <p class="text-2xl font-black text-white font-mono">{{ Math.round(session.metrics?.memPercent || 0) }}%</p>
+                  <p class="text-2xl font-black text-white font-mono">
+                    {{ Math.round(session.metrics?.memPercent || 0) }}%
+                  </p>
                   <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                     <div
                       class="h-full transition-all duration-300"
-                      :class="(session.metrics?.memPercent || 0) > 90 ? 'bg-rose-500' : (session.metrics?.memPercent || 0) > 75 ? 'bg-amber-400' : 'bg-emerald-400'"
+                      :class="
+                        (session.metrics?.memPercent || 0) > 90
+                          ? 'bg-rose-500'
+                          : (session.metrics?.memPercent || 0) > 75
+                            ? 'bg-amber-400'
+                            : 'bg-emerald-400'
+                      "
                       :style="{ width: `${Math.min(session.metrics?.memPercent || 0, 100)}%` }"
                     ></div>
                   </div>
@@ -3984,9 +4164,13 @@ onUnmounted(() => {
                 <div class="p-4 bg-[#1b1e26] border border-slate-800/80 rounded-xl space-y-2 shadow-lg">
                   <div class="flex justify-between items-center">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Swap Memory</p>
-                    <span class="text-xs font-mono text-slate-300">{{ session.metrics?.swapUsed || '0 B' }} / {{ session.metrics?.swapTotal || '0 B' }}</span>
+                    <span class="text-xs font-mono text-slate-300"
+                      >{{ session.metrics?.swapUsed || '0 B' }} / {{ session.metrics?.swapTotal || '0 B' }}</span
+                    >
                   </div>
-                  <p class="text-2xl font-black text-white font-mono">{{ Math.round(session.metrics?.swapPercent || 0) }}%</p>
+                  <p class="text-2xl font-black text-white font-mono">
+                    {{ Math.round(session.metrics?.swapPercent || 0) }}%
+                  </p>
                   <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                     <div
                       class="h-full bg-purple-500 transition-all duration-300"
@@ -3998,9 +4182,15 @@ onUnmounted(() => {
 
                 <!-- Load Average -->
                 <div class="p-4 bg-[#1b1e26] border border-slate-800/80 rounded-xl space-y-1 shadow-lg">
-                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Load Average (1m, 5m, 15m)</p>
-                  <p class="text-xl font-bold text-white font-mono mt-1">{{ session.metrics?.loadAverage || '0.00 / 0.00 / 0.00' }}</p>
-                  <p class="text-[10px] font-mono text-slate-500 mt-2">Target &le; {{ session.metrics?.cpuCores || 1 }}.00</p>
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    Load Average (1m, 5m, 15m)
+                  </p>
+                  <p class="text-xl font-bold text-white font-mono mt-1">
+                    {{ session.metrics?.loadAverage || '0.00 / 0.00 / 0.00' }}
+                  </p>
+                  <p class="text-[10px] font-mono text-slate-500 mt-2">
+                    Target &le; {{ session.metrics?.cpuCores || 1 }}.00
+                  </p>
                 </div>
               </div>
 
@@ -4014,7 +4204,9 @@ onUnmounted(() => {
 
                 <div class="bg-[#1b1e26] border border-slate-800/80 rounded-xl overflow-x-auto shadow-xl">
                   <table class="w-full text-left text-xs font-mono">
-                    <thead class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800">
+                    <thead
+                      class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800"
+                    >
                       <tr>
                         <th class="p-3">Mount Point</th>
                         <th class="p-3">Filesystem Device</th>
@@ -4033,13 +4225,20 @@ onUnmounted(() => {
                         <td class="p-3 text-emerald-400 font-semibold">{{ d.avail }}</td>
                         <td class="p-3">
                           <div class="flex items-center gap-2">
-                            <span class="w-10 text-right font-bold" :class="d.percent > 85 ? 'text-rose-400' : d.percent > 70 ? 'text-amber-400' : 'text-slate-300'">
+                            <span
+                              class="w-10 text-right font-bold"
+                              :class="
+                                d.percent > 85 ? 'text-rose-400' : d.percent > 70 ? 'text-amber-400' : 'text-slate-300'
+                              "
+                            >
                               {{ d.percent }}%
                             </span>
                             <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                               <div
                                 class="h-full rounded-full transition-all duration-300"
-                                :class="d.percent > 85 ? 'bg-rose-500' : d.percent > 70 ? 'bg-amber-400' : 'bg-emerald-400'"
+                                :class="
+                                  d.percent > 85 ? 'bg-rose-500' : d.percent > 70 ? 'bg-amber-400' : 'bg-emerald-400'
+                                "
                                 :style="{ width: `${Math.min(d.percent, 100)}%` }"
                               ></div>
                             </div>
@@ -4078,7 +4277,10 @@ onUnmounted(() => {
                     placeholder="Search process..."
                     class="bg-[#1b1e26] border border-slate-800 rounded-lg px-3 py-1 text-xs text-white placeholder-slate-500"
                   />
-                  <select v-model="processSort" class="bg-[#1b1e26] border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-300">
+                  <select
+                    v-model="processSort"
+                    class="bg-[#1b1e26] border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-300"
+                  >
                     <option value="cpu">Sort by CPU</option>
                     <option value="mem">Sort by Memory</option>
                     <option value="pid">Sort by PID</option>
@@ -4088,7 +4290,9 @@ onUnmounted(() => {
 
               <div class="bg-[#1b1e26] border border-slate-800/80 rounded-xl overflow-x-auto shadow-xl">
                 <table class="w-full text-left text-xs font-mono">
-                  <thead class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800">
+                  <thead
+                    class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800"
+                  >
                     <tr>
                       <th class="p-3 w-20">PID</th>
                       <th class="p-3 w-28">User</th>
@@ -4129,7 +4333,9 @@ onUnmounted(() => {
             <div v-if="session.activeView === 'services'" class="flex-1 p-6 overflow-y-auto space-y-4">
               <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
                 <div class="flex items-center gap-3">
-                  <h2 class="text-sm font-bold text-white tracking-wide">System Services ({{ filteredServices.length }})</h2>
+                  <h2 class="text-sm font-bold text-white tracking-wide">
+                    System Services ({{ filteredServices.length }})
+                  </h2>
                   <button
                     @click="fetchHostTelemetry(session)"
                     :disabled="isTelemetryLoading"
@@ -4149,7 +4355,9 @@ onUnmounted(() => {
 
               <div class="bg-[#1b1e26] border border-slate-800/80 rounded-xl overflow-x-auto shadow-xl">
                 <table class="w-full text-left text-xs font-mono">
-                  <thead class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800">
+                  <thead
+                    class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800"
+                  >
                     <tr>
                       <th class="p-3">Service Name</th>
                       <th class="p-3 w-28">State</th>
@@ -4161,7 +4369,12 @@ onUnmounted(() => {
                   <tbody class="divide-y divide-slate-800/60 text-slate-300">
                     <tr v-for="s in filteredServices" :key="s.name" class="hover:bg-slate-800/30">
                       <td class="p-3 text-white font-bold">{{ s.name }}</td>
-                      <td class="p-3 font-semibold" :class="s.activeState === 'active' ? 'text-emerald-400' : 'text-slate-500'">{{ s.activeState }}</td>
+                      <td
+                        class="p-3 font-semibold"
+                        :class="s.activeState === 'active' ? 'text-emerald-400' : 'text-slate-500'"
+                      >
+                        {{ s.activeState }}
+                      </td>
                       <td class="p-3 text-slate-400">{{ s.subState }}</td>
                       <td class="p-3 text-slate-400 truncate max-w-md">{{ s.description }}</td>
                       <td class="p-3 text-right space-x-1 whitespace-nowrap">
@@ -4201,17 +4414,27 @@ onUnmounted(() => {
                       Listening Ports ({{ filteredListeningPorts.length }})
                     </h3>
                     <!-- Protocol Filter Tabs -->
-                    <div class="flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs shadow-sm">
+                    <div
+                      class="flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs shadow-sm"
+                    >
                       <button
                         @click="portProtoFilter = 'all'"
-                        :class="portProtoFilter === 'all' ? 'bg-white text-blue-700 dark:bg-slate-700 dark:text-white font-bold shadow-sm border border-slate-200 dark:border-transparent' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'"
+                        :class="
+                          portProtoFilter === 'all'
+                            ? 'bg-white text-blue-700 dark:bg-slate-700 dark:text-white font-bold shadow-sm border border-slate-200 dark:border-transparent'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                        "
                         class="px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer"
                       >
                         ALL ({{ activeSession?.networkInfo?.listeningPorts?.length || 0 }})
                       </button>
                       <button
                         @click="portProtoFilter = 'tcp'"
-                        :class="portProtoFilter === 'tcp' ? 'bg-sky-50 text-sky-700 border border-sky-300 dark:bg-sky-600/30 dark:text-sky-300 dark:border-sky-500/40 font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'"
+                        :class="
+                          portProtoFilter === 'tcp'
+                            ? 'bg-sky-50 text-sky-700 border border-sky-300 dark:bg-sky-600/30 dark:text-sky-300 dark:border-sky-500/40 font-bold shadow-sm'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                        "
                         class="px-2.5 py-1 rounded-md text-[11px] transition flex items-center gap-1.5 cursor-pointer"
                       >
                         <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
@@ -4219,7 +4442,11 @@ onUnmounted(() => {
                       </button>
                       <button
                         @click="portProtoFilter = 'udp'"
-                        :class="portProtoFilter === 'udp' ? 'bg-amber-50 text-amber-700 border border-amber-300 dark:bg-amber-600/30 dark:text-amber-300 dark:border-amber-500/40 font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'"
+                        :class="
+                          portProtoFilter === 'udp'
+                            ? 'bg-amber-50 text-amber-700 border border-amber-300 dark:bg-amber-600/30 dark:text-amber-300 dark:border-amber-500/40 font-bold shadow-sm'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                        "
                         class="px-2.5 py-1 rounded-md text-[11px] transition flex items-center gap-1.5 cursor-pointer"
                       >
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -4251,7 +4478,9 @@ onUnmounted(() => {
 
                 <div class="bg-[#1b1e26] border border-slate-800/80 rounded-xl overflow-x-auto shadow-xl">
                   <table class="w-full text-left text-xs font-mono">
-                    <thead class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800">
+                    <thead
+                      class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800"
+                    >
                       <tr>
                         <th class="p-3 w-24">Proto</th>
                         <th class="p-3">Local Address : Port</th>
@@ -4260,7 +4489,11 @@ onUnmounted(() => {
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-800/60 text-slate-300">
-                      <tr v-for="p in filteredListeningPorts" :key="`${p.proto}-${p.port}-${p.pid}-${p.localAddr}`" class="hover:bg-slate-800/30 transition-colors">
+                      <tr
+                        v-for="p in filteredListeningPorts"
+                        :key="`${p.proto}-${p.port}-${p.pid}-${p.localAddr}`"
+                        class="hover:bg-slate-800/30 transition-colors"
+                      >
                         <td class="p-3">
                           <span
                             v-if="p.proto && p.proto.toUpperCase().includes('TCP')"
@@ -4274,22 +4507,35 @@ onUnmounted(() => {
                           >
                             {{ p.proto }}
                           </span>
-                          <span v-else class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold text-[10px] uppercase">
+                          <span
+                            v-else
+                            class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold text-[10px] uppercase"
+                          >
                             {{ p.proto }}
                           </span>
                         </td>
                         <td class="p-3 text-white font-bold">
                           {{ p.localAddr || '*' }}:{{ p.port }}
-                          <span v-if="p.state === 'UNCONN'" class="ml-2 text-[10px] text-slate-400 font-normal font-sans">(UDP Listen)</span>
+                          <span
+                            v-if="p.state === 'UNCONN'"
+                            class="ml-2 text-[10px] text-slate-400 font-normal font-sans"
+                            >(UDP Listen)</span
+                          >
                         </td>
                         <td class="p-3">
-                          <span v-if="p.process && p.process !== '-'" class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 font-mono text-[11px] font-semibold">
+                          <span
+                            v-if="p.process && p.process !== '-'"
+                            class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 font-mono text-[11px] font-semibold"
+                          >
                             {{ p.process }}
                           </span>
                           <span v-else class="text-slate-500 font-mono">-</span>
                         </td>
                         <td class="p-3 text-slate-400 font-mono">
-                          <span v-if="p.pid && p.pid !== '-'" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">
+                          <span
+                            v-if="p.pid && p.pid !== '-'"
+                            class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]"
+                          >
                             {{ p.pid }}
                           </span>
                           <span v-else class="text-slate-600">-</span>
@@ -4297,7 +4543,11 @@ onUnmounted(() => {
                       </tr>
                       <tr v-if="filteredListeningPorts.length === 0">
                         <td colspan="4" class="p-12 text-center text-slate-500 text-xs">
-                          {{ isTelemetryLoading ? 'Polling open network ports...' : 'No listening ports detected matching current filters.' }}
+                          {{
+                            isTelemetryLoading
+                              ? 'Polling open network ports...'
+                              : 'No listening ports detected matching current filters.'
+                          }}
                         </td>
                       </tr>
                     </tbody>
@@ -4330,7 +4580,8 @@ onUnmounted(() => {
                     </span>
                   </div>
                   <p class="text-xs font-mono text-slate-400 mt-1">
-                    {{ session.host.name }} ({{ session.host.host }}) &bull; {{ session.firewall?.rawStatus || 'Querying firewall daemon status...' }}
+                    {{ session.host.name }} ({{ session.host.host }}) &bull;
+                    {{ session.firewall?.rawStatus || 'Querying firewall daemon status...' }}
                   </p>
                 </div>
 
@@ -4396,7 +4647,9 @@ onUnmounted(() => {
               <!-- Rules Table (PROTOCOL, PORT RANGE, SOURCE IP ADDRESS, ACTION, DESCRIPTION, ACTIONS) -->
               <div class="bg-[#1b1e26] border border-slate-800/80 rounded-xl overflow-x-auto shadow-xl">
                 <table class="w-full text-left text-xs font-mono">
-                  <thead class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800">
+                  <thead
+                    class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800"
+                  >
                     <tr>
                       <th class="p-3 w-28">Protocol</th>
                       <th class="p-3 w-36">Port Range</th>
@@ -4415,7 +4668,7 @@ onUnmounted(() => {
                             'bg-blue-500/10 text-blue-400 border border-blue-500/30': r.protocol === 'TCP',
                             'bg-purple-500/10 text-purple-400 border border-purple-500/30': r.protocol === 'UDP',
                             'bg-amber-500/10 text-amber-400 border border-amber-500/30': r.protocol === 'ICMP',
-                            'bg-slate-700/50 text-slate-300 border border-slate-600': r.protocol === 'ALL'
+                            'bg-slate-700/50 text-slate-300 border border-slate-600': r.protocol === 'ALL',
                           }"
                         >
                           {{ r.protocol }}
@@ -4426,7 +4679,11 @@ onUnmounted(() => {
                       <td class="p-3">
                         <span
                           class="px-2 py-0.5 rounded text-[10px] font-bold uppercase"
-                          :class="r.action === 'ALLOW' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'"
+                          :class="
+                            r.action === 'ALLOW'
+                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                              : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                          "
                         >
                           {{ r.action }}
                         </span>
@@ -4444,19 +4701,18 @@ onUnmounted(() => {
                     </tr>
                     <tr v-if="filteredFirewallRules.length === 0">
                       <td colspan="6" class="p-12 text-center text-slate-500 text-xs">
-                        {{ isTelemetryLoading ? 'Querying firewall configuration...' : 'No firewall rules configured.' }}
+                        {{
+                          isTelemetryLoading ? 'Querying firewall configuration...' : 'No firewall rules configured.'
+                        }}
                       </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-      
             </div>
-
           </div>
         </div>
       </template>
-
     </div>
 
     <!-- ================================================================= -->
@@ -4467,7 +4723,7 @@ onUnmounted(() => {
       :class="[
         isSftpFullScreen
           ? 'fixed inset-0 z-50 flex flex-col bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm w-screen h-screen overflow-hidden font-sans'
-          : 'fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm p-2 sm:p-4 font-sans'
+          : 'fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm p-2 sm:p-4 font-sans',
       ]"
       class="animate-in fade-in duration-150"
     >
@@ -4475,11 +4731,13 @@ onUnmounted(() => {
         :class="[
           isSftpFullScreen
             ? 'w-full h-full flex flex-col overflow-hidden bg-white dark:bg-[#0c1017]'
-            : 'bg-white dark:bg-[#0c1017] border border-slate-200 dark:border-[#1c2333] rounded-2xl w-full max-w-7xl h-[94vh] flex flex-col shadow-2xl overflow-hidden'
+            : 'bg-white dark:bg-[#0c1017] border border-slate-200 dark:border-[#1c2333] rounded-2xl w-full max-w-7xl h-[94vh] flex flex-col shadow-2xl overflow-hidden',
         ]"
       >
         <!-- 1. TOP HEADER & REMOTE HOST SELECTOR BAR -->
-        <div class="px-4 py-2.5 bg-slate-50 dark:bg-[#121622] border-b border-slate-200 dark:border-[#1c2333] flex flex-wrap items-center justify-between gap-3 shrink-0 text-xs">
+        <div
+          class="px-4 py-2.5 bg-slate-50 dark:bg-[#121622] border-b border-slate-200 dark:border-[#1c2333] flex flex-wrap items-center justify-between gap-3 shrink-0 text-xs"
+        >
           <div class="flex items-center gap-3">
             <div>
               <div class="flex items-center gap-2">
@@ -4489,42 +4747,49 @@ onUnmounted(() => {
                     'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono',
                     destHostObj
                       ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                      : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700'
+                      : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700',
                   ]"
                 >
-                  <span
-                    :class="[
-                      'w-1.5 h-1.5 rounded-full',
-                      destHostObj ? 'bg-emerald-500' : 'bg-slate-400'
-                    ]"
-                  ></span>
+                  <span :class="['w-1.5 h-1.5 rounded-full', destHostObj ? 'bg-emerald-500' : 'bg-slate-400']"></span>
                   {{ destHostObj ? 'Connected' : 'Idle' }}
                 </span>
               </div>
             </div>
 
             <!-- Mode Switcher -->
-            <div class="hidden sm:flex items-center bg-slate-200/70 dark:bg-[#1a202c] rounded-lg p-0.5 border border-slate-200 dark:border-slate-700/80">
+            <div
+              class="hidden sm:flex items-center bg-slate-200/70 dark:bg-[#1a202c] rounded-lg p-0.5 border border-slate-200 dark:border-slate-700/80"
+            >
               <button
                 type="button"
-                @click="() => { sftpMode = 'local-remote'; sftpSourceHostId = 'local'; }"
+                @click="
+                  () => {
+                    sftpMode = 'local-remote';
+                    sftpSourceHostId = 'local';
+                  }
+                "
                 :class="[
                   'px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer',
                   sftpMode === 'local-remote'
                     ? 'bg-white dark:bg-[#252d3d] text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 Local ⇄ Remote
               </button>
               <button
                 type="button"
-                @click="() => { sftpMode = 'server-server'; if (sftpSourceHostId === 'local' && hosts.length > 0) sftpSourceHostId = hosts[0].id; }"
+                @click="
+                  () => {
+                    sftpMode = 'server-server';
+                    if (sftpSourceHostId === 'local' && hosts.length > 0) sftpSourceHostId = hosts[0].id;
+                  }
+                "
                 :class="[
                   'px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer',
                   sftpMode === 'server-server'
                     ? 'bg-white dark:bg-[#252d3d] text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 Server ⇄ Server (FXP)
@@ -4537,7 +4802,9 @@ onUnmounted(() => {
             <!-- Mode 1: Local-Remote Host Selector -->
             <template v-if="sftpMode === 'local-remote'">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">Remote Server:</span>
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap"
+                  >Remote Server:</span
+                >
                 <select
                   v-model="sftpDestHostId"
                   @change="handleDestHostChange"
@@ -4612,8 +4879,9 @@ onUnmounted(() => {
         </div>
 
         <!-- 2. DUAL-PANE BODY WITH CENTRAL TRANSFER ARROWS -->
-        <div class="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0 divide-y md:divide-y-0 bg-white dark:bg-[#0c1017]">
-          
+        <div
+          class="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0 divide-y md:divide-y-0 bg-white dark:bg-[#0c1017]"
+        >
           <!-- ============================================================= -->
           <!-- PANE 1: LOCAL MACHINE (OR SOURCE SERVER)                     -->
           <!-- ============================================================= -->
@@ -4624,10 +4892,14 @@ onUnmounted(() => {
             @drop.prevent="handleLocalDrop"
           >
             <!-- Pane 1 Header -->
-            <div class="p-2.5 px-3.5 bg-slate-50/80 dark:bg-[#10141f] border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+            <div
+              class="p-2.5 px-3.5 bg-slate-50/80 dark:bg-[#10141f] border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0"
+            >
               <div>
                 <h3 class="text-xs font-bold text-slate-900 dark:text-white tracking-wide">
-                  {{ sftpMode === 'local-remote' ? 'Local Machine' : (sourceHostObj ? sourceHostObj.name : 'Source Server') }}
+                  {{
+                    sftpMode === 'local-remote' ? 'Local Machine' : sourceHostObj ? sourceHostObj.name : 'Source Server'
+                  }}
                 </h3>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate max-w-xs mt-0.5">
                   {{ sftpMode === 'local-remote' ? 'Browser Staging' : sftpSourceCurrentPath }}
@@ -4702,34 +4974,65 @@ onUnmounted(() => {
             <div class="flex-1 overflow-y-auto select-text font-sans">
               <!-- Local Staging Table -->
               <table v-if="sftpMode === 'local-remote'" class="w-full text-left text-xs border-collapse">
-                <thead class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none">
+                <thead
+                  class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
+                >
                   <tr>
-                    <th @click="toggleLocalSort('name')" class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
+                    <th
+                      @click="toggleLocalSort('name')"
+                      class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                    >
                       <div class="flex items-center gap-1">
                         <span>Name</span>
-                        <ChevronUp v-if="localSortKey === 'name' && localSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
-                        <ChevronDown v-else-if="localSortKey === 'name' && !localSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
+                        <ChevronUp
+                          v-if="localSortKey === 'name' && localSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
+                        <ChevronDown
+                          v-else-if="localSortKey === 'name' && !localSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
                       </div>
                     </th>
-                    <th @click="toggleLocalSort('size')" class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
+                    <th
+                      @click="toggleLocalSort('size')"
+                      class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                    >
                       <div class="flex items-center justify-end gap-1">
                         <span>Size</span>
-                        <ChevronUp v-if="localSortKey === 'size' && localSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
-                        <ChevronDown v-else-if="localSortKey === 'size' && !localSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
+                        <ChevronUp
+                          v-if="localSortKey === 'size' && localSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
+                        <ChevronDown
+                          v-else-if="localSortKey === 'size' && !localSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
                       </div>
                     </th>
-                    <th @click="toggleLocalSort('modified')" class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
+                    <th
+                      @click="toggleLocalSort('modified')"
+                      class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                    >
                       <div class="flex items-center gap-1">
                         <span>Modified</span>
-                        <ChevronUp v-if="localSortKey === 'modified' && localSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
-                        <ChevronDown v-else-if="localSortKey === 'modified' && !localSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
+                        <ChevronUp
+                          v-if="localSortKey === 'modified' && localSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
+                        <ChevronDown
+                          v-else-if="localSortKey === 'modified' && !localSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
                       </div>
                     </th>
                     <th class="py-2 px-3 w-20">Kind</th>
                     <th class="py-2 px-3 w-16 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300">
+                <tbody
+                  class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
+                >
                   <tr
                     v-for="staged in sortedLocalFiles"
                     :key="staged.id"
@@ -4739,7 +5042,7 @@ onUnmounted(() => {
                       'cursor-pointer transition',
                       selectedLocalId === staged.id
                         ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 font-medium'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
                     ]"
                   >
                     <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
@@ -4768,11 +5071,15 @@ onUnmounted(() => {
                   <!-- Empty Staging State -->
                   <tr v-if="sortedLocalFiles.length === 0">
                     <td colspan="5" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
-                      <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/60 flex items-center justify-center mx-auto mb-2 text-slate-400">
+                      <div
+                        class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/60 flex items-center justify-center mx-auto mb-2 text-slate-400"
+                      >
                         <Upload class="w-6 h-6" />
                       </div>
                       <p class="font-medium text-slate-700 dark:text-slate-300">Local Staging Area</p>
-                      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Click "Browse" or drag & drop files here to upload.</p>
+                      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                        Click "Browse" or drag & drop files here to upload.
+                      </p>
                     </td>
                   </tr>
                 </tbody>
@@ -4780,41 +5087,75 @@ onUnmounted(() => {
 
               <!-- Server Source Table (FXP Mode) -->
               <table v-else class="w-full text-left text-xs border-collapse">
-                <thead class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none">
+                <thead
+                  class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
+                >
                   <tr>
-                    <th @click="toggleSourceSort('name')" class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
+                    <th
+                      @click="toggleSourceSort('name')"
+                      class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                    >
                       <div class="flex items-center gap-1">
                         <span>Name</span>
-                        <ChevronUp v-if="sourceSortKey === 'name' && sourceSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
-                        <ChevronDown v-else-if="sourceSortKey === 'name' && !sourceSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
+                        <ChevronUp
+                          v-if="sourceSortKey === 'name' && sourceSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
+                        <ChevronDown
+                          v-else-if="sourceSortKey === 'name' && !sourceSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
                       </div>
                     </th>
-                    <th @click="toggleSourceSort('size')" class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
+                    <th
+                      @click="toggleSourceSort('size')"
+                      class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                    >
                       <div class="flex items-center justify-end gap-1">
                         <span>Size</span>
-                        <ChevronUp v-if="sourceSortKey === 'size' && sourceSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
-                        <ChevronDown v-else-if="sourceSortKey === 'size' && !sourceSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
+                        <ChevronUp
+                          v-if="sourceSortKey === 'size' && sourceSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
+                        <ChevronDown
+                          v-else-if="sourceSortKey === 'size' && !sourceSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
                       </div>
                     </th>
-                    <th @click="toggleSourceSort('modTime')" class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
+                    <th
+                      @click="toggleSourceSort('modTime')"
+                      class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                    >
                       <div class="flex items-center gap-1">
                         <span>Modified</span>
-                        <ChevronUp v-if="sourceSortKey === 'modTime' && sourceSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
-                        <ChevronDown v-else-if="sourceSortKey === 'modTime' && !sourceSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
+                        <ChevronUp
+                          v-if="sourceSortKey === 'modTime' && sourceSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
+                        <ChevronDown
+                          v-else-if="sourceSortKey === 'modTime' && !sourceSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
                       </div>
                     </th>
                     <th class="py-2 px-3 w-20">Kind</th>
                     <th class="py-2 px-3 w-16 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300">
+                <tbody
+                  class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
+                >
                   <!-- Parent Directory row -->
                   <tr
                     v-if="sftpSourceCurrentPath !== '/'"
                     @dblclick="navigateSourceParent"
                     class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
                   >
-                    <td colspan="5" class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400">
+                    <td
+                      colspan="5"
+                      class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400"
+                    >
                       <Folder class="w-4 h-4 text-amber-500 shrink-0" />
                       <span>..</span>
                     </td>
@@ -4823,18 +5164,28 @@ onUnmounted(() => {
                     v-for="file in sortedSourceFiles"
                     :key="file.name"
                     @click="selectedSourceFile = file"
-                    @dblclick="file.isDir ? fetchSourceSftpFiles(`${sftpSourceCurrentPath === '/' ? '' : sftpSourceCurrentPath}/${file.name}`) : transferSourceFileToDest(file.name)"
+                    @dblclick="
+                      file.isDir
+                        ? fetchSourceSftpFiles(
+                            `${sftpSourceCurrentPath === '/' ? '' : sftpSourceCurrentPath}/${file.name}`,
+                          )
+                        : transferSourceFileToDest(file.name)
+                    "
                     :class="[
                       'cursor-pointer transition',
                       selectedSourceFile?.name === file.name
                         ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 font-medium'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
                     ]"
                   >
                     <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
                       <Folder v-if="file.isDir" class="w-4 h-4 text-amber-500 shrink-0" />
                       <File v-else class="w-4 h-4 text-slate-400 shrink-0" />
-                      <span class="truncate" :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''">{{ file.name }}</span>
+                      <span
+                        class="truncate"
+                        :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''"
+                        >{{ file.name }}</span
+                      >
                     </td>
                     <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
                       {{ file.isDir ? '-' : formatFileSize(file.size) }}
@@ -4857,7 +5208,9 @@ onUnmounted(() => {
                     </td>
                   </tr>
                   <tr v-if="sortedSourceFiles.length === 0 && !sftpSourceLoading">
-                    <td colspan="5" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">Directory is empty</td>
+                    <td colspan="5" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
+                      Directory is empty
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -4867,7 +5220,9 @@ onUnmounted(() => {
           <!-- ============================================================= -->
           <!-- CENTER TRANSFER CONTROLS (ARROWS)                            -->
           <!-- ============================================================= -->
-          <div class="w-full md:w-12 h-10 md:h-auto bg-slate-50 dark:bg-[#0f1420] border-y md:border-y-0 md:border-x border-slate-200 dark:border-slate-800 flex flex-row md:flex-col items-center justify-center gap-2 p-1.5 shrink-0 select-none">
+          <div
+            class="w-full md:w-12 h-10 md:h-auto bg-slate-50 dark:bg-[#0f1420] border-y md:border-y-0 md:border-x border-slate-200 dark:border-slate-800 flex flex-row md:flex-col items-center justify-center gap-2 p-1.5 shrink-0 select-none"
+          >
             <!-- Left to Right (Upload / Transfer to Remote) -->
             <button
               type="button"
@@ -4877,7 +5232,7 @@ onUnmounted(() => {
                 'w-8 h-8 rounded-lg flex items-center justify-center transition',
                 canTransferLeftToRight
                   ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer'
-                  : 'bg-slate-200 dark:bg-slate-800/80 text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
+                  : 'bg-slate-200 dark:bg-slate-800/80 text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50',
               ]"
               title="Transfer to Remote Server (Upload)"
             >
@@ -4893,7 +5248,7 @@ onUnmounted(() => {
                 'w-8 h-8 rounded-lg flex items-center justify-center transition',
                 canTransferRightToLeft
                   ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer'
-                  : 'bg-slate-200 dark:bg-slate-800/80 text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
+                  : 'bg-slate-200 dark:bg-slate-800/80 text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50',
               ]"
               title="Download from Remote Server"
             >
@@ -4906,13 +5261,17 @@ onUnmounted(() => {
           <!-- ============================================================= -->
           <div class="flex-1 flex flex-col overflow-hidden min-h-0 bg-white dark:bg-[#0c1017]">
             <!-- Pane 2 Header -->
-            <div class="p-2.5 px-3.5 bg-slate-50/80 dark:bg-[#10141f] border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+            <div
+              class="p-2.5 px-3.5 bg-slate-50/80 dark:bg-[#10141f] border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0"
+            >
               <div>
                 <h3 class="text-xs font-bold text-slate-900 dark:text-white tracking-wide">
                   {{ destHostObj ? destHostObj.name : 'Remote Server' }}
                 </h3>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate max-w-xs mt-0.5">
-                  {{ destHostObj ? `${destHostObj.username}@${destHostObj.host}:${destHostObj.port}` : 'No connection' }}
+                  {{
+                    destHostObj ? `${destHostObj.username}@${destHostObj.host}:${destHostObj.port}` : 'No connection'
+                  }}
                 </p>
               </div>
 
@@ -4959,8 +5318,14 @@ onUnmounted(() => {
             </div>
 
             <!-- Path Bar (When Connected) -->
-            <div v-if="destHostObj" class="p-1.5 px-3.5 bg-slate-100/60 dark:bg-[#121622] border-b border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <form @submit.prevent="fetchDestSftpFiles(sftpDestInputPath)" class="flex items-center gap-1.5 flex-1 min-w-[200px]">
+            <div
+              v-if="destHostObj"
+              class="p-1.5 px-3.5 bg-slate-100/60 dark:bg-[#121622] border-b border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs"
+            >
+              <form
+                @submit.prevent="fetchDestSftpFiles(sftpDestInputPath)"
+                class="flex items-center gap-1.5 flex-1 min-w-[200px]"
+              >
                 <span class="text-slate-400 font-mono text-[11px] select-none">Path:</span>
                 <input
                   v-model="sftpDestInputPath"
@@ -4991,8 +5356,13 @@ onUnmounted(() => {
             <!-- Pane 2 Body -->
             <div class="flex-1 overflow-y-auto select-text font-sans">
               <!-- When NOT connected -->
-              <div v-if="!destHostObj" class="h-full flex flex-col items-center justify-center p-8 text-center bg-slate-50/40 dark:bg-[#090d14]/40">
-                <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 flex items-center justify-center text-slate-400 mb-3">
+              <div
+                v-if="!destHostObj"
+                class="h-full flex flex-col items-center justify-center p-8 text-center bg-slate-50/40 dark:bg-[#090d14]/40"
+              >
+                <div
+                  class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 flex items-center justify-center text-slate-400 mb-3"
+                >
                   <Server class="w-7 h-7" />
                 </div>
                 <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">Not connected</h4>
@@ -5003,27 +5373,56 @@ onUnmounted(() => {
 
               <!-- When Connected: Remote Files Table -->
               <table v-else class="w-full text-left text-xs border-collapse">
-                <thead class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none">
+                <thead
+                  class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
+                >
                   <tr>
-                    <th @click="toggleDestSort('name')" class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
+                    <th
+                      @click="toggleDestSort('name')"
+                      class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                    >
                       <div class="flex items-center gap-1">
                         <span>Name</span>
-                        <ChevronUp v-if="destSortKey === 'name' && destSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
-                        <ChevronDown v-else-if="destSortKey === 'name' && !destSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
+                        <ChevronUp
+                          v-if="destSortKey === 'name' && destSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
+                        <ChevronDown
+                          v-else-if="destSortKey === 'name' && !destSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
                       </div>
                     </th>
-                    <th @click="toggleDestSort('size')" class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
+                    <th
+                      @click="toggleDestSort('size')"
+                      class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                    >
                       <div class="flex items-center justify-end gap-1">
                         <span>Size</span>
-                        <ChevronUp v-if="destSortKey === 'size' && destSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
-                        <ChevronDown v-else-if="destSortKey === 'size' && !destSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
+                        <ChevronUp
+                          v-if="destSortKey === 'size' && destSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
+                        <ChevronDown
+                          v-else-if="destSortKey === 'size' && !destSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
                       </div>
                     </th>
-                    <th @click="toggleDestSort('modTime')" class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
+                    <th
+                      @click="toggleDestSort('modTime')"
+                      class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                    >
                       <div class="flex items-center gap-1">
                         <span>Modified</span>
-                        <ChevronUp v-if="destSortKey === 'modTime' && destSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
-                        <ChevronDown v-else-if="destSortKey === 'modTime' && !destSortAsc" class="w-3 h-3 text-slate-700 dark:text-slate-300" />
+                        <ChevronUp
+                          v-if="destSortKey === 'modTime' && destSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
+                        <ChevronDown
+                          v-else-if="destSortKey === 'modTime' && !destSortAsc"
+                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                        />
                       </div>
                     </th>
                     <th class="py-2 px-3 w-20">Kind</th>
@@ -5031,14 +5430,19 @@ onUnmounted(() => {
                     <th class="py-2 px-3 w-20 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300">
+                <tbody
+                  class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
+                >
                   <!-- Parent Directory row -->
                   <tr
                     v-if="sftpDestCurrentPath !== '/'"
                     @dblclick="navigateDestParent"
                     class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
                   >
-                    <td colspan="6" class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400">
+                    <td
+                      colspan="6"
+                      class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400"
+                    >
                       <Folder class="w-4 h-4 text-amber-500 shrink-0" />
                       <span>..</span>
                     </td>
@@ -5049,18 +5453,26 @@ onUnmounted(() => {
                     v-for="file in sortedDestFiles"
                     :key="file.name"
                     @click="selectedRemoteFile = file"
-                    @dblclick="file.isDir ? fetchDestSftpFiles(`${sftpDestCurrentPath === '/' ? '' : sftpDestCurrentPath}/${file.name}`) : downloadRemoteFile(file)"
+                    @dblclick="
+                      file.isDir
+                        ? fetchDestSftpFiles(`${sftpDestCurrentPath === '/' ? '' : sftpDestCurrentPath}/${file.name}`)
+                        : downloadRemoteFile(file)
+                    "
                     :class="[
                       'cursor-pointer transition',
                       selectedRemoteFile?.name === file.name
                         ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 font-medium'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
                     ]"
                   >
                     <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
                       <Folder v-if="file.isDir" class="w-4 h-4 text-amber-500 shrink-0" />
                       <File v-else class="w-4 h-4 text-slate-400 shrink-0" />
-                      <span class="truncate" :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''">{{ file.name }}</span>
+                      <span
+                        class="truncate"
+                        :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''"
+                        >{{ file.name }}</span
+                      >
                     </td>
                     <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
                       {{ file.isDir ? '-' : formatFileSize(file.size) }}
@@ -5105,7 +5517,6 @@ onUnmounted(() => {
               </table>
             </div>
           </div>
-
         </div>
 
         <!-- 3. COLLAPSIBLE CONSOLE DRAWER (When Toggled) -->
@@ -5117,13 +5528,25 @@ onUnmounted(() => {
             <span class="text-slate-500 text-[10px] select-none">{{ log.time }}</span>
             <span
               :class="[
-                log.type === 'command' ? 'text-sky-400 font-semibold' :
-                log.type === 'response' ? 'text-emerald-400' :
-                log.type === 'error' ? 'text-rose-400 font-bold' : 'text-slate-400',
-                'break-all'
+                log.type === 'command'
+                  ? 'text-sky-400 font-semibold'
+                  : log.type === 'response'
+                    ? 'text-emerald-400'
+                    : log.type === 'error'
+                      ? 'text-rose-400 font-bold'
+                      : 'text-slate-400',
+                'break-all',
               ]"
             >
-              {{ log.type === 'command' ? 'Command: ' : log.type === 'response' ? 'Response: ' : log.type === 'error' ? 'Error: ' : 'Status: ' }}
+              {{
+                log.type === 'command'
+                  ? 'Command: '
+                  : log.type === 'response'
+                    ? 'Response: '
+                    : log.type === 'error'
+                      ? 'Error: '
+                      : 'Status: '
+              }}
               {{ log.text }}
             </span>
           </div>
@@ -5133,7 +5556,9 @@ onUnmounted(() => {
         </div>
 
         <!-- 4. BOTTOM STATUS BAR -->
-        <div class="px-4 py-2 bg-slate-50 dark:bg-[#121622] border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div
+          class="px-4 py-2 bg-slate-50 dark:bg-[#121622] border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-3 shrink-0"
+        >
           <div class="flex items-center gap-3">
             <span class="font-medium text-slate-700 dark:text-slate-300">
               Transfer Queue: {{ sftpTransferQueue.length }}
@@ -5156,19 +5581,21 @@ onUnmounted(() => {
                 'px-2.5 py-1 rounded-lg text-xs font-medium border transition flex items-center gap-1.5 cursor-pointer',
                 showSftpLogs
                   ? 'bg-blue-600 border-blue-500 text-white'
-                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white',
               ]"
               title="Toggle SFTP console commands log"
             >
               <SquareTerminal class="w-3.5 h-3.5" />
               <span>Console Log</span>
-              <span v-if="sftpCommandLogs.length > 0" class="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-[10px]">
+              <span
+                v-if="sftpCommandLogs.length > 0"
+                class="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-[10px]"
+              >
                 {{ sftpCommandLogs.length }}
               </span>
             </button>
           </div>
         </div>
-
       </div>
     </div>
 
@@ -5177,7 +5604,9 @@ onUnmounted(() => {
       v-if="showSftpDeleteModal && sftpItemToDelete"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
@@ -5186,7 +5615,9 @@ onUnmounted(() => {
             Delete {{ sftpItemToDelete.isDir ? 'Folder' : 'File' }}?
           </h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ sftpItemToDelete.name }}</strong>? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ sftpItemToDelete.name }}</strong>? This action cannot
+            be undone.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">
@@ -5212,13 +5643,18 @@ onUnmounted(() => {
       v-if="showSftpMkdirModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div class="flex items-center gap-2">
             <FolderPlus class="w-4 h-4 text-slate-500 dark:text-slate-400" />
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">New Folder</h3>
           </div>
-          <button @click="showSftpMkdirModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showSftpMkdirModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -5260,13 +5696,20 @@ onUnmounted(() => {
       v-if="isHostModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
     >
-      <div class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div
+        class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div class="flex items-center gap-2">
             <Server class="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">{{ hostForm.id ? 'Edit Remote Server' : 'Add New Remote Server' }}</h3>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">
+              {{ hostForm.id ? 'Edit Remote Server' : 'Add New Remote Server' }}
+            </h3>
           </div>
-          <button @click="isHostModalOpen = false" class="text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+          <button
+            @click="isHostModalOpen = false"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -5283,7 +5726,7 @@ onUnmounted(() => {
                   'flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg border text-xs font-semibold transition cursor-pointer',
                   selectedProtocolPreset === 'ssh'
                     ? 'bg-blue-600 border-blue-500 text-white shadow-xs'
-                    : 'bg-slate-50 dark:bg-[#14161b] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    : 'bg-slate-50 dark:bg-[#14161b] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 <SquareTerminal class="w-3.5 h-3.5" />
@@ -5296,7 +5739,7 @@ onUnmounted(() => {
                   'flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg border text-xs font-semibold transition cursor-pointer',
                   selectedProtocolPreset === 'rdp'
                     ? 'bg-blue-600 border-blue-500 text-white shadow-xs'
-                    : 'bg-slate-50 dark:bg-[#14161b] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    : 'bg-slate-50 dark:bg-[#14161b] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 <Monitor class="w-3.5 h-3.5" />
@@ -5304,8 +5747,13 @@ onUnmounted(() => {
               </button>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-              <span v-if="selectedProtocolPreset === 'ssh'">Secure Shell CLI for Linux VPS, Ubuntu/Debian/CentOS, and networking equipment (Port 22).</span>
-              <span v-else>Remote Desktop Protocol for Windows Server and Windows 10/11 Pro (Port 3389). Standard .rdp file is provided for high-performance native connection.</span>
+              <span v-if="selectedProtocolPreset === 'ssh'"
+                >Secure Shell CLI for Linux VPS, Ubuntu/Debian/CentOS, and networking equipment (Port 22).</span
+              >
+              <span v-else
+                >Remote Desktop Protocol for Windows Server and Windows 10/11 Pro (Port 3389). Standard .rdp file is
+                provided for high-performance native connection.</span
+              >
             </p>
           </div>
 
@@ -5315,7 +5763,9 @@ onUnmounted(() => {
               v-model.trim="hostForm.name"
               required
               class="w-full bg-slate-50 dark:bg-[#14161b] border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-              :placeholder="selectedProtocolPreset === 'rdp' ? 'e.g. Windows Server 2022 / Workstation' : 'e.g. Server - Bifrost'"
+              :placeholder="
+                selectedProtocolPreset === 'rdp' ? 'e.g. Windows Server 2022 / Workstation' : 'e.g. Server - Bifrost'
+              "
             />
           </div>
 
@@ -5376,7 +5826,7 @@ onUnmounted(() => {
                   'flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border text-xs font-semibold transition cursor-pointer',
                   hostForm.authType === 'password'
                     ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-500 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500/30'
-                    : 'bg-slate-50 dark:bg-[#14161b] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    : 'bg-slate-50 dark:bg-[#14161b] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 <Lock class="w-3.5 h-3.5 text-slate-400" />
@@ -5389,7 +5839,7 @@ onUnmounted(() => {
                   'flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border text-xs font-semibold transition cursor-pointer',
                   hostForm.authType === 'key'
                     ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-500 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500/30'
-                    : 'bg-slate-50 dark:bg-[#14161b] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    : 'bg-slate-50 dark:bg-[#14161b] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 <Key class="w-3.5 h-3.5 text-slate-400" />
@@ -5430,7 +5880,9 @@ onUnmounted(() => {
                     <span>SSH Private Key (AES-256-GCM Encrypted)</span>
                   </span>
                 </label>
-                <label class="inline-flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+                <label
+                  class="inline-flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                >
                   <Upload class="w-3 h-3" />
                   <span>Upload Key File</span>
                   <input
@@ -5479,7 +5931,7 @@ onUnmounted(() => {
               'p-2.5 rounded-lg text-xs flex items-start gap-2',
               testResult.success
                 ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
-                : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/30'
+                : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/30',
             ]"
           >
             <CheckCircle2 v-if="testResult.success" class="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" />
@@ -5522,13 +5974,18 @@ onUnmounted(() => {
       v-if="isGroupModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
     >
-      <div class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div
+        class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div class="flex items-center gap-2">
             <FolderPlus class="w-4 h-4 text-blue-600 dark:text-brand-400" />
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Create New Group</h3>
           </div>
-          <button @click="isGroupModalOpen = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+          <button
+            @click="isGroupModalOpen = false"
+            class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -5546,7 +6003,9 @@ onUnmounted(() => {
 
           <!-- Group Action Mode Selector -->
           <div>
-            <label class="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">Action / Server Assignment</label>
+            <label class="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5"
+              >Action / Server Assignment</label
+            >
             <div class="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -5555,7 +6014,7 @@ onUnmounted(() => {
                   'flex items-center gap-2 p-2.5 rounded-lg border text-left transition cursor-pointer',
                   groupCreationMode === 'existing'
                     ? 'border-blue-600 bg-blue-50 dark:bg-blue-600/10 text-blue-700 dark:text-blue-300 font-semibold'
-                    : 'border-slate-300 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400'
+                    : 'border-slate-300 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400',
                 ]"
               >
                 <Server class="w-4 h-4 shrink-0" />
@@ -5572,7 +6031,7 @@ onUnmounted(() => {
                   'flex items-center gap-2 p-2.5 rounded-lg border text-left transition cursor-pointer',
                   groupCreationMode === 'new'
                     ? 'border-blue-600 bg-blue-50 dark:bg-blue-600/10 text-blue-700 dark:text-blue-300 font-semibold'
-                    : 'border-slate-300 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400'
+                    : 'border-slate-300 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400',
                 ]"
               >
                 <Plus class="w-4 h-4 shrink-0" />
@@ -5588,14 +6047,20 @@ onUnmounted(() => {
           <div v-if="groupCreationMode === 'existing'" class="space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-slate-600 dark:text-slate-400 font-medium text-[11px]">
-                Select servers to add to <strong class="text-blue-600 dark:text-blue-400">{{ newGroupName || 'this group' }}</strong>:
+                Select servers to add to
+                <strong class="text-blue-600 dark:text-blue-400">{{ newGroupName || 'this group' }}</strong>:
               </span>
               <button
                 type="button"
                 @click="toggleSelectAllHostsForGroup"
                 class="text-[11px] font-semibold text-blue-600 dark:text-brand-400 hover:underline cursor-pointer shrink-0"
               >
-                {{ selectedHostIdsForGroup.length === selectableHostsForGroup.length && selectableHostsForGroup.length > 0 ? 'Clear All' : 'Select All' }}
+                {{
+                  selectedHostIdsForGroup.length === selectableHostsForGroup.length &&
+                  selectableHostsForGroup.length > 0
+                    ? 'Clear All'
+                    : 'Select All'
+                }}
               </button>
             </div>
 
@@ -5610,7 +6075,9 @@ onUnmounted(() => {
             </div>
 
             <!-- Server list -->
-            <div class="max-h-48 overflow-y-auto space-y-1 border border-slate-200 dark:border-slate-800 rounded-lg p-2 bg-slate-50/50 dark:bg-[#12151d]">
+            <div
+              class="max-h-48 overflow-y-auto space-y-1 border border-slate-200 dark:border-slate-800 rounded-lg p-2 bg-slate-50/50 dark:bg-[#12151d]"
+            >
               <div v-if="hosts.length === 0" class="text-center py-4 text-slate-400 text-xs">
                 No existing servers found. Choose "Add New Server".
               </div>
@@ -5631,7 +6098,9 @@ onUnmounted(() => {
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between gap-1">
                     <span class="font-semibold text-slate-900 dark:text-white truncate">{{ h.name }}</span>
-                    <span class="px-1.5 py-0.5 text-[9px] rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0 font-medium">
+                    <span
+                      class="px-1.5 py-0.5 text-[9px] rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0 font-medium"
+                    >
                       {{ h.groupName || 'Default' }}
                     </span>
                   </div>
@@ -5647,13 +6116,17 @@ onUnmounted(() => {
           </div>
 
           <!-- Option 2: Add New Server Notice -->
-          <div v-else class="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 rounded-lg text-blue-800 dark:text-blue-300 text-xs space-y-1">
+          <div
+            v-else
+            class="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 rounded-lg text-blue-800 dark:text-blue-300 text-xs space-y-1"
+          >
             <div class="font-semibold flex items-center gap-1.5">
               <Plus class="w-4 h-4" />
               <span>Create Server Directly in Group</span>
             </div>
             <p class="text-[11px] opacity-90">
-              Clicking proceed will open the server connection form pre-configured with the group <strong>{{ newGroupName || '(Enter name above)' }}</strong>.
+              Clicking proceed will open the server connection form pre-configured with the group
+              <strong>{{ newGroupName || '(Enter name above)' }}</strong>.
             </p>
           </div>
 
@@ -5691,7 +6164,7 @@ onUnmounted(() => {
     <!-- ================================================================= -->
     <!-- CHROME-STYLE CONTEXT MENUS (TAB & GROUP) -->
     <!-- ================================================================= -->
-    
+
     <!-- 1. TAB CONTEXT MENU -->
     <div
       v-if="tabContextMenu.show && tabContextMenu.session"
@@ -5699,14 +6172,21 @@ onUnmounted(() => {
       class="fixed z-[100] bg-[#1a1d26] border border-slate-700/90 rounded-xl shadow-2xl py-1.5 min-w-[210px] text-xs font-sans text-slate-200 animate-in fade-in zoom-in-95 duration-100"
       @click.stop
     >
-      <div class="px-3 py-1.5 text-[10px] uppercase font-bold text-slate-500 tracking-wider border-b border-slate-800/80 mb-1 flex items-center gap-1.5">
+      <div
+        class="px-3 py-1.5 text-[10px] uppercase font-bold text-slate-500 tracking-wider border-b border-slate-800/80 mb-1 flex items-center gap-1.5"
+      >
         <SquareTerminal class="w-3 h-3 text-brand-400" />
-        <span class="truncate max-w-[170px]">{{ tabContextMenu.session.displayName || tabContextMenu.session.host.name }}</span>
+        <span class="truncate max-w-[170px]">{{
+          tabContextMenu.session.displayName || tabContextMenu.session.host.name
+        }}</span>
       </div>
 
       <!-- Add to New Group -->
       <button
-        @click="createGroupForSession(tabContextMenu.session); closeAllContextMenus()"
+        @click="
+          createGroupForSession(tabContextMenu.session);
+          closeAllContextMenus();
+        "
         class="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-slate-700/60 hover:text-white transition"
       >
         <FolderPlus class="w-3.5 h-3.5 text-brand-400" />
@@ -5715,7 +6195,9 @@ onUnmounted(() => {
 
       <!-- Add to Existing Group submenu / list if any -->
       <div v-if="tabGroups.length > 0" class="relative group/submenu">
-        <div class="px-3 py-1.5 flex items-center justify-between text-slate-300 hover:bg-slate-700/60 hover:text-white transition cursor-pointer">
+        <div
+          class="px-3 py-1.5 flex items-center justify-between text-slate-300 hover:bg-slate-700/60 hover:text-white transition cursor-pointer"
+        >
           <span class="flex items-center gap-2">
             <Folder class="w-3.5 h-3.5 text-amber-400" />
             <span>Add to group</span>
@@ -5723,11 +6205,16 @@ onUnmounted(() => {
           <ChevronRight class="w-3 h-3 text-slate-500" />
         </div>
         <!-- Submenu Flyout -->
-        <div class="hidden group-hover/submenu:block absolute left-full top-0 ml-1 bg-[#1a1d26] border border-slate-700 rounded-xl shadow-2xl py-1 min-w-[160px]">
+        <div
+          class="hidden group-hover/submenu:block absolute left-full top-0 ml-1 bg-[#1a1d26] border border-slate-700 rounded-xl shadow-2xl py-1 min-w-[160px]"
+        >
           <button
             v-for="grp in tabGroups"
             :key="grp.id"
-            @click="addSessionToGroup(tabContextMenu.session, grp.id); closeAllContextMenus()"
+            @click="
+              addSessionToGroup(tabContextMenu.session, grp.id);
+              closeAllContextMenus();
+            "
             class="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-slate-700/60 hover:text-white transition text-xs"
           >
             <span class="w-2.5 h-2.5 rounded-full" :style="{ backgroundColor: grp.color }"></span>
@@ -5739,7 +6226,10 @@ onUnmounted(() => {
       <!-- Remove from group (if currently in a group) -->
       <button
         v-if="tabContextMenu.session.groupId"
-        @click="removeSessionFromGroup(tabContextMenu.session); closeAllContextMenus()"
+        @click="
+          removeSessionFromGroup(tabContextMenu.session);
+          closeAllContextMenus();
+        "
         class="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-slate-700/60 text-amber-400 hover:text-amber-300 transition"
       >
         <X class="w-3.5 h-3.5" />
@@ -5750,7 +6240,10 @@ onUnmounted(() => {
 
       <!-- Reconnect Tab -->
       <button
-        @click="reconnectTerminal(tabContextMenu.session, false); closeAllContextMenus()"
+        @click="
+          reconnectTerminal(tabContextMenu.session, false);
+          closeAllContextMenus();
+        "
         class="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-slate-700/60 hover:text-white transition text-xs"
       >
         <RotateCw class="w-3.5 h-3.5 text-slate-400" />
@@ -5759,7 +6252,10 @@ onUnmounted(() => {
 
       <!-- Reset Shell (Force New) -->
       <button
-        @click="reconnectTerminal(tabContextMenu.session, true); closeAllContextMenus()"
+        @click="
+          reconnectTerminal(tabContextMenu.session, true);
+          closeAllContextMenus();
+        "
         class="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-slate-700/60 text-amber-400 hover:text-amber-300 transition text-xs"
       >
         <RefreshCw class="w-3.5 h-3.5 text-amber-400" />
@@ -5768,7 +6264,10 @@ onUnmounted(() => {
 
       <!-- Duplicate Tab -->
       <button
-        @click="duplicateSession(tabContextMenu.session); closeAllContextMenus()"
+        @click="
+          duplicateSession(tabContextMenu.session);
+          closeAllContextMenus();
+        "
         class="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-slate-700/60 hover:text-white transition"
       >
         <Copy class="w-3.5 h-3.5 text-slate-400" />
@@ -5777,7 +6276,10 @@ onUnmounted(() => {
 
       <!-- Close Tab -->
       <button
-        @click="closeSession(tabContextMenu.session || tabContextMenu.globalIndex); closeAllContextMenus()"
+        @click="
+          closeSession(tabContextMenu.session || tabContextMenu.globalIndex);
+          closeAllContextMenus();
+        "
         class="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 transition"
       >
         <X class="w-3.5 h-3.5" />
@@ -5787,7 +6289,10 @@ onUnmounted(() => {
       <!-- Close Other Tabs -->
       <button
         v-if="openSessions.length > 1"
-        @click="closeOtherSessions(tabContextMenu.globalIndex); closeAllContextMenus()"
+        @click="
+          closeOtherSessions(tabContextMenu.globalIndex);
+          closeAllContextMenus();
+        "
         class="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-slate-700/60 text-slate-400 hover:text-slate-200 transition"
       >
         <Square class="w-3.5 h-3.5" />
@@ -5834,11 +6339,13 @@ onUnmounted(() => {
       <div class="border-t border-slate-800/80 pt-2 space-y-1">
         <!-- New Tab in Group -->
         <button
-          @click="() => {
-            const firstSess = openSessions.find(s => s.groupId === groupMenu.group?.id);
-            if (firstSess) duplicateSession(firstSess);
-            closeAllContextMenus();
-          }"
+          @click="
+            () => {
+              const firstSess = openSessions.find((s) => s.groupId === groupMenu.group?.id);
+              if (firstSess) duplicateSession(firstSess);
+              closeAllContextMenus();
+            }
+          "
           class="w-full px-2 py-1.5 text-left rounded-lg flex items-center gap-2 hover:bg-slate-700/60 hover:text-white transition"
         >
           <Plus class="w-3.5 h-3.5 text-brand-400" />
@@ -5847,7 +6354,10 @@ onUnmounted(() => {
 
         <!-- Ungroup -->
         <button
-          @click="ungroupTabs(groupMenu.group.id); closeAllContextMenus()"
+          @click="
+            ungroupTabs(groupMenu.group.id);
+            closeAllContextMenus();
+          "
           class="w-full px-2 py-1.5 text-left rounded-lg flex items-center gap-2 hover:bg-slate-700/60 text-slate-300 hover:text-white transition"
         >
           <Layers class="w-3.5 h-3.5 text-slate-400" />
@@ -5856,7 +6366,10 @@ onUnmounted(() => {
 
         <!-- Close Group -->
         <button
-          @click="closeGroupTabs(groupMenu.group.id); closeAllContextMenus()"
+          @click="
+            closeGroupTabs(groupMenu.group.id);
+            closeAllContextMenus();
+          "
           class="w-full px-2 py-1.5 text-left rounded-lg flex items-center gap-2 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 transition"
         >
           <Trash2 class="w-3.5 h-3.5" />
@@ -5872,7 +6385,9 @@ onUnmounted(() => {
       v-if="isFirewallModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150"
     >
-      <div class="bg-[#1b1e26] border border-slate-700/80 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col">
+      <div
+        class="bg-[#1b1e26] border border-slate-700/80 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col"
+      >
         <!-- Modal Header -->
         <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-[#20242e]">
           <h3 class="text-sm font-bold text-white tracking-wide">Add Firewall Rule</h3>
@@ -5888,9 +6403,7 @@ onUnmounted(() => {
         <form @submit.prevent="handleAddFirewallRule" class="p-6 space-y-4 text-xs font-mono">
           <!-- Application Type -->
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5 font-sans">
-              Application Type
-            </label>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5 font-sans"> Application Type </label>
             <select
               v-model="firewallAppType"
               @change="handleAppTypeChange"
@@ -5941,7 +6454,10 @@ onUnmounted(() => {
           </div>
 
           <!-- Preset Details Indicator when not Custom -->
-          <div v-else class="p-2.5 bg-[#13161f] border border-slate-800 rounded-lg flex items-center justify-between text-xs font-mono">
+          <div
+            v-else
+            class="p-2.5 bg-[#13161f] border border-slate-800 rounded-lg flex items-center justify-between text-xs font-mono"
+          >
             <div class="flex items-center gap-2">
               <span class="text-slate-400">Protocol:</span>
               <span class="text-sky-400 font-bold">{{ firewallForm.protocol }}</span>
@@ -5955,9 +6471,7 @@ onUnmounted(() => {
           <!-- Action & Source IP Address -->
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1 font-sans">
-                Action
-              </label>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1 font-sans"> Action </label>
               <select
                 v-model="firewallForm.action"
                 class="w-full bg-[#13161f] border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500 font-sans text-xs"
@@ -5968,9 +6482,7 @@ onUnmounted(() => {
             </div>
 
             <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1 font-sans">
-                Source IP Address
-              </label>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1 font-sans"> Source IP Address </label>
               <input
                 v-model="firewallForm.sourceIp"
                 type="text"
@@ -5982,9 +6494,7 @@ onUnmounted(() => {
 
           <!-- Description (matching reference "Optional description") -->
           <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1 font-sans">
-              Description
-            </label>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1 font-sans"> Description </label>
             <input
               v-model="firewallForm.description"
               type="text"
@@ -5994,7 +6504,9 @@ onUnmounted(() => {
           </div>
 
           <!-- Modal Footer -->
-          <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800 font-sans">
+          <div
+            class="flex items-center justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800 font-sans"
+          >
             <button
               type="button"
               @click="isFirewallModalOpen = false"
@@ -6022,7 +6534,9 @@ onUnmounted(() => {
       v-if="isShareModalOpen && selectedHostForShare"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150"
     >
-      <div class="bg-[#1b1e26] border border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col">
+      <div
+        class="bg-[#1b1e26] border border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col"
+      >
         <!-- Modal Header -->
         <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-[#20242e]">
           <div class="flex items-center gap-3">
@@ -6032,7 +6546,8 @@ onUnmounted(() => {
             <div>
               <h3 class="text-sm font-bold text-white tracking-wide">Share Server Access</h3>
               <p class="text-xs text-slate-400">
-                {{ selectedHostForShare.name }} &bull; <span class="font-mono text-slate-300">{{ selectedHostForShare.host }}</span>
+                {{ selectedHostForShare.name }} &bull;
+                <span class="font-mono text-slate-300">{{ selectedHostForShare.host }}</span>
               </p>
             </div>
           </div>
@@ -6046,9 +6561,13 @@ onUnmounted(() => {
 
         <div class="p-6 space-y-4">
           <!-- Server Owner Banner -->
-          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between text-xs font-sans">
+          <div
+            class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between text-xs font-sans"
+          >
             <span class="text-slate-400 font-medium">Server Owner</span>
-            <span class="text-slate-300 font-semibold font-mono bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+            <span
+              class="text-slate-300 font-semibold font-mono bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700"
+            >
               @{{ selectedHostForShare.ownerUsername || 'You' }} (Full Ownership)
             </span>
           </div>
@@ -6059,7 +6578,7 @@ onUnmounted(() => {
               <Users class="w-3.5 h-3.5 text-slate-400" />
               <span>Grant Access to User</span>
             </h4>
-            
+
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div class="sm:col-span-6 space-y-1">
                 <label class="block text-[11px] text-slate-400 font-medium">Select User</label>
@@ -6069,7 +6588,9 @@ onUnmounted(() => {
                 >
                   <option value="" disabled>Choose user...</option>
                   <option
-                    v-for="u in availableUsers.filter(u => u.id !== authStore.user?.id && u.id !== selectedHostForShare?.userId)"
+                    v-for="u in availableUsers.filter(
+                      (u) => u.id !== authStore.user?.id && u.id !== selectedHostForShare?.userId,
+                    )"
                     :key="u.id"
                     :value="u.id"
                   >
@@ -6109,10 +6630,11 @@ onUnmounted(() => {
               Currently Shared Users ({{ hostShares.length }})
             </h4>
 
-            <div v-if="isShareLoading" class="p-6 text-center text-xs text-slate-500">
-              Loading access list...
-            </div>
-            <div v-else-if="hostShares.length === 0" class="p-6 text-center text-xs text-slate-500 bg-[#14161b] rounded-xl border border-slate-800">
+            <div v-if="isShareLoading" class="p-6 text-center text-xs text-slate-500">Loading access list...</div>
+            <div
+              v-else-if="hostShares.length === 0"
+              class="p-6 text-center text-xs text-slate-500 bg-[#14161b] rounded-xl border border-slate-800"
+            >
               This server is private. Only you can view and connect to it.
             </div>
             <div v-else class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -6122,14 +6644,14 @@ onUnmounted(() => {
                 class="p-3 bg-[#14161b] border border-slate-800/80 rounded-xl flex items-center justify-between gap-3 text-xs"
               >
                 <div class="flex items-center gap-2.5">
-                  <div class="w-7 h-7 rounded-full bg-slate-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                  <div
+                    class="w-7 h-7 rounded-full bg-slate-700 text-white font-bold text-xs flex items-center justify-center shrink-0"
+                  >
                     {{ s.username.substring(0, 2).toUpperCase() }}
                   </div>
                   <div>
                     <p class="font-semibold text-white">@{{ s.username }}</p>
-                    <p class="text-[10px] text-slate-500 font-mono">
-                      Granted by @{{ s.sharedByUsername || 'Admin' }}
-                    </p>
+                    <p class="text-[10px] text-slate-500 font-mono">Granted by @{{ s.sharedByUsername || 'Admin' }}</p>
                   </div>
                 </div>
 
@@ -6153,7 +6675,9 @@ onUnmounted(() => {
         </div>
 
         <!-- Modal Footer -->
-        <div class="flex items-center justify-end px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#20242e] font-sans">
+        <div
+          class="flex items-center justify-end px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#20242e] font-sans"
+        >
           <button
             type="button"
             @click="isShareModalOpen = false"
@@ -6170,19 +6694,27 @@ onUnmounted(() => {
       v-if="showDeleteHostModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Remote Server?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ hostToDelete?.name }}</strong> ({{ hostToDelete?.host }})? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ hostToDelete?.name }}</strong> ({{
+              hostToDelete?.host
+            }})? This action cannot be undone.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">
           <button
-            @click="showDeleteHostModal = false; hostToDelete = null"
+            @click="
+              showDeleteHostModal = false;
+              hostToDelete = null;
+            "
             class="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             Cancel
@@ -6217,13 +6749,15 @@ onUnmounted(() => {
               : 'bg-rose-50 dark:bg-[#250d12] border-rose-500/40 text-rose-800 dark:text-rose-300 shadow-rose-950/10'
           "
         >
-          <Check v-if="notification.type === 'success'" class="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <Check
+            v-if="notification.type === 'success'"
+            class="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+          />
           <AlertCircle v-else class="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
           <span>{{ notification.text }}</span>
         </div>
       </transition>
     </Teleport>
-
   </div>
 </template>
 

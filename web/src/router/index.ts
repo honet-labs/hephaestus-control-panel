@@ -302,9 +302,7 @@ axios.interceptors.response.use(
       // Exclude auth initialization and setup endpoints from calling router.push here,
       // because router.beforeEach is already awaiting fetchUser() and will handle the transition cleanly.
       const isAuthUrl =
-        url.includes('/api/v1/auth/login') ||
-        url.includes('/api/v1/setup') ||
-        url.includes('/api/v1/auth/me');
+        url.includes('/api/v1/auth/login') || url.includes('/api/v1/setup') || url.includes('/api/v1/auth/me');
 
       if (!isAuthUrl) {
         const authStore = useAuthStore();
@@ -320,7 +318,7 @@ axios.interceptors.response.use(
       }
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 router.beforeEach(async (to, _from, next) => {
@@ -355,23 +353,23 @@ router.beforeEach(async (to, _from, next) => {
     }
 
     // RBAC Feature Permission Enforcement
-    if (to.meta.appServices && !canReadAppServices(feature => authStore.can(feature, 'read'))) {
+    if (to.meta.appServices && !canReadAppServices((feature) => authStore.can(feature, 'read'))) {
       return next({ name: 'not-found' });
     }
     if (to.meta.feature && typeof to.meta.feature === 'string') {
       const action = (to.meta.action as 'read' | 'manage') || 'read';
-      const isInventoryAllowed = to.name === 'inventory-server' && (
-        authStore.can('server_inventory', action) ||
-        authStore.can('connections', action) ||
-        authStore.can('infrastructure', action)
-      );
+      const isInventoryAllowed =
+        to.name === 'inventory-server' &&
+        (authStore.can('server_inventory', action) ||
+          authStore.can('connections', action) ||
+          authStore.can('infrastructure', action));
 
       if (!isInventoryAllowed && !authStore.can(to.meta.feature, action)) {
         // User lacks permission for this route: avoid blank screen and redirect safely
         if (to.meta.feature !== 'dashboard' && authStore.can('dashboard', 'read')) {
           return next({ path: '/' });
         }
-        if (canReadAppServices(feature => authStore.can(feature, 'read'))) {
+        if (canReadAppServices((feature) => authStore.can(feature, 'read'))) {
           return next({ path: '/app-services' });
         }
         const accessibleRoutes = [

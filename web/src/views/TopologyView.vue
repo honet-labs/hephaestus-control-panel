@@ -112,7 +112,7 @@ const activeNodes = ref<Device[]>([]);
 const edges = ref<Edge[]>([]);
 const loading = ref(false);
 
-const activeSheet = computed(() => sheets.value.find(s => s.id === activeSheetId.value) || null);
+const activeSheet = computed(() => sheets.value.find((s) => s.id === activeSheetId.value) || null);
 const canManageActiveSheet = computed(() => {
   if (isAdmin.value) return true;
   if (!activeSheet.value) return false;
@@ -142,7 +142,9 @@ const MAX_SIDEBAR_WIDTH = 640;
 
 const savedSidebarWidth = typeof window !== 'undefined' ? localStorage.getItem('hcp_topology_sidebar_width') : null;
 const sidebarWidth = ref<number>(
-  savedSidebarWidth ? Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, parseInt(savedSidebarWidth, 10) || DEFAULT_SIDEBAR_WIDTH)) : DEFAULT_SIDEBAR_WIDTH
+  savedSidebarWidth
+    ? Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, parseInt(savedSidebarWidth, 10) || DEFAULT_SIDEBAR_WIDTH))
+    : DEFAULT_SIDEBAR_WIDTH,
 );
 const isResizingSidebar = ref(false);
 
@@ -286,11 +288,11 @@ const nodePositionVersion = ref(0);
 const filteredDiscoveredDevices = computed(() => {
   let list = allDevices.value;
   if (typeFilter.value !== 'ALL') {
-    list = list.filter(d => (d.deviceType || '').toLowerCase() === typeFilter.value.toLowerCase());
+    list = list.filter((d) => (d.deviceType || '').toLowerCase() === typeFilter.value.toLowerCase());
   }
   if (searchDiscoveredQuery.value) {
     const q = searchDiscoveredQuery.value.toLowerCase();
-    list = list.filter(d => d.name.toLowerCase().includes(q) || d.ipAddress.toLowerCase().includes(q));
+    list = list.filter((d) => d.name.toLowerCase().includes(q) || d.ipAddress.toLowerCase().includes(q));
   }
   return list;
 });
@@ -313,7 +315,7 @@ const standardDeviceTypes = [
 // Discovered types list
 const availableTypes = computed(() => {
   const set = new Set<string>(standardDeviceTypes);
-  allDevices.value.forEach(d => {
+  allDevices.value.forEach((d) => {
     if (d.deviceType) set.add(d.deviceType.toUpperCase());
   });
   return Array.from(set);
@@ -321,7 +323,7 @@ const availableTypes = computed(() => {
 
 // Check if a device is added to current sheet
 const isDeviceOnCanvas = (devId: string) => {
-  return activeNodes.value.some(n => n.id === devId);
+  return activeNodes.value.some((n) => n.id === devId);
 };
 
 // Connected Edges for Selected Node in Detail Drawer
@@ -329,10 +331,10 @@ const selectedNodeConnections = computed(() => {
   if (!selectedNode.value) return [];
   const node = selectedNode.value;
   return edges.value
-    .filter(e => e.sourceId === node.id || e.targetId === node.id)
-    .map(e => {
+    .filter((e) => e.sourceId === node.id || e.targetId === node.id)
+    .map((e) => {
       const peerId = e.sourceId === node.id ? e.targetId : e.sourceId;
-      const peer = activeNodes.value.find(n => n.id === peerId) || allDevices.value.find(n => n.id === peerId);
+      const peer = activeNodes.value.find((n) => n.id === peerId) || allDevices.value.find((n) => n.id === peerId);
       return {
         edge: e,
         peerName: peer ? peer.name : peerId,
@@ -348,7 +350,7 @@ const fetchSheets = async () => {
     const res = await axios.get('/api/v1/topology/sheets');
     if (res.data.success && res.data.data && res.data.data.length > 0) {
       sheets.value = res.data.data;
-      if (!activeSheetId.value || !sheets.value.some(s => s.id === activeSheetId.value)) {
+      if (!activeSheetId.value || !sheets.value.some((s) => s.id === activeSheetId.value)) {
         activeSheetId.value = sheets.value[0].id;
       }
     } else {
@@ -356,7 +358,11 @@ const fetchSheets = async () => {
       activeSheetId.value = null;
       if (isAdmin.value && canManage.value) {
         try {
-          const defaultSheet = await axios.post('/api/v1/topology/sheets', { name: 'Honet-labs Topology', sortOrder: 0, visibility: 'public' });
+          const defaultSheet = await axios.post('/api/v1/topology/sheets', {
+            name: 'Honet-labs Topology',
+            sortOrder: 0,
+            visibility: 'public',
+          });
           if (defaultSheet.data.success) {
             sheets.value = [defaultSheet.data.data];
             activeSheetId.value = defaultSheet.data.data.id;
@@ -454,7 +460,7 @@ const promptDeleteSheet = (sheetId: number, e: MouseEvent) => {
   if (sheets.value.length <= 1) {
     return;
   }
-  const s = sheets.value.find(item => item.id === sheetId);
+  const s = sheets.value.find((item) => item.id === sheetId);
   if (!isAdmin.value && s && !s.isOwner) {
     return;
   }
@@ -502,7 +508,7 @@ const handleToggleSheetVisibility = async (newVisibility: 'public' | 'private') 
     });
     if (res.data.success) {
       selectedSheetForShare.value.visibility = newVisibility;
-      const target = sheets.value.find(s => s.id === selectedSheetForShare.value?.id);
+      const target = sheets.value.find((s) => s.id === selectedSheetForShare.value?.id);
       if (target) {
         target.visibility = newVisibility;
       }
@@ -525,7 +531,7 @@ const handleGrantSheetShare = async () => {
       if (sharesRes.data.success) {
         activeSheetShares.value = sharesRes.data.data || [];
       }
-      const target = sheets.value.find(s => s.id === selectedSheetForShare.value?.id);
+      const target = sheets.value.find((s) => s.id === selectedSheetForShare.value?.id);
       if (target) {
         target.sharesCount = activeSheetShares.value.length;
       }
@@ -543,8 +549,8 @@ const handleRevokeSheetShare = async (targetUserId: number) => {
   try {
     const res = await axios.delete(`/api/v1/topology/sheets/${selectedSheetForShare.value.id}/shares/${targetUserId}`);
     if (res.data.success) {
-      activeSheetShares.value = activeSheetShares.value.filter(s => s.userId !== targetUserId);
-      const target = sheets.value.find(s => s.id === selectedSheetForShare.value?.id);
+      activeSheetShares.value = activeSheetShares.value.filter((s) => s.userId !== targetUserId);
+      const target = sheets.value.find((s) => s.id === selectedSheetForShare.value?.id);
       if (target) {
         target.sharesCount = activeSheetShares.value.length;
       }
@@ -561,8 +567,8 @@ const handleAddDeviceToCanvas = async (dev: Device) => {
     const updated = {
       ...dev,
       sheetId: activeSheetId.value,
-      x: hasValidCoords ? dev.x : (300 + (activeNodes.value.length % 3) * 180),
-      y: hasValidCoords ? dev.y : (180 + Math.floor(activeNodes.value.length / 3) * 140),
+      x: hasValidCoords ? dev.x : 300 + (activeNodes.value.length % 3) * 180,
+      y: hasValidCoords ? dev.y : 180 + Math.floor(activeNodes.value.length / 3) * 140,
     };
     await axios.post('/api/v1/topology/devices', updated);
     await fetchGraph();
@@ -574,7 +580,7 @@ const handleAddDeviceToCanvas = async (dev: Device) => {
 // Add Selected Discovered Devices to Canvas
 const handleAddSelectedToCanvas = async () => {
   for (const id of selectedDiscoveredIds.value) {
-    const dev = allDevices.value.find(d => d.id === id);
+    const dev = allDevices.value.find((d) => d.id === id);
     if (dev) {
       await handleAddDeviceToCanvas(dev);
     }
@@ -584,7 +590,7 @@ const handleAddSelectedToCanvas = async () => {
 
 // Select All Discovered Devices
 const handleSelectAllDiscovered = () => {
-  selectedDiscoveredIds.value = filteredDiscoveredDevices.value.map(d => d.id);
+  selectedDiscoveredIds.value = filteredDiscoveredDevices.value.map((d) => d.id);
 };
 
 const handleClearSelectedDiscovered = () => {
@@ -664,7 +670,7 @@ const handleRemoveDeviceFromCanvas = async (deviceId: string) => {
 
 // Permanently Delete Device from Inventory (using HCP Standard Modal)
 const promptDeleteDevice = (deviceId: string) => {
-  const dev = allDevices.value.find(d => d.id === deviceId);
+  const dev = allDevices.value.find((d) => d.id === deviceId);
   const devName = dev ? dev.name : deviceId;
   deleteModal.value = {
     visible: true,
@@ -726,7 +732,14 @@ const handleOpenEditEdge = (edge: any) => {
 };
 
 const onLinkTypeChange = () => {
-  if (!isEditLink.value || !linkForm.value.label || linkForm.value.label === 'Ethernet' || linkForm.value.label === 'VPN' || linkForm.value.label === 'Wireless' || linkForm.value.label === 'Fiber') {
+  if (
+    !isEditLink.value ||
+    !linkForm.value.label ||
+    linkForm.value.label === 'Ethernet' ||
+    linkForm.value.label === 'VPN' ||
+    linkForm.value.label === 'Wireless' ||
+    linkForm.value.label === 'Fiber'
+  ) {
     linkForm.value.label = linkForm.value.edgeType;
   }
 };
@@ -754,10 +767,18 @@ const handleSaveLink = async () => {
     if (res.data.success) {
       isLinkModalOpen.value = false;
       isEditLink.value = false;
-      linkForm.value = { id: undefined, sourceId: '', targetId: '', sourceLabel: '', targetLabel: '', edgeType: 'Ethernet', label: 'Ethernet' };
+      linkForm.value = {
+        id: undefined,
+        sourceId: '',
+        targetId: '',
+        sourceLabel: '',
+        targetLabel: '',
+        edgeType: 'Ethernet',
+        label: 'Ethernet',
+      };
       await fetchGraph();
       if (selectedEdge.value && payload.id && selectedEdge.value.id === payload.id) {
-        const fresh = renderedEdges.value.find(e => e.id === payload.id);
+        const fresh = renderedEdges.value.find((e) => e.id === payload.id);
         if (fresh) selectedEdge.value = fresh;
       }
     }
@@ -768,8 +789,8 @@ const handleSaveLink = async () => {
 
 // Delete Edge Prompt (using HCP Standard Modal)
 const promptDeleteEdge = (edge: any) => {
-  const sName = edge.sourceName || (activeNodes.value.find(n => n.id === edge.sourceId)?.name) || edge.sourceId;
-  const tName = edge.targetName || (activeNodes.value.find(n => n.id === edge.targetId)?.name) || edge.targetId;
+  const sName = edge.sourceName || activeNodes.value.find((n) => n.id === edge.sourceId)?.name || edge.sourceId;
+  const tName = edge.targetName || activeNodes.value.find((n) => n.id === edge.targetId)?.name || edge.targetId;
   deleteModal.value = {
     visible: true,
     type: 'edge',
@@ -798,7 +819,7 @@ const executeDelete = async () => {
       }
     } else if (deleteModal.value.type === 'sheet') {
       await axios.delete(`/api/v1/topology/sheets/${deleteModal.value.id}`);
-      sheets.value = sheets.value.filter(s => s.id !== deleteModal.value.id);
+      sheets.value = sheets.value.filter((s) => s.id !== deleteModal.value.id);
       if (activeSheetId.value === deleteModal.value.id) {
         activeSheetId.value = sheets.value[0]?.id || null;
       }
@@ -902,9 +923,7 @@ const openRemoteSyncModal = async () => {
 
 // Check if a remote host is already in active sheet
 const isRemoteHostInActiveSheet = (host: any) => {
-  return activeNodes.value.some(
-    n => n.id === `remote-${host.id}` || n.labels?.remoteHostId === host.id
-  );
+  return activeNodes.value.some((n) => n.id === `remote-${host.id}` || n.labels?.remoteHostId === host.id);
 };
 
 // Toggle all remote hosts selection
@@ -912,7 +931,7 @@ const toggleSelectAllRemoteHosts = () => {
   if (selectedRemoteHostIds.value.length === remoteHosts.value.length) {
     selectedRemoteHostIds.value = [];
   } else {
-    selectedRemoteHostIds.value = remoteHosts.value.map(h => h.id);
+    selectedRemoteHostIds.value = remoteHosts.value.map((h) => h.id);
   }
 };
 
@@ -940,7 +959,7 @@ const handleSyncSelectedRemoteServers = async () => {
   if (selectedRemoteHostIds.value.length === 0) return;
   syncRemoteLoading.value = true;
   try {
-    const targets = remoteHosts.value.filter(h => selectedRemoteHostIds.value.includes(h.id));
+    const targets = remoteHosts.value.filter((h) => selectedRemoteHostIds.value.includes(h.id));
     let count = 0;
     const baseX = 220;
     const baseY = 130;
@@ -950,15 +969,14 @@ const handleSyncSelectedRemoteServers = async () => {
     for (let i = 0; i < targets.length; i++) {
       const h = targets[i];
       // Match existing remote server node from global inventory or activeNodes
-      const existing = allDevices.value.find(
-        n => n.id === `remote-${h.id}` || n.labels?.remoteHostId === h.id
-      ) || activeNodes.value.find(
-        n => n.id === `remote-${h.id}` || n.labels?.remoteHostId === h.id
-      );
+      const existing =
+        allDevices.value.find((n) => n.id === `remote-${h.id}` || n.labels?.remoteHostId === h.id) ||
+        activeNodes.value.find((n) => n.id === `remote-${h.id}` || n.labels?.remoteHostId === h.id);
 
-      const hasValidCoords = typeof existing?.x === 'number' && !isNaN(existing.x) && typeof existing?.y === 'number' && !isNaN(existing.y);
-      const x = hasValidCoords ? existing!.x : (baseX + ((startIdx + i) % 4) * 200);
-      const y = hasValidCoords ? existing!.y : (baseY + Math.floor((startIdx + i) / 4) * 160);
+      const hasValidCoords =
+        typeof existing?.x === 'number' && !isNaN(existing.x) && typeof existing?.y === 'number' && !isNaN(existing.y);
+      const x = hasValidCoords ? existing!.x : baseX + ((startIdx + i) % 4) * 200;
+      const y = hasValidCoords ? existing!.y : baseY + Math.floor((startIdx + i) / 4) * 160;
 
       await axios.post('/api/v1/topology/devices', {
         id: existing?.id || `remote-${h.id}`,
@@ -1013,21 +1031,42 @@ const handleToggleFlowLayout = () => {
   const servers: Device[] = [];
   const endpoints: Device[] = [];
 
-  activeNodes.value.forEach(node => {
+  activeNodes.value.forEach((node) => {
     const t = (node.deviceType || '').toLowerCase();
     const name = (node.name || '').toLowerCase();
-    if (t === 'router' || t === 'firewall' || t === 'gateway' || name.includes('router') || name.includes('gateway') || name.startsWith('rc_')) {
+    if (
+      t === 'router' ||
+      t === 'firewall' ||
+      t === 'gateway' ||
+      name.includes('router') ||
+      name.includes('gateway') ||
+      name.startsWith('rc_')
+    ) {
       routers.push(node);
-    } else if (t === 'switch' || t === 'bridge' || t === 'ap' || t === 'access_point' || name.includes('switch') || name.includes('access point')) {
+    } else if (
+      t === 'switch' ||
+      t === 'bridge' ||
+      t === 'ap' ||
+      t === 'access_point' ||
+      name.includes('switch') ||
+      name.includes('access point')
+    ) {
       switches.push(node);
-    } else if (t === 'server' || t === 'database' || t === 'vps' || t === 'storage' || name.includes('server') || name.includes('db')) {
+    } else if (
+      t === 'server' ||
+      t === 'database' ||
+      t === 'vps' ||
+      t === 'storage' ||
+      name.includes('server') ||
+      name.includes('db')
+    ) {
       servers.push(node);
     } else {
       endpoints.push(node);
     }
   });
 
-  const layers = [routers, switches, servers, endpoints].filter(layer => layer.length > 0);
+  const layers = [routers, switches, servers, endpoints].filter((layer) => layer.length > 0);
   const startY = 130;
   const gapY = 170;
   const gapX = 220;
@@ -1041,11 +1080,13 @@ const handleToggleFlowLayout = () => {
     layer.forEach((node, nodeIdx) => {
       node.x = Math.round(startX + nodeIdx * gapX);
       node.y = Math.round(layerY);
-      axios.put(`/api/v1/topology/devices/${node.id}/position`, {
-        x: node.x,
-        y: node.y,
-        sheetId: activeSheetId.value,
-      }).catch(() => {});
+      axios
+        .put(`/api/v1/topology/devices/${node.id}/position`, {
+          x: node.x,
+          y: node.y,
+          sheetId: activeSheetId.value,
+        })
+        .catch(() => {});
     });
   });
 
@@ -1090,7 +1131,7 @@ const handleCanvasWheel = (e: WheelEvent) => {
 // Node Dragging Handlers with Global Window Event Listeners
 const handleWindowMouseMove = (e: MouseEvent) => {
   if (draggingNodeId.value) {
-    const node = activeNodes.value.find(n => String(n.id) === String(draggingNodeId.value));
+    const node = activeNodes.value.find((n) => String(n.id) === String(draggingNodeId.value));
     if (node) {
       const dx = (e.clientX - dragStart.value.x) / canvasTransform.value.scale;
       const dy = (e.clientY - dragStart.value.y) / canvasTransform.value.scale;
@@ -1103,15 +1144,17 @@ const handleWindowMouseMove = (e: MouseEvent) => {
 
 const handleWindowMouseUp = () => {
   if (draggingNodeId.value) {
-    const node = activeNodes.value.find(n => String(n.id) === String(draggingNodeId.value));
+    const node = activeNodes.value.find((n) => String(n.id) === String(draggingNodeId.value));
     if (node && node.x !== undefined && node.y !== undefined) {
-      axios.put(`/api/v1/topology/devices/${node.id}/position`, {
-        x: node.x,
-        y: node.y,
-        sheetId: activeSheetId.value,
-      }).catch(err => {
-        console.error('Failed to update node position:', err);
-      });
+      axios
+        .put(`/api/v1/topology/devices/${node.id}/position`, {
+          x: node.x,
+          y: node.y,
+          sheetId: activeSheetId.value,
+        })
+        .catch((err) => {
+          console.error('Failed to update node position:', err);
+        });
     }
     draggingNodeId.value = null;
     nodePositionVersion.value++;
@@ -1181,7 +1224,8 @@ const handleEdgeContextMenu = (edge: any, e: MouseEvent) => {
 
 // Computed edges with multi-link separation and real-time reactive paths
 const renderedEdges = computed(() => {
-  // Read nodePositionVersion to guarantee re-computation on every drag movement
+  // Reading nodePositionVersion makes this computed re-run on every drag move.
+  // eslint-disable-next-line @typescript-eslint/no-unused-expressions
   nodePositionVersion.value;
 
   const nodeMap = new Map<string, Device>();
@@ -1209,7 +1253,14 @@ const renderedEdges = computed(() => {
     const source = nodeMap.get(sId);
     const target = nodeMap.get(tId);
 
-    if (!source || !target || source.x === undefined || source.y === undefined || target.x === undefined || target.y === undefined) {
+    if (
+      !source ||
+      !target ||
+      source.x === undefined ||
+      source.y === undefined ||
+      target.x === undefined ||
+      target.y === undefined
+    ) {
       return {
         ...edge,
         sourceNode: source,
@@ -1335,15 +1386,95 @@ const getNodeIcon = (type?: string) => {
   const t = (type || '').toLowerCase();
   if (t.includes('router') || t.includes('rtr')) return Router;
   if (t.includes('switch') || t.includes('sw') || t.includes('hub')) return Network;
-  if (t.includes('ap') || t.includes('wifi') || t.includes('access') || t.includes('wireless') || t.includes('radio') || t.includes('hotspot')) return Wifi;
-  if (t.includes('database') || t.includes('db') || t.includes('sql') || t.includes('postgres') || t.includes('mysql') || t.includes('mongo') || t.includes('redis') || t.includes('opensearch') || t.includes('elasticsearch')) return Database;
-  if (t.includes('docker') || t.includes('container') || t.includes('k8s') || t.includes('kubernetes') || t.includes('pod') || t.includes('swarm')) return Boxes;
-  if (t.includes('cloud') || t.includes('aws') || t.includes('azure') || t.includes('gcp') || t.includes('cloudflare') || t.includes('saas') || t.includes('cdn')) return Cloud;
-  if (t.includes('firewall') || t.includes('fw') || t.includes('shield') || t.includes('pfsense') || t.includes('forti') || t.includes('waf') || t.includes('security')) return ShieldCheck;
-  if (t.includes('nas') || t.includes('storage') || t.includes('san') || t.includes('disk') || t.includes('backup') || t.includes('drive') || t.includes('hdd') || t.includes('ssd')) return HardDrive;
-  if (t.includes('workstation') || t.includes('pc') || t.includes('desktop') || t.includes('laptop') || t.includes('client') || t.includes('computer') || t.includes('endpoint')) return Monitor;
-  if (t.includes('vm') || t.includes('virtual') || t.includes('proxmox') || t.includes('esxi') || t.includes('vps') || t.includes('kvm')) return Cpu;
-  if (t.includes('internet') || t.includes('wan') || t.includes('isp') || t.includes('gateway') || t.includes('web') || t.includes('public')) return Globe;
+  if (
+    t.includes('ap') ||
+    t.includes('wifi') ||
+    t.includes('access') ||
+    t.includes('wireless') ||
+    t.includes('radio') ||
+    t.includes('hotspot')
+  )
+    return Wifi;
+  if (
+    t.includes('database') ||
+    t.includes('db') ||
+    t.includes('sql') ||
+    t.includes('postgres') ||
+    t.includes('mysql') ||
+    t.includes('mongo') ||
+    t.includes('redis') ||
+    t.includes('opensearch') ||
+    t.includes('elasticsearch')
+  )
+    return Database;
+  if (
+    t.includes('docker') ||
+    t.includes('container') ||
+    t.includes('k8s') ||
+    t.includes('kubernetes') ||
+    t.includes('pod') ||
+    t.includes('swarm')
+  )
+    return Boxes;
+  if (
+    t.includes('cloud') ||
+    t.includes('aws') ||
+    t.includes('azure') ||
+    t.includes('gcp') ||
+    t.includes('cloudflare') ||
+    t.includes('saas') ||
+    t.includes('cdn')
+  )
+    return Cloud;
+  if (
+    t.includes('firewall') ||
+    t.includes('fw') ||
+    t.includes('shield') ||
+    t.includes('pfsense') ||
+    t.includes('forti') ||
+    t.includes('waf') ||
+    t.includes('security')
+  )
+    return ShieldCheck;
+  if (
+    t.includes('nas') ||
+    t.includes('storage') ||
+    t.includes('san') ||
+    t.includes('disk') ||
+    t.includes('backup') ||
+    t.includes('drive') ||
+    t.includes('hdd') ||
+    t.includes('ssd')
+  )
+    return HardDrive;
+  if (
+    t.includes('workstation') ||
+    t.includes('pc') ||
+    t.includes('desktop') ||
+    t.includes('laptop') ||
+    t.includes('client') ||
+    t.includes('computer') ||
+    t.includes('endpoint')
+  )
+    return Monitor;
+  if (
+    t.includes('vm') ||
+    t.includes('virtual') ||
+    t.includes('proxmox') ||
+    t.includes('esxi') ||
+    t.includes('vps') ||
+    t.includes('kvm')
+  )
+    return Cpu;
+  if (
+    t.includes('internet') ||
+    t.includes('wan') ||
+    t.includes('isp') ||
+    t.includes('gateway') ||
+    t.includes('web') ||
+    t.includes('public')
+  )
+    return Globe;
   return Server;
 };
 
@@ -1366,12 +1497,15 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="h-screen w-screen bg-slate-100 dark:bg-[#111317] text-slate-800 dark:text-slate-200 font-sans flex flex-col overflow-hidden select-none">
-    
+  <div
+    class="h-screen w-screen bg-slate-100 dark:bg-[#111317] text-slate-800 dark:text-slate-200 font-sans flex flex-col overflow-hidden select-none"
+  >
     <!-- ================================================================= -->
     <!-- TOP TOOLBAR & HEADER -->
     <!-- ================================================================= -->
-    <header class="h-12 bg-white dark:bg-[#171a21] border-b border-slate-200 dark:border-slate-800/90 px-4 flex items-center justify-between shrink-0 z-30">
+    <header
+      class="h-12 bg-white dark:bg-[#171a21] border-b border-slate-200 dark:border-slate-800/90 px-4 flex items-center justify-between shrink-0 z-30"
+    >
       <!-- Left: Back & Title -->
       <div class="flex items-center gap-3">
         <button
@@ -1459,7 +1593,7 @@ onUnmounted(() => {
             'px-2.5 py-1.5 rounded-lg border text-xs font-mono transition flex items-center gap-1',
             isFlowLayout
               ? 'bg-blue-600 border-blue-500 text-white'
-              : 'bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              : 'bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
           ]"
           title="Auto Flow Layout"
         >
@@ -1479,7 +1613,9 @@ onUnmounted(() => {
           @click="showLabels = !showLabels"
           :class="[
             'p-1.5 rounded-lg border transition',
-            showLabels ? 'bg-slate-200 dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white' : 'bg-slate-100 dark:bg-[#20242e] border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+            showLabels
+              ? 'bg-slate-200 dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white'
+              : 'bg-slate-100 dark:bg-[#20242e] border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400',
           ]"
           title="Toggle Labels"
         >
@@ -1499,10 +1635,14 @@ onUnmounted(() => {
 
         <!-- Node & Edge Pill Badges -->
         <div class="flex items-center gap-1 text-[11px] font-mono ml-2">
-          <span class="px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/60">
+          <span
+            class="px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/60"
+          >
             Nodes: <strong class="text-slate-900 dark:text-white">{{ activeNodes.length }}</strong>
           </span>
-          <span class="px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/60">
+          <span
+            class="px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/60"
+          >
             Edges: <strong class="text-slate-900 dark:text-white">{{ edges.length }}</strong>
           </span>
         </div>
@@ -1512,7 +1652,9 @@ onUnmounted(() => {
     <!-- ================================================================= -->
     <!-- SHEET TABS BAR -->
     <!-- ================================================================= -->
-    <div class="bg-slate-50 dark:bg-[#171a21] border-b border-slate-200 dark:border-slate-800/80 px-4 flex items-center gap-1.5 text-xs shrink-0 py-1 overflow-x-auto z-20">
+    <div
+      class="bg-slate-50 dark:bg-[#171a21] border-b border-slate-200 dark:border-slate-800/80 px-4 flex items-center gap-1.5 text-xs shrink-0 py-1 overflow-x-auto z-20"
+    >
       <span v-if="sheets.length === 0" class="text-xs text-slate-400 dark:text-slate-500 italic py-1 px-1">
         No shared topology sheets
       </span>
@@ -1524,7 +1666,7 @@ onUnmounted(() => {
           'group flex items-center gap-2 px-3 py-1.5 rounded-t-lg text-xs font-medium transition cursor-pointer border-t border-x select-none',
           activeSheetId === s.id
             ? 'bg-white dark:bg-[#111317] border-slate-200 dark:border-slate-800 text-blue-600 dark:text-brand-400 font-bold shadow-sm'
-            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30'
+            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30',
         ]"
       >
         <!-- Visibility / Private indicator icon -->
@@ -1589,14 +1731,13 @@ onUnmounted(() => {
     <!-- MAIN WORKSPACE: SIDEBAR + GRAPH CANVAS + RIGHT DRAWER -->
     <!-- ================================================================= -->
     <div class="flex-1 flex overflow-hidden relative">
-
       <!-- 1. LEFT SIDEBAR: DISCOVERED DEVICES (Resizable) -->
       <aside
         :style="isSidebarCollapsed ? { width: '0px' } : { width: `${sidebarWidth}px` }"
         :class="[
           'bg-white dark:bg-[#171a21] border-r border-slate-200 dark:border-slate-800 flex flex-col z-20 shrink-0 select-none relative',
           isSidebarCollapsed ? 'w-0 overflow-hidden border-none' : '',
-          isResizingSidebar ? 'transition-none' : 'transition-[width] duration-200'
+          isResizingSidebar ? 'transition-none' : 'transition-[width] duration-200',
         ]"
       >
         <!-- Resizer Splitter Handle (Right edge of sidebar) -->
@@ -1614,7 +1755,9 @@ onUnmounted(() => {
         <div class="p-3 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold text-slate-900 dark:text-white tracking-wide">Discovered Devices</span>
-            <span class="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-mono">
+            <span
+              class="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-mono"
+            >
               {{ allDevices.length }}
             </span>
           </div>
@@ -1630,7 +1773,10 @@ onUnmounted(() => {
         </div>
 
         <!-- Multi-select Action Buttons -->
-        <div v-if="canManageActiveSheet" class="p-2.5 bg-slate-50 dark:bg-[#14161b] border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
+        <div
+          v-if="canManageActiveSheet"
+          class="p-2.5 bg-slate-50 dark:bg-[#14161b] border-b border-slate-200 dark:border-slate-800 flex items-center gap-2"
+        >
           <button
             @click="handleAddSelectedToCanvas"
             :disabled="selectedDiscoveredIds.length === 0"
@@ -1679,7 +1825,9 @@ onUnmounted(() => {
         </div>
 
         <!-- Device List -->
-        <div class="flex-1 overflow-y-auto p-2 space-y-1.5 divide-y divide-slate-100 dark:divide-slate-800/40 font-sans">
+        <div
+          class="flex-1 overflow-y-auto p-2 space-y-1.5 divide-y divide-slate-100 dark:divide-slate-800/40 font-sans"
+        >
           <div
             v-for="dev in filteredDiscoveredDevices"
             :key="dev.id"
@@ -1693,20 +1841,30 @@ onUnmounted(() => {
                 v-model="selectedDiscoveredIds"
                 class="rounded bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0 w-3.5 h-3.5 shrink-0"
               />
-              <div class="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700/60">
+              <div
+                class="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700/60"
+              >
                 <component
                   :is="getNodeIcon(dev.deviceType)"
                   class="w-3.5 h-3.5"
                   :class="[
-                    dev.status === 'online' ? 'text-emerald-600 dark:text-emerald-400' : dev.status === 'offline' ? 'text-rose-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'
+                    dev.status === 'online'
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : dev.status === 'offline'
+                        ? 'text-rose-600 dark:text-red-400'
+                        : 'text-slate-500 dark:text-slate-400',
                   ]"
                 />
               </div>
               <div class="overflow-hidden min-w-0 flex-1">
-                <p class="text-xs font-medium text-slate-900 dark:text-slate-200 truncate" :title="dev.name">{{ dev.name }}</p>
+                <p class="text-xs font-medium text-slate-900 dark:text-slate-200 truncate" :title="dev.name">
+                  {{ dev.name }}
+                </p>
                 <div class="flex items-center gap-1.5 text-[10px] text-slate-500 font-mono flex-wrap">
                   <span class="truncate" :title="dev.ipAddress">{{ dev.ipAddress }}</span>
-                  <span class="px-1 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 uppercase text-[8px] font-bold shrink-0">
+                  <span
+                    class="px-1 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 uppercase text-[8px] font-bold shrink-0"
+                  >
                     {{ dev.deviceType || 'UNKNOWN' }}
                   </span>
                 </div>
@@ -1785,20 +1943,27 @@ onUnmounted(() => {
         <div
           id="topology-canvas-bg"
           class="absolute inset-0 pointer-events-none"
-          style="background-image: radial-gradient(circle, #2d3748 1px, transparent 1px); background-size: 24px 24px;"
+          style="background-image: radial-gradient(circle, #2d3748 1px, transparent 1px); background-size: 24px 24px"
         ></div>
 
         <!-- Center Status Pill -->
         <div v-if="sheets.length > 0" class="absolute top-4 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
-          <div class="px-3 py-1 rounded-full bg-white/95 dark:bg-[#171a21]/90 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-700 dark:text-slate-400 flex items-center gap-2 shadow-sm backdrop-blur-sm">
+          <div
+            class="px-3 py-1 rounded-full bg-white/95 dark:bg-[#171a21]/90 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-700 dark:text-slate-400 flex items-center gap-2 shadow-sm backdrop-blur-sm"
+          >
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>{{ activeNodes.length }} nodes, {{ edges.length }} edges</span>
           </div>
         </div>
 
         <!-- Empty State when no sheets are available/shared -->
-        <div v-if="sheets.length === 0" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10 pointer-events-none">
-          <div class="w-12 h-12 rounded-2xl bg-white/90 dark:bg-[#171a21]/90 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-400 mb-3 shadow-sm backdrop-blur-xs">
+        <div
+          v-if="sheets.length === 0"
+          class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10 pointer-events-none"
+        >
+          <div
+            class="w-12 h-12 rounded-2xl bg-white/90 dark:bg-[#171a21]/90 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-400 mb-3 shadow-sm backdrop-blur-xs"
+          >
             <Lock class="w-6 h-6" />
           </div>
           <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">No Topology Sheets Accessible</h3>
@@ -1818,10 +1983,10 @@ onUnmounted(() => {
         <svg
           class="w-full h-full absolute inset-0 overflow-visible"
           overflow="visible"
-          style="overflow: visible !important;"
+          style="overflow: visible !important"
           :style="{
             transform: `translate(${canvasTransform.x}px, ${canvasTransform.y}px) scale(${canvasTransform.scale})`,
-            transformOrigin: '0 0'
+            transformOrigin: '0 0',
           }"
         >
           <!-- 1. Render Links / Edges -->
@@ -1851,12 +2016,18 @@ onUnmounted(() => {
                   selectedEdge?.id === edge.id
                     ? 'stroke-blue-500 dark:stroke-blue-400 stroke-[3.5]'
                     : (edge.edgeType || edge.label) === 'VPN'
-                    ? 'stroke-emerald-500 stroke-2'
-                    : (edge.edgeType || edge.label) === 'Wireless'
-                    ? 'stroke-cyan-500 stroke-[1.5]'
-                    : 'stroke-slate-400 dark:stroke-slate-600 stroke-2'
+                      ? 'stroke-emerald-500 stroke-2'
+                      : (edge.edgeType || edge.label) === 'Wireless'
+                        ? 'stroke-cyan-500 stroke-[1.5]'
+                        : 'stroke-slate-400 dark:stroke-slate-600 stroke-2',
                 ]"
-                :stroke-dasharray="(edge.edgeType || edge.label) === 'VPN' ? '6,4' : (edge.edgeType || edge.label) === 'Wireless' ? '4,4' : 'none'"
+                :stroke-dasharray="
+                  (edge.edgeType || edge.label) === 'VPN'
+                    ? '6,4'
+                    : (edge.edgeType || edge.label) === 'Wireless'
+                      ? '4,4'
+                      : 'none'
+                "
                 fill="none"
               />
 
@@ -1878,7 +2049,7 @@ onUnmounted(() => {
                     'transition-colors shadow-xs',
                     selectedEdge?.id === edge.id
                       ? 'fill-blue-600 stroke-blue-400 stroke-1'
-                      : 'fill-white dark:fill-[#171a21] stroke-slate-300 dark:stroke-slate-700/80 stroke-1 hover:stroke-blue-400'
+                      : 'fill-white dark:fill-[#171a21] stroke-slate-300 dark:stroke-slate-700/80 stroke-1 hover:stroke-blue-400',
                   ]"
                 />
                 <text
@@ -1887,7 +2058,7 @@ onUnmounted(() => {
                   text-anchor="middle"
                   :class="[
                     'text-[8px] font-mono font-medium pointer-events-none',
-                    selectedEdge?.id === edge.id ? 'fill-white font-bold' : 'fill-slate-600 dark:fill-slate-400'
+                    selectedEdge?.id === edge.id ? 'fill-white font-bold' : 'fill-slate-600 dark:fill-slate-400',
                   ]"
                 >
                   {{ edge.sourceLabel }}
@@ -1912,7 +2083,7 @@ onUnmounted(() => {
                     'transition-colors shadow-sm',
                     selectedEdge?.id === edge.id
                       ? 'fill-blue-600 stroke-blue-400 stroke-1'
-                      : 'fill-white dark:fill-[#171a21] stroke-slate-300 dark:stroke-slate-700/80 stroke-1 hover:stroke-blue-400'
+                      : 'fill-white dark:fill-[#171a21] stroke-slate-300 dark:stroke-slate-700/80 stroke-1 hover:stroke-blue-400',
                   ]"
                 />
                 <text
@@ -1921,7 +2092,7 @@ onUnmounted(() => {
                   text-anchor="middle"
                   :class="[
                     'text-[9px] font-mono font-medium pointer-events-none',
-                    selectedEdge?.id === edge.id ? 'fill-white font-bold' : 'fill-slate-700 dark:fill-slate-300'
+                    selectedEdge?.id === edge.id ? 'fill-white font-bold' : 'fill-slate-700 dark:fill-slate-300',
                   ]"
                 >
                   {{ edge.label || edge.edgeType }}
@@ -1946,7 +2117,7 @@ onUnmounted(() => {
                     'transition-colors shadow-xs',
                     selectedEdge?.id === edge.id
                       ? 'fill-blue-600 stroke-blue-400 stroke-1'
-                      : 'fill-white dark:fill-[#171a21] stroke-slate-300 dark:stroke-slate-700/80 stroke-1 hover:stroke-blue-400'
+                      : 'fill-white dark:fill-[#171a21] stroke-slate-300 dark:stroke-slate-700/80 stroke-1 hover:stroke-blue-400',
                   ]"
                 />
                 <text
@@ -1955,7 +2126,7 @@ onUnmounted(() => {
                   text-anchor="middle"
                   :class="[
                     'text-[8px] font-mono font-medium pointer-events-none',
-                    selectedEdge?.id === edge.id ? 'fill-white font-bold' : 'fill-slate-600 dark:fill-slate-400'
+                    selectedEdge?.id === edge.id ? 'fill-white font-bold' : 'fill-slate-600 dark:fill-slate-400',
                   ]"
                 >
                   {{ edge.targetLabel }}
@@ -1983,8 +2154,8 @@ onUnmounted(() => {
                   dev.status === 'online'
                     ? 'fill-emerald-50 dark:fill-[#121f18] stroke-emerald-500 dark:stroke-emerald-600 stroke-2'
                     : dev.status === 'offline'
-                    ? 'fill-rose-50 dark:fill-[#261517] stroke-rose-500 dark:stroke-rose-600 stroke-2'
-                    : 'fill-slate-100 dark:fill-[#171a21] stroke-slate-300 dark:stroke-slate-700 stroke-2'
+                      ? 'fill-rose-50 dark:fill-[#261517] stroke-rose-500 dark:stroke-rose-600 stroke-2'
+                      : 'fill-slate-100 dark:fill-[#171a21] stroke-slate-300 dark:stroke-slate-700 stroke-2',
                 ]"
               />
 
@@ -1997,7 +2168,11 @@ onUnmounted(() => {
                 height="24"
                 :class="[
                   'pointer-events-none',
-                  dev.status === 'online' ? 'text-emerald-600 dark:text-emerald-300' : dev.status === 'offline' ? 'text-rose-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'
+                  dev.status === 'online'
+                    ? 'text-emerald-600 dark:text-emerald-300'
+                    : dev.status === 'offline'
+                      ? 'text-rose-600 dark:text-red-400'
+                      : 'text-slate-500 dark:text-slate-400',
                 ]"
               />
 
@@ -2028,7 +2203,9 @@ onUnmounted(() => {
 
         <!-- Bottom Status Legend -->
         <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-10">
-          <div class="px-4 py-1.5 rounded-full bg-white/95 dark:bg-[#171a21]/90 border border-slate-200 dark:border-slate-800 flex items-center gap-4 text-xs font-mono shadow-sm backdrop-blur-sm">
+          <div
+            class="px-4 py-1.5 rounded-full bg-white/95 dark:bg-[#171a21]/90 border border-slate-200 dark:border-slate-800 flex items-center gap-4 text-xs font-mono shadow-sm backdrop-blur-sm"
+          >
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
               <span class="text-slate-700 dark:text-slate-300">Online</span>
@@ -2053,15 +2230,22 @@ onUnmounted(() => {
         <!-- Drawer Header -->
         <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div class="flex items-center gap-2.5 overflow-hidden">
-            <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+            <div
+              class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0"
+            >
               <component :is="getNodeIcon(selectedNode.deviceType)" class="w-4 h-4" />
             </div>
             <div class="overflow-hidden">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white tracking-wide truncate">{{ selectedNode.name }}</h3>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white tracking-wide truncate">
+                {{ selectedNode.name }}
+              </h3>
               <p class="text-xs font-mono text-slate-500 dark:text-slate-400">{{ selectedNode.ipAddress }}</p>
             </div>
           </div>
-          <button @click="selectedNode = null" class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <button
+            @click="selectedNode = null"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -2076,7 +2260,15 @@ onUnmounted(() => {
             </div>
             <div class="flex justify-between py-1 border-b border-slate-800/60">
               <span class="text-slate-500">Status</span>
-              <span :class="selectedNode.status === 'online' ? 'text-emerald-400 font-bold' : selectedNode.status === 'offline' ? 'text-red-400 font-bold' : 'text-slate-400'">
+              <span
+                :class="
+                  selectedNode.status === 'online'
+                    ? 'text-emerald-400 font-bold'
+                    : selectedNode.status === 'offline'
+                      ? 'text-red-400 font-bold'
+                      : 'text-slate-400'
+                "
+              >
                 {{ (selectedNode.status || 'unknown').toUpperCase() }}
               </span>
             </div>
@@ -2103,7 +2295,9 @@ onUnmounted(() => {
                   <p class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">• {{ conn.peerName }}</p>
                   <div class="flex items-center gap-1 text-[10px] text-slate-500 font-mono">
                     <span>{{ conn.edgeType }}</span>
-                    <span v-if="conn.edge.label && conn.edge.label !== conn.edgeType" class="text-slate-400 truncate">({{ conn.edge.label }})</span>
+                    <span v-if="conn.edge.label && conn.edge.label !== conn.edgeType" class="text-slate-400 truncate"
+                      >({{ conn.edge.label }})</span
+                    >
                   </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0" @click.stop>
@@ -2177,15 +2371,24 @@ onUnmounted(() => {
         <!-- Drawer Header -->
         <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div class="flex items-center gap-2.5 overflow-hidden">
-            <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+            <div
+              class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0"
+            >
               <Cable class="w-4 h-4" />
             </div>
             <div class="overflow-hidden">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white tracking-wide truncate">Connection Details</h3>
-              <p class="text-xs font-mono text-slate-500 dark:text-slate-400">{{ selectedEdge.edgeType || 'Ethernet' }} Link</p>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white tracking-wide truncate">
+                Connection Details
+              </h3>
+              <p class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                {{ selectedEdge.edgeType || 'Ethernet' }} Link
+              </p>
             </div>
           </div>
-          <button @click="selectedEdge = null" class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+          <button
+            @click="selectedEdge = null"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -2195,17 +2398,27 @@ onUnmounted(() => {
           <!-- Endpoints Card -->
           <div class="space-y-2">
             <h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Connected Devices</h4>
-            
+
             <!-- Source Node Box -->
-            <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#111317] border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div
+              class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#111317] border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+            >
               <div class="flex items-center gap-2 overflow-hidden">
-                <component :is="getNodeIcon(selectedEdge.sourceNode?.deviceType)" class="w-4 h-4 text-slate-500 shrink-0" />
+                <component
+                  :is="getNodeIcon(selectedEdge.sourceNode?.deviceType)"
+                  class="w-4 h-4 text-slate-500 shrink-0"
+                />
                 <div class="overflow-hidden">
-                  <p class="text-xs font-medium text-slate-900 dark:text-slate-200 truncate">{{ selectedEdge.sourceName || selectedEdge.sourceId }}</p>
+                  <p class="text-xs font-medium text-slate-900 dark:text-slate-200 truncate">
+                    {{ selectedEdge.sourceName || selectedEdge.sourceId }}
+                  </p>
                   <p class="text-[10px] text-slate-500 font-mono">{{ selectedEdge.sourceIP || '-' }}</p>
                 </div>
               </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 uppercase font-mono font-semibold">Source</span>
+              <span
+                class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 uppercase font-mono font-semibold"
+                >Source</span
+              >
             </div>
 
             <!-- Direction Indicator -->
@@ -2214,15 +2427,25 @@ onUnmounted(() => {
             </div>
 
             <!-- Target Node Box -->
-            <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#111317] border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div
+              class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#111317] border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+            >
               <div class="flex items-center gap-2 overflow-hidden">
-                <component :is="getNodeIcon(selectedEdge.targetNode?.deviceType)" class="w-4 h-4 text-slate-500 shrink-0" />
+                <component
+                  :is="getNodeIcon(selectedEdge.targetNode?.deviceType)"
+                  class="w-4 h-4 text-slate-500 shrink-0"
+                />
                 <div class="overflow-hidden">
-                  <p class="text-xs font-medium text-slate-900 dark:text-slate-200 truncate">{{ selectedEdge.targetName || selectedEdge.targetId }}</p>
+                  <p class="text-xs font-medium text-slate-900 dark:text-slate-200 truncate">
+                    {{ selectedEdge.targetName || selectedEdge.targetId }}
+                  </p>
                   <p class="text-[10px] text-slate-500 font-mono">{{ selectedEdge.targetIP || '-' }}</p>
                 </div>
               </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 uppercase font-mono font-semibold">Target</span>
+              <span
+                class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 uppercase font-mono font-semibold"
+                >Target</span
+              >
             </div>
           </div>
 
@@ -2230,21 +2453,32 @@ onUnmounted(() => {
           <div class="space-y-2 font-mono">
             <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800/60">
               <span class="text-slate-500">Link Type</span>
-              <span class="font-bold text-slate-900 dark:text-slate-200 uppercase">{{ selectedEdge.edgeType || 'Ethernet' }}</span>
+              <span class="font-bold text-slate-900 dark:text-slate-200 uppercase">{{
+                selectedEdge.edgeType || 'Ethernet'
+              }}</span>
             </div>
             <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800/60">
               <span class="text-slate-500">Label</span>
               <span class="text-slate-700 dark:text-slate-300">{{ selectedEdge.label || '-' }}</span>
             </div>
-            <div v-if="selectedEdge.sourceLabel" class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800/60">
+            <div
+              v-if="selectedEdge.sourceLabel"
+              class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800/60"
+            >
               <span class="text-slate-500">Source Port</span>
               <span class="text-slate-700 dark:text-slate-300 font-semibold">{{ selectedEdge.sourceLabel }}</span>
             </div>
-            <div v-if="selectedEdge.targetLabel" class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800/60">
+            <div
+              v-if="selectedEdge.targetLabel"
+              class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800/60"
+            >
               <span class="text-slate-500">Destination Port</span>
               <span class="text-slate-700 dark:text-slate-300 font-semibold">{{ selectedEdge.targetLabel }}</span>
             </div>
-            <div v-if="selectedEdge.id" class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800/60">
+            <div
+              v-if="selectedEdge.id"
+              class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800/60"
+            >
               <span class="text-slate-500">Link ID</span>
               <span class="text-slate-500 font-mono">#{{ selectedEdge.id }}</span>
             </div>
@@ -2252,7 +2486,9 @@ onUnmounted(() => {
         </div>
 
         <!-- Drawer Bottom Actions -->
-        <div class="p-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2 bg-slate-50 dark:bg-[#14161b]">
+        <div
+          class="p-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2 bg-slate-50 dark:bg-[#14161b]"
+        >
           <button
             @click="handleOpenEditEdge(selectedEdge)"
             class="py-2 rounded bg-slate-200 hover:bg-slate-300 dark:bg-[#20242e] dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold tracking-wide transition flex items-center justify-center gap-1.5 cursor-pointer"
@@ -2270,7 +2506,6 @@ onUnmounted(() => {
           </button>
         </div>
       </aside>
-
     </div>
 
     <!-- ================================================================= -->
@@ -2283,7 +2518,11 @@ onUnmounted(() => {
       :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
     >
       <button
-        @click="selectedNode = contextMenu.node; selectedEdge = null; contextMenu.visible = false"
+        @click="
+          selectedNode = contextMenu.node;
+          selectedEdge = null;
+          contextMenu.visible = false;
+        "
         class="w-full px-3 py-1.5 text-left flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
       >
         <Eye class="w-3.5 h-3.5 text-slate-400" />
@@ -2291,7 +2530,10 @@ onUnmounted(() => {
       </button>
 
       <button
-        @click="handleConnectSSHFromTopology(contextMenu.node); contextMenu.visible = false"
+        @click="
+          handleConnectSSHFromTopology(contextMenu.node);
+          contextMenu.visible = false;
+        "
         class="w-full px-3 py-1.5 text-left flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
       >
         <Terminal class="w-3.5 h-3.5 text-blue-500" />
@@ -2299,7 +2541,10 @@ onUnmounted(() => {
       </button>
 
       <button
-        @click="handleOpenEditDevice(contextMenu.node); contextMenu.visible = false"
+        @click="
+          handleOpenEditDevice(contextMenu.node);
+          contextMenu.visible = false;
+        "
         class="w-full px-3 py-1.5 text-left flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
       >
         <Edit2 class="w-3.5 h-3.5 text-slate-400" />
@@ -2307,7 +2552,10 @@ onUnmounted(() => {
       </button>
 
       <button
-        @click="handleTriggerPing(contextMenu.node); contextMenu.visible = false"
+        @click="
+          handleTriggerPing(contextMenu.node);
+          contextMenu.visible = false;
+        "
         class="w-full px-3 py-1.5 text-left flex items-center justify-between text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
       >
         <span class="flex items-center gap-2">
@@ -2318,7 +2566,11 @@ onUnmounted(() => {
       </button>
 
       <button
-        @click="linkForm.sourceId = contextMenu.node.id; handleOpenAddLink(); contextMenu.visible = false"
+        @click="
+          linkForm.sourceId = contextMenu.node.id;
+          handleOpenAddLink();
+          contextMenu.visible = false;
+        "
         class="w-full px-3 py-1.5 text-left flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition border-t border-slate-100 dark:border-slate-800 mt-1 pt-1.5 cursor-pointer"
       >
         <Cable class="w-3.5 h-3.5 text-cyan-500" />
@@ -2326,7 +2578,10 @@ onUnmounted(() => {
       </button>
 
       <button
-        @click="handleRemoveDeviceFromCanvas(contextMenu.node.id); contextMenu.visible = false"
+        @click="
+          handleRemoveDeviceFromCanvas(contextMenu.node.id);
+          contextMenu.visible = false;
+        "
         class="w-full px-3 py-1.5 text-left flex items-center justify-between text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition border-t border-slate-100 dark:border-slate-800 mt-1 pt-1.5 cursor-pointer"
         title="Remove node from active canvas sheet (device stays in sidebar inventory)"
       >
@@ -2338,7 +2593,10 @@ onUnmounted(() => {
       </button>
 
       <button
-        @click="promptDeleteDevice(contextMenu.node.id); contextMenu.visible = false"
+        @click="
+          promptDeleteDevice(contextMenu.node.id);
+          contextMenu.visible = false;
+        "
         class="w-full px-3 py-1.5 text-left flex items-center justify-between text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
         title="Permanently delete device from inventory"
       >
@@ -2356,7 +2614,9 @@ onUnmounted(() => {
       class="fixed z-50 bg-white dark:bg-[#171a21] border border-slate-200 dark:border-slate-700/80 rounded-xl py-1.5 w-52 shadow-2xl backdrop-blur-md text-xs font-sans"
       :style="{ left: `${edgeContextMenu.x}px`, top: `${edgeContextMenu.y}px` }"
     >
-      <div class="px-3 py-1.5 border-b border-slate-100 dark:border-slate-800 text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
+      <div
+        class="px-3 py-1.5 border-b border-slate-100 dark:border-slate-800 text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate"
+      >
         <span>{{ edgeContextMenu.edge.sourceName || 'Node' }} ↔ {{ edgeContextMenu.edge.targetName || 'Node' }}</span>
       </div>
 
@@ -2407,7 +2667,9 @@ onUnmounted(() => {
         </div>
 
         <!-- Terminal Output Box -->
-        <div class="bg-[#0b0d11] border border-slate-800/90 rounded-xl p-4 font-mono text-xs text-emerald-400 leading-relaxed whitespace-pre-wrap min-h-[200px] overflow-y-auto">
+        <div
+          class="bg-[#0b0d11] border border-slate-800/90 rounded-xl p-4 font-mono text-xs text-emerald-400 leading-relaxed whitespace-pre-wrap min-h-[200px] overflow-y-auto"
+        >
           {{ pingOutput }}
         </div>
 
@@ -2419,10 +2681,7 @@ onUnmounted(() => {
           >
             {{ pingLoading ? 'Pinging...' : 'Ping Again' }}
           </button>
-          <button
-            @click="isPingModalOpen = false"
-            class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs"
-          >
+          <button @click="isPingModalOpen = false" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs">
             Close
           </button>
         </div>
@@ -2503,9 +2762,17 @@ onUnmounted(() => {
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div class="flex items-center gap-2">
             <Server class="w-4 h-4 text-emerald-400" />
-            <h3 class="text-sm font-bold text-white">{{ isEditDeviceModal ? 'Edit Device' : 'Add Topology Device' }}</h3>
+            <h3 class="text-sm font-bold text-white">
+              {{ isEditDeviceModal ? 'Edit Device' : 'Add Topology Device' }}
+            </h3>
           </div>
-          <button @click="isDeviceModalOpen = false; isEditDeviceModal = false" class="text-slate-400 hover:text-white">
+          <button
+            @click="
+              isDeviceModalOpen = false;
+              isEditDeviceModal = false;
+            "
+            class="text-slate-400 hover:text-white"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -2570,7 +2837,10 @@ onUnmounted(() => {
             <button
               v-if="isEditDeviceModal && deviceForm.id"
               type="button"
-              @click="promptDeleteDevice(deviceForm.id); isEditDeviceModal = false"
+              @click="
+                promptDeleteDevice(deviceForm.id);
+                isEditDeviceModal = false;
+              "
               class="px-3 py-2 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 font-medium rounded-lg text-xs transition cursor-pointer"
             >
               Delete Permanently
@@ -2580,7 +2850,10 @@ onUnmounted(() => {
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                @click="isDeviceModalOpen = false; isEditDeviceModal = false"
+                @click="
+                  isDeviceModalOpen = false;
+                  isEditDeviceModal = false;
+                "
                 class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs"
               >
                 Cancel
@@ -2604,7 +2877,9 @@ onUnmounted(() => {
       v-if="isLinkModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
     >
-      <div class="bg-white dark:bg-[#171a21] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div
+        class="bg-white dark:bg-[#171a21] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div class="flex items-center gap-2">
             <Cable class="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -2612,7 +2887,10 @@ onUnmounted(() => {
               {{ isEditLink ? 'Edit Network Connection' : 'Create Network Connection' }}
             </h3>
           </div>
-          <button @click="isLinkModalOpen = false" class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded transition cursor-pointer">
+          <button
+            @click="isLinkModalOpen = false"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded transition cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -2626,9 +2904,7 @@ onUnmounted(() => {
               class="w-full bg-slate-50 dark:bg-[#111317] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-brand-500"
             >
               <option value="" disabled>Select Source...</option>
-              <option v-for="n in activeNodes" :key="n.id" :value="n.id">
-                {{ n.name }} ({{ n.ipAddress }})
-              </option>
+              <option v-for="n in activeNodes" :key="n.id" :value="n.id">{{ n.name }} ({{ n.ipAddress }})</option>
             </select>
           </div>
 
@@ -2640,13 +2916,13 @@ onUnmounted(() => {
               class="w-full bg-slate-50 dark:bg-[#111317] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-brand-500"
             >
               <option value="" disabled>Select Target...</option>
-              <option v-for="n in activeNodes" :key="n.id" :value="n.id">
-                {{ n.name }} ({{ n.ipAddress }})
-              </option>
+              <option v-for="n in activeNodes" :key="n.id" :value="n.id">{{ n.name }} ({{ n.ipAddress }})</option>
             </select>
           </div>
 
-          <div class="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-[#111317] p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div
+            class="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-[#111317] p-2.5 rounded-xl border border-slate-200 dark:border-slate-800"
+          >
             <div>
               <label class="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                 Source Label (Port / Interface)
@@ -2721,13 +2997,18 @@ onUnmounted(() => {
       v-if="isSheetModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 font-sans"
     >
-      <div class="bg-white dark:bg-[#171a21] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
+      <div
+        class="bg-white dark:bg-[#171a21] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-2xl"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div class="flex items-center gap-2">
             <Layers class="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Create Topology Sheet</h3>
           </div>
-          <button @click="isSheetModalOpen = false" class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded transition cursor-pointer">
+          <button
+            @click="isSheetModalOpen = false"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded transition cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -2753,7 +3034,11 @@ onUnmounted(() => {
               <option value="public">Public (Shared with all users)</option>
             </select>
             <p class="text-[10px] text-slate-500 mt-1">
-              {{ newSheetVisibility === 'private' ? 'Only you and users you explicitly share with can view or manage this tab.' : 'All users with Network Topology permission can view this sheet.' }}
+              {{
+                newSheetVisibility === 'private'
+                  ? 'Only you and users you explicitly share with can view or manage this tab.'
+                  : 'All users with Network Topology permission can view this sheet.'
+              }}
             </p>
           </div>
 
@@ -2783,17 +3068,24 @@ onUnmounted(() => {
       v-if="isShareModalOpen && selectedSheetForShare"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150"
     >
-      <div class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col font-sans">
+      <div
+        class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col font-sans"
+      >
         <!-- Modal Header -->
-        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#20242e]">
+        <div
+          class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#20242e]"
+        >
           <div class="flex items-center gap-3">
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            <div
+              class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+            >
               <Share2 class="w-5 h-5" />
             </div>
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white tracking-wide">Sheet Access & Sharing</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">
-                {{ selectedSheetForShare.name }} &bull; <span class="font-mono text-slate-600 dark:text-slate-300">Tab #{{ selectedSheetForShare.id }}</span>
+                {{ selectedSheetForShare.name }} &bull;
+                <span class="font-mono text-slate-600 dark:text-slate-300">Tab #{{ selectedSheetForShare.id }}</span>
               </p>
             </div>
           </div>
@@ -2807,23 +3099,36 @@ onUnmounted(() => {
 
         <div class="p-6 space-y-4">
           <!-- Sheet Owner Banner -->
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+          <div
+            class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs"
+          >
             <span class="text-slate-500 dark:text-slate-400 font-medium">Sheet Owner</span>
-            <span class="text-slate-700 dark:text-slate-300 font-semibold font-mono bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+            <span
+              class="text-slate-700 dark:text-slate-300 font-semibold font-mono bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700"
+            >
               @{{ selectedSheetForShare.ownerUsername || 'You' }} (Full Ownership)
             </span>
           </div>
 
           <!-- Visibility Setting -->
-          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#14161b] space-y-2">
+          <div
+            class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#14161b] space-y-2"
+          >
             <div class="flex items-center justify-between">
               <div>
                 <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <component :is="selectedSheetForShare.visibility === 'private' ? Lock : Globe" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                  <component
+                    :is="selectedSheetForShare.visibility === 'private' ? Lock : Globe"
+                    class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400"
+                  />
                   <span>Tab Visibility</span>
                 </h4>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  {{ selectedSheetForShare.visibility === 'private' ? 'Private: Visible only to owner, admin, and specifically assigned users.' : 'Public: Visible to all authorized system users with Network Topology access.' }}
+                  {{
+                    selectedSheetForShare.visibility === 'private'
+                      ? 'Private: Visible only to owner, admin, and specifically assigned users.'
+                      : 'Public: Visible to all authorized system users with Network Topology access.'
+                  }}
                 </p>
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -2834,7 +3139,7 @@ onUnmounted(() => {
                     'px-2.5 py-1 text-xs rounded-lg font-medium transition cursor-pointer',
                     selectedSheetForShare.visibility === 'private'
                       ? 'bg-blue-600 text-white font-bold shadow-sm'
-                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700',
                   ]"
                 >
                   Private
@@ -2846,7 +3151,7 @@ onUnmounted(() => {
                     'px-2.5 py-1 text-xs rounded-lg font-medium transition cursor-pointer',
                     selectedSheetForShare.visibility === 'public'
                       ? 'bg-blue-600 text-white font-bold shadow-sm'
-                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700',
                   ]"
                 >
                   Public
@@ -2856,12 +3161,16 @@ onUnmounted(() => {
           </div>
 
           <!-- Grant Access Form -->
-          <div class="p-4 bg-slate-50 dark:bg-[#14161b] border border-slate-200 dark:border-slate-800/90 rounded-xl space-y-3">
-            <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+          <div
+            class="p-4 bg-slate-50 dark:bg-[#14161b] border border-slate-200 dark:border-slate-800/90 rounded-xl space-y-3"
+          >
+            <h4
+              class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2"
+            >
               <Users class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               <span>Grant Access to Specific User</span>
             </h4>
-            
+
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div class="sm:col-span-6 space-y-1">
                 <label class="block text-[11px] text-slate-600 dark:text-slate-400 font-medium">Select User</label>
@@ -2871,7 +3180,11 @@ onUnmounted(() => {
                 >
                   <option value="" disabled>Choose user...</option>
                   <option
-                    v-for="u in availableUsers.filter(u => u.id !== authStore.user?.id && (!selectedSheetForShare?.userId || u.id !== selectedSheetForShare?.userId))"
+                    v-for="u in availableUsers.filter(
+                      (u) =>
+                        u.id !== authStore.user?.id &&
+                        (!selectedSheetForShare?.userId || u.id !== selectedSheetForShare?.userId),
+                    )"
                     :key="u.id"
                     :value="u.id"
                   >
@@ -2911,11 +3224,16 @@ onUnmounted(() => {
               Currently Shared Users ({{ activeSheetShares.length }})
             </h4>
 
-            <div v-if="isShareLoading" class="p-6 text-center text-xs text-slate-500">
-              Loading access list...
-            </div>
-            <div v-else-if="activeSheetShares.length === 0" class="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-[#14161b] rounded-xl border border-slate-200 dark:border-slate-800">
-              {{ selectedSheetForShare.visibility === 'private' ? 'This sheet is private. Only you can view and edit it.' : 'This sheet is public. No specific user overrides currently assigned.' }}
+            <div v-if="isShareLoading" class="p-6 text-center text-xs text-slate-500">Loading access list...</div>
+            <div
+              v-else-if="activeSheetShares.length === 0"
+              class="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-[#14161b] rounded-xl border border-slate-200 dark:border-slate-800"
+            >
+              {{
+                selectedSheetForShare.visibility === 'private'
+                  ? 'This sheet is private. Only you can view and edit it.'
+                  : 'This sheet is public. No specific user overrides currently assigned.'
+              }}
             </div>
             <div v-else class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
               <div
@@ -2924,14 +3242,14 @@ onUnmounted(() => {
                 class="p-3 bg-slate-50 dark:bg-[#14161b] border border-slate-200 dark:border-slate-800/80 rounded-xl flex items-center justify-between gap-3 text-xs"
               >
                 <div class="flex items-center gap-2.5">
-                  <div class="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-white font-bold text-xs flex items-center justify-center shrink-0">
+                  <div
+                    class="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-white font-bold text-xs flex items-center justify-center shrink-0"
+                  >
                     {{ s.username.substring(0, 2).toUpperCase() }}
                   </div>
                   <div>
                     <p class="font-semibold text-slate-900 dark:text-white">@{{ s.username }}</p>
-                    <p class="text-[10px] text-slate-500 font-mono">
-                      Granted by @{{ s.sharedByUsername || 'Admin' }}
-                    </p>
+                    <p class="text-[10px] text-slate-500 font-mono">Granted by @{{ s.sharedByUsername || 'Admin' }}</p>
                   </div>
                 </div>
 
@@ -2941,7 +3259,7 @@ onUnmounted(() => {
                       'px-2 py-0.5 rounded text-[10px] font-semibold border uppercase',
                       s.permission === 'manage'
                         ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700',
                     ]"
                   >
                     {{ s.permission === 'manage' ? 'Full Control' : 'Read Only' }}
@@ -2960,7 +3278,9 @@ onUnmounted(() => {
         </div>
 
         <!-- Modal Footer -->
-        <div class="flex items-center justify-end px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#20242e]">
+        <div
+          class="flex items-center justify-end px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#20242e]"
+        >
           <button
             type="button"
             @click="isShareModalOpen = false"
@@ -2982,14 +3302,18 @@ onUnmounted(() => {
         <!-- Header -->
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
+            <div
+              class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400"
+            >
               <Terminal class="w-4 h-4" />
             </div>
             <div>
               <h3 class="text-sm font-bold text-white tracking-wide">Sync Remote Server to Topology</h3>
               <p class="text-xs text-slate-400 mt-0.5">
                 Import registered SSH / SFTP hosts into active sheet:
-                <span class="text-blue-400 font-semibold font-mono">{{ sheets.find(s => s.id === activeSheetId)?.name || 'Default Sheet' }}</span>
+                <span class="text-blue-400 font-semibold font-mono">{{
+                  sheets.find((s) => s.id === activeSheetId)?.name || 'Default Sheet'
+                }}</span>
               </p>
             </div>
           </div>
@@ -3015,7 +3339,9 @@ onUnmounted(() => {
 
           <div v-else class="space-y-1.5">
             <!-- Header bar with Select All toggle -->
-            <div class="flex items-center justify-between px-3 py-1.5 bg-[#111317] border border-slate-800/80 rounded-lg text-xs text-slate-400">
+            <div
+              class="flex items-center justify-between px-3 py-1.5 bg-[#111317] border border-slate-800/80 rounded-lg text-xs text-slate-400"
+            >
               <label class="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -3023,7 +3349,9 @@ onUnmounted(() => {
                   @change="toggleSelectAllRemoteHosts"
                   class="rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-0"
                 />
-                <span class="font-medium text-slate-300">Select All ({{ selectedRemoteHostIds.length }}/{{ remoteHosts.length }})</span>
+                <span class="font-medium text-slate-300"
+                  >Select All ({{ selectedRemoteHostIds.length }}/{{ remoteHosts.length }})</span
+                >
               </label>
               <span class="text-[11px] text-slate-500 font-mono">{{ remoteHosts.length }} Hosts Available</span>
             </div>
@@ -3032,14 +3360,16 @@ onUnmounted(() => {
             <div
               v-for="host in remoteHosts"
               :key="host.id"
-              @click="selectedRemoteHostIds.includes(host.id)
-                ? selectedRemoteHostIds = selectedRemoteHostIds.filter(id => id !== host.id)
-                : selectedRemoteHostIds.push(host.id)"
+              @click="
+                selectedRemoteHostIds.includes(host.id)
+                  ? (selectedRemoteHostIds = selectedRemoteHostIds.filter((id) => id !== host.id))
+                  : selectedRemoteHostIds.push(host.id)
+              "
               class="p-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 text-xs"
               :class="[
                 selectedRemoteHostIds.includes(host.id)
                   ? 'bg-[#1b2234]/60 border-blue-500/60'
-                  : 'bg-[#111317] border-slate-800/80 hover:border-slate-700'
+                  : 'bg-[#111317] border-slate-800/80 hover:border-slate-700',
               ]"
             >
               <div class="flex items-center gap-3">
@@ -3053,7 +3383,10 @@ onUnmounted(() => {
                 <div>
                   <div class="flex items-center gap-2">
                     <span class="font-bold text-white">{{ host.name }}</span>
-                    <span v-if="host.groupName" class="px-1.5 py-0.2 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700">
+                    <span
+                      v-if="host.groupName"
+                      class="px-1.5 py-0.2 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700"
+                    >
                       {{ host.groupName }}
                     </span>
                   </div>
@@ -3131,7 +3464,9 @@ onUnmounted(() => {
       v-if="deleteModal.visible"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <!-- Circular Red Icon -->
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
@@ -3140,10 +3475,14 @@ onUnmounted(() => {
         <!-- Title & Subtitle -->
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-            Delete {{ deleteModal.type === 'edge' ? 'Connection' : deleteModal.type === 'device' ? 'Device' : 'Sheet' }}?
+            Delete
+            {{ deleteModal.type === 'edge' ? 'Connection' : deleteModal.type === 'device' ? 'Device' : 'Sheet' }}?
           </h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            {{ deleteModal.subtitle || `Are you sure you want to remove ${deleteModal.name}? This action cannot be undone.` }}
+            {{
+              deleteModal.subtitle ||
+              `Are you sure you want to remove ${deleteModal.name}? This action cannot be undone.`
+            }}
           </p>
         </div>
 
@@ -3165,6 +3504,5 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
-
   </div>
 </template>

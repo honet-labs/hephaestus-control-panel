@@ -115,7 +115,9 @@ const notification = ref<{ text: string; type: 'success' | 'error' } | null>(nul
 // Discovered Metadata
 const discoveredHosts = ref<Array<{ id: string; name: string; host: string }>>([]);
 const discoveredIndices = ref<string[]>([]);
-const grafanaConfigs = ref<Array<{ id: string; name: string; host: string; datasourceUid: string; isActive: boolean }>>([]);
+const grafanaConfigs = ref<Array<{ id: string; name: string; host: string; datasourceUid: string; isActive: boolean }>>(
+  [],
+);
 const grafanaDatasources = ref<Array<{ uid: string; name: string; type: string; isDefault: boolean }>>([]);
 const loadingGrafanaDS = ref(false);
 const zabbixConfigs = ref<Array<{ id: string; name: string; host: string; isActive: boolean }>>([]);
@@ -188,9 +190,7 @@ const hostFilterText = ref('');
 const filteredDiscoveredHosts = computed(() => {
   if (!hostFilterText.value.trim()) return discoveredHosts.value;
   const q = hostFilterText.value.toLowerCase();
-  return discoveredHosts.value.filter(
-    (h) => h.name.toLowerCase().includes(q) || h.host.toLowerCase().includes(q)
-  );
+  return discoveredHosts.value.filter((h) => h.name.toLowerCase().includes(q) || h.host.toLowerCase().includes(q));
 });
 
 const toggleHostSelection = (host: string) => {
@@ -240,7 +240,10 @@ const isHostSelected = (host: string) => {
 const hexToRgba = (hex: string, alpha: number) => {
   let c = hex.replace('#', '');
   if (c.length === 3) {
-    c = c.split('').map((x) => x + x).join('');
+    c = c
+      .split('')
+      .map((x) => x + x)
+      .join('');
   }
   const num = parseInt(c, 16);
   const r = (num >> 16) & 255;
@@ -268,7 +271,6 @@ const hostPalette = [
   '#059669', // emerald-600
 ];
 
-
 const getWidgetLegendItems = (widget: ReportWidget) => {
   if (widget.series && widget.series.length > 1) {
     return widget.series.map((s, idx) => ({
@@ -279,7 +281,10 @@ const getWidgetLegendItems = (widget: ReportWidget) => {
 
   const hostStr = widget.sourceConfig?.targetHost || '';
   if (hostStr.includes(',')) {
-    const hosts = hostStr.split(',').map((h) => h.trim()).filter(Boolean);
+    const hosts = hostStr
+      .split(',')
+      .map((h) => h.trim())
+      .filter(Boolean);
     if (hosts.length > 1) {
       return hosts.map((h, idx) => ({
         label: `${h} - ${widget.title}`,
@@ -370,11 +375,19 @@ const loadMetadata = async () => {
       }));
     }
 
-    if (indicesRes.status === 'fulfilled' && indicesRes.value.data?.success && Array.isArray(indicesRes.value.data.data)) {
+    if (
+      indicesRes.status === 'fulfilled' &&
+      indicesRes.value.data?.success &&
+      Array.isArray(indicesRes.value.data.data)
+    ) {
       discoveredIndices.value = indicesRes.value.data.data.map((idx: any) => idx.index || idx.name).filter(Boolean);
     }
 
-    if (grafanaRes.status === 'fulfilled' && grafanaRes.value.data?.success && Array.isArray(grafanaRes.value.data.data)) {
+    if (
+      grafanaRes.status === 'fulfilled' &&
+      grafanaRes.value.data?.success &&
+      Array.isArray(grafanaRes.value.data.data)
+    ) {
       grafanaConfigs.value = grafanaRes.value.data.data;
     }
 
@@ -481,7 +494,7 @@ watch(
         widgetForm.value.datasourceUid = def.uid;
       }
     }
-  }
+  },
 );
 
 // -----------------------------------------------------------------------------
@@ -577,7 +590,10 @@ const saveReport = async () => {
       }
     }
   } catch (err: any) {
-    showNotice(err?.response?.data?.message || (reportForm.value.id ? 'Failed to update report' : 'Failed to create report'), 'error');
+    showNotice(
+      err?.response?.data?.message || (reportForm.value.id ? 'Failed to update report' : 'Failed to create report'),
+      'error',
+    );
   } finally {
     isSaving.value = false;
   }
@@ -625,7 +641,10 @@ const openEditPanelModal = (widget: ReportWidget) => {
   if (Array.isArray(widget.sourceConfig?.targetHosts) && widget.sourceConfig.targetHosts.length > 0) {
     initialHosts = [...widget.sourceConfig.targetHosts];
   } else if (widget.sourceConfig?.targetHost) {
-    initialHosts = widget.sourceConfig.targetHost.split(',').map((s) => s.trim()).filter(Boolean);
+    initialHosts = widget.sourceConfig.targetHost
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
   }
   if (initialHosts.length === 0) {
     initialHosts = [discoveredHosts.value[0]?.host || 'all'];
@@ -636,7 +655,11 @@ const openEditPanelModal = (widget: ReportWidget) => {
     sourceType: widget.sourceType || 'prometheus',
     grafanaId: widget.sourceConfig?.grafanaId || activeGrafana?.id || '',
     datasourceUid: widget.sourceConfig?.datasourceUid || defaultDS?.uid || activeGrafana?.datasourceUid || '',
-    zabbixId: widget.sourceConfig?.zabbixId || zabbixConfigs.value.find((z) => z.isActive)?.id || zabbixConfigs.value[0]?.id || '',
+    zabbixId:
+      widget.sourceConfig?.zabbixId ||
+      zabbixConfigs.value.find((z) => z.isActive)?.id ||
+      zabbixConfigs.value[0]?.id ||
+      '',
     zabbixHostId: widget.sourceConfig?.zabbixHostId || '',
     zabbixItemId: widget.sourceConfig?.zabbixItemId || '',
     zabbixItemName: widget.sourceConfig?.zabbixItemName || '',
@@ -775,9 +798,15 @@ const refreshAllPanels = async () => {
   const promises = activeReport.value.widgets.map(async (widget) => {
     widget.loading = true;
     try {
-      const targetHosts: string[] = Array.isArray(widget.sourceConfig?.targetHosts) && widget.sourceConfig.targetHosts.length > 0
-        ? widget.sourceConfig.targetHosts
-        : (widget.sourceConfig?.targetHost ? widget.sourceConfig.targetHost.split(',').map((s) => s.trim()).filter(Boolean) : ['all']);
+      const targetHosts: string[] =
+        Array.isArray(widget.sourceConfig?.targetHosts) && widget.sourceConfig.targetHosts.length > 0
+          ? widget.sourceConfig.targetHosts
+          : widget.sourceConfig?.targetHost
+            ? widget.sourceConfig.targetHost
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean)
+            : ['all'];
 
       const payload = {
         sourceType: widget.sourceType,
@@ -805,12 +834,14 @@ const refreshAllPanels = async () => {
         if (Array.isArray(res.data.data.series) && res.data.data.series.length > 0) {
           widget.series = res.data.data.series;
         } else {
-          widget.series = [{
-            name: `${widget.sourceConfig?.targetHost && widget.sourceConfig.targetHost !== 'all' ? widget.sourceConfig.targetHost + ' - ' : ''}${widget.title}`,
-            host: widget.sourceConfig?.targetHost,
-            points: res.data.data.points || [],
-            summary: res.data.data.summary,
-          }];
+          widget.series = [
+            {
+              name: `${widget.sourceConfig?.targetHost && widget.sourceConfig.targetHost !== 'all' ? widget.sourceConfig.targetHost + ' - ' : ''}${widget.title}`,
+              host: widget.sourceConfig?.targetHost,
+              points: res.data.data.points || [],
+              summary: res.data.data.summary,
+            },
+          ];
         }
 
         widget.points = res.data.data.points || widget.series?.[0]?.points || [];
@@ -818,9 +849,9 @@ const refreshAllPanels = async () => {
         widget.statusMessage = res.data.data.message || '';
         widget.isLive = Boolean(
           res.data.data.isConnected &&
-            !res.data.data.message?.includes('Simulated') &&
-            !res.data.data.message?.includes('Fallback') &&
-            !res.data.data.message?.includes('Demonstration')
+          !res.data.data.message?.includes('Simulated') &&
+          !res.data.data.message?.includes('Fallback') &&
+          !res.data.data.message?.includes('Demonstration'),
         );
       }
     } catch (err) {
@@ -914,7 +945,10 @@ const getProcessedTablePoints = (widget: ReportWidget) => {
       }
     }
   } else {
-    const host = widget.sourceConfig?.targetHost && widget.sourceConfig.targetHost !== 'all' ? widget.sourceConfig.targetHost : undefined;
+    const host =
+      widget.sourceConfig?.targetHost && widget.sourceConfig.targetHost !== 'all'
+        ? widget.sourceConfig.targetHost
+        : undefined;
     list = (widget.points || []).map((p) => ({
       ...p,
       host: host || p.label || widget.title,
@@ -997,28 +1031,28 @@ const renderEChart = (widget: ReportWidget, echartsLib: any) => {
   }
 
   if (referencePoints.length === 0) {
-      const emptyOption = {
-        title: {
-          text: widget.statusMessage || 'No Telemetry Records Found',
-          left: 'center',
-          top: 'middle',
-          textStyle: {
-            color: isDark ? '#64748b' : '#94a3b8',
-            fontSize: 12,
-            fontWeight: 'normal',
-          },
+    const emptyOption = {
+      title: {
+        text: widget.statusMessage || 'No Telemetry Records Found',
+        left: 'center',
+        top: 'middle',
+        textStyle: {
+          color: isDark ? '#64748b' : '#94a3b8',
+          fontSize: 12,
+          fontWeight: 'normal',
         },
-        series: [],
-      };
-      chart.setOption(emptyOption, true);
-      return;
+      },
+      series: [],
+    };
+    chart.setOption(emptyOption, true);
+    return;
   }
 
   const labels = referencePoints.map((p) => formatPointLocalLabel(p, widget.timeRange));
   const values = referencePoints.map((p) => p.value);
 
   const totalLabels = labels.length;
-  const targetTicks = Math.min(totalLabels <= 12 ? totalLabels : (totalLabels > 50 ? 7 : 6), totalLabels);
+  const targetTicks = Math.min(totalLabels <= 12 ? totalLabels : totalLabels > 50 ? 7 : 6, totalLabels);
   const tickIndices = new Set<number>();
   if (totalLabels <= 10) {
     for (let i = 0; i < totalLabels; i++) tickIndices.add(i);
@@ -1118,7 +1152,9 @@ const renderEChart = (widget: ReportWidget, echartsLib: any) => {
           if (!params || !params.length) return '';
           const first = params[0];
           const timeLabel = referencePoints[first.dataIndex]
-            ? (formatPointLocalTooltip(referencePoints[first.dataIndex]) || referencePoints[first.dataIndex].label || first.name)
+            ? formatPointLocalTooltip(referencePoints[first.dataIndex]) ||
+              referencePoints[first.dataIndex].label ||
+              first.name
             : first.name;
           const unit = widget.summary?.unit || '';
           if (hasMultiSeries) {
@@ -1243,7 +1279,9 @@ const renderEChart = (widget: ReportWidget, echartsLib: any) => {
           if (!params || !params.length) return '';
           const first = params[0];
           const timeLabel = referencePoints[first.dataIndex]
-            ? (formatPointLocalTooltip(referencePoints[first.dataIndex]) || referencePoints[first.dataIndex].label || first.name)
+            ? formatPointLocalTooltip(referencePoints[first.dataIndex]) ||
+              referencePoints[first.dataIndex].label ||
+              first.name
             : first.name;
           const unit = widget.summary?.unit || '';
           if (hasMultiSeries) {
@@ -1472,7 +1510,7 @@ const filteredReports = computed(() => {
   if (!searchQuery.value.trim()) return reports.value;
   const q = searchQuery.value.toLowerCase();
   return reports.value.filter(
-    (r) => r.name.toLowerCase().includes(q) || (r.description && r.description.toLowerCase().includes(q))
+    (r) => r.name.toLowerCase().includes(q) || (r.description && r.description.toLowerCase().includes(q)),
   );
 });
 
@@ -1507,7 +1545,7 @@ onBeforeUnmount(() => {
         notification.type === 'success'
           ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
           : 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300',
-        'p-3 rounded-xl border text-xs font-medium flex items-center justify-between shadow-xs animate-in fade-in'
+        'p-3 rounded-xl border text-xs font-medium flex items-center justify-between shadow-xs animate-in fade-in',
       ]"
     >
       <span>{{ notification.text }}</span>
@@ -1521,18 +1559,20 @@ onBeforeUnmount(() => {
     <!-- ===================================================================== -->
     <template v-if="currentView === 'list'">
       <!-- Standard HCP Header (Strictly complies with AGENTS.md: No icon in H1) -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+      <div
+        class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+      >
         <div>
           <div class="flex items-center gap-2">
             <InfoButton
               title="Raw Data Report"
               description="Create, manage, and monitor operational telemetry reports with Prometheus, Grafana, and OpenSearch."
-              />
-            <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Raw Data Report
-            </h1>
+            />
+            <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Raw Data Report</h1>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Create, manage, and monitor operational telemetry reports with Prometheus, Grafana, and OpenSearch.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Create, manage, and monitor operational telemetry reports with Prometheus, Grafana, and OpenSearch.
+          </p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button
@@ -1547,7 +1587,9 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Search and Filter Bar -->
-      <div class="flex items-center justify-between gap-4 bg-white dark:bg-[#111624] p-3 rounded-xl border border-slate-200 dark:border-[#1f283d]">
+      <div
+        class="flex items-center justify-between gap-4 bg-white dark:bg-[#111624] p-3 rounded-xl border border-slate-200 dark:border-[#1f283d]"
+      >
         <div class="relative flex-1 max-w-sm">
           <Search class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
@@ -1576,16 +1618,22 @@ onBeforeUnmount(() => {
         >
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-[#95CCDD] flex items-center justify-center">
+              <div
+                class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-[#95CCDD] flex items-center justify-center"
+              >
                 <TrendingUp class="w-4 h-4 text-slate-600 dark:text-slate-300" />
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800"
+              >
                 {{ rep.widgets?.length || 0 }} Panel(s)
               </span>
             </div>
 
             <div>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-[#95CCDD] transition">
+              <h3
+                class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-[#95CCDD] transition"
+              >
                 {{ rep.name }}
               </h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
@@ -1594,10 +1642,10 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <div class="pt-4 border-t border-slate-100 dark:border-[#1b2234] mt-4 flex items-center justify-between text-xs text-slate-400">
-            <span class="text-[11px]">
-              Created: {{ new Date(rep.createdAt).toLocaleDateString() }}
-            </span>
+          <div
+            class="pt-4 border-t border-slate-100 dark:border-[#1b2234] mt-4 flex items-center justify-between text-xs text-slate-400"
+          >
+            <span class="text-[11px]"> Created: {{ new Date(rep.createdAt).toLocaleDateString() }} </span>
             <div class="flex items-center gap-2">
               <button
                 @click="openReport(rep)"
@@ -1627,7 +1675,10 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Empty State -->
-      <div v-else class="text-center py-16 bg-white dark:bg-[#111624] border border-dashed border-slate-300 dark:border-[#1f283d] rounded-2xl space-y-3">
+      <div
+        v-else
+        class="text-center py-16 bg-white dark:bg-[#111624] border border-dashed border-slate-300 dark:border-[#1f283d] rounded-2xl space-y-3"
+      >
         <Activity class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">No Reports Created Yet</h3>
         <p class="text-xs text-slate-500 max-w-sm mx-auto">
@@ -1648,7 +1699,9 @@ onBeforeUnmount(() => {
     <!-- ===================================================================== -->
     <template v-else-if="currentView === 'detail' && activeReport">
       <!-- Report Header -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+      <div
+        class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+      >
         <div>
           <div class="flex items-center gap-2">
             <button
@@ -1663,7 +1716,8 @@ onBeforeUnmount(() => {
             </h1>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 pl-6">
-            Created: {{ new Date(activeReport.createdAt).toLocaleDateString() }} &bull; {{ activeReport.widgets?.length || 0 }} Metrics Panels Active
+            Created: {{ new Date(activeReport.createdAt).toLocaleDateString() }} &bull;
+            {{ activeReport.widgets?.length || 0 }} Metrics Panels Active
           </p>
         </div>
 
@@ -1717,7 +1771,7 @@ onBeforeUnmount(() => {
           :key="widget.id"
           :class="[
             widget.widthPercent === 100 ? 'col-span-1 md:col-span-2' : 'col-span-1',
-            'bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl p-5 shadow-xs space-y-4'
+            'bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl p-5 shadow-xs space-y-4',
           ]"
         >
           <!-- Card Header (Reference Image Style) -->
@@ -1754,20 +1808,21 @@ onBeforeUnmount(() => {
           <div class="text-center space-y-0.5">
             <h4 class="text-xs font-semibold text-slate-800 dark:text-slate-200">{{ widget.title }}</h4>
             <p class="text-[10px] text-slate-400">
-              Time Range: Last {{ widget.timeRange }} &bull; {{ widget.sourceConfig?.aggregation || 'Daily' }} &bull; {{ widget.sourceType.toUpperCase() }}
+              Time Range: Last {{ widget.timeRange }} &bull; {{ widget.sourceConfig?.aggregation || 'Daily' }} &bull;
+              {{ widget.sourceType.toUpperCase() }}
               <span v-if="widget.chartType === 'table'" class="ml-1 text-slate-500">&bull; Table View</span>
               <span
-                v-if="widget.statusMessage?.includes('Simulated') || widget.statusMessage?.includes('Fallback') || widget.statusMessage?.includes('Demonstration')"
+                v-if="
+                  widget.statusMessage?.includes('Simulated') ||
+                  widget.statusMessage?.includes('Fallback') ||
+                  widget.statusMessage?.includes('Demonstration')
+                "
                 class="ml-1 text-amber-500 font-medium"
                 :title="widget.statusMessage"
               >
                 &bull; Simulated Preview
               </span>
-              <span
-                v-else-if="widget.isLive"
-                class="ml-1 text-emerald-500 font-medium"
-                :title="widget.statusMessage"
-              >
+              <span v-else-if="widget.isLive" class="ml-1 text-emerald-500 font-medium" :title="widget.statusMessage">
                 &bull; Live Connected
               </span>
             </p>
@@ -1777,7 +1832,13 @@ onBeforeUnmount(() => {
           <div v-if="widget.chartType === 'table'" class="space-y-1.5">
             <div class="flex items-center justify-between gap-2 px-1 text-[11px]">
               <span class="text-slate-500 dark:text-slate-400 text-[10px]">
-                Click <strong class="cursor-pointer hover:underline text-blue-600 dark:text-blue-400" @click="toggleTableSort(widget, 'value')">Value</strong> to sort peak to top
+                Click
+                <strong
+                  class="cursor-pointer hover:underline text-blue-600 dark:text-blue-400"
+                  @click="toggleTableSort(widget, 'value')"
+                  >Value</strong
+                >
+                to sort peak to top
               </span>
               <input
                 v-model="widget.tableSearch"
@@ -1787,9 +1848,13 @@ onBeforeUnmount(() => {
               />
             </div>
 
-            <div class="w-full h-56 overflow-y-auto border border-slate-200/80 dark:border-[#1f283d] rounded-xl bg-slate-50/40 dark:bg-[#0c101a]/60">
+            <div
+              class="w-full h-56 overflow-y-auto border border-slate-200/80 dark:border-[#1f283d] rounded-xl bg-slate-50/40 dark:bg-[#0c101a]/60"
+            >
               <table class="w-full text-left border-collapse text-xs">
-                <thead class="sticky top-0 bg-slate-100/90 dark:bg-[#151c2e] border-b border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 z-10 backdrop-blur-xs select-none">
+                <thead
+                  class="sticky top-0 bg-slate-100/90 dark:bg-[#151c2e] border-b border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 z-10 backdrop-blur-xs select-none"
+                >
                   <tr>
                     <th
                       @click="toggleTableSort(widget, 'time')"
@@ -1798,7 +1863,10 @@ onBeforeUnmount(() => {
                     >
                       <div class="flex items-center gap-1">
                         <span>Time</span>
-                        <span v-if="(widget.tableSortBy || 'time') === 'time'" class="text-[10px] text-blue-500 font-mono">
+                        <span
+                          v-if="(widget.tableSortBy || 'time') === 'time'"
+                          class="text-[10px] text-blue-500 font-mono"
+                        >
                           {{ (widget.tableSortOrder || 'desc') === 'asc' ? '▲' : '▼' }}
                         </span>
                       </div>
@@ -1826,14 +1894,19 @@ onBeforeUnmount(() => {
                       pt.value === widget.summary?.max && pt.value > (widget.summary?.avg || 0) * 1.5
                         ? 'bg-amber-500/10 dark:bg-amber-500/15'
                         : 'hover:bg-blue-50/30 dark:hover:bg-blue-950/20',
-                      'transition-colors'
+                      'transition-colors',
                     ]"
                   >
                     <td class="py-2 px-3 text-slate-700 dark:text-slate-300 font-mono text-[11px]">
                       {{ formatPointLocalTooltip(pt) || formatPointLocalLabel(pt, widget.timeRange) }}
                     </td>
                     <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[11px] truncate max-w-[130px]">
-                      {{ pt.host || (widget.sourceConfig?.targetHost && widget.sourceConfig.targetHost !== 'all' ? widget.sourceConfig.targetHost : (pt.label || widget.title)) }}
+                      {{
+                        pt.host ||
+                        (widget.sourceConfig?.targetHost && widget.sourceConfig.targetHost !== 'all'
+                          ? widget.sourceConfig.targetHost
+                          : pt.label || widget.title)
+                      }}
                     </td>
                     <td class="py-2 px-3 text-right font-semibold text-slate-900 dark:text-white text-[11px]">
                       <span
@@ -1841,10 +1914,10 @@ onBeforeUnmount(() => {
                           widget.sourceConfig?.colorPalette === 'blue'
                             ? 'text-blue-600 dark:text-blue-400'
                             : widget.sourceConfig?.colorPalette === 'amber'
-                            ? 'text-amber-600 dark:text-amber-400'
-                            : widget.sourceConfig?.colorPalette === 'purple'
-                            ? 'text-purple-600 dark:text-purple-400'
-                            : 'text-emerald-600 dark:text-emerald-400'
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : widget.sourceConfig?.colorPalette === 'purple'
+                                ? 'text-purple-600 dark:text-purple-400'
+                                : 'text-emerald-600 dark:text-emerald-400',
                         ]"
                       >
                         {{ pt.value }}
@@ -1858,9 +1931,15 @@ onBeforeUnmount(() => {
                       </span>
                     </td>
                   </tr>
-                  <tr v-if="!widget.points || widget.points.length === 0 || getProcessedTablePoints(widget).length === 0">
+                  <tr
+                    v-if="!widget.points || widget.points.length === 0 || getProcessedTablePoints(widget).length === 0"
+                  >
                     <td colspan="3" class="py-8 text-center text-slate-400 text-xs">
-                      {{ widget.tableSearch ? 'No records match filter "' + widget.tableSearch + '"' : 'No telemetry records found for this time range.' }}
+                      {{
+                        widget.tableSearch
+                          ? 'No records match filter "' + widget.tableSearch + '"'
+                          : 'No telemetry records found for this time range.'
+                      }}
                     </td>
                   </tr>
                 </tbody>
@@ -1872,17 +1951,18 @@ onBeforeUnmount(() => {
           <div v-else :ref="(el) => setChartRef(widget.id, el)" class="w-full h-60 sm:h-64 relative"></div>
 
           <!-- Legend Indicator with Text Wrap & Multi-Host Color Indicators -->
-          <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-400 pt-2 px-2 max-w-full text-center">
+          <div
+            class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-400 pt-2 px-2 max-w-full text-center"
+          >
             <div
               v-for="(item, idx) in getWidgetLegendItems(widget)"
               :key="idx"
               class="inline-flex items-center gap-1.5 text-left max-w-full"
             >
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" :style="{ backgroundColor: item.color }"></span>
               <span
-                class="w-2.5 h-2.5 rounded-full shrink-0"
-                :style="{ backgroundColor: item.color }"
-              ></span>
-              <span class="font-medium text-[11px] break-words whitespace-normal leading-snug text-slate-700 dark:text-slate-300">
+                class="font-medium text-[11px] break-words whitespace-normal leading-snug text-slate-700 dark:text-slate-300"
+              >
                 {{ item.label }}
                 <span v-if="widget.chartType === 'table' && idx === 0" class="text-slate-400 font-normal">
                   ({{ (widget.points || []).length }} rows)
@@ -1908,22 +1988,34 @@ onBeforeUnmount(() => {
             >
               <div class="p-2 bg-white dark:bg-[#111624] rounded-lg border border-slate-200 dark:border-[#1f283d]">
                 <span class="text-[10px] text-slate-400 block font-medium">Minimum</span>
-                <strong class="text-slate-800 dark:text-slate-200 text-xs">{{ widget.summary?.min || 0 }} {{ widget.summary?.unit }}</strong>
+                <strong class="text-slate-800 dark:text-slate-200 text-xs"
+                  >{{ widget.summary?.min || 0 }} {{ widget.summary?.unit }}</strong
+                >
               </div>
               <div class="p-2 bg-white dark:bg-[#111624] rounded-lg border border-slate-200 dark:border-[#1f283d]">
                 <span class="text-[10px] text-slate-400 block font-medium">Average</span>
-                <strong class="text-slate-800 dark:text-slate-200 text-xs">{{ widget.summary?.avg || 0 }} {{ widget.summary?.unit }}</strong>
+                <strong class="text-slate-800 dark:text-slate-200 text-xs"
+                  >{{ widget.summary?.avg || 0 }} {{ widget.summary?.unit }}</strong
+                >
               </div>
               <div class="p-2 bg-white dark:bg-[#111624] rounded-lg border border-slate-200 dark:border-[#1f283d]">
                 <span class="text-[10px] text-slate-400 block font-medium">Peak / Maximum</span>
-                <strong class="text-slate-800 dark:text-slate-200 text-xs">{{ widget.summary?.max || 0 }} {{ widget.summary?.unit }}</strong>
-                <span v-if="widget.summary?.peakTime" class="text-[9px] text-slate-400 block font-normal mt-0.5 truncate" title="Time when peak was recorded">
+                <strong class="text-slate-800 dark:text-slate-200 text-xs"
+                  >{{ widget.summary?.max || 0 }} {{ widget.summary?.unit }}</strong
+                >
+                <span
+                  v-if="widget.summary?.peakTime"
+                  class="text-[9px] text-slate-400 block font-normal mt-0.5 truncate"
+                  title="Time when peak was recorded"
+                >
                   at {{ formatPointLocalTooltip({ timestamp: widget.summary.peakTime }) }}
                 </span>
               </div>
               <div class="p-2 bg-white dark:bg-[#111624] rounded-lg border border-slate-200 dark:border-[#1f283d]">
                 <span class="text-[10px] text-slate-400 block font-medium">Current</span>
-                <strong class="text-slate-800 dark:text-slate-200 text-xs">{{ widget.summary?.current || 0 }} {{ widget.summary?.unit }}</strong>
+                <strong class="text-slate-800 dark:text-slate-200 text-xs"
+                  >{{ widget.summary?.current || 0 }} {{ widget.summary?.unit }}</strong
+                >
               </div>
             </div>
           </div>
@@ -1931,7 +2023,10 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Empty State (No Panels inside Report) -->
-      <div v-else class="text-center py-16 bg-white dark:bg-[#111624] border border-dashed border-slate-300 dark:border-[#1f283d] rounded-2xl space-y-3">
+      <div
+        v-else
+        class="text-center py-16 bg-white dark:bg-[#111624] border border-dashed border-slate-300 dark:border-[#1f283d] rounded-2xl space-y-3"
+      >
         <BarChart2 class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">No Panels Added to this Report</h3>
         <p class="text-xs text-slate-500 max-w-sm mx-auto">
@@ -1954,12 +2049,17 @@ onBeforeUnmount(() => {
       v-if="showCreateModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4"
+      >
         <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#1b2234]">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">
             {{ reportForm.id ? 'Edit Report' : 'Create New Report' }}
           </h3>
-          <button @click="showCreateModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+          <button
+            @click="showCreateModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -1999,7 +2099,15 @@ onBeforeUnmount(() => {
             :disabled="isSaving"
             class="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition cursor-pointer disabled:opacity-50"
           >
-            {{ isSaving ? (reportForm.id ? 'Saving...' : 'Creating...') : (reportForm.id ? 'Save Changes' : 'Create Report') }}
+            {{
+              isSaving
+                ? reportForm.id
+                  ? 'Saving...'
+                  : 'Creating...'
+                : reportForm.id
+                  ? 'Save Changes'
+                  : 'Create Report'
+            }}
           </button>
         </div>
       </div>
@@ -2012,7 +2120,10 @@ onBeforeUnmount(() => {
       v-if="showWidgetModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div @click="activeHostDropdown = null" class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-3xl shadow-2xl p-6 space-y-4 max-h-[92vh] min-h-[660px] flex flex-col justify-between overflow-y-auto">
+      <div
+        @click="activeHostDropdown = null"
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-3xl shadow-2xl p-6 space-y-4 max-h-[92vh] min-h-[660px] flex flex-col justify-between overflow-y-auto"
+      >
         <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#1b2234]">
           <div>
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">
@@ -2022,7 +2133,10 @@ onBeforeUnmount(() => {
               Configure telemetry provider, query target, and Apache ECharts visualization.
             </p>
           </div>
-          <button @click="showWidgetModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+          <button
+            @click="showWidgetModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -2065,7 +2179,7 @@ onBeforeUnmount(() => {
                   widgetForm.sourceType === 'prometheus'
                     ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/30 text-blue-600 dark:text-[#95CCDD]'
                     : 'border-slate-200 dark:border-[#1f283d]',
-                  'flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-medium transition'
+                  'flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-medium transition',
                 ]"
               >
                 <input type="radio" value="prometheus" v-model="widgetForm.sourceType" class="hidden" />
@@ -2081,7 +2195,7 @@ onBeforeUnmount(() => {
                   widgetForm.sourceType === 'grafana'
                     ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/30 text-blue-600 dark:text-[#95CCDD]'
                     : 'border-slate-200 dark:border-[#1f283d]',
-                  'flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-medium transition'
+                  'flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-medium transition',
                 ]"
               >
                 <input type="radio" value="grafana" v-model="widgetForm.sourceType" class="hidden" />
@@ -2097,7 +2211,7 @@ onBeforeUnmount(() => {
                   widgetForm.sourceType === 'opensearch'
                     ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/30 text-blue-600 dark:text-[#95CCDD]'
                     : 'border-slate-200 dark:border-[#1f283d]',
-                  'flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-medium transition'
+                  'flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-medium transition',
                 ]"
               >
                 <input type="radio" value="opensearch" v-model="widgetForm.sourceType" class="hidden" />
@@ -2113,7 +2227,7 @@ onBeforeUnmount(() => {
                   widgetForm.sourceType === 'zabbix'
                     ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/30 text-blue-600 dark:text-[#95CCDD]'
                     : 'border-slate-200 dark:border-[#1f283d]',
-                  'flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-medium transition'
+                  'flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-medium transition',
                 ]"
               >
                 <input
@@ -2121,7 +2235,11 @@ onBeforeUnmount(() => {
                   value="zabbix"
                   v-model="widgetForm.sourceType"
                   class="hidden"
-                  @change="if (!zabbixHosts.length) fetchZabbixHosts(widgetForm.zabbixId || zabbixConfigs[0]?.id); if (!widgetForm.zabbixId) widgetForm.zabbixId = (zabbixConfigs.find(z => z.isActive) || zabbixConfigs[0])?.id || ''"
+                  @change="
+                    if (!zabbixHosts.length) fetchZabbixHosts(widgetForm.zabbixId || zabbixConfigs[0]?.id);
+                    if (!widgetForm.zabbixId)
+                      widgetForm.zabbixId = (zabbixConfigs.find((z) => z.isActive) || zabbixConfigs[0])?.id || '';
+                  "
                 />
                 <BarChart2 class="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400" />
                 <div class="truncate">
@@ -2134,13 +2252,19 @@ onBeforeUnmount(() => {
 
           <!-- Row 3: Provider Specific Target Configuration -->
           <!-- Prometheus Config -->
-          <div v-if="widgetForm.sourceType === 'prometheus'" class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1f283d] rounded-xl space-y-3">
+          <div
+            v-if="widgetForm.sourceType === 'prometheus'"
+            class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1f283d] rounded-xl space-y-3"
+          >
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <!-- Target Server / Host (Multi-Select) -->
               <div class="space-y-1 relative" @click.stop>
                 <div class="flex items-center justify-between">
                   <label class="font-semibold text-slate-700 dark:text-slate-300">Target Server / Host</label>
-                  <span v-if="widgetForm.targetHosts.length > 0 && !widgetForm.targetHosts.includes('all')" class="text-[10px] text-blue-600 dark:text-blue-400 font-medium">
+                  <span
+                    v-if="widgetForm.targetHosts.length > 0 && !widgetForm.targetHosts.includes('all')"
+                    class="text-[10px] text-blue-600 dark:text-blue-400 font-medium"
+                  >
                     {{ widgetForm.targetHosts.length }} selected
                   </span>
                 </div>
@@ -2200,7 +2324,9 @@ onBeforeUnmount(() => {
                   </div>
 
                   <!-- Quick Action Buttons -->
-                  <div class="flex items-center justify-between px-1 text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-[#1b2234] pb-1.5">
+                  <div
+                    class="flex items-center justify-between px-1 text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-[#1b2234] pb-1.5"
+                  >
                     <button
                       type="button"
                       @click="toggleHostSelection('all')"
@@ -2217,18 +2343,16 @@ onBeforeUnmount(() => {
                         Select All
                       </button>
                       <span>•</span>
-                      <button
-                        type="button"
-                        @click="clearAllHosts"
-                        class="hover:text-rose-500 cursor-pointer"
-                      >
+                      <button type="button" @click="clearAllHosts" class="hover:text-rose-500 cursor-pointer">
                         Reset
                       </button>
                     </div>
                   </div>
 
                   <!-- Host List (Increased Height to 288-320px) -->
-                  <div class="min-h-[160px] max-h-72 sm:max-h-80 overflow-y-auto space-y-0.5 divide-y divide-slate-100 dark:divide-[#1b2234] pr-1">
+                  <div
+                    class="min-h-[160px] max-h-72 sm:max-h-80 overflow-y-auto space-y-0.5 divide-y divide-slate-100 dark:divide-[#1b2234] pr-1"
+                  >
                     <!-- All Hosts Option -->
                     <div
                       @click="toggleHostSelection('all')"
@@ -2273,7 +2397,11 @@ onBeforeUnmount(() => {
                   <!-- Done Button -->
                   <div class="pt-2 border-t border-slate-100 dark:border-[#1b2234] flex items-center justify-between">
                     <span class="text-[10px] text-slate-400">
-                      {{ widgetForm.targetHosts.includes('all') ? 'Aggregated across all' : widgetForm.targetHosts.length + ' host(s) selected' }}
+                      {{
+                        widgetForm.targetHosts.includes('all')
+                          ? 'Aggregated across all'
+                          : widgetForm.targetHosts.length + ' host(s) selected'
+                      }}
                     </span>
                     <button
                       type="button"
@@ -2290,7 +2418,12 @@ onBeforeUnmount(() => {
                 <label class="font-semibold text-slate-700 dark:text-slate-300">Metric Telemetry</label>
                 <select
                   v-model="widgetForm.metricPreset"
-                  @change="if (widgetForm.metricPreset === 'cpu') widgetForm.title = 'CPU Usage'; else if (widgetForm.metricPreset === 'memory') widgetForm.title = 'Memory Used'; else if (widgetForm.metricPreset === 'disk') widgetForm.title = 'Disk Storage'; else if (widgetForm.metricPreset === 'network') widgetForm.title = 'Network Traffic';"
+                  @change="
+                    if (widgetForm.metricPreset === 'cpu') widgetForm.title = 'CPU Usage';
+                    else if (widgetForm.metricPreset === 'memory') widgetForm.title = 'Memory Used';
+                    else if (widgetForm.metricPreset === 'disk') widgetForm.title = 'Disk Storage';
+                    else if (widgetForm.metricPreset === 'network') widgetForm.title = 'Network Traffic';
+                  "
                   class="w-full px-3 py-2 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-800 dark:text-slate-200"
                 >
                   <option value="cpu">CPU Usage (%)</option>
@@ -2315,7 +2448,10 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- Grafana Config -->
-          <div v-else-if="widgetForm.sourceType === 'grafana'" class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1f283d] rounded-xl space-y-3">
+          <div
+            v-else-if="widgetForm.sourceType === 'grafana'"
+            class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1f283d] rounded-xl space-y-3"
+          >
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <!-- Grafana Datasource Dropdown -->
               <div class="space-y-1">
@@ -2357,7 +2493,10 @@ onBeforeUnmount(() => {
               <div class="space-y-1 relative" @click.stop>
                 <div class="flex items-center justify-between">
                   <label class="font-semibold text-slate-700 dark:text-slate-300">Target Server / Host</label>
-                  <span v-if="widgetForm.targetHosts.length > 0 && !widgetForm.targetHosts.includes('all')" class="text-[10px] text-blue-600 dark:text-blue-400 font-medium">
+                  <span
+                    v-if="widgetForm.targetHosts.length > 0 && !widgetForm.targetHosts.includes('all')"
+                    class="text-[10px] text-blue-600 dark:text-blue-400 font-medium"
+                  >
                     {{ widgetForm.targetHosts.length }} selected
                   </span>
                 </div>
@@ -2417,7 +2556,9 @@ onBeforeUnmount(() => {
                   </div>
 
                   <!-- Quick Action Buttons -->
-                  <div class="flex items-center justify-between px-1 text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-[#1b2234] pb-1.5">
+                  <div
+                    class="flex items-center justify-between px-1 text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-[#1b2234] pb-1.5"
+                  >
                     <button
                       type="button"
                       @click="toggleHostSelection('all')"
@@ -2434,18 +2575,16 @@ onBeforeUnmount(() => {
                         Select All
                       </button>
                       <span>•</span>
-                      <button
-                        type="button"
-                        @click="clearAllHosts"
-                        class="hover:text-rose-500 cursor-pointer"
-                      >
+                      <button type="button" @click="clearAllHosts" class="hover:text-rose-500 cursor-pointer">
                         Reset
                       </button>
                     </div>
                   </div>
 
                   <!-- Host List (Increased Height to 288-320px) -->
-                  <div class="min-h-[160px] max-h-72 sm:max-h-80 overflow-y-auto space-y-0.5 divide-y divide-slate-100 dark:divide-[#1b2234] pr-1">
+                  <div
+                    class="min-h-[160px] max-h-72 sm:max-h-80 overflow-y-auto space-y-0.5 divide-y divide-slate-100 dark:divide-[#1b2234] pr-1"
+                  >
                     <!-- All Hosts Option -->
                     <div
                       @click="toggleHostSelection('all')"
@@ -2490,7 +2629,11 @@ onBeforeUnmount(() => {
                   <!-- Done Button -->
                   <div class="pt-2 border-t border-slate-100 dark:border-[#1b2234] flex items-center justify-between">
                     <span class="text-[10px] text-slate-400">
-                      {{ widgetForm.targetHosts.includes('all') ? 'Aggregated across all' : widgetForm.targetHosts.length + ' host(s) selected' }}
+                      {{
+                        widgetForm.targetHosts.includes('all')
+                          ? 'Aggregated across all'
+                          : widgetForm.targetHosts.length + ' host(s) selected'
+                      }}
                     </span>
                     <button
                       type="button"
@@ -2513,7 +2656,13 @@ onBeforeUnmount(() => {
                 <label class="font-semibold text-slate-700 dark:text-slate-300">Metric Telemetry</label>
                 <select
                   v-model="widgetForm.metricPreset"
-                  @change="if (widgetForm.metricPreset === 'cpu') widgetForm.title = 'CPU Usage'; else if (widgetForm.metricPreset === 'memory') widgetForm.title = 'Memory Used'; else if (widgetForm.metricPreset === 'disk') widgetForm.title = 'Disk Storage'; else if (widgetForm.metricPreset === 'network') widgetForm.title = 'Network Traffic'; else if (widgetForm.metricPreset === 'load') widgetForm.title = 'System Load';"
+                  @change="
+                    if (widgetForm.metricPreset === 'cpu') widgetForm.title = 'CPU Usage';
+                    else if (widgetForm.metricPreset === 'memory') widgetForm.title = 'Memory Used';
+                    else if (widgetForm.metricPreset === 'disk') widgetForm.title = 'Disk Storage';
+                    else if (widgetForm.metricPreset === 'network') widgetForm.title = 'Network Traffic';
+                    else if (widgetForm.metricPreset === 'load') widgetForm.title = 'System Load';
+                  "
                   class="w-full px-3 py-2 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-800 dark:text-slate-200"
                 >
                   <option value="cpu">CPU Usage (%)</option>
@@ -2533,9 +2682,7 @@ onBeforeUnmount(() => {
                   @change="fetchGrafanaDatasources(widgetForm.grafanaId)"
                   class="w-full px-3 py-2 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-800 dark:text-slate-200"
                 >
-                  <option v-for="g in grafanaConfigs" :key="g.id" :value="g.id">
-                    {{ g.name }} ({{ g.host }})
-                  </option>
+                  <option v-for="g in grafanaConfigs" :key="g.id" :value="g.id">{{ g.name }} ({{ g.host }})</option>
                 </select>
               </div>
             </div>
@@ -2553,7 +2700,10 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- OpenSearch Config -->
-          <div v-else-if="widgetForm.sourceType === 'opensearch'" class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1f283d] rounded-xl space-y-3">
+          <div
+            v-else-if="widgetForm.sourceType === 'opensearch'"
+            class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1f283d] rounded-xl space-y-3"
+          >
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <label class="font-semibold text-slate-700 dark:text-slate-300">Index Pattern</label>
@@ -2587,9 +2737,13 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- Zabbix Config -->
-          <div v-else class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1f283d] rounded-xl space-y-3">
+          <div
+            v-else
+            class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1f283d] rounded-xl space-y-3"
+          >
             <div v-if="zabbixConfigs.length === 0" class="text-[11px] text-slate-500 dark:text-slate-400">
-              No Zabbix connection yet. Add one in <span class="font-semibold">Connections &rarr; Zabbix Core API</span> first.
+              No Zabbix connection yet. Add one in
+              <span class="font-semibold">Connections &rarr; Zabbix Core API</span> first.
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div v-if="zabbixConfigs.length > 1" class="space-y-1">
@@ -2738,7 +2892,9 @@ onBeforeUnmount(() => {
       v-if="showDeleteModal && itemToDelete"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <!-- Icon Lingkaran Merah di Tengah Atas -->
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
@@ -2750,7 +2906,9 @@ onBeforeUnmount(() => {
             Delete {{ itemToDelete.type === 'report' ? 'Report' : 'Panel' }}?
           </h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ itemToDelete.name }}</strong>? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ itemToDelete.name }}</strong>? This action cannot be
+            undone.
           </p>
         </div>
 

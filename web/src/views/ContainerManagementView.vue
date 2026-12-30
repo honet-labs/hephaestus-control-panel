@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import axios from '@/lib/api';
+import { formatAnsiToHtml, stripAnsi } from '@/lib/ansi';
 import ThemeToggle from '../components/ThemeToggle.vue';
 import InfoButton from '../components/InfoButton.vue';
 import ContainerConsoleModal from '../components/ContainerConsoleModal.vue';
@@ -33,7 +34,7 @@ import {
   Lock,
   Globe,
   Share2,
-  Users
+  Users,
 } from 'lucide-vue-next';
 
 interface DockerConnection {
@@ -257,126 +258,6 @@ const scrollToBottom = () => {
   }
 };
 
-// ANSI Terminal Formatter & Parser for Container Logs
-const stripAnsi = (str: string): string => {
-  if (!str) return '';
-  return str
-    .replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '')
-    .replace(/\x1b\].*?(\x07|\x1b\\)/g, '')
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
-};
-
-const formatAnsiToHtml = (raw: string): string => {
-  if (!raw) return '';
-
-  // 1. Sanitize HTML characters to prevent XSS injection
-  let text = raw
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-
-  // 2. Parse ANSI SGR escape codes (\x1b[...m)
-  const ansiRegex = /\x1b\[([0-9;]*)m/g;
-
-  let hasAnsi = false;
-  let openSpans = 0;
-
-  text = text.replace(ansiRegex, (_, codes) => {
-    hasAnsi = true;
-    if (!codes || codes === '0' || codes === '00') {
-      let close = '';
-      while (openSpans > 0) {
-        close += '</span>';
-        openSpans--;
-      }
-      return close;
-    }
-
-    const codeList = codes.split(';');
-    let style = '';
-    for (const code of codeList) {
-      switch (code) {
-        case '1': // Bold
-          style += 'font-weight: 700;';
-          break;
-        case '2': // Dim
-          style += 'opacity: 0.85;';
-          break;
-        case '3': // Italic
-          style += 'font-style: italic;';
-          break;
-        case '4': // Underline
-          style += 'text-decoration: underline;';
-          break;
-        // High-contrast vibrant terminal colors
-        case '30': // Black -> soft gray
-        case '90': // Bright Black / Dark Gray -> soft slate-400 (never dark black)
-          style += 'color: #94a3b8;';
-          break;
-        case '31': // Red
-        case '91': // Bright Red
-          style += 'color: #f87171;';
-          break;
-        case '32': // Green
-        case '92': // Bright Green
-          style += 'color: #34d399;';
-          break;
-        case '33': // Yellow
-        case '93': // Bright Yellow
-          style += 'color: #fbbf24;';
-          break;
-        case '34': // Blue
-        case '94': // Bright Blue
-          style += 'color: #60a5fa;';
-          break;
-        case '35': // Magenta
-        case '95': // Bright Magenta
-          style += 'color: #c084fc;';
-          break;
-        case '36': // Cyan
-        case '96': // Bright Cyan
-          style += 'color: #38bdf8;';
-          break;
-        case '37': // White
-        case '97': // Bright White
-          style += 'color: #f8fafc;';
-          break;
-        case '39': // Default text color
-          style += 'color: #f1f5f9;';
-          break;
-      }
-    }
-
-    if (style) {
-      openSpans++;
-      return `<span style="${style}">`;
-    }
-    return '';
-  });
-
-  // Close any unclosed spans at the end
-  while (openSpans > 0) {
-    text += '</span>';
-    openSpans--;
-  }
-
-  // Remove any remaining stray ANSI escape sequences
-  text = text.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '');
-  // Clean other unprintable characters (preserve newline, carriage return, tab)
-  text = text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
-
-  // If the log stream had NO ANSI color codes, apply graceful syntax highlighting
-  if (!hasAnsi) {
-    text = text.replace(/(\b\d{4}[-/]\d{2}[-/]\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\b)/g, '<span style="color: #94a3b8;">$1</span>');
-    text = text.replace(/\b(INFO|info)\b/g, '<span style="color: #34d399; font-weight: 600;">$1</span>');
-    text = text.replace(/\b(WARN|WARNING|warn|warning)\b/g, '<span style="color: #fbbf24; font-weight: 600;">$1</span>');
-    text = text.replace(/\b(ERROR|FATAL|PANIC|error|fatal|panic)\b/g, '<span style="color: #f87171; font-weight: 700;">$1</span>');
-    text = text.replace(/\b(DEBUG|debug|TRACE|trace)\b/g, '<span style="color: #38bdf8;">$1</span>');
-  }
-
-  return text;
-};
-
 const renderedLogs = computed(() => {
   return formatAnsiToHtml(containerLogs.value);
 });
@@ -425,7 +306,12 @@ const deployTerminalRef = ref<HTMLElement | null>(null);
 const deployError = ref('');
 
 const pushDeployLog = (step: string, status: string, message: string, timestamp?: string) => {
-  deployLogs.value.push({ step, status, message, timestamp: timestamp || new Date().toLocaleTimeString('en-US', { hour12: false }) });
+  deployLogs.value.push({
+    step,
+    status,
+    message,
+    timestamp: timestamp || new Date().toLocaleTimeString('en-US', { hour12: false }),
+  });
   if (deployLogs.value.length > 300) deployLogs.value.shift();
   nextTick(() => {
     if (deployTerminalRef.value) deployTerminalRef.value.scrollTop = deployTerminalRef.value.scrollHeight;
@@ -601,7 +487,10 @@ const getImageContainers = (img: DockerImage): DockerContainer[] => {
       if (cImg.endsWith(':latest') && repoTags.includes(cImg.replace(':latest', ''))) return true;
       // Also match if cImg is hex hash
       const cleanCImg = cImg.replace('sha256:', '');
-      if (cleanCImg.length >= 12 && (cleanCImg.startsWith(shortImgId) || shortImgId.startsWith(cleanCImg.substring(0, 12)))) {
+      if (
+        cleanCImg.length >= 12 &&
+        (cleanCImg.startsWith(shortImgId) || shortImgId.startsWith(cleanCImg.substring(0, 12)))
+      ) {
         return true;
       }
     }
@@ -622,6 +511,10 @@ const unusedImagesCount = computed(() => {
 });
 
 // Filtered Images computed
+// Rendered as text; a literal '<none>:<none>' in the template breaks the HTML
+// parser (the '<' starts a tag), so keep it in the script.
+const UNTAGGED_IMAGE = '<none>:<none>';
+
 const filteredImages = computed(() => {
   let list = images.value;
 
@@ -675,7 +568,10 @@ const getNetworkContainers = (net: DockerNetwork): NetworkContainerAttachment[] 
     const cleanId = (c.id || '').toLowerCase();
 
     const isAttached = (c.networks || []).some(
-      (n) => n.toLowerCase() === net.name.toLowerCase() || n.toLowerCase() === net.id.toLowerCase() || (net.id && net.id.toLowerCase().startsWith(n.toLowerCase()))
+      (n) =>
+        n.toLowerCase() === net.name.toLowerCase() ||
+        n.toLowerCase() === net.id.toLowerCase() ||
+        (net.id && net.id.toLowerCase().startsWith(n.toLowerCase())),
     );
 
     if (isAttached) {
@@ -683,7 +579,7 @@ const getNetworkContainers = (net: DockerNetwork): NetworkContainerAttachment[] 
         (r) =>
           r.name.toLowerCase() === cName.toLowerCase() ||
           r.id.toLowerCase() === shortId ||
-          r.id.toLowerCase() === cleanId
+          r.id.toLowerCase() === cleanId,
       );
       if (existing) {
         existing.name = cName;
@@ -795,10 +691,18 @@ const fetchData = async () => {
   refreshing.value = true;
   try {
     const [infoRes, contRes, imgRes, netRes] = await Promise.all([
-      axios.get('/api/v1/docker/system/info', { params: { connectionId: selectedConnectionId.value } }).catch(() => ({ data: null })),
-      axios.get('/api/v1/docker/containers', { params: { connectionId: selectedConnectionId.value, all: true } }).catch(() => ({ data: null })),
-      axios.get('/api/v1/docker/images', { params: { connectionId: selectedConnectionId.value } }).catch(() => ({ data: null })),
-      axios.get('/api/v1/docker/networks', { params: { connectionId: selectedConnectionId.value } }).catch(() => ({ data: null })),
+      axios
+        .get('/api/v1/docker/system/info', { params: { connectionId: selectedConnectionId.value } })
+        .catch(() => ({ data: null })),
+      axios
+        .get('/api/v1/docker/containers', { params: { connectionId: selectedConnectionId.value, all: true } })
+        .catch(() => ({ data: null })),
+      axios
+        .get('/api/v1/docker/images', { params: { connectionId: selectedConnectionId.value } })
+        .catch(() => ({ data: null })),
+      axios
+        .get('/api/v1/docker/networks', { params: { connectionId: selectedConnectionId.value } })
+        .catch(() => ({ data: null })),
     ]);
 
     if (sequence !== fetchSequence || connectionId !== selectedConnectionId.value) return;
@@ -830,7 +734,10 @@ const fetchData = async () => {
 };
 
 // Container Lifecycle Actions
-const performContainerAction = async (containerId: string, action: 'start' | 'stop' | 'restart' | 'pause' | 'unpause') => {
+const performContainerAction = async (
+  containerId: string,
+  action: 'start' | 'stop' | 'restart' | 'pause' | 'unpause',
+) => {
   actionLoading.value[containerId] = true;
   try {
     const res = await axios.post(`/api/v1/docker/containers/${containerId}/${action}`, null, {
@@ -851,14 +758,18 @@ const performContainerAction = async (containerId: string, action: 'start' | 'st
 
 // Container Visibility Action
 const toggleVisibility = async (container: DockerContainer) => {
-  const newVis: 'public' | 'private' = (container.visibility === 'private') ? 'public' : 'private';
+  const newVis: 'public' | 'private' = container.visibility === 'private' ? 'public' : 'private';
   updatingVisibility.value[container.id] = true;
   try {
-    const res = await axios.post(`/api/v1/docker/containers/${container.id}/visibility`, {
-      visibility: newVis,
-    }, {
-      params: { connectionId: selectedConnectionId.value },
-    });
+    const res = await axios.post(
+      `/api/v1/docker/containers/${container.id}/visibility`,
+      {
+        visibility: newVis,
+      },
+      {
+        params: { connectionId: selectedConnectionId.value },
+      },
+    );
     if (res.data?.success) {
       container.visibility = newVis;
       showToast(`Container "${getCleanContainerName(container)}" is now ${newVis.toUpperCase()}`);
@@ -878,10 +789,7 @@ const openShareModal = async (container: DockerContainer, event?: MouseEvent) =>
   selectedContainerForShare.value = container;
   isShareModalOpen.value = true;
   shareForm.value = { userId: '', permission: 'read' };
-  await Promise.all([
-    fetchContainerShares(container.id),
-    fetchAvailableUsers(),
-  ]);
+  await Promise.all([fetchContainerShares(container.id), fetchAvailableUsers()]);
 };
 
 const fetchContainerShares = async (containerId: string) => {
@@ -924,7 +832,7 @@ const handleGrantShare = async () => {
       },
       {
         params: { connectionId: selectedConnectionId.value },
-      }
+      },
     );
     if (res.data?.success) {
       shareForm.value.userId = '';
@@ -954,7 +862,7 @@ const executeRevokeShare = async () => {
       `/api/v1/docker/containers/${selectedContainerForShare.value.id}/shares/${shareToRevoke.value.userId}`,
       {
         params: { connectionId: selectedConnectionId.value },
-      }
+      },
     );
     if (res.data?.success) {
       showToast(`Access revoked for @${shareToRevoke.value.username}`);
@@ -999,7 +907,12 @@ const fetchLogs = async () => {
       },
     });
     if (res.data?.success) {
-      const output = res.data.logs !== undefined ? res.data.logs : (res.data.data?.logs !== undefined ? res.data.data.logs : res.data.data);
+      const output =
+        res.data.logs !== undefined
+          ? res.data.logs
+          : res.data.data?.logs !== undefined
+            ? res.data.data.logs
+            : res.data.data;
       containerLogs.value = output !== undefined && output !== null && output !== '' ? String(output) : '';
       await nextTick();
       scrollToBottom();
@@ -1042,11 +955,36 @@ const fetchStats = async () => {
     if (res.data?.success && res.data.data) {
       const raw = res.data.data;
       const cpu = typeof raw.cpuPercent === 'number' && !isNaN(raw.cpuPercent) ? raw.cpuPercent : 0;
-      const memPerc = typeof raw.memPercent === 'number' && !isNaN(raw.memPercent) ? raw.memPercent : (typeof raw.memoryPercent === 'number' && !isNaN(raw.memoryPercent) ? raw.memoryPercent : 0);
-      const memUsage = typeof raw.memUsage === 'number' && !isNaN(raw.memUsage) ? raw.memUsage : (typeof raw.memoryUsageMb === 'number' && !isNaN(raw.memoryUsageMb) ? Math.round(raw.memoryUsageMb * 1024 * 1024) : 0);
-      const memLimit = typeof raw.memLimit === 'number' && !isNaN(raw.memLimit) ? raw.memLimit : (typeof raw.memoryLimitMb === 'number' && !isNaN(raw.memoryLimitMb) ? Math.round(raw.memoryLimitMb * 1024 * 1024) : 0);
-      const netRx = typeof raw.netRx === 'number' && !isNaN(raw.netRx) ? raw.netRx : (typeof raw.networkRxMb === 'number' && !isNaN(raw.networkRxMb) ? Math.round(raw.networkRxMb * 1024 * 1024) : 0);
-      const netTx = typeof raw.netTx === 'number' && !isNaN(raw.netTx) ? raw.netTx : (typeof raw.networkTxMb === 'number' && !isNaN(raw.networkTxMb) ? Math.round(raw.networkTxMb * 1024 * 1024) : 0);
+      const memPerc =
+        typeof raw.memPercent === 'number' && !isNaN(raw.memPercent)
+          ? raw.memPercent
+          : typeof raw.memoryPercent === 'number' && !isNaN(raw.memoryPercent)
+            ? raw.memoryPercent
+            : 0;
+      const memUsage =
+        typeof raw.memUsage === 'number' && !isNaN(raw.memUsage)
+          ? raw.memUsage
+          : typeof raw.memoryUsageMb === 'number' && !isNaN(raw.memoryUsageMb)
+            ? Math.round(raw.memoryUsageMb * 1024 * 1024)
+            : 0;
+      const memLimit =
+        typeof raw.memLimit === 'number' && !isNaN(raw.memLimit)
+          ? raw.memLimit
+          : typeof raw.memoryLimitMb === 'number' && !isNaN(raw.memoryLimitMb)
+            ? Math.round(raw.memoryLimitMb * 1024 * 1024)
+            : 0;
+      const netRx =
+        typeof raw.netRx === 'number' && !isNaN(raw.netRx)
+          ? raw.netRx
+          : typeof raw.networkRxMb === 'number' && !isNaN(raw.networkRxMb)
+            ? Math.round(raw.networkRxMb * 1024 * 1024)
+            : 0;
+      const netTx =
+        typeof raw.netTx === 'number' && !isNaN(raw.netTx)
+          ? raw.netTx
+          : typeof raw.networkTxMb === 'number' && !isNaN(raw.networkTxMb)
+            ? Math.round(raw.networkTxMb * 1024 * 1024)
+            : 0;
 
       liveStats.value = {
         containerId: raw.containerId || activeContainer.value.id,
@@ -1059,7 +997,7 @@ const fetchStats = async () => {
         netTx: netTx,
         blockRead: typeof raw.blockRead === 'number' && !isNaN(raw.blockRead) ? raw.blockRead : 0,
         blockWrite: typeof raw.blockWrite === 'number' && !isNaN(raw.blockWrite) ? raw.blockWrite : 0,
-        pids: typeof raw.pids === 'number' && !isNaN(raw.pids) ? raw.pids : (raw.pids ? parseInt(raw.pids, 10) || 0 : 0),
+        pids: typeof raw.pids === 'number' && !isNaN(raw.pids) ? raw.pids : raw.pids ? parseInt(raw.pids, 10) || 0 : 0,
         readAt: raw.readAt || new Date().toLocaleTimeString(),
       };
     }
@@ -1078,11 +1016,15 @@ const handlePullImage = async () => {
   }
   pulling.value = true;
   try {
-    const res = await axios.post('/api/v1/docker/images/pull', {
-      image: pullImageName.value.trim(),
-    }, {
-      params: { connectionId: selectedConnectionId.value },
-    });
+    const res = await axios.post(
+      '/api/v1/docker/images/pull',
+      {
+        image: pullImageName.value.trim(),
+      },
+      {
+        params: { connectionId: selectedConnectionId.value },
+      },
+    );
     if (res.data?.success) {
       showToast(`Image ${pullImageName.value} pulled successfully`);
       showPullModal.value = false;
@@ -1133,17 +1075,19 @@ const handleDeploy = async () => {
     .map((p) => `${p.host}:${p.container}/${p.protocol || 'tcp'}`);
 
   // Process env
-  const validEnv = deployForm.value.env
-    .filter((e) => e.key)
-    .map((e) => `${e.key}=${e.value}`);
+  const validEnv = deployForm.value.env.filter((e) => e.key).map((e) => `${e.key}=${e.value}`);
 
   // Process volumes
   const validVols = deployForm.value.volumes
     .filter((v) => v.host && v.container)
     .map((v) => `${v.host}:${v.container}${v.readonly ? ':ro' : ''}`);
 
-  const cpu = deployForm.value.cpuLimit !== '' && Number(deployForm.value.cpuLimit) > 0 ? Number(deployForm.value.cpuLimit) : 0;
-  const mem = deployForm.value.memoryLimitMb !== '' && Number(deployForm.value.memoryLimitMb) > 0 ? Number(deployForm.value.memoryLimitMb) : 0;
+  const cpu =
+    deployForm.value.cpuLimit !== '' && Number(deployForm.value.cpuLimit) > 0 ? Number(deployForm.value.cpuLimit) : 0;
+  const mem =
+    deployForm.value.memoryLimitMb !== '' && Number(deployForm.value.memoryLimitMb) > 0
+      ? Number(deployForm.value.memoryLimitMb)
+      : 0;
 
   deployLogs.value = [];
   deployError.value = '';
@@ -1176,10 +1120,10 @@ const handleDeploy = async () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify(payload),
-      }
+      },
     );
 
     if (!response.ok) {
@@ -1323,11 +1267,14 @@ const openEditModal = async (container: DockerContainer) => {
     name: getCleanContainerName(container),
     image: container.image || '',
     command: container.command || '',
-    ports: container.ports && container.ports.length > 0 ? container.ports.map((p) => ({
-      host: p.publicPort ? String(p.publicPort) : '',
-      container: String(p.privatePort),
-      protocol: p.type || 'tcp',
-    })) : [{ host: '', container: '', protocol: 'tcp' }],
+    ports:
+      container.ports && container.ports.length > 0
+        ? container.ports.map((p) => ({
+            host: p.publicPort ? String(p.publicPort) : '',
+            container: String(p.privatePort),
+            protocol: p.type || 'tcp',
+          }))
+        : [{ host: '', container: '', protocol: 'tcp' }],
     env: [{ key: '', value: '' }],
     volumes: [{ host: '', container: '', readonly: false }],
     restartPolicy: 'unless-stopped',
@@ -1396,37 +1343,43 @@ const handleSaveEdit = async () => {
     .filter((p) => p.host && p.container)
     .map((p) => `${p.host}:${p.container}/${p.protocol || 'tcp'}`);
 
-  const validEnv = editForm.value.env
-    .filter((e) => e.key)
-    .map((e) => `${e.key}=${e.value}`);
+  const validEnv = editForm.value.env.filter((e) => e.key).map((e) => `${e.key}=${e.value}`);
 
   const validVols = editForm.value.volumes
     .filter((v) => v.host && v.container)
     .map((v) => `${v.host}:${v.container}${v.readonly ? ':ro' : ''}`);
 
-  const cpu = editForm.value.cpuLimit !== '' && Number(editForm.value.cpuLimit) > 0 ? Number(editForm.value.cpuLimit) : 0;
-  const mem = editForm.value.memoryLimitMb !== '' && Number(editForm.value.memoryLimitMb) > 0 ? Number(editForm.value.memoryLimitMb) : 0;
+  const cpu =
+    editForm.value.cpuLimit !== '' && Number(editForm.value.cpuLimit) > 0 ? Number(editForm.value.cpuLimit) : 0;
+  const mem =
+    editForm.value.memoryLimitMb !== '' && Number(editForm.value.memoryLimitMb) > 0
+      ? Number(editForm.value.memoryLimitMb)
+      : 0;
 
   try {
-    const res = await axios.post(`/api/v1/docker/containers/${editForm.value.id}/edit`, {
-      name: editForm.value.name.trim(),
-      image: editForm.value.image.trim(),
-      command: editForm.value.command ? editForm.value.command.trim() : '',
-      ports: validPorts,
-      portBindings: validPorts,
-      environment: validEnv,
-      envVars: validEnv,
-      volumes: validVols,
-      volumeBindings: validVols,
-      restartPolicy: editForm.value.restartPolicy,
-      networkMode: editForm.value.networkMode,
-      cpuLimit: cpu,
-      memoryLimitMb: mem,
-      startAfter: editForm.value.startAfter,
-      visibility: editForm.value.visibility,
-    }, {
-      params: { connectionId: selectedConnectionId.value },
-    });
+    const res = await axios.post(
+      `/api/v1/docker/containers/${editForm.value.id}/edit`,
+      {
+        name: editForm.value.name.trim(),
+        image: editForm.value.image.trim(),
+        command: editForm.value.command ? editForm.value.command.trim() : '',
+        ports: validPorts,
+        portBindings: validPorts,
+        environment: validEnv,
+        envVars: validEnv,
+        volumes: validVols,
+        volumeBindings: validVols,
+        restartPolicy: editForm.value.restartPolicy,
+        networkMode: editForm.value.networkMode,
+        cpuLimit: cpu,
+        memoryLimitMb: mem,
+        startAfter: editForm.value.startAfter,
+        visibility: editForm.value.visibility,
+      },
+      {
+        params: { connectionId: selectedConnectionId.value },
+      },
+    );
 
     if (res.data?.success) {
       showToast(`Container "${editForm.value.name}" updated and recreated successfully`);
@@ -1491,16 +1444,20 @@ const handleCreateNetwork = async () => {
   }
   creatingNet.value = true;
   try {
-    const res = await axios.post('/api/v1/docker/networks', {
-      name: newNetForm.value.name.trim(),
-      driver: newNetForm.value.driver,
-      subnet: newNetForm.value.subnet.trim(),
-      gateway: newNetForm.value.gateway.trim(),
-      internal: newNetForm.value.internal,
-      enableIPv6: newNetForm.value.enableIPv6,
-    }, {
-      params: { connectionId: selectedConnectionId.value },
-    });
+    const res = await axios.post(
+      '/api/v1/docker/networks',
+      {
+        name: newNetForm.value.name.trim(),
+        driver: newNetForm.value.driver,
+        subnet: newNetForm.value.subnet.trim(),
+        gateway: newNetForm.value.gateway.trim(),
+        internal: newNetForm.value.internal,
+        enableIPv6: newNetForm.value.enableIPv6,
+      },
+      {
+        params: { connectionId: selectedConnectionId.value },
+      },
+    );
     if (res.data?.success) {
       showToast(`Network "${newNetForm.value.name}" created successfully`);
       showCreateNetModal.value = false;
@@ -1609,8 +1566,8 @@ const handleTestNewConn = async () => {
     testConnResult.value = {
       success: res.data?.success || false,
       message: res.data?.success
-        ? (res.data?.message || 'Docker connection verified successfully!')
-        : (res.data?.error || 'Failed to connect to Docker engine.'),
+        ? res.data?.message || 'Docker connection verified successfully!'
+        : res.data?.error || 'Failed to connect to Docker engine.',
     };
   } catch (err: any) {
     testConnResult.value = {
@@ -1685,10 +1642,13 @@ watch(selectedConnectionId, () => {
 </script>
 
 <template>
-  <div class="docker-workspace min-h-dvh min-w-0 max-w-full bg-slate-100 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-sans">
-    
+  <div
+    class="docker-workspace min-h-dvh min-w-0 max-w-full bg-slate-100 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-sans"
+  >
     <!-- Top Bar Navigation Header -->
-    <header class="min-h-14 md:min-h-16 bg-white dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] px-3.5 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30 shadow-xs">
+    <header
+      class="min-h-14 md:min-h-16 bg-white dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] px-3.5 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30 shadow-xs"
+    >
       <div class="flex items-center gap-3">
         <a
           href="/"
@@ -1703,7 +1663,10 @@ watch(selectedConnectionId, () => {
 
         <div class="flex items-center gap-2">
           <span class="font-bold text-xs tracking-wider text-slate-900 dark:text-white uppercase">DOCKER ENGINE</span>
-          <span class="hidden lg:inline text-[10px] font-mono px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-[#1b2234] font-semibold">INFRASTRUCTURE</span>
+          <span
+            class="hidden lg:inline text-[10px] font-mono px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-[#1b2234] font-semibold"
+            >INFRASTRUCTURE</span
+          >
         </div>
       </div>
 
@@ -1711,12 +1674,11 @@ watch(selectedConnectionId, () => {
       <div class="flex min-w-0 max-w-full items-center gap-2.5">
         <!-- Environment Dropdown -->
         <div class="relative flex min-w-0 items-center">
-          <div class="flex min-w-0 items-center gap-2 px-3 py-1.5 bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] rounded-lg text-xs">
+          <div
+            class="flex min-w-0 items-center gap-2 px-3 py-1.5 bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] rounded-lg text-xs"
+          >
             <span
-              :class="[
-                'w-2 h-2 rounded-full shrink-0',
-                systemInfo ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
-              ]"
+              :class="['w-2 h-2 rounded-full shrink-0', systemInfo ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500']"
             ></span>
             <select
               v-model="selectedConnectionId"
@@ -1763,7 +1725,7 @@ watch(selectedConnectionId, () => {
         :class="[
           toast.type === 'success'
             ? 'bg-emerald-50 dark:bg-emerald-950/90 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
-            : 'bg-rose-50 dark:bg-rose-950/90 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800'
+            : 'bg-rose-50 dark:bg-rose-950/90 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800',
         ]"
       >
         <CheckCircle2 v-if="toast.type === 'success'" class="w-4 h-4 shrink-0 text-emerald-500" />
@@ -1774,17 +1736,16 @@ watch(selectedConnectionId, () => {
 
     <!-- Main Content Container (Full Width without excess margins) -->
     <main class="min-w-0 w-full px-3.5 sm:px-6 py-5 sm:py-6 space-y-6">
-
       <!-- Page Header (Strict AGENTS.md: pure clean text h1, no icons, no badges) -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+      <div
+        class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+      >
         <div class="flex items-center gap-2">
           <InfoButton
             title="Management Containers"
             description="Manage Docker containers, lifecycle states, logs, metrics, images, and deployments across local and remote environments."
-            />
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Management Containers
-          </h1>
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Management Containers</h1>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -1808,25 +1769,35 @@ watch(selectedConnectionId, () => {
       <!-- Quick Metrics Summary Cards -->
       <div class="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <!-- Containers Card -->
-        <div class="p-4 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1 shadow-xs">
+        <div
+          class="p-4 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1 shadow-xs"
+        >
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Containers</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >Total Containers</span
+            >
             <Boxes class="w-4 h-4 text-slate-400" />
           </div>
           <div class="text-2xl font-bold text-slate-900 dark:text-white font-mono">
             {{ containerSummary.total }}
           </div>
           <div class="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400 pt-0.5">
-            <span class="text-emerald-600 dark:text-emerald-400 font-semibold">{{ containerSummary.running }} Running</span>
+            <span class="text-emerald-600 dark:text-emerald-400 font-semibold"
+              >{{ containerSummary.running }} Running</span
+            >
             <span>•</span>
             <span class="text-rose-600 dark:text-rose-400 font-semibold">{{ containerSummary.stopped }} Stopped</span>
           </div>
         </div>
 
         <!-- Running Containers Card -->
-        <div class="p-4 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1 shadow-xs">
+        <div
+          class="p-4 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1 shadow-xs"
+        >
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Active Workloads</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >Active Workloads</span
+            >
             <Play class="w-4 h-4 text-slate-400" />
           </div>
           <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">
@@ -1838,9 +1809,13 @@ watch(selectedConnectionId, () => {
         </div>
 
         <!-- Images Card -->
-        <div class="p-4 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1 shadow-xs">
+        <div
+          class="p-4 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1 shadow-xs"
+        >
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Docker Images</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >Docker Images</span
+            >
             <Layers class="w-4 h-4 text-slate-400" />
           </div>
           <div class="text-2xl font-bold text-slate-900 dark:text-white font-mono">
@@ -1854,29 +1829,39 @@ watch(selectedConnectionId, () => {
         </div>
 
         <!-- Engine Details Card -->
-        <div class="p-4 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1 shadow-xs">
+        <div
+          class="p-4 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-1 shadow-xs"
+        >
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Engine Version</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >Engine Version</span
+            >
             <Server class="w-4 h-4 text-slate-400" />
           </div>
           <div class="text-base font-bold text-slate-900 dark:text-white font-mono truncate">
             {{ systemInfo?.serverVersion || 'Docker API' }}
           </div>
           <div class="text-[10px] text-slate-500 dark:text-slate-400 pt-0.5 truncate">
-            {{ systemInfo?.operatingSystem || (activeConnection?.driver ? (activeConnection.driver.toUpperCase() + ' Driver') : 'Docker Host') }}
+            {{
+              systemInfo?.operatingSystem ||
+              (activeConnection?.driver ? activeConnection.driver.toUpperCase() + ' Driver' : 'Docker Host')
+            }}
           </div>
         </div>
       </div>
 
       <!-- Tab Buttons Navigation -->
-      <div class="flex max-w-full overflow-x-auto items-center gap-1 whitespace-nowrap border-b border-slate-200 dark:border-[#1b2234] [&>button]:shrink-0" aria-label="Docker sections">
+      <div
+        class="flex max-w-full overflow-x-auto items-center gap-1 whitespace-nowrap border-b border-slate-200 dark:border-[#1b2234] [&>button]:shrink-0"
+        aria-label="Docker sections"
+      >
         <button
           @click="activeTab = 'containers'"
           :class="[
             'px-4 py-2.5 text-xs font-bold border-b-2 transition flex items-center gap-2 cursor-pointer',
             activeTab === 'containers'
               ? 'border-blue-600 text-blue-700 dark:text-[#95CCDD]'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
           ]"
         >
           <Boxes class="w-3.5 h-3.5" />
@@ -1889,7 +1874,7 @@ watch(selectedConnectionId, () => {
             'px-4 py-2.5 text-xs font-bold border-b-2 transition flex items-center gap-2 cursor-pointer',
             activeTab === 'images'
               ? 'border-blue-600 text-blue-700 dark:text-[#95CCDD]'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
           ]"
         >
           <Layers class="w-3.5 h-3.5" />
@@ -1902,7 +1887,7 @@ watch(selectedConnectionId, () => {
             'px-4 py-2.5 text-xs font-bold border-b-2 transition flex items-center gap-2 cursor-pointer',
             activeTab === 'networks'
               ? 'border-blue-600 text-blue-700 dark:text-[#95CCDD]'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
           ]"
         >
           <Network class="w-3.5 h-3.5" />
@@ -1916,7 +1901,7 @@ watch(selectedConnectionId, () => {
             'px-4 py-2.5 text-xs font-bold border-b-2 transition flex items-center gap-2 cursor-pointer',
             activeTab === 'deploy'
               ? 'border-blue-600 text-blue-700 dark:text-[#95CCDD]'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
           ]"
         >
           <Plus class="w-3.5 h-3.5" />
@@ -1929,7 +1914,7 @@ watch(selectedConnectionId, () => {
             'px-4 py-2.5 text-xs font-bold border-b-2 transition flex items-center gap-2 cursor-pointer',
             activeTab === 'connections'
               ? 'border-blue-600 text-blue-700 dark:text-[#95CCDD]'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
           ]"
         >
           <Server class="w-3.5 h-3.5" />
@@ -1942,7 +1927,9 @@ watch(selectedConnectionId, () => {
       <!-- ============================================================= -->
       <div v-if="activeTab === 'containers'" class="space-y-4">
         <!-- Filter Toolbar -->
-        <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 bg-white dark:bg-[#0e121c] p-3 border border-slate-200 dark:border-[#1b2234] rounded-xl">
+        <div
+          class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 bg-white dark:bg-[#0e121c] p-3 border border-slate-200 dark:border-[#1b2234] rounded-xl"
+        >
           <!-- Search -->
           <div class="relative min-w-0 w-full xl:flex-1 xl:max-w-md">
             <Search class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1956,14 +1943,16 @@ watch(selectedConnectionId, () => {
           <!-- Filter Controls: Visibility & State -->
           <div class="flex min-w-0 flex-wrap items-center gap-2">
             <!-- Visibility Filter Buttons -->
-            <div class="flex max-w-full overflow-x-auto whitespace-nowrap items-center gap-1 bg-slate-50 dark:bg-[#141824] p-1 rounded-lg border border-slate-200 dark:border-[#1b2234] [&>button]:shrink-0">
+            <div
+              class="flex max-w-full overflow-x-auto whitespace-nowrap items-center gap-1 bg-slate-50 dark:bg-[#141824] p-1 rounded-lg border border-slate-200 dark:border-[#1b2234] [&>button]:shrink-0"
+            >
               <button
                 @click="visibilityFilter = 'all'"
                 :class="[
                   'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer',
                   visibilityFilter === 'all'
                     ? 'bg-white dark:bg-[#20283e] text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 All Visibility
@@ -1974,11 +1963,11 @@ watch(selectedConnectionId, () => {
                   'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer flex items-center gap-1',
                   visibilityFilter === 'public'
                     ? 'bg-white dark:bg-[#20283e] text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 <Globe class="w-3 h-3 text-slate-400" />
-                <span>Public ({{ containers.filter(c => c.visibility === 'public').length }})</span>
+                <span>Public ({{ containers.filter((c) => c.visibility === 'public').length }})</span>
               </button>
               <button
                 @click="visibilityFilter = 'private'"
@@ -1986,36 +1975,51 @@ watch(selectedConnectionId, () => {
                   'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer flex items-center gap-1',
                   visibilityFilter === 'private'
                     ? 'bg-white dark:bg-[#20283e] text-amber-600 dark:text-amber-400 shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 <Lock class="w-3 h-3 text-amber-500" />
-                <span>Private ({{ containers.filter(c => (c.visibility === 'private' || !c.visibility) && (c.isOwner || isAdmin)).length }})</span>
+                <span
+                  >Private ({{
+                    containers.filter((c) => (c.visibility === 'private' || !c.visibility) && (c.isOwner || isAdmin))
+                      .length
+                  }})</span
+                >
               </button>
               <button
-                v-if="containers.some(c => (c.userPermission === 'read' || c.userPermission === 'manage') && !c.isOwner)"
+                v-if="
+                  containers.some((c) => (c.userPermission === 'read' || c.userPermission === 'manage') && !c.isOwner)
+                "
                 @click="visibilityFilter = 'shared'"
                 :class="[
                   'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer flex items-center gap-1',
                   visibilityFilter === 'shared'
                     ? 'bg-white dark:bg-[#20283e] text-blue-600 dark:text-blue-400 shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 <Share2 class="w-3 h-3 text-slate-400" />
-                <span>Shared with Me ({{ containers.filter(c => (c.userPermission === 'read' || c.userPermission === 'manage') && !c.isOwner).length }})</span>
+                <span
+                  >Shared with Me ({{
+                    containers.filter(
+                      (c) => (c.userPermission === 'read' || c.userPermission === 'manage') && !c.isOwner,
+                    ).length
+                  }})</span
+                >
               </button>
             </div>
 
             <!-- State Filter Buttons -->
-            <div class="flex max-w-full overflow-x-auto whitespace-nowrap items-center gap-1 bg-slate-50 dark:bg-[#141824] p-1 rounded-lg border border-slate-200 dark:border-[#1b2234] [&>button]:shrink-0">
+            <div
+              class="flex max-w-full overflow-x-auto whitespace-nowrap items-center gap-1 bg-slate-50 dark:bg-[#141824] p-1 rounded-lg border border-slate-200 dark:border-[#1b2234] [&>button]:shrink-0"
+            >
               <button
                 @click="statusFilter = 'all'"
                 :class="[
                   'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer',
                   statusFilter === 'all'
                     ? 'bg-white dark:bg-[#20283e] text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 All ({{ containers.length }})
@@ -2026,10 +2030,10 @@ watch(selectedConnectionId, () => {
                   'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer',
                   statusFilter === 'running'
                     ? 'bg-white dark:bg-[#20283e] text-emerald-600 dark:text-emerald-400 shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
-                Running ({{ containers.filter(c => c.state === 'running').length }})
+                Running ({{ containers.filter((c) => c.state === 'running').length }})
               </button>
               <button
                 @click="statusFilter = 'stopped'"
@@ -2037,10 +2041,10 @@ watch(selectedConnectionId, () => {
                   'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer',
                   statusFilter === 'stopped'
                     ? 'bg-white dark:bg-[#20283e] text-rose-600 dark:text-rose-400 shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
-                Stopped ({{ containers.filter(c => c.state === 'exited' || c.state === 'dead').length }})
+                Stopped ({{ containers.filter((c) => c.state === 'exited' || c.state === 'dead').length }})
               </button>
               <button
                 @click="statusFilter = 'paused'"
@@ -2048,20 +2052,29 @@ watch(selectedConnectionId, () => {
                   'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer',
                   statusFilter === 'paused'
                     ? 'bg-white dark:bg-[#20283e] text-amber-600 dark:text-amber-400 shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
-                Paused ({{ containers.filter(c => c.state === 'paused').length }})
+                Paused ({{ containers.filter((c) => c.state === 'paused').length }})
               </button>
             </div>
           </div>
         </div>
 
         <!-- Containers Table -->
-        <div class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl overflow-hidden shadow-xs">
-          <div class="overflow-x-auto" role="region" aria-label="Containers table, scroll horizontally for more details" tabindex="0">
+        <div
+          class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl overflow-hidden shadow-xs"
+        >
+          <div
+            class="overflow-x-auto"
+            role="region"
+            aria-label="Containers table, scroll horizontally for more details"
+            tabindex="0"
+          >
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <thead
+                class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+              >
                 <tr>
                   <th class="py-3 px-4">State</th>
                   <th class="py-3 px-4">Container Name</th>
@@ -2100,17 +2113,21 @@ watch(selectedConnectionId, () => {
                       <span
                         :class="[
                           'w-2.5 h-2.5 rounded-full shrink-0',
-                          c.state === 'running' ? 'bg-emerald-500 animate-pulse' :
-                          c.state === 'paused' ? 'bg-amber-500' :
-                          'bg-rose-500'
+                          c.state === 'running'
+                            ? 'bg-emerald-500 animate-pulse'
+                            : c.state === 'paused'
+                              ? 'bg-amber-500'
+                              : 'bg-rose-500',
                         ]"
                       ></span>
                       <span
                         :class="[
                           'px-2 py-0.5 rounded text-[10px] font-bold uppercase font-mono',
-                          c.state === 'running' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' :
-                          c.state === 'paused' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' :
-                          'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+                          c.state === 'running'
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                            : c.state === 'paused'
+                              ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                              : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20',
                         ]"
                       >
                         {{ c.state }}
@@ -2149,7 +2166,11 @@ watch(selectedConnectionId, () => {
                     <span
                       v-if="!c.isOwner && !isAdmin && (c.userPermission === 'read' || c.userPermission === 'manage')"
                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-mono"
-                      :title="c.userPermission === 'manage' ? 'Shared with you: Full Control (Manage)' : 'Shared with you: Read Only'"
+                      :title="
+                        c.userPermission === 'manage'
+                          ? 'Shared with you: Full Control (Manage)'
+                          : 'Shared with you: Read Only'
+                      "
                     >
                       <Share2 class="w-2.5 h-2.5" />
                       <span>{{ c.userPermission === 'manage' ? 'Shared (Manage)' : 'Shared (Read Only)' }}</span>
@@ -2159,7 +2180,11 @@ watch(selectedConnectionId, () => {
                     <span
                       v-else-if="c.visibility !== 'public'"
                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-mono"
-                      :title="c.sharesCount && c.sharesCount > 0 ? `Private (Shared with ${c.sharesCount} user(s))` : 'Private: Visible only to creator and administrators'"
+                      :title="
+                        c.sharesCount && c.sharesCount > 0
+                          ? `Private (Shared with ${c.sharesCount} user(s))`
+                          : 'Private: Visible only to creator and administrators'
+                      "
                     >
                       <Lock class="w-2.5 h-2.5" />
                       <span>Private</span>
@@ -2180,7 +2205,10 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Image -->
-                  <td class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-w-[280px] truncate" :title="c.image">
+                  <td
+                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-w-[280px] truncate"
+                    :title="c.image"
+                  >
                     {{ c.image }}
                   </td>
 
@@ -2312,7 +2340,11 @@ watch(selectedConnectionId, () => {
                         v-if="canAdministerContainer(c)"
                         @click="openShareModal(c, $event)"
                         class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer relative"
-                        :title="c.sharesCount && c.sharesCount > 0 ? `Share Access (${c.sharesCount} users shared)` : 'Share Container Access'"
+                        :title="
+                          c.sharesCount && c.sharesCount > 0
+                            ? `Share Access (${c.sharesCount} users shared)`
+                            : 'Share Container Access'
+                        "
                       >
                         <Share2 class="w-3.5 h-3.5" />
                         <span
@@ -2329,7 +2361,11 @@ watch(selectedConnectionId, () => {
                         @click="toggleVisibility(c)"
                         :disabled="updatingVisibility[c.id]"
                         class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer disabled:opacity-50"
-                        :title="c.visibility === 'public' ? 'Make Private (Only you & admins)' : 'Make Public (Visible to all users)'"
+                        :title="
+                          c.visibility === 'public'
+                            ? 'Make Private (Only you & admins)'
+                            : 'Make Public (Visible to all users)'
+                        "
                       >
                         <Globe v-if="c.visibility === 'public'" class="w-3.5 h-3.5" />
                         <Lock v-else class="w-3.5 h-3.5 text-amber-500" />
@@ -2382,14 +2418,16 @@ watch(selectedConnectionId, () => {
             </div>
 
             <!-- Usage Filter Pills -->
-            <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] text-xs">
+            <div
+              class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] text-xs"
+            >
               <button
                 @click="imageUsageFilter = 'all'"
                 :class="[
                   'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px]',
                   imageUsageFilter === 'all'
                     ? 'bg-white dark:bg-[#1b2336] text-slate-900 dark:text-white shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 All ({{ images.length }})
@@ -2400,7 +2438,7 @@ watch(selectedConnectionId, () => {
                   'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
                   imageUsageFilter === 'in_use'
                     ? 'bg-white dark:bg-[#1b2336] text-emerald-600 dark:text-emerald-400 shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400',
                 ]"
               >
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -2412,7 +2450,7 @@ watch(selectedConnectionId, () => {
                   'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
                   imageUsageFilter === 'unused'
                     ? 'bg-white dark:bg-[#1b2336] text-slate-800 dark:text-slate-200 shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 <span>Unused ({{ unusedImagesCount }})</span>
@@ -2431,10 +2469,14 @@ watch(selectedConnectionId, () => {
           </button>
         </div>
 
-        <div class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl overflow-hidden shadow-xs">
+        <div
+          class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl overflow-hidden shadow-xs"
+        >
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <thead
+                class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+              >
                 <tr>
                   <th class="py-3 px-4">Repository & Tag</th>
                   <th class="py-3 px-4">Image ID</th>
@@ -2460,7 +2502,7 @@ watch(selectedConnectionId, () => {
                   <!-- Repo Tag -->
                   <td class="py-3 px-4">
                     <div class="font-bold text-slate-900 dark:text-white font-mono">
-                      {{ img.repoTags && img.repoTags.length > 0 ? img.repoTags[0] : '<none>:<none>' }}
+                      {{ img.repoTags && img.repoTags.length > 0 ? img.repoTags[0] : UNTAGGED_IMAGE }}
                     </div>
                     <div v-if="img.repoTags && img.repoTags.length > 1" class="text-[10px] text-slate-400">
                       +{{ img.repoTags.length - 1 }} additional tags
@@ -2475,11 +2517,15 @@ watch(selectedConnectionId, () => {
                   <!-- Usage Status (In Use / Unused) -->
                   <td class="py-3 px-4">
                     <div v-if="isImageInUse(img)" class="space-y-1">
-                      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono">
+                      <span
+                        class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono"
+                      >
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         <span>In Use ({{ getImageContainers(img).length }})</span>
                       </span>
-                      <div class="text-[10px] text-slate-500 dark:text-slate-400 font-mono flex flex-wrap gap-1 max-w-xs">
+                      <div
+                        class="text-[10px] text-slate-500 dark:text-slate-400 font-mono flex flex-wrap gap-1 max-w-xs"
+                      >
                         <span
                           v-for="c in getImageContainers(img).slice(0, 3)"
                           :key="c.id"
@@ -2493,7 +2539,10 @@ watch(selectedConnectionId, () => {
                         </span>
                       </div>
                     </div>
-                    <span v-else class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-[#182136] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800 font-mono">
+                    <span
+                      v-else
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-[#182136] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800 font-mono"
+                    >
                       Unused
                     </span>
                   </td>
@@ -2505,7 +2554,7 @@ watch(selectedConnectionId, () => {
 
                   <!-- Created -->
                   <td class="py-3 px-4 text-slate-500 dark:text-slate-400 text-[11px]">
-                    {{ formatTimestamp(img.created) !== '-' ? formatTimestamp(img.created) : (img.createdStr || '-') }}
+                    {{ formatTimestamp(img.created) !== '-' ? formatTimestamp(img.created) : img.createdStr || '-' }}
                   </td>
 
                   <!-- Actions -->
@@ -2514,7 +2563,11 @@ watch(selectedConnectionId, () => {
                       v-if="canManageInfrastructure"
                       @click="confirmDeleteImage(img)"
                       class="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
-                      :title="isImageInUse(img) ? 'Delete Image (In use by ' + getImageContainers(img).length + ' container(s))' : 'Delete Image'"
+                      :title="
+                        isImageInUse(img)
+                          ? 'Delete Image (In use by ' + getImageContainers(img).length + ' container(s))'
+                          : 'Delete Image'
+                      "
                     >
                       <Trash2 class="w-3.5 h-3.5" />
                     </button>
@@ -2545,14 +2598,16 @@ watch(selectedConnectionId, () => {
             </div>
 
             <!-- Usage Filter Pills -->
-            <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] text-xs">
+            <div
+              class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] text-xs"
+            >
               <button
                 @click="networkUsageFilter = 'all'"
                 :class="[
                   'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px]',
                   networkUsageFilter === 'all'
                     ? 'bg-white dark:bg-[#1b2336] text-slate-900 dark:text-white shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 All ({{ networks.length }})
@@ -2563,7 +2618,7 @@ watch(selectedConnectionId, () => {
                   'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
                   networkUsageFilter === 'in_use'
                     ? 'bg-white dark:bg-[#1b2336] text-emerald-600 dark:text-emerald-400 shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400',
                 ]"
               >
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -2575,7 +2630,7 @@ watch(selectedConnectionId, () => {
                   'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
                   networkUsageFilter === 'unused'
                     ? 'bg-white dark:bg-[#1b2336] text-slate-800 dark:text-slate-200 shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 <span>Unused ({{ unusedNetworksCount }})</span>
@@ -2594,10 +2649,14 @@ watch(selectedConnectionId, () => {
           </button>
         </div>
 
-        <div class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl overflow-hidden shadow-xs">
+        <div
+          class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl overflow-hidden shadow-xs"
+        >
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <thead
+                class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+              >
                 <tr>
                   <th class="py-3 px-4">Network Name</th>
                   <th class="py-3 px-4">Network ID</th>
@@ -2654,10 +2713,13 @@ watch(selectedConnectionId, () => {
                     <span
                       :class="[
                         'px-2 py-0.5 rounded text-[10px] font-bold uppercase font-mono',
-                        net.driver === 'bridge' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20' :
-                        net.driver === 'host' ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20' :
-                        net.driver === 'overlay' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' :
-                        'bg-slate-100 dark:bg-[#182136] text-slate-600 dark:text-slate-400'
+                        net.driver === 'bridge'
+                          ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
+                          : net.driver === 'host'
+                            ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20'
+                            : net.driver === 'overlay'
+                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                              : 'bg-slate-100 dark:bg-[#182136] text-slate-600 dark:text-slate-400',
                       ]"
                     >
                       {{ net.driver }}
@@ -2681,11 +2743,15 @@ watch(selectedConnectionId, () => {
                   <!-- Usage / Connected Containers -->
                   <td class="py-3 px-4 text-[11px]">
                     <div v-if="isNetworkInUse(net)" class="space-y-1">
-                      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono">
+                      <span
+                        class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono"
+                      >
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         <span>In Use ({{ getNetworkContainers(net).length }})</span>
                       </span>
-                      <div class="text-[10px] text-slate-500 dark:text-slate-400 font-mono flex flex-wrap gap-1 max-w-xs">
+                      <div
+                        class="text-[10px] text-slate-500 dark:text-slate-400 font-mono flex flex-wrap gap-1 max-w-xs"
+                      >
                         <span
                           v-for="c in getNetworkContainers(net).slice(0, 3)"
                           :key="c.id"
@@ -2699,7 +2765,10 @@ watch(selectedConnectionId, () => {
                         </span>
                       </div>
                     </div>
-                    <span v-else class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-[#182136] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800 font-mono">
+                    <span
+                      v-else
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-[#182136] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800 font-mono"
+                    >
                       Unused (0 connected)
                     </span>
                   </td>
@@ -2707,10 +2776,16 @@ watch(selectedConnectionId, () => {
                   <!-- Actions -->
                   <td class="py-3 px-4 text-right">
                     <button
-                      v-if="canManageInfrastructure && net.name !== 'bridge' && net.name !== 'host' && net.name !== 'none'"
+                      v-if="
+                        canManageInfrastructure && net.name !== 'bridge' && net.name !== 'host' && net.name !== 'none'
+                      "
                       @click="confirmDeleteNetwork(net)"
                       class="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
-                      :title="isNetworkInUse(net) ? 'Delete Network (Currently in use by ' + getNetworkContainers(net).length + ' container(s))' : 'Delete Network'"
+                      :title="
+                        isNetworkInUse(net)
+                          ? 'Delete Network (Currently in use by ' + getNetworkContainers(net).length + ' container(s))'
+                          : 'Delete Network'
+                      "
                     >
                       <Trash2 class="w-3.5 h-3.5" />
                     </button>
@@ -2726,9 +2801,14 @@ watch(selectedConnectionId, () => {
       <!-- ============================================================= -->
       <!-- TAB 4: DEPLOY CONTAINER WIZARD -->
       <!-- ============================================================= -->
-      <div v-if="activeTab === 'deploy'" class="max-w-3xl mx-auto bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl p-5 sm:p-6 space-y-6 shadow-xs">
+      <div
+        v-if="activeTab === 'deploy'"
+        class="max-w-3xl mx-auto bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl p-5 sm:p-6 space-y-6 shadow-xs"
+      >
         <div class="border-b border-slate-200 dark:border-[#1b2234] pb-3">
-          <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Deploy New Container</h2>
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+            Deploy New Container
+          </h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Configure container parameters, port forwards, and mount paths on {{ activeConnection?.name }}.
           </p>
@@ -2738,7 +2818,10 @@ watch(selectedConnectionId, () => {
           <!-- Name & Image -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Container Name *</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Container Name *</label
+              >
               <input
                 v-model="deployForm.name"
                 required
@@ -2747,7 +2830,10 @@ watch(selectedConnectionId, () => {
               />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Docker Image *</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Docker Image *</label
+              >
               <input
                 v-model="deployForm.image"
                 required
@@ -2760,7 +2846,9 @@ watch(selectedConnectionId, () => {
           <!-- Port Mappings -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Port Bindings</label>
+              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider"
+                >Port Bindings</label
+              >
               <button
                 type="button"
                 @click="addPortRow"
@@ -2770,11 +2858,7 @@ watch(selectedConnectionId, () => {
                 <span>Add Port</span>
               </button>
             </div>
-            <div
-              v-for="(p, idx) in deployForm.ports"
-              :key="idx"
-              class="flex items-center gap-2"
-            >
+            <div v-for="(p, idx) in deployForm.ports" :key="idx" class="flex items-center gap-2">
               <input
                 v-model="p.host"
                 placeholder="Host Port (e.g. 8080)"
@@ -2806,7 +2890,9 @@ watch(selectedConnectionId, () => {
           <!-- Environment Variables -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Environment Variables</label>
+              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider"
+                >Environment Variables</label
+              >
               <button
                 type="button"
                 @click="addEnvRow"
@@ -2816,11 +2902,7 @@ watch(selectedConnectionId, () => {
                 <span>Add Variable</span>
               </button>
             </div>
-            <div
-              v-for="(e, idx) in deployForm.env"
-              :key="idx"
-              class="flex items-center gap-2"
-            >
+            <div v-for="(e, idx) in deployForm.env" :key="idx" class="flex items-center gap-2">
               <input
                 v-model="e.key"
                 placeholder="KEY (e.g. APP_ENV)"
@@ -2845,7 +2927,9 @@ watch(selectedConnectionId, () => {
           <!-- Volume Mounts -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Volume Mounts</label>
+              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider"
+                >Volume Mounts</label
+              >
               <button
                 type="button"
                 @click="addVolumeRow"
@@ -2855,11 +2939,7 @@ watch(selectedConnectionId, () => {
                 <span>Add Volume</span>
               </button>
             </div>
-            <div
-              v-for="(v, idx) in deployForm.volumes"
-              :key="idx"
-              class="flex items-center gap-2"
-            >
+            <div v-for="(v, idx) in deployForm.volumes" :key="idx" class="flex items-center gap-2">
               <input
                 v-model="v.host"
                 placeholder="Host Path (/var/data)"
@@ -2887,9 +2967,7 @@ watch(selectedConnectionId, () => {
               <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">
                 Resource Limits (Optional)
               </label>
-              <span class="text-[10px] text-slate-400 italic">
-                Leave empty to use all host resources (unlimited)
-              </span>
+              <span class="text-[10px] text-slate-400 italic"> Leave empty to use all host resources (unlimited) </span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -2924,7 +3002,10 @@ watch(selectedConnectionId, () => {
           <!-- Advanced: Restart Policy & Network -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Restart Policy</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Restart Policy</label
+              >
               <select
                 v-model="deployForm.restartPolicy"
                 class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200"
@@ -2936,7 +3017,10 @@ watch(selectedConnectionId, () => {
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Network Mode</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Network Mode</label
+              >
               <select
                 v-model="deployForm.networkMode"
                 class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200"
@@ -2945,7 +3029,7 @@ watch(selectedConnectionId, () => {
                 <option value="host">host (Use host network stack)</option>
                 <option value="none">none (No networking)</option>
                 <option
-                  v-for="net in networks.filter(n => n.name !== 'bridge' && n.name !== 'host' && n.name !== 'none')"
+                  v-for="net in networks.filter((n) => n.name !== 'bridge' && n.name !== 'host' && n.name !== 'none')"
                   :key="net.id"
                   :value="net.name"
                 >
@@ -2966,7 +3050,7 @@ watch(selectedConnectionId, () => {
                   'flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition',
                   deployForm.visibility === 'private'
                     ? 'border-amber-500/50 bg-amber-500/5 ring-1 ring-amber-500/20'
-                    : 'border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#141824]/50 hover:border-slate-300 dark:hover:border-slate-700'
+                    : 'border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#141824]/50 hover:border-slate-300 dark:hover:border-slate-700',
                 ]"
               >
                 <input
@@ -2992,7 +3076,7 @@ watch(selectedConnectionId, () => {
                   'flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition',
                   deployForm.visibility === 'public'
                     ? 'border-blue-500/50 bg-blue-500/5 ring-1 ring-blue-500/20'
-                    : 'border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#141824]/50 hover:border-slate-300 dark:hover:border-slate-700'
+                    : 'border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#141824]/50 hover:border-slate-300 dark:hover:border-slate-700',
                 ]"
               >
                 <input
@@ -3040,16 +3124,39 @@ watch(selectedConnectionId, () => {
             <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Deployment Log</h3>
             <span
               class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
-              :class="deployError ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : deploying ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'"
+              :class="
+                deployError
+                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                  : deploying
+                    ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                    : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+              "
             >
               {{ deployError ? 'Failed' : deploying ? 'In progress' : 'Success' }}
             </span>
           </div>
-          <div ref="deployTerminalRef" class="max-h-64 overflow-y-auto rounded-lg border border-slate-200 dark:border-[#1b2234] bg-slate-950 text-[11px] font-mono p-3 space-y-1">
+          <div
+            ref="deployTerminalRef"
+            class="max-h-64 overflow-y-auto rounded-lg border border-slate-200 dark:border-[#1b2234] bg-slate-950 text-[11px] font-mono p-3 space-y-1"
+          >
             <div v-for="(log, idx) in deployLogs" :key="idx" class="flex gap-2 items-start">
               <span class="text-slate-500 shrink-0">{{ log.timestamp }}</span>
-              <span class="shrink-0 uppercase" :class="log.status === 'error' ? 'text-rose-400' : log.status === 'success' ? 'text-emerald-400' : log.status === 'progress' ? 'text-slate-300' : 'text-sky-400'">{{ log.step }}</span>
-              <span class="break-all" :class="log.status === 'error' ? 'text-rose-300' : 'text-slate-300'">{{ log.message }}</span>
+              <span
+                class="shrink-0 uppercase"
+                :class="
+                  log.status === 'error'
+                    ? 'text-rose-400'
+                    : log.status === 'success'
+                      ? 'text-emerald-400'
+                      : log.status === 'progress'
+                        ? 'text-slate-300'
+                        : 'text-sky-400'
+                "
+                >{{ log.step }}</span
+              >
+              <span class="break-all" :class="log.status === 'error' ? 'text-rose-300' : 'text-slate-300'">{{
+                log.message
+              }}</span>
             </div>
           </div>
         </div>
@@ -3078,7 +3185,9 @@ watch(selectedConnectionId, () => {
             :key="conn.id"
             :class="[
               'p-4 bg-white dark:bg-[#0e121c] border rounded-xl space-y-3 shadow-xs transition',
-              selectedConnectionId === conn.id ? 'border-blue-500 ring-1 ring-blue-500/30' : 'border-slate-200 dark:border-[#1b2234]'
+              selectedConnectionId === conn.id
+                ? 'border-blue-500 ring-1 ring-blue-500/30'
+                : 'border-slate-200 dark:border-[#1b2234]',
             ]"
           >
             <div class="flex items-center justify-between">
@@ -3089,9 +3198,11 @@ watch(selectedConnectionId, () => {
               <span
                 :class="[
                   'px-2 py-0.5 rounded text-[10px] font-bold uppercase font-mono',
-                  conn.driver === 'socket' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20' :
-                  conn.driver === 'ssh' ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20' :
-                  'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                  conn.driver === 'socket'
+                    ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
+                    : conn.driver === 'ssh'
+                      ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20'
+                      : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
                 ]"
               >
                 {{ conn.driver }}
@@ -3105,9 +3216,7 @@ watch(selectedConnectionId, () => {
               <div v-else-if="conn.driver === 'ssh'" class="truncate">
                 SSH: {{ conn.sshUser }}@{{ conn.sshHost }}:{{ conn.sshPort || 22 }}
               </div>
-              <div v-else class="truncate">
-                TCP: {{ conn.tcpHost }}:{{ conn.tcpPort || 2375 }}
-              </div>
+              <div v-else class="truncate">TCP: {{ conn.tcpHost }}:{{ conn.tcpPort || 2375 }}</div>
             </div>
 
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-[#1b2234]">
@@ -3117,7 +3226,7 @@ watch(selectedConnectionId, () => {
                   'px-3 py-1 rounded text-[11px] font-bold transition cursor-pointer',
                   selectedConnectionId === conn.id
                     ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1a2336]'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1a2336]',
                 ]"
               >
                 {{ selectedConnectionId === conn.id ? 'ACTIVE ENVIRONMENT' : 'SELECT' }}
@@ -3135,7 +3244,6 @@ watch(selectedConnectionId, () => {
           </div>
         </div>
       </div>
-
     </main>
 
     <!-- ============================================================= -->
@@ -3145,7 +3253,9 @@ watch(selectedConnectionId, () => {
       v-if="showLogsModal && activeContainer"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-4xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
+      <div
+        class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-4xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
+      >
         <!-- Modal Header -->
         <div class="p-4 border-b border-slate-200 dark:border-[#1b2234] flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2">
@@ -3154,7 +3264,9 @@ watch(selectedConnectionId, () => {
               <h3 class="text-xs font-bold text-slate-900 dark:text-white font-mono">
                 {{ getCleanContainerName(activeContainer) }} - Logs
               </h3>
-              <p class="text-[10px] text-slate-500 font-mono">{{ activeContainer?.id ? activeContainer.id.substring(0, 12) : '-' }}</p>
+              <p class="text-[10px] text-slate-500 font-mono">
+                {{ activeContainer?.id ? activeContainer.id.substring(0, 12) : '-' }}
+              </p>
             </div>
           </div>
 
@@ -3185,7 +3297,10 @@ watch(selectedConnectionId, () => {
             </button>
 
             <button
-              @click="showLogsModal = false; autoRefreshLogs = false;"
+              @click="
+                showLogsModal = false;
+                autoRefreshLogs = false;
+              "
               class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
             >
               <X class="w-4 h-4" />
@@ -3198,15 +3313,13 @@ watch(selectedConnectionId, () => {
           ref="logsTerminalRef"
           data-terminal="true"
           class="terminal-log-viewer flex-1 p-4 font-mono text-[11px] overflow-y-auto leading-relaxed whitespace-pre-wrap select-text selection:bg-blue-600 selection:text-white"
-          style="background-color: #080b12 !important; color: #f1f5f9 !important;"
+          style="background-color: #080b12 !important; color: #f1f5f9 !important"
         >
           <div v-if="logsLoading && !containerLogs" class="text-slate-400 flex items-center gap-2">
             <RefreshCw class="w-3.5 h-3.5 animate-spin text-blue-400" />
             <span>Fetching log stream...</span>
           </div>
-          <div v-else-if="!containerLogs" class="text-slate-500 italic">
-            No log output recorded.
-          </div>
+          <div v-else-if="!containerLogs" class="text-slate-500 italic">No log output recorded.</div>
           <div v-else v-html="renderedLogs" class="terminal-content"></div>
         </div>
       </div>
@@ -3219,7 +3332,9 @@ watch(selectedConnectionId, () => {
       v-if="showStatsModal && activeContainer"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div class="flex items-center gap-2">
             <Activity class="w-4 h-4 text-slate-400" />
@@ -3245,7 +3360,9 @@ watch(selectedConnectionId, () => {
 
         <div v-else-if="liveStats" class="grid grid-cols-2 gap-3 text-xs">
           <!-- CPU -->
-          <div class="p-3 bg-slate-50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-1">
+          <div
+            class="p-3 bg-slate-50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-1"
+          >
             <span class="text-[10px] font-bold uppercase text-slate-400">CPU Usage</span>
             <div class="text-xl font-bold font-mono text-slate-900 dark:text-white">
               {{ (liveStats.cpuPercent ?? 0).toFixed(2) }}%
@@ -3253,7 +3370,9 @@ watch(selectedConnectionId, () => {
           </div>
 
           <!-- Memory -->
-          <div class="p-3 bg-slate-50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-1">
+          <div
+            class="p-3 bg-slate-50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-1"
+          >
             <span class="text-[10px] font-bold uppercase text-slate-400">Memory Usage</span>
             <div class="text-xl font-bold font-mono text-slate-900 dark:text-white">
               {{ formatBytes(liveStats.memUsage || 0) }}
@@ -3264,7 +3383,9 @@ watch(selectedConnectionId, () => {
           </div>
 
           <!-- Network -->
-          <div class="p-3 bg-slate-50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-1">
+          <div
+            class="p-3 bg-slate-50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-1"
+          >
             <span class="text-[10px] font-bold uppercase text-slate-400">Network I/O</span>
             <div class="font-mono text-xs text-slate-800 dark:text-slate-200">
               Rx: {{ formatBytes(liveStats.netRx || 0) }}
@@ -3275,7 +3396,9 @@ watch(selectedConnectionId, () => {
           </div>
 
           <!-- Block I/O & PIDs -->
-          <div class="p-3 bg-slate-50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-1">
+          <div
+            class="p-3 bg-slate-50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-1"
+          >
             <span class="text-[10px] font-bold uppercase text-slate-400">PIDs / Processes</span>
             <div class="text-xl font-bold font-mono text-slate-900 dark:text-white">
               {{ liveStats.pids ?? '-' }}
@@ -3295,13 +3418,13 @@ watch(selectedConnectionId, () => {
       v-if="showPullModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div class="flex items-center gap-2">
             <DownloadCloud class="w-4 h-4 text-slate-400" />
-            <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Pull Docker Image
-            </h3>
+            <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Pull Docker Image</h3>
           </div>
           <button
             @click="showPullModal = false"
@@ -3313,7 +3436,9 @@ watch(selectedConnectionId, () => {
 
         <form @submit.prevent="handlePullImage" class="space-y-3 text-xs">
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Image Name & Tag</label>
+            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+              >Image Name & Tag</label
+            >
             <input
               v-model="pullImageName"
               required
@@ -3350,7 +3475,9 @@ watch(selectedConnectionId, () => {
       v-if="showAddConnModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div
+        class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div class="flex items-center gap-2">
             <Server class="w-4 h-4 text-slate-400" />
@@ -3368,7 +3495,9 @@ watch(selectedConnectionId, () => {
 
         <form @submit.prevent="handleSaveNewConn" class="space-y-3.5 text-xs">
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Connection Name *</label>
+            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+              >Connection Name *</label
+            >
             <input
               v-model="newConn.name"
               required
@@ -3378,7 +3507,9 @@ watch(selectedConnectionId, () => {
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Driver Mode</label>
+            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+              >Driver Mode</label
+            >
             <div class="grid grid-cols-3 gap-2">
               <button
                 type="button"
@@ -3387,7 +3518,7 @@ watch(selectedConnectionId, () => {
                   'py-1.5 px-2 text-xs font-semibold rounded-lg border transition text-center cursor-pointer',
                   newConn.driver === 'socket'
                     ? 'bg-blue-500/10 border-blue-500 text-blue-600 dark:text-blue-400'
-                    : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400'
+                    : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400',
                 ]"
               >
                 Unix Socket
@@ -3399,7 +3530,7 @@ watch(selectedConnectionId, () => {
                   'py-1.5 px-2 text-xs font-semibold rounded-lg border transition text-center cursor-pointer',
                   newConn.driver === 'ssh'
                     ? 'bg-blue-500/10 border-blue-500 text-blue-600 dark:text-blue-400'
-                    : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400'
+                    : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400',
                 ]"
               >
                 Remote SSH
@@ -3411,7 +3542,7 @@ watch(selectedConnectionId, () => {
                   'py-1.5 px-2 text-xs font-semibold rounded-lg border transition text-center cursor-pointer',
                   newConn.driver === 'tcp'
                     ? 'bg-blue-500/10 border-blue-500 text-blue-600 dark:text-blue-400'
-                    : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400'
+                    : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400',
                 ]"
               >
                 TCP Socket
@@ -3421,7 +3552,9 @@ watch(selectedConnectionId, () => {
 
           <!-- Socket Fields -->
           <div v-if="newConn.driver === 'socket'">
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Socket Path</label>
+            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+              >Socket Path</label
+            >
             <input
               v-model="newConn.socketPath"
               placeholder="/var/run/docker.sock"
@@ -3430,39 +3563,75 @@ watch(selectedConnectionId, () => {
           </div>
 
           <!-- SSH Fields -->
-          <div v-if="newConn.driver === 'ssh'" class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg">
+          <div
+            v-if="newConn.driver === 'ssh'"
+            class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg"
+          >
             <div class="grid grid-cols-3 gap-2">
               <div class="col-span-2">
-                <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase">SSH Host IP</label>
-                <input v-model="newConn.sshHost" placeholder="10.20.3.10" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase"
+                  >SSH Host IP</label
+                >
+                <input
+                  v-model="newConn.sshHost"
+                  placeholder="10.20.3.10"
+                  class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                />
               </div>
               <div>
                 <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase">Port</label>
-                <input v-model.number="newConn.sshPort" type="number" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                <input
+                  v-model.number="newConn.sshPort"
+                  type="number"
+                  class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase">SSH User</label>
-                <input v-model="newConn.sshUser" placeholder="root" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                <input
+                  v-model="newConn.sshUser"
+                  placeholder="root"
+                  class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                />
               </div>
               <div>
-                <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase">Password / Key</label>
-                <input v-model="newConn.sshPassword" type="password" placeholder="••••••" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase"
+                  >Password / Key</label
+                >
+                <input
+                  v-model="newConn.sshPassword"
+                  type="password"
+                  placeholder="••••••"
+                  class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                />
               </div>
             </div>
           </div>
 
           <!-- TCP Fields -->
-          <div v-if="newConn.driver === 'tcp'" class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg">
+          <div
+            v-if="newConn.driver === 'tcp'"
+            class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg"
+          >
             <div class="grid grid-cols-3 gap-2">
               <div class="col-span-2">
                 <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase">TCP Host</label>
-                <input v-model="newConn.tcpHost" placeholder="10.20.3.15" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                <input
+                  v-model="newConn.tcpHost"
+                  placeholder="10.20.3.15"
+                  class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                />
               </div>
               <div>
                 <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase">Port</label>
-                <input v-model.number="newConn.tcpPort" type="number" placeholder="2375" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                <input
+                  v-model.number="newConn.tcpPort"
+                  type="number"
+                  placeholder="2375"
+                  class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                />
               </div>
             </div>
           </div>
@@ -3472,7 +3641,9 @@ watch(selectedConnectionId, () => {
             v-if="testConnResult"
             :class="[
               'p-2.5 rounded-lg border text-xs font-mono',
-              testConnResult.success ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
+              testConnResult.success
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400',
             ]"
           >
             {{ testConnResult.message }}
@@ -3507,7 +3678,9 @@ watch(selectedConnectionId, () => {
       v-if="showCreateNetModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div class="flex items-center gap-2">
             <Network class="w-4 h-4 text-slate-400" />
@@ -3525,7 +3698,9 @@ watch(selectedConnectionId, () => {
 
         <form @submit.prevent="handleCreateNetwork" class="space-y-3.5 text-xs">
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Network Name *</label>
+            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+              >Network Name *</label
+            >
             <input
               v-model="newNetForm.name"
               required
@@ -3535,7 +3710,9 @@ watch(selectedConnectionId, () => {
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Driver</label>
+            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+              >Driver</label
+            >
             <select
               v-model="newNetForm.driver"
               class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 font-mono"
@@ -3549,7 +3726,10 @@ watch(selectedConnectionId, () => {
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Subnet (CIDR)</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Subnet (CIDR)</label
+              >
               <input
                 v-model="newNetForm.subnet"
                 placeholder="172.28.0.0/16"
@@ -3557,7 +3737,10 @@ watch(selectedConnectionId, () => {
               />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Gateway</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Gateway</label
+              >
               <input
                 v-model="newNetForm.gateway"
                 placeholder="172.28.0.1"
@@ -3568,11 +3751,19 @@ watch(selectedConnectionId, () => {
 
           <div class="space-y-2 pt-1">
             <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-slate-300">
-              <input type="checkbox" v-model="newNetForm.internal" class="rounded text-blue-600 focus:ring-0 w-3.5 h-3.5 cursor-pointer" />
+              <input
+                type="checkbox"
+                v-model="newNetForm.internal"
+                class="rounded text-blue-600 focus:ring-0 w-3.5 h-3.5 cursor-pointer"
+              />
               <span>Internal Network (Restrict external internet access)</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-slate-300">
-              <input type="checkbox" v-model="newNetForm.enableIPv6" class="rounded text-blue-600 focus:ring-0 w-3.5 h-3.5 cursor-pointer" />
+              <input
+                type="checkbox"
+                v-model="newNetForm.enableIPv6"
+                class="rounded text-blue-600 focus:ring-0 w-3.5 h-3.5 cursor-pointer"
+              />
               <span>Enable IPv6 Networking</span>
             </label>
           </div>
@@ -3605,18 +3796,20 @@ watch(selectedConnectionId, () => {
       v-if="showMustStopModal && targetEditContainer"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <!-- Amber circle warning icon -->
         <div class="w-12 h-12 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto">
           <AlertTriangle class="w-6 h-6" />
         </div>
 
         <div class="space-y-1">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-            Container Must Be Stopped
-          </h3>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Container Must Be Stopped</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            To edit configuration, <strong class="text-slate-800 dark:text-slate-200">{{ getCleanContainerName(targetEditContainer) }}</strong> must be stopped first. Would you like to stop it now?
+            To edit configuration,
+            <strong class="text-slate-800 dark:text-slate-200">{{ getCleanContainerName(targetEditContainer) }}</strong>
+            must be stopped first. Would you like to stop it now?
           </p>
         </div>
 
@@ -3646,9 +3839,13 @@ watch(selectedConnectionId, () => {
       v-if="showEditModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div
+        class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
+      >
         <!-- Header -->
-        <div class="px-5 py-4 border-b border-slate-200 dark:border-[#1b2234] flex items-center justify-between shrink-0">
+        <div
+          class="px-5 py-4 border-b border-slate-200 dark:border-[#1b2234] flex items-center justify-between shrink-0"
+        >
           <div>
             <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
               Edit Container: {{ editForm.name }}
@@ -3676,7 +3873,9 @@ watch(selectedConnectionId, () => {
             <!-- Name & Image -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">
+                <label
+                  class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >
                   Container Name *
                 </label>
                 <input
@@ -3687,7 +3886,9 @@ watch(selectedConnectionId, () => {
                 />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">
+                <label
+                  class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >
                   Docker Image *
                 </label>
                 <input
@@ -3742,7 +3943,9 @@ watch(selectedConnectionId, () => {
             <!-- Port Mappings -->
             <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-[#1b2234]">
               <div class="flex items-center justify-between">
-                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Port Bindings</label>
+                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider"
+                  >Port Bindings</label
+                >
                 <button
                   type="button"
                   @click="addEditPortRow"
@@ -3752,11 +3955,7 @@ watch(selectedConnectionId, () => {
                   <span>Add Port</span>
                 </button>
               </div>
-              <div
-                v-for="(p, idx) in editForm.ports"
-                :key="idx"
-                class="flex items-center gap-2"
-              >
+              <div v-for="(p, idx) in editForm.ports" :key="idx" class="flex items-center gap-2">
                 <input
                   v-model="p.host"
                   placeholder="Host Port (e.g. 8080)"
@@ -3788,7 +3987,9 @@ watch(selectedConnectionId, () => {
             <!-- Environment Variables -->
             <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-[#1b2234]">
               <div class="flex items-center justify-between">
-                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Environment Variables</label>
+                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider"
+                  >Environment Variables</label
+                >
                 <button
                   type="button"
                   @click="addEditEnvRow"
@@ -3798,11 +3999,7 @@ watch(selectedConnectionId, () => {
                   <span>Add Variable</span>
                 </button>
               </div>
-              <div
-                v-for="(e, idx) in editForm.env"
-                :key="idx"
-                class="flex items-center gap-2"
-              >
+              <div v-for="(e, idx) in editForm.env" :key="idx" class="flex items-center gap-2">
                 <input
                   v-model="e.key"
                   placeholder="KEY (e.g. APP_ENV)"
@@ -3827,7 +4024,9 @@ watch(selectedConnectionId, () => {
             <!-- Volume Mounts -->
             <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-[#1b2234]">
               <div class="flex items-center justify-between">
-                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Volume Mounts</label>
+                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider"
+                  >Volume Mounts</label
+                >
                 <button
                   type="button"
                   @click="addEditVolumeRow"
@@ -3837,11 +4036,7 @@ watch(selectedConnectionId, () => {
                   <span>Add Volume</span>
                 </button>
               </div>
-              <div
-                v-for="(v, idx) in editForm.volumes"
-                :key="idx"
-                class="flex items-center gap-2"
-              >
+              <div v-for="(v, idx) in editForm.volumes" :key="idx" class="flex items-center gap-2">
                 <input
                   v-model="v.host"
                   placeholder="Host Path (/var/data)"
@@ -3866,7 +4061,10 @@ watch(selectedConnectionId, () => {
             <!-- Restart Policy & Network -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-[#1b2234]">
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Restart Policy</label>
+                <label
+                  class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                  >Restart Policy</label
+                >
                 <select
                   v-model="editForm.restartPolicy"
                   class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200"
@@ -3878,7 +4076,10 @@ watch(selectedConnectionId, () => {
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Network Mode</label>
+                <label
+                  class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                  >Network Mode</label
+                >
                 <select
                   v-model="editForm.networkMode"
                   class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200"
@@ -3887,7 +4088,7 @@ watch(selectedConnectionId, () => {
                   <option value="host">host (Use host network stack)</option>
                   <option value="none">none (No networking)</option>
                   <option
-                    v-for="net in networks.filter(n => n.name !== 'bridge' && n.name !== 'host' && n.name !== 'none')"
+                    v-for="net in networks.filter((n) => n.name !== 'bridge' && n.name !== 'host' && n.name !== 'none')"
                     :key="net.id"
                     :value="net.name"
                   >
@@ -3899,7 +4100,9 @@ watch(selectedConnectionId, () => {
 
             <!-- Command Override -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+              >
                 Command Override (Optional)
               </label>
               <input
@@ -3920,7 +4123,7 @@ watch(selectedConnectionId, () => {
                     'flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition',
                     editForm.visibility === 'private'
                       ? 'border-amber-500/50 bg-amber-500/5 ring-1 ring-amber-500/20'
-                      : 'border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#141824]/50 hover:border-slate-300 dark:hover:border-slate-700'
+                      : 'border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#141824]/50 hover:border-slate-300 dark:hover:border-slate-700',
                   ]"
                 >
                   <input
@@ -3946,7 +4149,7 @@ watch(selectedConnectionId, () => {
                     'flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition',
                     editForm.visibility === 'public'
                       ? 'border-blue-500/50 bg-blue-500/5 ring-1 ring-blue-500/20'
-                      : 'border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#141824]/50 hover:border-slate-300 dark:hover:border-slate-700'
+                      : 'border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#141824]/50 hover:border-slate-300 dark:hover:border-slate-700',
                   ]"
                 >
                   <input
@@ -3984,7 +4187,9 @@ watch(selectedConnectionId, () => {
         </div>
 
         <!-- Footer -->
-        <div class="px-5 py-3 border-t border-slate-200 dark:border-[#1b2234] flex items-center justify-end gap-2 bg-slate-50/50 dark:bg-[#0c101a] shrink-0">
+        <div
+          class="px-5 py-3 border-t border-slate-200 dark:border-[#1b2234] flex items-center justify-end gap-2 bg-slate-50/50 dark:bg-[#0c101a] shrink-0"
+        >
           <button
             type="button"
             @click="showEditModal = false"
@@ -4012,17 +4217,24 @@ watch(selectedConnectionId, () => {
       v-if="isShareModalOpen && selectedContainerForShare"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col font-sans">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col font-sans"
+      >
         <!-- Modal Header -->
-        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#151c2e]">
+        <div
+          class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#151c2e]"
+        >
           <div class="flex items-center gap-3">
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            <div
+              class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+            >
               <Share2 class="w-5 h-5" />
             </div>
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white tracking-wide">Share Container Access</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">
-                {{ getCleanContainerName(selectedContainerForShare) }} &bull; <span class="font-mono text-slate-700 dark:text-slate-300">{{ selectedContainerForShare.image }}</span>
+                {{ getCleanContainerName(selectedContainerForShare) }} &bull;
+                <span class="font-mono text-slate-700 dark:text-slate-300">{{ selectedContainerForShare.image }}</span>
               </p>
             </div>
           </div>
@@ -4036,16 +4248,24 @@ watch(selectedConnectionId, () => {
 
         <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
           <!-- Container Owner Banner -->
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs">
+          <div
+            class="p-3 rounded-xl bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs"
+          >
             <span class="text-slate-500 dark:text-slate-400 font-medium">Container Owner</span>
-            <span class="text-slate-800 dark:text-slate-200 font-semibold font-mono bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+            <span
+              class="text-slate-800 dark:text-slate-200 font-semibold font-mono bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700"
+            >
               @{{ selectedContainerForShare.ownerUsername || 'You' }} (Full Ownership)
             </span>
           </div>
 
           <!-- Grant Access Form -->
-          <div class="p-4 bg-slate-50/70 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-3">
-            <h4 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2">
+          <div
+            class="p-4 bg-slate-50/70 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-3"
+          >
+            <h4
+              class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2"
+            >
               <Users class="w-3.5 h-3.5 text-slate-400" />
               <span>Grant Access to User</span>
             </h4>
@@ -4059,7 +4279,11 @@ watch(selectedConnectionId, () => {
                 >
                   <option value="" disabled>Choose user...</option>
                   <option
-                    v-for="u in availableUsers.filter(u => u.id !== authStore.user?.id && (!selectedContainerForShare?.userId || u.id !== selectedContainerForShare.userId))"
+                    v-for="u in availableUsers.filter(
+                      (u) =>
+                        u.id !== authStore.user?.id &&
+                        (!selectedContainerForShare?.userId || u.id !== selectedContainerForShare.userId),
+                    )"
                     :key="u.id"
                     :value="u.id"
                   >
@@ -4103,7 +4327,10 @@ watch(selectedConnectionId, () => {
               <RefreshCw class="w-4 h-4 animate-spin mx-auto mb-2 text-slate-400" />
               <span>Loading access list...</span>
             </div>
-            <div v-else-if="containerShares.length === 0" class="p-6 text-center text-xs text-slate-500 bg-slate-50/50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234]">
+            <div
+              v-else-if="containerShares.length === 0"
+              class="p-6 text-center text-xs text-slate-500 bg-slate-50/50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234]"
+            >
               This container is not shared with any other users.
             </div>
             <div v-else class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -4113,7 +4340,9 @@ watch(selectedConnectionId, () => {
                 class="p-3 bg-slate-50/70 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-xl flex items-center justify-between gap-3 text-xs"
               >
                 <div class="flex items-center gap-2.5">
-                  <div class="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-white font-bold text-xs flex items-center justify-center shrink-0">
+                  <div
+                    class="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-white font-bold text-xs flex items-center justify-center shrink-0"
+                  >
                     {{ s.username.substring(0, 2).toUpperCase() }}
                   </div>
                   <div>
@@ -4130,7 +4359,7 @@ watch(selectedConnectionId, () => {
                       'px-2 py-0.5 rounded text-[10px] font-semibold border uppercase font-mono',
                       s.permission === 'manage'
                         ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700',
                     ]"
                   >
                     {{ s.permission === 'manage' ? 'Full Control' : 'Read Only' }}
@@ -4149,7 +4378,9 @@ watch(selectedConnectionId, () => {
         </div>
 
         <!-- Modal Footer -->
-        <div class="flex items-center justify-end px-6 py-3 border-t border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#151c2e]">
+        <div
+          class="flex items-center justify-end px-6 py-3 border-t border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#151c2e]"
+        >
           <button
             type="button"
             @click="isShareModalOpen = false"
@@ -4168,7 +4399,9 @@ watch(selectedConnectionId, () => {
       v-if="showRevokeShareModal && shareToRevoke"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center font-sans">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center font-sans"
+      >
         <!-- Red circle trash icon -->
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
@@ -4177,7 +4410,9 @@ watch(selectedConnectionId, () => {
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Revoke Access?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to revoke access for <strong class="text-slate-800 dark:text-slate-200">@{{ shareToRevoke.username }}</strong>? They will no longer be able to view or manage this container.
+            Are you sure you want to revoke access for
+            <strong class="text-slate-800 dark:text-slate-200">@{{ shareToRevoke.username }}</strong
+            >? They will no longer be able to view or manage this container.
           </p>
         </div>
 
@@ -4206,7 +4441,9 @@ watch(selectedConnectionId, () => {
       v-if="showDeleteModal && deleteTarget"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <!-- Red circle trash icon -->
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
@@ -4214,15 +4451,29 @@ watch(selectedConnectionId, () => {
 
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-            Delete {{ deleteTarget.type === 'container' ? 'Container' : deleteTarget.type === 'image' ? 'Image' : deleteTarget.type === 'network' ? 'Network' : 'Connection' }}?
+            Delete
+            {{
+              deleteTarget.type === 'container'
+                ? 'Container'
+                : deleteTarget.type === 'image'
+                  ? 'Image'
+                  : deleteTarget.type === 'network'
+                    ? 'Network'
+                    : 'Connection'
+            }}?
           </h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ deleteTarget.name }}</strong>? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ deleteTarget.name }}</strong>? This action cannot be
+            undone.
           </p>
         </div>
 
         <!-- In-use warning banner if target image/network is being used by containers -->
-        <div v-if="deleteTargetInUseInfo" class="text-left text-xs p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 space-y-1.5">
+        <div
+          v-if="deleteTargetInUseInfo"
+          class="text-left text-xs p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 space-y-1.5"
+        >
           <div class="font-bold flex items-center gap-1.5 text-xs">
             <AlertTriangle class="w-4 h-4 text-amber-500 shrink-0" />
             <span>Currently in use by {{ deleteTargetInUseInfo.count }} container(s)</span>
@@ -4238,7 +4489,11 @@ watch(selectedConnectionId, () => {
         <!-- Optional Force Delete for containers/images -->
         <div v-if="deleteTarget.type === 'container' || deleteTarget.type === 'image'" class="text-left pt-1">
           <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-600 dark:text-slate-400">
-            <input type="checkbox" v-model="forceDelete" class="rounded text-rose-600 focus:ring-0 w-3.5 h-3.5 cursor-pointer" />
+            <input
+              type="checkbox"
+              v-model="forceDelete"
+              class="rounded text-rose-600 focus:ring-0 w-3.5 h-3.5 cursor-pointer"
+            />
             <span>Force remove (stop running container if active)</span>
           </label>
         </div>
@@ -4260,7 +4515,6 @@ watch(selectedConnectionId, () => {
         </div>
       </div>
     </div>
-
   </div>
 
   <ContainerConsoleModal

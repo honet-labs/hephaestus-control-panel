@@ -15,8 +15,10 @@ interface ClipboardActions {
 export function handleTerminalClipboardShortcut(event: KeyboardEvent, actions: ClipboardActions): boolean {
   if (event.altKey || event.metaKey || event.isComposing) return false;
   const key = event.key.toLowerCase();
-  const copy = (event.ctrlKey && event.shiftKey && key === 'c') || (event.ctrlKey && !event.shiftKey && event.key === 'Insert');
-  const paste = (event.ctrlKey && event.shiftKey && key === 'v') || (!event.ctrlKey && event.shiftKey && event.key === 'Insert');
+  const copy =
+    (event.ctrlKey && event.shiftKey && key === 'c') || (event.ctrlKey && !event.shiftKey && event.key === 'Insert');
+  const paste =
+    (event.ctrlKey && event.shiftKey && key === 'v') || (!event.ctrlKey && event.shiftKey && event.key === 'Insert');
   if (!copy && !paste) return false;
   event.preventDefault();
   event.stopPropagation();

@@ -16,8 +16,8 @@
           toast.type === 'error'
             ? 'bg-rose-50/95 dark:bg-rose-950/90 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-900/60'
             : toast.type === 'warning'
-            ? 'bg-amber-50/95 dark:bg-amber-950/90 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-900/60'
-            : 'bg-emerald-50/95 dark:bg-emerald-950/90 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/60'
+              ? 'bg-amber-50/95 dark:bg-amber-950/90 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-900/60'
+              : 'bg-emerald-50/95 dark:bg-emerald-950/90 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/60',
         ]"
       >
         <span>{{ toast.message }}</span>
@@ -25,7 +25,9 @@
     </transition>
 
     <!-- Standard HCP Header (No icon in h1, clean text only) -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
@@ -50,7 +52,7 @@
           :class="[
             autoRefresh
               ? 'bg-slate-100 dark:bg-[#1a2337] border-slate-300 dark:border-[#26334d] text-slate-700 dark:text-slate-200'
-              : 'bg-white dark:bg-[#111726] border-slate-200 dark:border-[#1f283d] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
+              : 'bg-white dark:bg-[#111726] border-slate-200 dark:border-[#1f283d] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white',
           ]"
           :title="autoRefresh ? 'Auto refresh enabled (every 15s)' : 'Auto refresh paused'"
         >
@@ -88,23 +90,41 @@
         :class="[
           selectedSeverity === 'critical'
             ? 'border-rose-500/70 ring-1 ring-rose-500/30'
-            : 'border-slate-200 dark:border-[#1f293d]'
+            : 'border-slate-200 dark:border-[#1f293d]',
         ]"
       >
         <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
           <span>Active Critical</span>
-          <span v-if="(summary.statusCounts?.acknowledgedCritical || 0) > 0 || (summary.statusCounts?.resolvedCritical || 0) > 0" class="text-[10px] text-slate-400 font-mono">
-            {{ (summary.statusCounts?.activeCritical || summary.criticalCount) + (summary.statusCounts?.acknowledgedCritical || 0) + (summary.statusCounts?.resolvedCritical || 0) }} total
+          <span
+            v-if="
+              (summary.statusCounts?.acknowledgedCritical || 0) > 0 || (summary.statusCounts?.resolvedCritical || 0) > 0
+            "
+            class="text-[10px] text-slate-400 font-mono"
+          >
+            {{
+              (summary.statusCounts?.activeCritical || summary.criticalCount) +
+              (summary.statusCounts?.acknowledgedCritical || 0) +
+              (summary.statusCounts?.resolvedCritical || 0)
+            }}
+            total
           </span>
         </div>
-        <div class="text-2xl font-bold" :class="summary.criticalCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-800 dark:text-slate-200'">
+        <div
+          class="text-2xl font-bold"
+          :class="summary.criticalCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-800 dark:text-slate-200'"
+        >
           {{ summary.criticalCount }}
         </div>
         <div class="text-[11px] text-slate-400">
-          <span v-if="summary.statusCounts?.acknowledgedCritical" class="text-amber-600 dark:text-amber-400 font-medium">
-            {{ summary.statusCounts.acknowledgedCritical }} acknowledged, 
+          <span
+            v-if="summary.statusCounts?.acknowledgedCritical"
+            class="text-amber-600 dark:text-amber-400 font-medium"
+          >
+            {{ summary.statusCounts.acknowledgedCritical }} acknowledged,
           </span>
-          <span>{{ summary.instances?.critical || 0 }} servers, {{ summary.containers?.critical || 0 }} containers</span>
+          <span
+            >{{ summary.instances?.critical || 0 }} servers, {{ summary.containers?.critical || 0 }} containers</span
+          >
         </div>
       </div>
 
@@ -115,21 +135,33 @@
         :class="[
           selectedSeverity === 'warning'
             ? 'border-amber-500/70 ring-1 ring-amber-500/30'
-            : 'border-slate-200 dark:border-[#1f293d]'
+            : 'border-slate-200 dark:border-[#1f293d]',
         ]"
       >
         <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
           <span>Active Warnings</span>
-          <span v-if="(summary.statusCounts?.acknowledgedWarning || 0) > 0" class="text-[10px] text-slate-400 font-mono">
-            {{ (summary.statusCounts?.activeWarning || summary.warningCount) + (summary.statusCounts?.acknowledgedWarning || 0) }} total
+          <span
+            v-if="(summary.statusCounts?.acknowledgedWarning || 0) > 0"
+            class="text-[10px] text-slate-400 font-mono"
+          >
+            {{
+              (summary.statusCounts?.activeWarning || summary.warningCount) +
+              (summary.statusCounts?.acknowledgedWarning || 0)
+            }}
+            total
           </span>
         </div>
-        <div class="text-2xl font-bold" :class="summary.warningCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-slate-200'">
+        <div
+          class="text-2xl font-bold"
+          :class="
+            summary.warningCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-slate-200'
+          "
+        >
           {{ summary.warningCount }}
         </div>
         <div class="text-[11px] text-slate-400">
           <span v-if="summary.statusCounts?.acknowledgedWarning" class="text-amber-600 dark:text-amber-400 font-medium">
-            {{ summary.statusCounts.acknowledgedWarning }} acknowledged, 
+            {{ summary.statusCounts.acknowledgedWarning }} acknowledged,
           </span>
           <span>{{ summary.instances?.warning || 0 }} servers, {{ summary.containers?.warning || 0 }} containers</span>
         </div>
@@ -142,7 +174,7 @@
         :class="[
           selectedSource === 'opensearch'
             ? 'border-blue-500/70 ring-1 ring-blue-500/30'
-            : 'border-slate-200 dark:border-[#1f293d]'
+            : 'border-slate-200 dark:border-[#1f293d]',
         ]"
       >
         <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -156,10 +188,10 @@
               summary.openSearch?.status === 'green'
                 ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40'
                 : summary.openSearch?.status === 'yellow'
-                ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/40'
-                : summary.openSearch?.status === 'red'
-                ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/40'
-                : 'bg-slate-100 dark:bg-[#1a2336] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-[#222c42]'
+                  ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/40'
+                  : summary.openSearch?.status === 'red'
+                    ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/40'
+                    : 'bg-slate-100 dark:bg-[#1a2336] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-[#222c42]',
             ]"
           >
             {{ summary.openSearch?.status || 'N/A' }}
@@ -168,9 +200,7 @@
             {{ summary.openSearch?.activeNodes || 0 }} Nodes
           </span>
         </div>
-        <div class="text-[11px] text-slate-400">
-          {{ summary.openSearch?.unassignedShards || 0 }} unassigned shards
-        </div>
+        <div class="text-[11px] text-slate-400">{{ summary.openSearch?.unassignedShards || 0 }} unassigned shards</div>
       </div>
 
       <!-- 4. Backups (Last 24 Hours) -->
@@ -180,7 +210,7 @@
         :class="[
           selectedSource === 'backup'
             ? 'border-blue-500/70 ring-1 ring-blue-500/30'
-            : 'border-slate-200 dark:border-[#1f293d]'
+            : 'border-slate-200 dark:border-[#1f293d]',
         ]"
       >
         <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -191,7 +221,10 @@
             {{ summary.backups?.success24h || 0 }}
           </div>
           <span class="text-xs text-slate-400">successful</span>
-          <span v-if="(summary.backups?.failed24h || 0) > 0" class="text-xs font-bold text-rose-600 dark:text-rose-400 ml-auto">
+          <span
+            v-if="(summary.backups?.failed24h || 0) > 0"
+            class="text-xs font-bold text-rose-600 dark:text-rose-400 ml-auto"
+          >
             {{ summary.backups?.failed24h }} failed
           </span>
         </div>
@@ -202,18 +235,24 @@
     </div>
 
     <!-- Filter & Search Toolbar -->
-    <div class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl p-4 shadow-2xs space-y-3">
+    <div
+      class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl p-4 shadow-2xs space-y-3"
+    >
       <!-- Row 1: Source Category Tabs -->
       <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 dark:border-[#1b2234] pb-3">
         <button
           v-for="tab in sourceTabs"
           :key="tab.value"
-          @click="selectedSource = tab.value; page = 1; fetchEvents();"
+          @click="
+            selectedSource = tab.value;
+            page = 1;
+            fetchEvents();
+          "
           class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"
           :class="[
             selectedSource === tab.value
               ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#182030]'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#182030]',
           ]"
         >
           {{ tab.label }}
@@ -224,16 +263,22 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <!-- Status Filter (Active / Acknowledged / Resolved / All) -->
-          <div class="flex items-center bg-slate-100 dark:bg-[#161c2d] p-0.5 rounded-lg border border-slate-200 dark:border-[#222c42]">
+          <div
+            class="flex items-center bg-slate-100 dark:bg-[#161c2d] p-0.5 rounded-lg border border-slate-200 dark:border-[#222c42]"
+          >
             <button
               v-for="st in statusOptions"
               :key="st.value"
-              @click="selectedStatus = st.value; page = 1; fetchEvents();"
+              @click="
+                selectedStatus = st.value;
+                page = 1;
+                fetchEvents();
+              "
               class="px-2.5 py-1 rounded-md text-[11px] font-medium transition cursor-pointer flex items-center gap-1.5"
               :class="[
                 selectedStatus === st.value
                   ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-2xs font-semibold'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200',
               ]"
             >
               <span>{{ st.label }}</span>
@@ -242,7 +287,7 @@
                 :class="[
                   selectedStatus === st.value
                     ? 'bg-slate-100 dark:bg-[#121826] text-slate-800 dark:text-slate-200 font-bold'
-                    : 'bg-slate-200/70 dark:bg-[#20293d] text-slate-600 dark:text-slate-400'
+                    : 'bg-slate-200/70 dark:bg-[#20293d] text-slate-600 dark:text-slate-400',
                 ]"
               >
                 {{ getStatusCount(st.value) }}
@@ -253,7 +298,10 @@
           <!-- Severity Filter -->
           <select
             v-model="selectedSeverity"
-            @change="page = 1; fetchEvents();"
+            @change="
+              page = 1;
+              fetchEvents();
+            "
             class="px-2.5 py-1 bg-white dark:bg-[#161c2d] border border-slate-200 dark:border-[#222c42] rounded-lg text-xs text-slate-700 dark:text-slate-200 outline-hidden"
           >
             <option value="all">All Severities</option>
@@ -277,10 +325,14 @@
     </div>
 
     <!-- Events Feed Table -->
-    <div class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl overflow-hidden shadow-2xs">
+    <div
+      class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl overflow-hidden shadow-2xs"
+    >
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 dark:bg-[#0e1422] text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#1b2234]">
+          <thead
+            class="bg-slate-50 dark:bg-[#0e1422] text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#1b2234]"
+          >
             <tr>
               <th class="py-3 px-4">Severity</th>
               <th class="py-3 px-4">Event & Title</th>
@@ -298,7 +350,7 @@
               class="hover:bg-slate-50/60 dark:hover:bg-[#161c2d]/40 transition"
               :class="[
                 e.status === 'active' && e.severity === 'critical' ? 'bg-rose-50/10 dark:bg-rose-950/5' : '',
-                e.status === 'active' && e.severity === 'warning' ? 'bg-amber-50/10 dark:bg-amber-950/5' : ''
+                e.status === 'active' && e.severity === 'warning' ? 'bg-amber-50/10 dark:bg-amber-950/5' : '',
               ]"
             >
               <!-- Severity Badge -->
@@ -309,8 +361,8 @@
                     e.severity === 'critical'
                       ? 'bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border-rose-300/50 dark:border-rose-800/50'
                       : e.severity === 'warning'
-                      ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border-amber-300/50 dark:border-amber-800/50'
-                      : 'bg-slate-100 dark:bg-[#1a2336] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-[#222c42]'
+                        ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border-amber-300/50 dark:border-amber-800/50'
+                        : 'bg-slate-100 dark:bg-[#1a2336] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-[#222c42]',
                   ]"
                 >
                   {{ e.severity }}
@@ -339,7 +391,9 @@
 
               <!-- Category -->
               <td class="py-3 px-4 whitespace-nowrap">
-                <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#192236] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#222c42]">
+                <span
+                  class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#192236] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#222c42]"
+                >
                   {{ formatCategory(e.sourceType) }}
                 </span>
               </td>
@@ -362,8 +416,8 @@
                     e.status === 'active'
                       ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
                       : e.status === 'acknowledged'
-                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                      : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                        : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
                   ]"
                 >
                   <span class="capitalize">{{ e.status }}</span>
@@ -408,12 +462,8 @@
             <!-- Empty State -->
             <tr v-if="!loading && filteredEvents.length === 0">
               <td colspan="7" class="py-10 text-center">
-                <div class="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                  No events found
-                </div>
-                <p class="text-xs text-slate-400 mt-1">
-                  All systems and monitored services are currently healthy.
-                </p>
+                <div class="text-sm font-semibold text-slate-700 dark:text-slate-300">No events found</div>
+                <p class="text-xs text-slate-400 mt-1">All systems and monitored services are currently healthy.</p>
               </td>
             </tr>
           </tbody>
@@ -421,7 +471,10 @@
       </div>
 
       <!-- Pagination Footer -->
-      <div v-if="totalEvents > 0" class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-100 dark:border-[#1b2234] text-xs text-slate-500 dark:text-slate-400">
+      <div
+        v-if="totalEvents > 0"
+        class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-100 dark:border-[#1b2234] text-xs text-slate-500 dark:text-slate-400"
+      >
         <!-- Left: Showing entries & Page Size selector -->
         <div class="flex items-center gap-3">
           <div>
@@ -433,7 +486,10 @@
             <span class="text-[11px] text-slate-400">Per page:</span>
             <select
               v-model="pageSize"
-              @change="page = 1; fetchEvents();"
+              @change="
+                page = 1;
+                fetchEvents();
+              "
               class="px-2 py-0.5 bg-slate-50 dark:bg-[#161c2d] border border-slate-200 dark:border-[#222c42] rounded text-xs text-slate-700 dark:text-slate-300 outline-hidden cursor-pointer"
             >
               <option v-for="sz in pageSizeOptions" :key="sz" :value="sz">{{ sz }}</option>
@@ -464,7 +520,7 @@
                   page === p
                     ? 'bg-blue-600 text-white font-bold border-blue-600 shadow-xs'
                     : 'bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#1f283d]',
-                  'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium'
+                  'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium',
                 ]"
               >
                 {{ p }}
@@ -490,7 +546,9 @@
       v-if="showClearModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <!-- Red Circle Icon in Top Center -->
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
@@ -529,14 +587,7 @@ import { useRouter } from 'vue-router';
 import axios from '@/lib/api';
 import { useAuthStore } from '../stores/auth';
 import InfoButton from '../components/InfoButton.vue';
-import {
-  RotateCw,
-  Search,
-  Trash2,
-  ExternalLink,
-  ChevronLeft,
-  ChevronRight
-} from 'lucide-vue-next';
+import { RotateCw, Search, Trash2, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-vue-next';
 
 interface SystemEvent {
   id: string;
@@ -710,11 +761,11 @@ const filteredEvents = computed(() => {
   if (searchQuery.value) {
     const q = searchQuery.value.toLowerCase().trim();
     list = list.filter(
-      e =>
+      (e) =>
         e.title.toLowerCase().includes(q) ||
         e.message.toLowerCase().includes(q) ||
         (e.sourceName && e.sourceName.toLowerCase().includes(q)) ||
-        e.sourceId.toLowerCase().includes(q)
+        e.sourceId.toLowerCase().includes(q),
     );
   }
   return list;

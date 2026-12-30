@@ -36,20 +36,26 @@ onMounted(async () => {
 
     <div class="w-full max-w-sm space-y-6">
       <div class="text-center space-y-2">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#293681] to-[#4274D9] mx-auto flex items-center justify-center shadow-xl shadow-[#4274D9]/30 font-mono font-black text-sm text-white tracking-tight">
+        <div
+          class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#293681] to-[#4274D9] mx-auto flex items-center justify-center shadow-xl shadow-[#4274D9]/30 font-mono font-black text-sm text-white tracking-tight"
+        >
           HCP
         </div>
         <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">HEPHAESTUS</h1>
         <p class="text-xs text-slate-500 dark:text-[#95CCDD] font-medium">Email Verification</p>
       </div>
 
-      <div class="p-6 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-2xl shadow-xl dark:shadow-2xl space-y-4 text-center">
+      <div
+        class="p-6 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-2xl shadow-xl dark:shadow-2xl space-y-4 text-center"
+      >
         <template v-if="status === 'loading'">
           <Loader2 class="w-8 h-8 mx-auto text-slate-400 animate-spin" />
           <p class="text-xs text-slate-500 dark:text-slate-400">Verifying your email address...</p>
         </template>
         <template v-else-if="status === 'success'">
-          <div class="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
+          <div
+            class="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto"
+          >
             <ShieldCheck class="w-6 h-6" />
           </div>
           <p class="text-sm font-bold text-slate-900 dark:text-white">Email verified</p>

@@ -14,9 +14,15 @@ const goBack = () => {
 </script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#090d16] p-4 font-sans text-slate-800 dark:text-slate-100">
-    <div class="w-full max-w-md bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl p-8 shadow-xl text-center space-y-6">
-      <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-slate-400 flex items-center justify-center mx-auto">
+  <div
+    class="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#090d16] p-4 font-sans text-slate-800 dark:text-slate-100"
+  >
+    <div
+      class="w-full max-w-md bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl p-8 shadow-xl text-center space-y-6"
+    >
+      <div
+        class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-slate-400 flex items-center justify-center mx-auto"
+      >
         <AlertCircle class="w-8 h-8" />
       </div>
 

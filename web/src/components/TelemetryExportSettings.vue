@@ -22,8 +22,18 @@ interface ExportSettings {
 const authStore = useAuthStore();
 const canManage = computed(() => authStore.can('opentelemetry_config', 'manage'));
 
-const emptySignal = (): SignalSettings => ({ enabled: false, endpoint: '', protocol: 'grpc', insecure: true, headers: {} });
-const form = ref<ExportSettings>({ traces: emptySignal(), logs: emptySignal(), serviceName: 'hephaestus-control-panel' });
+const emptySignal = (): SignalSettings => ({
+  enabled: false,
+  endpoint: '',
+  protocol: 'grpc',
+  insecure: true,
+  headers: {},
+});
+const form = ref<ExportSettings>({
+  traces: emptySignal(),
+  logs: emptySignal(),
+  serviceName: 'hephaestus-control-panel',
+});
 const tracesHeaders = ref('');
 const logsHeaders = ref('');
 const loading = ref(false);
@@ -35,11 +45,15 @@ let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 const notify = (type: 'success' | 'error', message: string) => {
   notice.value = { type, message };
   if (noticeTimer) clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => { notice.value = null; }, 3000);
+  noticeTimer = setTimeout(() => {
+    notice.value = null;
+  }, 3000);
 };
 
 const headersToText = (headers: Record<string, string>) =>
-  Object.entries(headers || {}).map(([k, v]) => `${k}: ${v}`).join('\n');
+  Object.entries(headers || {})
+    .map(([k, v]) => `${k}: ${v}`)
+    .join('\n');
 
 const textToHeaders = (text: string): Record<string, string> => {
   const out: Record<string, string> = {};
@@ -121,7 +135,7 @@ onMounted(fetchSettings);
         'p-3 rounded-xl text-xs font-medium flex items-center gap-2',
         notice.type === 'success'
           ? 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300'
-          : 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-800 dark:text-rose-300'
+          : 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-800 dark:text-rose-300',
       ]"
     >
       <CheckCircle2 v-if="notice.type === 'success'" class="w-4 h-4 shrink-0" />
@@ -160,7 +174,7 @@ onMounted(fetchSettings);
 
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
       <section
-        v-for="signal in (['traces', 'logs'] as const)"
+        v-for="signal in ['traces', 'logs'] as const"
         :key="signal"
         class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4"
       >
@@ -175,10 +189,18 @@ onMounted(fetchSettings);
             type="button"
             @click="form[signal].enabled = !form[signal].enabled"
             :disabled="!canManage"
-            :class="['w-10 h-5 rounded-full relative transition shrink-0 cursor-pointer disabled:opacity-60', form[signal].enabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600']"
+            :class="[
+              'w-10 h-5 rounded-full relative transition shrink-0 cursor-pointer disabled:opacity-60',
+              form[signal].enabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600',
+            ]"
             :aria-label="`Toggle ${signal} export`"
           >
-            <span :class="['absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all', form[signal].enabled ? 'left-5' : 'left-0.5']"></span>
+            <span
+              :class="[
+                'absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all',
+                form[signal].enabled ? 'left-5' : 'left-0.5',
+              ]"
+            ></span>
           </button>
         </div>
 
@@ -212,8 +234,18 @@ onMounted(fetchSettings);
             :disabled="!canManage"
             class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#1b2234] bg-slate-50 dark:bg-[#121826] text-xs text-slate-700 dark:text-slate-200 disabled:opacity-60"
           >
-            <span :class="['w-8 h-4 rounded-full relative transition', form[signal].insecure ? 'bg-amber-500' : 'bg-emerald-500']">
-              <span :class="['absolute top-0.5 w-3 h-3 rounded-full bg-white transition-all', form[signal].insecure ? 'left-0.5' : 'left-4']"></span>
+            <span
+              :class="[
+                'w-8 h-4 rounded-full relative transition',
+                form[signal].insecure ? 'bg-amber-500' : 'bg-emerald-500',
+              ]"
+            >
+              <span
+                :class="[
+                  'absolute top-0.5 w-3 h-3 rounded-full bg-white transition-all',
+                  form[signal].insecure ? 'left-0.5' : 'left-4',
+                ]"
+              ></span>
             </span>
             <span>{{ form[signal].insecure ? 'Plaintext (no TLS)' : 'TLS enabled' }}</span>
           </button>
@@ -237,7 +269,9 @@ onMounted(fetchSettings);
             placeholder="authorization: Bearer <token>"
             class="mt-1 w-full bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] rounded-lg px-3 py-2 text-xs font-mono text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 disabled:opacity-60 resize-y"
           ></textarea>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">One <code class="font-mono">Key: Value</code> per line.</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+            One <code class="font-mono">Key: Value</code> per line.
+          </p>
         </div>
 
         <button

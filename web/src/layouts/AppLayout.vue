@@ -36,74 +36,67 @@ const authStore = useAuthStore();
 
 // Accordion states - collapsed by default, open only if current route belongs to submenu
 const isInfrastructureOpen = ref(
-  route.path.startsWith('/remote-server') || route.path.startsWith('/remote-host') ||
-  route.path.startsWith('/inventory-server') ||
-  route.path.startsWith('/inventory') ||
-  route.path.startsWith('/infrastructure')
+  route.path.startsWith('/remote-server') ||
+    route.path.startsWith('/remote-host') ||
+    route.path.startsWith('/inventory-server') ||
+    route.path.startsWith('/inventory') ||
+    route.path.startsWith('/infrastructure'),
 );
 const isServerSubOpen = ref(
-  route.path.startsWith('/remote-server') || route.path.startsWith('/remote-host') ||
-  route.path.startsWith('/inventory-server') ||
-  route.path.startsWith('/inventory')
+  route.path.startsWith('/remote-server') ||
+    route.path.startsWith('/remote-host') ||
+    route.path.startsWith('/inventory-server') ||
+    route.path.startsWith('/inventory'),
 );
-const isDockerSubOpen = ref(
-  route.path.startsWith('/infrastructure')
-);
-const hasAppServices = computed(() => canReadAppServices(feature => authStore.can(feature, 'read')));
+const isDockerSubOpen = ref(route.path.startsWith('/infrastructure'));
+const hasAppServices = computed(() => canReadAppServices((feature) => authStore.can(feature, 'read')));
 const isNetworkingOpen = ref(route.path.startsWith('/network-topology') || route.path.startsWith('/ipam'));
 const isToolsOpen = ref(
-  route.path.startsWith('/snmp') ||
-  route.path.startsWith('/grok-debugger') ||
-  route.path.startsWith('/backup')
+  route.path.startsWith('/snmp') || route.path.startsWith('/grok-debugger') || route.path.startsWith('/backup'),
 );
 const isMonitoringOpen = ref(
   route.path.startsWith('/events') ||
-  route.path.startsWith('/monitoring-instance') ||
-  route.path.startsWith('/monitoring/instances') ||
-  route.path.startsWith('/status-pages') ||
-  route.path.startsWith('/slideshow')
+    route.path.startsWith('/monitoring-instance') ||
+    route.path.startsWith('/monitoring/instances') ||
+    route.path.startsWith('/status-pages') ||
+    route.path.startsWith('/slideshow'),
 );
 const isSecurityOpen = ref(route.path.startsWith('/security'));
-const isReportsOpen = ref(
-  route.path.startsWith('/reports') ||
-  route.path.startsWith('/report')
-);
+const isReportsOpen = ref(route.path.startsWith('/reports') || route.path.startsWith('/report'));
 
 // Active indicators for parent accordion headers
-const isInfrastructureActive = computed(() =>
-  route.path.startsWith('/remote-server') || route.path.startsWith('/remote-host') ||
-  route.path.startsWith('/inventory-server') ||
-  route.path.startsWith('/inventory') ||
-  route.path.startsWith('/infrastructure')
+const isInfrastructureActive = computed(
+  () =>
+    route.path.startsWith('/remote-server') ||
+    route.path.startsWith('/remote-host') ||
+    route.path.startsWith('/inventory-server') ||
+    route.path.startsWith('/inventory') ||
+    route.path.startsWith('/infrastructure'),
 );
-const isServerSubActive = computed(() =>
-  route.path.startsWith('/remote-server') || route.path.startsWith('/remote-host') ||
-  route.path.startsWith('/inventory-server') ||
-  route.path.startsWith('/inventory')
+const isServerSubActive = computed(
+  () =>
+    route.path.startsWith('/remote-server') ||
+    route.path.startsWith('/remote-host') ||
+    route.path.startsWith('/inventory-server') ||
+    route.path.startsWith('/inventory'),
 );
-const isDockerSubActive = computed(() =>
-  route.path.startsWith('/infrastructure')
-);
+const isDockerSubActive = computed(() => route.path.startsWith('/infrastructure'));
 // Active only on the App Services catalog itself; sub-page configs are separate sidebar entries.
 const isAppServicesActive = computed(() => route.path === '/app-services');
 const isNetworkingActive = computed(() => route.path.startsWith('/network-topology') || route.path.startsWith('/ipam'));
-const isToolsActive = computed(() =>
-  route.path.startsWith('/snmp') ||
-  route.path.startsWith('/grok-debugger') ||
-  route.path.startsWith('/backup')
+const isToolsActive = computed(
+  () => route.path.startsWith('/snmp') || route.path.startsWith('/grok-debugger') || route.path.startsWith('/backup'),
 );
 const isSecurityActive = computed(() => route.path.startsWith('/security'));
-const isMonitoringActive = computed(() =>
-  route.path.startsWith('/events') ||
-  route.path.startsWith('/monitoring-instance') ||
-  route.path.startsWith('/monitoring/instances') ||
-  route.path.startsWith('/status-pages') ||
-  route.path.startsWith('/slideshow')
+const isMonitoringActive = computed(
+  () =>
+    route.path.startsWith('/events') ||
+    route.path.startsWith('/monitoring-instance') ||
+    route.path.startsWith('/monitoring/instances') ||
+    route.path.startsWith('/status-pages') ||
+    route.path.startsWith('/slideshow'),
 );
-const isReportsActive = computed(() =>
-  route.path.startsWith('/reports') ||
-  route.path.startsWith('/report')
-);
+const isReportsActive = computed(() => route.path.startsWith('/reports') || route.path.startsWith('/report'));
 
 // Mobile & Desktop Sidebar Visibility State
 const isMobileSidebarOpen = ref(false);
@@ -154,7 +147,8 @@ const currentRouteName = computed(() => {
   if (route.path.startsWith('/backup')) return 'Backup Manager';
   if (route.path.startsWith('/security/vaultwarden')) return 'Vaultwarden';
   if (route.path.startsWith('/events')) return 'Operational Events & Alerts';
-  if (route.path.startsWith('/monitoring-instance') || route.path.startsWith('/monitoring/instances')) return 'Monitoring Instance';
+  if (route.path.startsWith('/monitoring-instance') || route.path.startsWith('/monitoring/instances'))
+    return 'Monitoring Instance';
   if (route.path.startsWith('/status-pages')) return 'Status Pages';
   if (route.path.startsWith('/opensearch-cluster')) return 'OpenSearch Monitoring';
   if (route.path.startsWith('/slideshow')) return 'Slide Show';
@@ -170,7 +164,9 @@ watch(
     isMobileSidebarOpen.value = false;
     if (
       newPath.startsWith('/inventory-server') ||
-      newPath.startsWith('/inventory') || newPath.startsWith('/remote-server') || newPath.startsWith('/remote-host')
+      newPath.startsWith('/inventory') ||
+      newPath.startsWith('/remote-server') ||
+      newPath.startsWith('/remote-host')
     ) {
       isInfrastructureOpen.value = true;
       isServerSubOpen.value = true;
@@ -187,13 +183,19 @@ watch(
     if (newPath.startsWith('/security')) {
       isSecurityOpen.value = true;
     }
-    if (newPath.startsWith('/monitoring-instance') || newPath.startsWith('/monitoring/instances') || newPath.startsWith('/status-pages') || newPath.startsWith('/slideshow') || newPath.startsWith('/events')) {
+    if (
+      newPath.startsWith('/monitoring-instance') ||
+      newPath.startsWith('/monitoring/instances') ||
+      newPath.startsWith('/status-pages') ||
+      newPath.startsWith('/slideshow') ||
+      newPath.startsWith('/events')
+    ) {
       isMonitoringOpen.value = true;
     }
     if (newPath.startsWith('/reports') || newPath.startsWith('/report')) {
       isReportsOpen.value = true;
     }
-  }
+  },
 );
 
 const handleLogout = async () => {
@@ -207,7 +209,7 @@ watch(
     if (!isAuth) {
       router.push({ name: 'login', query: { redirect: route.fullPath } });
     }
-  }
+  },
 );
 
 const handleKeyDown = (e: KeyboardEvent) => {
@@ -215,8 +217,9 @@ const handleKeyDown = (e: KeyboardEvent) => {
     isMobileSidebarOpen.value = false;
   }
   if (e.key === 'Tab' && isMobileSidebarOpen.value && sidebar.value) {
-    const items = Array.from(sidebar.value.querySelectorAll<HTMLElement>('a[href], button, select, [tabindex="0"]'))
-      .filter((element) => element.getClientRects().length > 0);
+    const items = Array.from(
+      sidebar.value.querySelectorAll<HTMLElement>('a[href], button, select, [tabindex="0"]'),
+    ).filter((element) => element.getClientRects().length > 0);
     const first = items[0];
     const last = items[items.length - 1];
     if (e.shiftKey && document.activeElement === first) {
@@ -252,7 +255,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="app-shell flex h-dvh bg-slate-100 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 overflow-hidden font-sans relative">
+  <div
+    class="app-shell flex h-dvh bg-slate-100 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 overflow-hidden font-sans relative"
+  >
     <!-- Command Palette (Ctrl+K) -->
     <CommandPalette />
 
@@ -285,19 +290,25 @@ onUnmounted(() => {
       :class="[
         'fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] xl:w-64 bg-white dark:bg-[#0c101a] border-r border-slate-200 dark:border-[#1b2234] flex flex-col justify-between shrink-0 shadow-2xl xl:shadow-sm transition-all duration-300 ease-in-out xl:static',
         isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0',
-        !isDesktopSidebarOpen ? 'xl:-ml-64' : ''
+        !isDesktopSidebarOpen ? 'xl:-ml-64' : '',
       ]"
     >
       <div class="flex-1 flex flex-col min-h-0">
         <!-- App Brand Header -->
-        <div class="h-14 md:h-16 flex items-center justify-between px-5 border-b border-slate-200 dark:border-[#1b2234] shrink-0">
+        <div
+          class="h-14 md:h-16 flex items-center justify-between px-5 border-b border-slate-200 dark:border-[#1b2234] shrink-0"
+        >
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-gradient-to-tr from-[#293681] to-[#4274D9] flex items-center justify-center font-mono font-black text-xs text-white tracking-tighter shadow-sm">
+            <div
+              class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-gradient-to-tr from-[#293681] to-[#4274D9] flex items-center justify-center font-mono font-black text-xs text-white tracking-tighter shadow-sm"
+            >
               HCP
             </div>
             <div>
               <h1 class="font-bold text-sm tracking-wide text-slate-900 dark:text-white leading-tight">HEPHAESTUS</h1>
-              <span class="text-[10px] text-blue-700 dark:text-[#95CCDD] font-mono font-semibold tracking-wider">CONTROL PANEL</span>
+              <span class="text-[10px] text-blue-700 dark:text-[#95CCDD] font-mono font-semibold tracking-wider"
+                >CONTROL PANEL</span
+              >
             </div>
           </div>
 
@@ -313,12 +324,13 @@ onUnmounted(() => {
 
         <!-- Section Label -->
         <div class="px-4 pt-3 pb-1">
-          <p class="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">OPERATIONAL MODULES</p>
+          <p class="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">
+            OPERATIONAL MODULES
+          </p>
         </div>
 
         <!-- Navigation Links (With Sub-Menu Accordions) -->
         <nav aria-label="Main navigation" class="px-3 space-y-1 overflow-y-auto flex-1 select-none pr-2">
-          
           <!-- 1. Overview -->
           <router-link
             v-if="authStore.can('dashboard', 'read')"
@@ -327,10 +339,13 @@ onUnmounted(() => {
               route.path === '/'
                 ? 'bg-blue-50 text-blue-700 border-blue-200 font-semibold dark:bg-[#293681]/40 dark:text-[#95CCDD] dark:border-[#4274D9]/50 shadow-xs'
                 : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
-              'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border'
+              'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border',
             ]"
           >
-            <LayoutDashboard class="w-4 h-4 shrink-0 transition" :class="route.path === '/' ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+            <LayoutDashboard
+              class="w-4 h-4 shrink-0 transition"
+              :class="route.path === '/' ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'"
+            />
             <span>Overview</span>
           </router-link>
 
@@ -342,67 +357,126 @@ onUnmounted(() => {
               route.path === '/connections'
                 ? 'bg-blue-50 text-blue-700 border-blue-200 font-semibold dark:bg-[#293681]/40 dark:text-[#95CCDD] dark:border-[#4274D9]/50 shadow-xs'
                 : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
-              'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border'
+              'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border',
             ]"
           >
-            <Link2 class="w-4 h-4 shrink-0 transition" :class="route.path === '/connections' ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+            <Link2
+              class="w-4 h-4 shrink-0 transition"
+              :class="
+                route.path === '/connections'
+                  ? 'text-blue-600 dark:text-[#95CCDD]'
+                  : 'text-slate-400 dark:text-slate-500'
+              "
+            />
             <span>Connections</span>
           </router-link>
 
           <!-- 3. Infrastructure (Accordion) -->
-          <div v-if="authStore.can('infrastructure', 'read') || authStore.can('connections', 'read') || authStore.can('server_inventory', 'read') || authStore.can('remote_servers', 'read')">
+          <div
+            v-if="
+              authStore.can('infrastructure', 'read') ||
+              authStore.can('connections', 'read') ||
+              authStore.can('server_inventory', 'read') ||
+              authStore.can('remote_servers', 'read')
+            "
+          >
             <button
               @click="isInfrastructureOpen = !isInfrastructureOpen"
               :class="[
                 isInfrastructureActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
                   : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
-                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border cursor-pointer'
+                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border cursor-pointer',
               ]"
             >
               <div class="flex items-center gap-3">
-                <Boxes class="w-4 h-4 shrink-0 transition" :class="isInfrastructureActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+                <Boxes
+                  class="w-4 h-4 shrink-0 transition"
+                  :class="
+                    isInfrastructureActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'
+                  "
+                />
                 <span>Infrastructure</span>
               </div>
-              <component :is="isInfrastructureOpen ? ChevronDown : ChevronRight" class="w-3.5 h-3.5 transition" :class="isInfrastructureActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+              <component
+                :is="isInfrastructureOpen ? ChevronDown : ChevronRight"
+                class="w-3.5 h-3.5 transition"
+                :class="
+                  isInfrastructureActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'
+                "
+              />
             </button>
 
             <!-- Infrastructure Sub-Menu Items -->
-            <div v-show="isInfrastructureOpen" class="pl-3 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5">
+            <div
+              v-show="isInfrastructureOpen"
+              class="pl-3 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5"
+            >
               <!-- Sub-group: Server/VPS (Collapsible Sub-menu) -->
-              <div v-if="authStore.can('connections', 'read') || authStore.can('server_inventory', 'read') || authStore.can('infrastructure', 'read') || authStore.can('remote_servers', 'read')">
+              <div
+                v-if="
+                  authStore.can('connections', 'read') ||
+                  authStore.can('server_inventory', 'read') ||
+                  authStore.can('infrastructure', 'read') ||
+                  authStore.can('remote_servers', 'read')
+                "
+              >
                 <button
                   @click="isServerSubOpen = !isServerSubOpen"
                   :class="[
                     isServerSubActive
                       ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/50 dark:bg-[#293681]/20'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                    'w-full flex items-center justify-between py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
+                    'w-full flex items-center justify-between py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer',
                   ]"
                 >
                   <div class="flex items-center gap-2">
-                    <Server class="w-3.5 h-3.5 shrink-0 transition" :class="isServerSubActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+                    <Server
+                      class="w-3.5 h-3.5 shrink-0 transition"
+                      :class="
+                        isServerSubActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'
+                      "
+                    />
                     <span>Server</span>
                   </div>
-                  <component :is="isServerSubOpen ? ChevronDown : ChevronRight" class="w-3 h-3 transition" :class="isServerSubActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+                  <component
+                    :is="isServerSubOpen ? ChevronDown : ChevronRight"
+                    class="w-3 h-3 transition"
+                    :class="
+                      isServerSubActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'
+                    "
+                  />
                 </button>
 
                 <!-- Sub-sub-menu items under Server/VPS -->
-                <div v-show="isServerSubOpen" class="pl-3 py-0.5 space-y-0.5 border-l border-slate-200 dark:border-[#1b2234] ml-3.5 my-0.5">
+                <div
+                  v-show="isServerSubOpen"
+                  class="pl-3 py-0.5 space-y-0.5 border-l border-slate-200 dark:border-[#1b2234] ml-3.5 my-0.5"
+                >
                   <router-link
-                    v-if="authStore.can('server_inventory', 'read') || authStore.can('connections', 'read') || authStore.can('infrastructure', 'read')"
+                    v-if="
+                      authStore.can('server_inventory', 'read') ||
+                      authStore.can('connections', 'read') ||
+                      authStore.can('infrastructure', 'read')
+                    "
                     to="/inventory-server"
                     :class="[
-                      (route.path === '/inventory-server' || route.path === '/inventory')
+                      route.path === '/inventory-server' || route.path === '/inventory'
                         ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                      'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
+                      'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition',
                     ]"
                   >
                     <span>Inventory Server/VPS</span>
                   </router-link>
-                  <a v-if="authStore.can('remote_servers', 'read')" href="/remote-server" target="_blank" rel="noopener noreferrer" @click="isMobileSidebarOpen = false"
-                    class="flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70">
+                  <a
+                    v-if="authStore.can('remote_servers', 'read')"
+                    href="/remote-server"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    @click="isMobileSidebarOpen = false"
+                    class="flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70"
+                  >
                     <span>Remote Server / SSH</span>
                   </a>
                 </div>
@@ -416,18 +490,32 @@ onUnmounted(() => {
                     isDockerSubActive
                       ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/50 dark:bg-[#293681]/20'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                    'w-full flex items-center justify-between py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
+                    'w-full flex items-center justify-between py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer',
                   ]"
                 >
                   <div class="flex items-center gap-2">
-                    <Box class="w-3.5 h-3.5 shrink-0 transition" :class="isDockerSubActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+                    <Box
+                      class="w-3.5 h-3.5 shrink-0 transition"
+                      :class="
+                        isDockerSubActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'
+                      "
+                    />
                     <span>Docker</span>
                   </div>
-                  <component :is="isDockerSubOpen ? ChevronDown : ChevronRight" class="w-3 h-3 transition" :class="isDockerSubActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+                  <component
+                    :is="isDockerSubOpen ? ChevronDown : ChevronRight"
+                    class="w-3 h-3 transition"
+                    :class="
+                      isDockerSubActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'
+                    "
+                  />
                 </button>
 
                 <!-- Sub-items under Docker -->
-                <div v-show="isDockerSubOpen" class="pl-3 py-0.5 space-y-0.5 border-l border-slate-200 dark:border-[#1b2234] ml-3.5 my-0.5">
+                <div
+                  v-show="isDockerSubOpen"
+                  class="pl-3 py-0.5 space-y-0.5 border-l border-slate-200 dark:border-[#1b2234] ml-3.5 my-0.5"
+                >
                   <a
                     href="/infrastructure/containers"
                     target="_blank"
@@ -436,22 +524,29 @@ onUnmounted(() => {
                       route.path.startsWith('/infrastructure/containers')
                         ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                      'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
+                      'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer',
                     ]"
                   >
                     <span>Management Container</span>
                   </a>
                 </div>
               </div>
-
             </div>
           </div>
 
           <!-- Application services open a dedicated, permission-filtered catalog. -->
           <div v-if="hasAppServices">
-            <router-link to="/app-services" active-class="" exact-active-class=""
+            <router-link
+              to="/app-services"
+              active-class=""
+              exact-active-class=""
               class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border no-underline text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a]"
-              :class="isAppServicesActive ? 'border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-[#121826] font-semibold' : 'border-transparent'">
+              :class="
+                isAppServicesActive
+                  ? 'border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-[#121826] font-semibold'
+                  : 'border-transparent'
+              "
+            >
               <Layers class="w-4 h-4 text-slate-400" /><span>App Services</span>
             </router-link>
           </div>
@@ -464,18 +559,30 @@ onUnmounted(() => {
                 isNetworkingActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
                   : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
-                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border'
+                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border',
               ]"
             >
               <div class="flex items-center gap-3">
-                <Network class="w-4 h-4 shrink-0 transition" :class="isNetworkingActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+                <Network
+                  class="w-4 h-4 shrink-0 transition"
+                  :class="
+                    isNetworkingActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'
+                  "
+                />
                 <span>Networking</span>
               </div>
-              <component :is="isNetworkingOpen ? ChevronDown : ChevronRight" class="w-3.5 h-3.5 transition" :class="isNetworkingActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+              <component
+                :is="isNetworkingOpen ? ChevronDown : ChevronRight"
+                class="w-3.5 h-3.5 transition"
+                :class="isNetworkingActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'"
+              />
             </button>
 
             <!-- Networking Sub-Menu Items -->
-            <div v-show="isNetworkingOpen" class="pl-4 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5">
+            <div
+              v-show="isNetworkingOpen"
+              class="pl-4 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5"
+            >
               <a
                 v-if="authStore.can('network_topology', 'read')"
                 href="/network-topology"
@@ -485,7 +592,7 @@ onUnmounted(() => {
                   route.path === '/network-topology'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition',
                 ]"
               >
                 <span>Network Topology</span>
@@ -499,7 +606,7 @@ onUnmounted(() => {
                   route.path.startsWith('/ipam')
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer',
                 ]"
               >
                 <span>IP Address Management</span>
@@ -508,25 +615,39 @@ onUnmounted(() => {
           </div>
 
           <!-- 6. Tools (Accordion) -->
-          <div v-if="authStore.can('snmp', 'read') || authStore.can('grok_debugger', 'read') || authStore.can('backup', 'read')">
+          <div
+            v-if="
+              authStore.can('snmp', 'read') || authStore.can('grok_debugger', 'read') || authStore.can('backup', 'read')
+            "
+          >
             <button
               @click="isToolsOpen = !isToolsOpen"
               :class="[
                 isToolsActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
                   : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
-                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border'
+                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border',
               ]"
             >
               <div class="flex items-center gap-3">
-                <Wrench class="w-4 h-4 shrink-0 transition" :class="isToolsActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+                <Wrench
+                  class="w-4 h-4 shrink-0 transition"
+                  :class="isToolsActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'"
+                />
                 <span>Tools</span>
               </div>
-              <component :is="isToolsOpen ? ChevronDown : ChevronRight" class="w-3.5 h-3.5 transition" :class="isToolsActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+              <component
+                :is="isToolsOpen ? ChevronDown : ChevronRight"
+                class="w-3.5 h-3.5 transition"
+                :class="isToolsActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'"
+              />
             </button>
 
             <!-- Tools Sub-Menu Items -->
-            <div v-show="isToolsOpen" class="pl-4 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5">
+            <div
+              v-show="isToolsOpen"
+              class="pl-4 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5"
+            >
               <router-link
                 v-if="authStore.can('snmp', 'read')"
                 to="/snmp"
@@ -534,7 +655,7 @@ onUnmounted(() => {
                   route.path === '/snmp'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition',
                 ]"
               >
                 <span>SNMP Browser</span>
@@ -547,7 +668,7 @@ onUnmounted(() => {
                   route.path === '/grok-debugger'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition',
                 ]"
               >
                 <span>Grok Debugger</span>
@@ -560,7 +681,7 @@ onUnmounted(() => {
                   route.path === '/backup'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition',
                 ]"
               >
                 <span>Backup Manager</span>
@@ -576,18 +697,28 @@ onUnmounted(() => {
                 isSecurityActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
                   : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
-                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border cursor-pointer'
+                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border cursor-pointer',
               ]"
             >
               <div class="flex items-center gap-3">
-                <Shield class="w-4 h-4 shrink-0 transition" :class="isSecurityActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+                <Shield
+                  class="w-4 h-4 shrink-0 transition"
+                  :class="isSecurityActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'"
+                />
                 <span>Security</span>
               </div>
-              <component :is="isSecurityOpen ? ChevronDown : ChevronRight" class="w-3.5 h-3.5 transition" :class="isSecurityActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+              <component
+                :is="isSecurityOpen ? ChevronDown : ChevronRight"
+                class="w-3.5 h-3.5 transition"
+                :class="isSecurityActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'"
+              />
             </button>
 
             <!-- Security Sub-Menu Items -->
-            <div v-show="isSecurityOpen" class="pl-4 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5">
+            <div
+              v-show="isSecurityOpen"
+              class="pl-4 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5"
+            >
               <a
                 v-if="authStore.can('security', 'read')"
                 href="/security/vaultwarden"
@@ -597,7 +728,7 @@ onUnmounted(() => {
                   route.path.startsWith('/security/vaultwarden')
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer',
                 ]"
               >
                 <span>Vaultwarden</span>
@@ -606,25 +737,43 @@ onUnmounted(() => {
           </div>
 
           <!-- 8. Monitoring (Accordion) -->
-          <div v-if="authStore.can('monitoring_instances', 'read') || authStore.can('status_pages', 'read') || authStore.can('slideshow', 'read')">
+          <div
+            v-if="
+              authStore.can('monitoring_instances', 'read') ||
+              authStore.can('status_pages', 'read') ||
+              authStore.can('slideshow', 'read')
+            "
+          >
             <button
               @click="isMonitoringOpen = !isMonitoringOpen"
               :class="[
                 isMonitoringActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
                   : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
-                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border'
+                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border',
               ]"
             >
               <div class="flex items-center gap-3">
-                <Activity class="w-4 h-4 shrink-0 transition" :class="isMonitoringActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+                <Activity
+                  class="w-4 h-4 shrink-0 transition"
+                  :class="
+                    isMonitoringActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'
+                  "
+                />
                 <span>Monitoring</span>
               </div>
-              <component :is="isMonitoringOpen ? ChevronDown : ChevronRight" class="w-3.5 h-3.5 transition" :class="isMonitoringActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+              <component
+                :is="isMonitoringOpen ? ChevronDown : ChevronRight"
+                class="w-3.5 h-3.5 transition"
+                :class="isMonitoringActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'"
+              />
             </button>
 
             <!-- Monitoring Sub-Menu Items -->
-            <div v-show="isMonitoringOpen" class="pl-4 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5">
+            <div
+              v-show="isMonitoringOpen"
+              class="pl-4 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5"
+            >
               <router-link
                 v-if="authStore.can('events', 'read') || authStore.can('monitoring_instances', 'read')"
                 to="/events"
@@ -632,7 +781,7 @@ onUnmounted(() => {
                   route.path === '/events'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition',
                 ]"
               >
                 <span>Events & Alerts</span>
@@ -642,10 +791,10 @@ onUnmounted(() => {
                 v-if="authStore.can('monitoring_instances', 'read')"
                 to="/monitoring-instance"
                 :class="[
-                  (route.path.startsWith('/monitoring-instance') || route.path.startsWith('/monitoring/instances'))
+                  route.path.startsWith('/monitoring-instance') || route.path.startsWith('/monitoring/instances')
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition',
                 ]"
               >
                 <span>Monitoring Instance</span>
@@ -658,7 +807,7 @@ onUnmounted(() => {
                   route.path === '/status-pages'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition',
                 ]"
               >
                 <span>Status Pages</span>
@@ -671,7 +820,7 @@ onUnmounted(() => {
                   route.path === '/slideshow'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition',
                 ]"
               >
                 <span>Slide Show</span>
@@ -687,18 +836,28 @@ onUnmounted(() => {
                 isReportsActive
                   ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50/70 dark:bg-[#293681]/30 border-blue-200 dark:border-[#4274D9]/40 shadow-xs'
                   : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
-                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border cursor-pointer'
+                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs tracking-wide transition border cursor-pointer',
               ]"
             >
               <div class="flex items-center gap-3">
-                <FileText class="w-4 h-4 shrink-0 transition" :class="isReportsActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+                <FileText
+                  class="w-4 h-4 shrink-0 transition"
+                  :class="isReportsActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'"
+                />
                 <span>Report</span>
               </div>
-              <component :is="isReportsOpen ? ChevronDown : ChevronRight" class="w-3.5 h-3.5 transition" :class="isReportsActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+              <component
+                :is="isReportsOpen ? ChevronDown : ChevronRight"
+                class="w-3.5 h-3.5 transition"
+                :class="isReportsActive ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'"
+              />
             </button>
 
             <!-- Report Sub-Menu Items -->
-            <div v-show="isReportsOpen" class="pl-4 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5">
+            <div
+              v-show="isReportsOpen"
+              class="pl-4 pr-1 py-1 space-y-1 border-l border-slate-200 dark:border-[#1b2234] ml-5 my-0.5"
+            >
               <router-link
                 v-if="authStore.can('reports', 'read')"
                 to="/reports"
@@ -706,7 +865,7 @@ onUnmounted(() => {
                   route.path === '/reports' || route.path === '/reports/visual'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer',
                 ]"
               >
                 <span>Visual Report</span>
@@ -719,7 +878,7 @@ onUnmounted(() => {
                   route.path === '/reports/raw'
                     ? 'text-blue-700 dark:text-[#95CCDD] font-semibold bg-blue-50 dark:bg-[#293681]/30'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-[#151b2a]/70',
-                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer'
+                  'flex items-center py-1.5 px-2 rounded-md text-[11px] font-medium transition cursor-pointer',
                 ]"
               >
                 <span>Raw Report</span>
@@ -735,10 +894,15 @@ onUnmounted(() => {
               route.path === '/settings'
                 ? 'bg-blue-50 text-blue-700 border-blue-200 font-semibold dark:bg-[#293681]/40 dark:text-[#95CCDD] dark:border-[#4274D9]/50 shadow-xs'
                 : 'bg-transparent text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] hover:text-slate-900 dark:hover:text-slate-200 border-transparent font-medium',
-              'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border'
+              'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs tracking-wide transition border',
             ]"
           >
-            <Settings class="w-4 h-4 shrink-0 transition" :class="route.path === '/settings' ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'" />
+            <Settings
+              class="w-4 h-4 shrink-0 transition"
+              :class="
+                route.path === '/settings' ? 'text-blue-600 dark:text-[#95CCDD]' : 'text-slate-400 dark:text-slate-500'
+              "
+            />
             <span>System Settings</span>
           </router-link>
         </nav>
@@ -748,12 +912,18 @@ onUnmounted(() => {
       <div class="p-3 border-t border-slate-200 dark:border-[#1b2234] bg-slate-50 dark:bg-[#090d16] shrink-0">
         <div class="flex items-center justify-between px-2 py-1.5 rounded-lg">
           <div class="flex items-center gap-2.5 overflow-hidden" v-if="authStore.user">
-            <div class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center font-bold text-xs text-blue-800 dark:text-[#95CCDD] shrink-0">
+            <div
+              class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center font-bold text-xs text-blue-800 dark:text-[#95CCDD] shrink-0"
+            >
               {{ authStore.user?.username?.charAt(0).toUpperCase() || 'U' }}
             </div>
             <div class="overflow-hidden">
-              <p class="text-xs font-semibold text-slate-800 dark:text-[#D0E7E6] truncate">{{ authStore.user?.username }}</p>
-              <p class="text-[10px] text-blue-700 dark:text-[#95CCDD]/70 uppercase tracking-wider font-mono">{{ authStore.user?.role }}</p>
+              <p class="text-xs font-semibold text-slate-800 dark:text-[#D0E7E6] truncate">
+                {{ authStore.user?.username }}
+              </p>
+              <p class="text-[10px] text-blue-700 dark:text-[#95CCDD]/70 uppercase tracking-wider font-mono">
+                {{ authStore.user?.role }}
+              </p>
             </div>
           </div>
           <div class="flex items-center gap-2.5 overflow-hidden text-xs text-slate-400" v-else>
@@ -775,9 +945,14 @@ onUnmounted(() => {
     </aside>
 
     <!-- Main Content Area -->
-    <div :inert="isMobileSidebarOpen && !isDesktopViewport" class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-100 dark:bg-[#090d16]">
+    <div
+      :inert="isMobileSidebarOpen && !isDesktopViewport"
+      class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-100 dark:bg-[#090d16]"
+    >
       <!-- Sticky / Top Navigation Header -->
-      <header class="h-14 bg-white dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] flex items-center justify-between px-3 sm:px-5 shrink-0 z-30 shadow-xs">
+      <header
+        class="h-14 bg-white dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] flex items-center justify-between px-3 sm:px-5 shrink-0 z-30 shadow-xs"
+      >
         <!-- Left: Mobile Menu Trigger / Desktop Sidebar Collapse & Page Indicator -->
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <!-- Mobile Hamburger Toggle -->
@@ -833,7 +1008,10 @@ onUnmounted(() => {
           >
             <Search class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
             <span class="hidden sm:inline text-[11px]">Quick Search</span>
-            <kbd class="hidden sm:inline text-[9px] font-mono bg-white dark:bg-[#1a2336] px-1 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400">Ctrl+K</kbd>
+            <kbd
+              class="hidden sm:inline text-[9px] font-mono bg-white dark:bg-[#1a2336] px-1 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400"
+              >Ctrl+K</kbd
+            >
           </button>
 
           <!-- Theme Toggle -->
@@ -851,7 +1029,9 @@ onUnmounted(() => {
       </header>
 
       <!-- Main Content with responsive mobile padding -->
-      <main class="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-3.5 sm:p-5 md:p-6 w-full max-w-full">
+      <main
+        class="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-3.5 sm:p-5 md:p-6 w-full max-w-full"
+      >
         <router-view />
       </main>
     </div>

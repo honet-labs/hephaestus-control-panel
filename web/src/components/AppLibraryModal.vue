@@ -131,17 +131,14 @@ const apps: AppItem[] = [
     name: 'Grafana',
     category: 'Observability » Dashboards & Analytics',
     tag: 'Observability',
-    summary: 'The open and composable observability and data visualization platform. Visualize metrics, logs, and traces from Prometheus, OpenSearch, and multiple data sources.',
+    summary:
+      'The open and composable observability and data visualization platform. Visualize metrics, logs, and traces from Prometheus, OpenSearch, and multiple data sources.',
     officialDocs: 'https://grafana.com/docs/',
     defaultImage: 'grafana/grafana:latest',
     defaultContainerName: 'hephaestus-grafana',
     defaultPorts: ['3000:3000'],
     defaultVolumes: ['grafana-data:/var/lib/grafana'],
-    defaultEnv: [
-      'GF_SECURITY_ADMIN_USER=admin',
-      'GF_SECURITY_ADMIN_PASSWORD=admin',
-      'GF_USERS_ALLOW_SIGN_UP=false',
-    ],
+    defaultEnv: ['GF_SECURITY_ADMIN_USER=admin', 'GF_SECURITY_ADMIN_PASSWORD=admin', 'GF_USERS_ALLOW_SIGN_UP=false'],
     restartPolicy: 'unless-stopped',
     manualInstall: {
       portsDesc: 'Port 3000 for Grafana HTTP web dashboard',
@@ -224,7 +221,8 @@ sudo systemctl status grafana-server`,
     name: 'Data Prepper',
     category: 'Data Pipelines » Log Ingestion & Processing',
     tag: 'Pipelines',
-    summary: 'Server-side data collector and transformation engine that filters, extracts, enriches, and buffers logs/traces before routing into OpenSearch.',
+    summary:
+      'Server-side data collector and transformation engine that filters, extracts, enriches, and buffers logs/traces before routing into OpenSearch.',
     officialDocs: 'https://opensearch.org/docs/latest/data-prepper/',
     defaultImage: 'opensearchproject/data-prepper:latest',
     defaultContainerName: 'hephaestus-data-prepper',
@@ -309,7 +307,8 @@ sudo systemctl status data-prepper`,
     name: 'OpenTelemetry Collector',
     category: 'Telemetry » Traces, Metrics & Logs',
     tag: 'Telemetry',
-    summary: 'Vendor-agnostic proxy that receives, processes, batches, and exports telemetry data across microservices, infrastructure nodes, and cloud systems.',
+    summary:
+      'Vendor-agnostic proxy that receives, processes, batches, and exports telemetry data across microservices, infrastructure nodes, and cloud systems.',
     officialDocs: 'https://opentelemetry.io/docs/collector/',
     defaultImage: 'otel/opentelemetry-collector-contrib:latest',
     defaultContainerName: 'hephaestus-otel-collector',
@@ -384,7 +383,8 @@ sudo systemctl status otelcol-contrib`,
     name: 'Vaultwarden',
     category: 'Security & Secrets » Password & Secret Manager',
     tag: 'Security',
-    summary: 'Lightweight Bitwarden-compatible server written in Rust. Securely manage passwords, SSH credentials, API secrets, and server certificates.',
+    summary:
+      'Lightweight Bitwarden-compatible server written in Rust. Securely manage passwords, SSH credentials, API secrets, and server certificates.',
     officialDocs: 'https://github.com/dani-garcia/vaultwarden',
     defaultImage: 'vaultwarden/server:latest',
     defaultContainerName: 'hephaestus-vaultwarden',
@@ -466,15 +466,13 @@ sudo systemctl status vaultwarden`,
     name: 'Prometheus',
     category: 'Monitoring » Time Series Metrics Engine',
     tag: 'Monitoring',
-    summary: 'Open-source systems monitoring and alerting toolkit. Scrapes metrics from host targets, node exporters, and microservices at high frequency.',
+    summary:
+      'Open-source systems monitoring and alerting toolkit. Scrapes metrics from host targets, node exporters, and microservices at high frequency.',
     officialDocs: 'https://prometheus.io/docs/',
     defaultImage: 'prom/prometheus:latest',
     defaultContainerName: 'hephaestus-prometheus',
     defaultPorts: ['9090:9090'],
-    defaultVolumes: [
-      'prometheus-data:/prometheus',
-      'prometheus-config:/etc/prometheus',
-    ],
+    defaultVolumes: ['prometheus-data:/prometheus', 'prometheus-config:/etc/prometheus'],
     defaultEnv: [],
     restartPolicy: 'unless-stopped',
     manualInstall: {
@@ -564,7 +562,8 @@ sudo systemctl status prometheus`,
     name: 'OpenSearch',
     category: 'Search & Analytics » Search Engine & Log Store',
     tag: 'Analytics',
-    summary: 'Scalable distributed search and analytics suite. Stores, searches, and visualizes system logs, security audit records, and observability events.',
+    summary:
+      'Scalable distributed search and analytics suite. Stores, searches, and visualizes system logs, security audit records, and observability events.',
     officialDocs: 'https://opensearch.org/docs/',
     defaultImage: 'opensearchproject/opensearch:latest',
     defaultContainerName: 'hephaestus-opensearch',
@@ -663,7 +662,8 @@ sudo systemctl status opensearch`,
     name: 'WordPress',
     category: 'CMS & Blogging » Websites',
     tag: 'CMS',
-    summary: 'Self-hosted WordPress with a MariaDB database on a private bridge network. One click starts both containers with a generated database password.',
+    summary:
+      'Self-hosted WordPress with a MariaDB database on a private bridge network. One click starts both containers with a generated database password.',
     officialDocs: 'https://wordpress.org/documentation/',
     defaultImage: 'wordpress:latest',
     defaultContainerName: 'hcp-wordpress',
@@ -683,12 +683,7 @@ sudo systemctl status opensearch`,
         image: 'mariadb:11',
         ports: [],
         volumes: ['hcp-wordpress-db:/var/lib/mysql'],
-        env: [
-          'MARIADB_DATABASE=wordpress',
-          'MARIADB_USER=wordpress',
-          'MARIADB_PASSWORD=',
-          'MARIADB_ROOT_PASSWORD=',
-        ],
+        env: ['MARIADB_DATABASE=wordpress', 'MARIADB_USER=wordpress', 'MARIADB_PASSWORD=', 'MARIADB_ROOT_PASSWORD='],
       },
     },
     manualInstall: {
@@ -796,7 +791,7 @@ const filteredApps = computed(() => {
         app.name.toLowerCase().includes(q) ||
         app.category.toLowerCase().includes(q) ||
         app.summary.toLowerCase().includes(q) ||
-        app.defaultImage.toLowerCase().includes(q)
+        app.defaultImage.toLowerCase().includes(q),
     );
   }
   return list;
@@ -818,8 +813,7 @@ const fetchDockerConnections = async () => {
       dockerConnections.value = [];
     }
   } catch (err: any) {
-    connectionsError.value =
-      err.response?.data?.error || 'Failed to load Docker connections';
+    connectionsError.value = err.response?.data?.error || 'Failed to load Docker connections';
     dockerConnections.value = [];
   } finally {
     loadingConnections.value = false;
@@ -965,17 +959,14 @@ const handleInstallToDocker = async () => {
   const token = authStore.token || localStorage.getItem('token') || '';
 
   const deployStreamOnce = async (body: Record<string, unknown>): Promise<boolean> => {
-    const response = await fetch(
-      `/api/v1/docker/containers/deploy-stream?connectionId=${selectedConnectionId.value}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': token ? `Bearer ${token}` : '',
-        },
-        body: JSON.stringify(body),
-      }
-    );
+    const response = await fetch(`/api/v1/docker/containers/deploy-stream?connectionId=${selectedConnectionId.value}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: token ? `Bearer ${token}` : '',
+      },
+      body: JSON.stringify(body),
+    });
 
     if (!response.ok) {
       let errMsg = `Server returned HTTP ${response.status} ${response.statusText}`;
@@ -1042,7 +1033,7 @@ const handleInstallToDocker = async () => {
       {
         params: { connectionId: selectedConnectionId.value },
         headers: token ? { Authorization: `Bearer ${token}` } : {},
-      }
+      },
     );
   };
 
@@ -1094,13 +1085,13 @@ const handleInstallToDocker = async () => {
 };
 
 const copyLogsText = async () => {
-  const text = deployLogs.value
-    .map((l) => `[${l.timestamp}] [${l.step.toUpperCase()}] ${l.message}`)
-    .join('\n');
+  const text = deployLogs.value.map((l) => `[${l.timestamp}] [${l.step.toUpperCase()}] ${l.message}`).join('\n');
   try {
     await navigator.clipboard.writeText(text);
     copiedLogs.value = true;
-    setTimeout(() => { copiedLogs.value = false; }, 2000);
+    setTimeout(() => {
+      copiedLogs.value = false;
+    }, 2000);
   } catch {}
 };
 
@@ -1124,7 +1115,7 @@ watch(
         deployTimerInterval = null;
       }
     }
-  }
+  },
 );
 
 const handleKeyDown = (e: KeyboardEvent) => {
@@ -1172,9 +1163,7 @@ onUnmounted(() => {
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">
-                App Library
-              </h2>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">App Library</h2>
               <span
                 class="px-2 py-0.5 text-[10px] font-medium bg-slate-200/80 dark:bg-[#1a2338] text-slate-600 dark:text-slate-400 rounded-md"
               >
@@ -1209,9 +1198,7 @@ onUnmounted(() => {
             <div class="flex flex-col sm:flex-row items-center gap-3 justify-between">
               <!-- Search Input -->
               <div class="relative w-full sm:w-80">
-                <Search
-                  class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"
-                />
+                <Search class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   v-model="searchQuery"
                   type="text"
@@ -1268,18 +1255,13 @@ onUnmounted(() => {
               >
                 <Boxes class="w-6 h-6" />
               </div>
-              <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                No applications found
-              </p>
+              <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No applications found</p>
               <p class="text-xs text-slate-500 dark:text-slate-400">
                 Try searching with a different term or clear the filter.
               </p>
             </div>
 
-            <div
-              v-else
-              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-            >
+            <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div
                 v-for="app in filteredApps"
                 :key="app.id"
@@ -1294,39 +1276,21 @@ onUnmounted(() => {
                       class="w-11 h-11 rounded-xl bg-slate-50 dark:bg-[#172036] border border-slate-200 dark:border-[#222e4a] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"
                     >
                       <!-- Grafana -->
-                      <Activity
-                        v-if="app.id === 'grafana'"
-                        class="w-5 h-5 text-slate-600 dark:text-slate-300"
-                      />
+                      <Activity v-if="app.id === 'grafana'" class="w-5 h-5 text-slate-600 dark:text-slate-300" />
                       <!-- Data Prepper -->
                       <Sliders
                         v-else-if="app.id === 'data-prepper'"
                         class="w-5 h-5 text-slate-600 dark:text-slate-300"
                       />
                       <!-- OpenTelemetry -->
-                      <Cpu
-                        v-else-if="app.id === 'opentelemetry'"
-                        class="w-5 h-5 text-slate-600 dark:text-slate-300"
-                      />
+                      <Cpu v-else-if="app.id === 'opentelemetry'" class="w-5 h-5 text-slate-600 dark:text-slate-300" />
                       <!-- Vaultwarden -->
-                      <Shield
-                        v-else-if="app.id === 'vaultwarden'"
-                        class="w-5 h-5 text-slate-600 dark:text-slate-300"
-                      />
+                      <Shield v-else-if="app.id === 'vaultwarden'" class="w-5 h-5 text-slate-600 dark:text-slate-300" />
                       <!-- Prometheus -->
-                      <Layers
-                        v-else-if="app.id === 'prometheus'"
-                        class="w-5 h-5 text-slate-600 dark:text-slate-300"
-                      />
+                      <Layers v-else-if="app.id === 'prometheus'" class="w-5 h-5 text-slate-600 dark:text-slate-300" />
                       <!-- OpenSearch -->
-                      <Search
-                        v-else-if="app.id === 'opensearch'"
-                        class="w-5 h-5 text-slate-600 dark:text-slate-300"
-                      />
-                      <Boxes
-                        v-else
-                        class="w-5 h-5 text-slate-600 dark:text-slate-300"
-                      />
+                      <Search v-else-if="app.id === 'opensearch'" class="w-5 h-5 text-slate-600 dark:text-slate-300" />
+                      <Boxes v-else class="w-5 h-5 text-slate-600 dark:text-slate-300" />
                     </div>
 
                     <!-- Title & Tag -->
@@ -1337,7 +1301,9 @@ onUnmounted(() => {
                         {{ app.name }}
                       </h3>
                       <!-- Category Breadcrumb Row matching Image 2 -->
-                      <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5 truncate">
+                      <div
+                        class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5 truncate"
+                      >
                         <FolderArchive class="w-3 h-3 text-slate-400 shrink-0" />
                         <span class="truncate">{{ app.category }}</span>
                       </div>
@@ -1345,9 +1311,7 @@ onUnmounted(() => {
                   </div>
 
                   <!-- Description matching Image 2 -->
-                  <p
-                    class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3 mt-3"
-                  >
+                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3 mt-3">
                     {{ app.summary }}
                   </p>
                 </div>
@@ -1422,10 +1386,7 @@ onUnmounted(() => {
                 <div
                   class="w-12 h-12 rounded-xl bg-white dark:bg-[#172036] border border-slate-200 dark:border-[#222e4a] flex items-center justify-center text-slate-600 dark:text-slate-300 shrink-0 shadow-xs"
                 >
-                  <Activity
-                    v-if="selectedApp.id === 'grafana'"
-                    class="w-6 h-6 text-slate-600 dark:text-slate-300"
-                  />
+                  <Activity v-if="selectedApp.id === 'grafana'" class="w-6 h-6 text-slate-600 dark:text-slate-300" />
                   <Sliders
                     v-else-if="selectedApp.id === 'data-prepper'"
                     class="w-6 h-6 text-slate-600 dark:text-slate-300"
@@ -1488,11 +1449,10 @@ onUnmounted(() => {
                     <AlertCircle class="w-5 h-5" />
                   </div>
                   <div class="space-y-1">
-                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">
-                      Docker Connection Required
-                    </h4>
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Docker Connection Required</h4>
                     <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                      Hephaestus is running inside a Docker container. In order to deploy companion application containers, the Hephaestus host Docker daemon (or remote Docker host) must be configured in the
+                      Hephaestus is running inside a Docker container. In order to deploy companion application
+                      containers, the Hephaestus host Docker daemon (or remote Docker host) must be configured in the
                       <strong>Connections</strong> menu first.
                     </p>
                   </div>
@@ -1533,7 +1493,8 @@ onUnmounted(() => {
                       Application Container Deployed Successfully!
                     </h4>
                     <p class="text-xs text-slate-600 dark:text-slate-300">
-                      Container <strong class="text-slate-800 dark:text-slate-100">{{ deployForm.name }}</strong> has been initialized and started on your Docker host.
+                      Container <strong class="text-slate-800 dark:text-slate-100">{{ deployForm.name }}</strong> has
+                      been initialized and started on your Docker host.
                     </p>
                     <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-0.5">
                       Container ID: {{ deployResultId }}
@@ -1564,9 +1525,7 @@ onUnmounted(() => {
                 class="p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5"
               >
                 <AlertCircle class="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
-                <div class="flex-1">
-                  <strong>Deployment Error:</strong> {{ deployError }}
-                </div>
+                <div class="flex-1"><strong>Deployment Error:</strong> {{ deployError }}</div>
               </div>
 
               <!-- Live Deployment Progress Console -->
@@ -1575,12 +1534,12 @@ onUnmounted(() => {
                 class="rounded-xl border border-slate-800 dark:border-[#1e273d] bg-slate-900 dark:bg-[#0c101c] overflow-hidden shadow-lg animate-in fade-in"
               >
                 <!-- Terminal Header -->
-                <div class="flex items-center justify-between px-3.5 py-2.5 bg-slate-950/70 dark:bg-[#070b14] border-b border-slate-800 dark:border-[#1a2336]">
+                <div
+                  class="flex items-center justify-between px-3.5 py-2.5 bg-slate-950/70 dark:bg-[#070b14] border-b border-slate-800 dark:border-[#1a2336]"
+                >
                   <div class="flex items-center gap-2">
                     <Terminal class="w-4 h-4 text-slate-400" />
-                    <span class="text-xs font-bold text-slate-200">
-                      Deployment Console
-                    </span>
+                    <span class="text-xs font-bold text-slate-200"> Deployment Console </span>
                     <span
                       v-if="isDeploying"
                       class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
@@ -1629,11 +1588,7 @@ onUnmounted(() => {
                   ref="deployTerminalRef"
                   class="h-52 overflow-y-auto p-3.5 font-mono text-[11px] leading-relaxed select-text space-y-1 bg-slate-950 dark:bg-[#070a12]"
                 >
-                  <div
-                    v-for="(log, idx) in deployLogs"
-                    :key="idx"
-                    class="flex items-start gap-2 break-all"
-                  >
+                  <div v-for="(log, idx) in deployLogs" :key="idx" class="flex items-start gap-2 break-all">
                     <span class="text-slate-500 select-none shrink-0 font-mono text-[10px]">
                       {{ log.timestamp }}
                     </span>
@@ -1643,12 +1598,12 @@ onUnmounted(() => {
                         log.status === 'error' || log.step === 'error'
                           ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
                           : log.status === 'success' || log.step === 'complete'
-                          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                          : log.step === 'pull'
-                          ? 'bg-sky-500/15 text-sky-400 border-sky-500/30'
-                          : log.step === 'create' || log.step === 'start'
-                          ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-                          : 'bg-slate-800 text-slate-400 border-slate-700',
+                            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                            : log.step === 'pull'
+                              ? 'bg-sky-500/15 text-sky-400 border-sky-500/30'
+                              : log.step === 'create' || log.step === 'start'
+                                ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                                : 'bg-slate-800 text-slate-400 border-slate-700',
                       ]"
                     >
                       {{ log.step }}
@@ -1659,8 +1614,8 @@ onUnmounted(() => {
                         log.status === 'error'
                           ? 'text-rose-300'
                           : log.status === 'success'
-                          ? 'text-emerald-300'
-                          : 'text-slate-300',
+                            ? 'text-emerald-300'
+                            : 'text-slate-300',
                       ]"
                     >
                       {{ log.message }}
@@ -1699,14 +1654,8 @@ onUnmounted(() => {
                       :disabled="dockerConnections.length === 0 || isDeploying"
                       class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#131a29] border border-slate-200 dark:border-[#1e273d] rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 transition cursor-pointer disabled:opacity-50"
                     >
-                      <option v-if="dockerConnections.length === 0" value="">
-                        -- No Docker Connections Found --
-                      </option>
-                      <option
-                        v-for="conn in dockerConnections"
-                        :key="conn.id"
-                        :value="conn.id"
-                      >
+                      <option v-if="dockerConnections.length === 0" value="">-- No Docker Connections Found --</option>
+                      <option v-for="conn in dockerConnections" :key="conn.id" :value="conn.id">
                         {{ conn.name }} ({{ conn.host || 'local socket' }}){{ conn.isDefault ? ' [Default]' : '' }}
                       </option>
                     </select>
@@ -1717,17 +1666,23 @@ onUnmounted(() => {
                 </div>
 
                 <!-- Stack network + generated password notice -->
-                <div v-if="selectedApp?.stack" class="p-3 rounded-lg border border-slate-200 dark:border-[#1e273d] bg-slate-50 dark:bg-[#131a29] space-y-2 text-[11px]">
+                <div
+                  v-if="selectedApp?.stack"
+                  class="p-3 rounded-lg border border-slate-200 dark:border-[#1e273d] bg-slate-50 dark:bg-[#131a29] space-y-2 text-[11px]"
+                >
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-semibold text-slate-700 dark:text-slate-200">Multi-container stack</span>
                     <span class="font-mono text-slate-500 dark:text-slate-400">{{ selectedApp.stack.network }}</span>
                   </div>
                   <p class="text-slate-600 dark:text-slate-300">
-                    Starts <strong class="font-semibold">{{ selectedApp.stack.database.name }}</strong>
-                    ({{ selectedApp.stack.database.image }}) on that network first, then this container.
+                    Starts <strong class="font-semibold">{{ selectedApp.stack.database.name }}</strong> ({{
+                      selectedApp.stack.database.image
+                    }}) on that network first, then this container.
                   </p>
                   <div class="space-y-1">
-                    <label class="block font-semibold text-slate-700 dark:text-slate-200">Generated database password</label>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-200"
+                      >Generated database password</label
+                    >
                     <div class="flex gap-2">
                       <input
                         :value="generatedPassword"
@@ -1760,9 +1715,7 @@ onUnmounted(() => {
                     />
                   </div>
                   <div class="space-y-1.5">
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Docker Image
-                    </label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300"> Docker Image </label>
                     <input
                       v-model="deployForm.image"
                       type="text"
@@ -1840,12 +1793,20 @@ onUnmounted(() => {
                   <button
                     @click="handleInstallToDocker"
                     :disabled="isDeploying || !canDeploy"
-                    :title="!canDeploy ? 'Requires Infrastructure manage permission' : 'Install companion container to Docker'"
+                    :title="
+                      !canDeploy ? 'Requires Infrastructure manage permission' : 'Install companion container to Docker'
+                    "
                     class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer shadow-md disabled:opacity-50"
                   >
                     <RefreshCw v-if="isDeploying" class="w-4 h-4 animate-spin" />
                     <Play v-else class="w-4 h-4" />
-                    <span>{{ isDeploying ? `Deploying Container (${deployTimerSec}s)...` : !canDeploy ? 'Read-Only (No Deploy)' : 'Install to Docker' }}</span>
+                    <span>{{
+                      isDeploying
+                        ? `Deploying Container (${deployTimerSec}s)...`
+                        : !canDeploy
+                          ? 'Read-Only (No Deploy)'
+                          : 'Install to Docker'
+                    }}</span>
                   </button>
                 </div>
               </div>
@@ -1906,14 +1867,15 @@ onUnmounted(() => {
                     >
                       1
                     </span>
-                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">
-                      System & Port Requirements
-                    </h4>
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">System & Port Requirements</h4>
                   </div>
                   <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Make sure Docker engine is running on your host and the necessary ports are available on your network firewall:
+                    Make sure Docker engine is running on your host and the necessary ports are available on your
+                    network firewall:
                   </p>
-                  <div class="p-3 rounded-lg bg-slate-50 dark:bg-[#151d2f] border border-slate-200 dark:border-[#1e273e] text-xs font-mono text-slate-700 dark:text-slate-300">
+                  <div
+                    class="p-3 rounded-lg bg-slate-50 dark:bg-[#151d2f] border border-slate-200 dark:border-[#1e273e] text-xs font-mono text-slate-700 dark:text-slate-300"
+                  >
                     {{ selectedApp.manualInstall.portsDesc }}
                   </div>
                 </div>
@@ -1929,9 +1891,7 @@ onUnmounted(() => {
                       >
                         2
                       </span>
-                      <h4 class="text-sm font-bold text-slate-900 dark:text-white">
-                        Run via Docker CLI
-                      </h4>
+                      <h4 class="text-sm font-bold text-slate-900 dark:text-white">Run via Docker CLI</h4>
                     </div>
                     <button
                       @click="copyCode(selectedApp.manualInstall.runCmd, 'cli')"
@@ -1945,7 +1905,7 @@ onUnmounted(() => {
                   <div class="relative">
                     <pre
                       class="p-4 rounded-xl bg-slate-900 text-slate-100 dark:bg-[#0a0e17] border border-slate-800 text-xs font-mono overflow-x-auto leading-relaxed"
-                    >{{ selectedApp.manualInstall.runCmd }}</pre>
+                      >{{ selectedApp.manualInstall.runCmd }}</pre>
                   </div>
                 </div>
 
@@ -1976,7 +1936,7 @@ onUnmounted(() => {
                   <div class="relative">
                     <pre
                       class="p-4 rounded-xl bg-slate-900 text-slate-100 dark:bg-[#0a0e17] border border-slate-800 text-xs font-mono overflow-x-auto leading-relaxed"
-                    >{{ selectedApp.manualInstall.composeYaml }}</pre>
+                      >{{ selectedApp.manualInstall.composeYaml }}</pre>
                   </div>
                 </div>
               </template>
@@ -1993,14 +1953,15 @@ onUnmounted(() => {
                     >
                       1
                     </span>
-                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">
-                      System & Port Requirements
-                    </h4>
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">System & Port Requirements</h4>
                   </div>
                   <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Make sure systemd is available on your Linux distribution (Ubuntu, Debian, RHEL, Rocky Linux, or CentOS) and open necessary incoming firewall ports:
+                    Make sure systemd is available on your Linux distribution (Ubuntu, Debian, RHEL, Rocky Linux, or
+                    CentOS) and open necessary incoming firewall ports:
                   </p>
-                  <div class="p-3 rounded-lg bg-slate-50 dark:bg-[#151d2f] border border-slate-200 dark:border-[#1e273e] text-xs font-mono text-slate-700 dark:text-slate-300">
+                  <div
+                    class="p-3 rounded-lg bg-slate-50 dark:bg-[#151d2f] border border-slate-200 dark:border-[#1e273e] text-xs font-mono text-slate-700 dark:text-slate-300"
+                  >
                     {{ selectedApp.manualInstall.portsDesc }}
                   </div>
                 </div>
@@ -2032,7 +1993,7 @@ onUnmounted(() => {
                   <div class="relative">
                     <pre
                       class="p-4 rounded-xl bg-slate-900 text-slate-100 dark:bg-[#0a0e17] border border-slate-800 text-xs font-mono overflow-x-auto leading-relaxed"
-                    >{{ selectedApp.manualInstall.systemd.installCmd }}</pre>
+                      >{{ selectedApp.manualInstall.systemd.installCmd }}</pre>
                   </div>
                 </div>
 
@@ -2048,9 +2009,7 @@ onUnmounted(() => {
                         3
                       </span>
                       <div>
-                        <h4 class="text-sm font-bold text-slate-900 dark:text-white">
-                          Create Systemd Service Unit
-                        </h4>
+                        <h4 class="text-sm font-bold text-slate-900 dark:text-white">Create Systemd Service Unit</h4>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
                           /etc/systemd/system/{{ selectedApp.manualInstall.systemd.serviceName }}
                         </p>
@@ -2068,7 +2027,7 @@ onUnmounted(() => {
                   <div class="relative">
                     <pre
                       class="p-4 rounded-xl bg-slate-900 text-slate-100 dark:bg-[#0a0e17] border border-slate-800 text-xs font-mono overflow-x-auto leading-relaxed"
-                    >{{ selectedApp.manualInstall.systemd.serviceUnit }}</pre>
+                      >{{ selectedApp.manualInstall.systemd.serviceUnit }}</pre>
                   </div>
                 </div>
 
@@ -2083,9 +2042,7 @@ onUnmounted(() => {
                       >
                         4
                       </span>
-                      <h4 class="text-sm font-bold text-slate-900 dark:text-white">
-                        Enable & Start Service Daemon
-                      </h4>
+                      <h4 class="text-sm font-bold text-slate-900 dark:text-white">Enable & Start Service Daemon</h4>
                     </div>
                     <button
                       @click="copyCode(selectedApp.manualInstall.systemd.manageCmd, 'sys-manage')"
@@ -2099,7 +2056,7 @@ onUnmounted(() => {
                   <div class="relative">
                     <pre
                       class="p-4 rounded-xl bg-slate-900 text-slate-100 dark:bg-[#0a0e17] border border-slate-800 text-xs font-mono overflow-x-auto leading-relaxed"
-                    >{{ selectedApp.manualInstall.systemd.manageCmd }}</pre>
+                      >{{ selectedApp.manualInstall.systemd.manageCmd }}</pre>
                   </div>
                 </div>
               </template>
@@ -2143,17 +2100,14 @@ onUnmounted(() => {
       <div
         class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
       >
-        <div
-          class="w-12 h-12 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto"
-        >
+        <div class="w-12 h-12 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto">
           <Server class="w-6 h-6" />
         </div>
         <div class="space-y-1">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-            Docker Connection Required
-          </h3>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Docker Connection Required</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            Hephaestus is running in Docker and requires a Docker Connection in the Connections menu to deploy containers. Please register your Hephaestus host or Docker engine first.
+            Hephaestus is running in Docker and requires a Docker Connection in the Connections menu to deploy
+            containers. Please register your Hephaestus host or Docker engine first.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">

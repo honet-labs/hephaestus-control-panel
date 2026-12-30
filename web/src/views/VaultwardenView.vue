@@ -171,7 +171,7 @@ const handleRevokeVaultShare = async (shareId: string) => {
     const res = await axios.delete(`/api/v1/vaultwarden/shares/${shareId}`);
     if (res.data?.success) {
       triggerToast('Access revoked successfully');
-      vaultShares.value = vaultShares.value.filter(s => s.id !== shareId);
+      vaultShares.value = vaultShares.value.filter((s) => s.id !== shareId);
       if (config.value) {
         config.value.sharesCount = vaultShares.value.length;
         config.value.visibility = vaultShares.value.length > 0 ? 'shared' : 'private';
@@ -351,7 +351,7 @@ const executeDeleteFolder = async () => {
 
 const getFolderCipherCount = (folder: VaultFolder) => {
   return ciphers.value.filter(
-    (c) => c.folderId === folder.id || (c.folderName && c.folderName.toLowerCase() === folder.name.toLowerCase())
+    (c) => c.folderId === folder.id || (c.folderName && c.folderName.toLowerCase() === folder.name.toLowerCase()),
   ).length;
 };
 
@@ -384,7 +384,7 @@ const openEditCipher = (item: VaultCredentialItem | null) => {
     username: item.username || '',
     password: item.password || '',
     showPassword: false,
-    uri: (item.uris && item.uris.length > 0) ? item.uris[0] : '',
+    uri: item.uris && item.uris.length > 0 ? item.uris[0] : '',
     notes: item.notes || '',
     folderId: item.folderId || '',
   };
@@ -518,7 +518,7 @@ const loadConfig = async () => {
 const loadCiphers = async () => {
   try {
     const res = await axios.get('/api/v1/vaultwarden/ciphers', {
-      params: { id: config.value?.id || '' }
+      params: { id: config.value?.id || '' },
     });
     if (res.data.success) {
       ciphers.value = res.data.data || [];
@@ -533,7 +533,7 @@ const syncNow = async (silent = false) => {
   syncing.value = true;
   try {
     const res = await axios.post('/api/v1/vaultwarden/sync', null, {
-      params: { id: config.value?.id || '' }
+      params: { id: config.value?.id || '' },
     });
     if (res.data.success) {
       if (!silent) {
@@ -551,8 +551,15 @@ const syncNow = async (silent = false) => {
       await loadFolders();
     } else if (!silent) {
       const errMsg = res.data.error || 'Failed to synchronize vault';
-      if (errMsg.includes('429') || errMsg.toLowerCase().includes('too many login requests') || errMsg.toLowerCase().includes('rate limit')) {
-        triggerToast('Vaultwarden rate limit active: too many login requests (429). Cooldown in progress, please wait a moment.', 'error');
+      if (
+        errMsg.includes('429') ||
+        errMsg.toLowerCase().includes('too many login requests') ||
+        errMsg.toLowerCase().includes('rate limit')
+      ) {
+        triggerToast(
+          'Vaultwarden rate limit active: too many login requests (429). Cooldown in progress, please wait a moment.',
+          'error',
+        );
       } else {
         triggerToast(errMsg, 'error');
       }
@@ -560,8 +567,15 @@ const syncNow = async (silent = false) => {
   } catch (err: any) {
     if (!silent) {
       const errMsg = err.response?.data?.error || err.response?.data?.message || err.message || 'Sync request failed';
-      if (errMsg.includes('429') || errMsg.toLowerCase().includes('too many login requests') || errMsg.toLowerCase().includes('rate limit')) {
-        triggerToast('Vaultwarden rate limit active: too many login requests (429). Cooldown in progress, please wait a moment.', 'error');
+      if (
+        errMsg.includes('429') ||
+        errMsg.toLowerCase().includes('too many login requests') ||
+        errMsg.toLowerCase().includes('rate limit')
+      ) {
+        triggerToast(
+          'Vaultwarden rate limit active: too many login requests (429). Cooldown in progress, please wait a moment.',
+          'error',
+        );
       } else {
         triggerToast(errMsg, 'error');
       }
@@ -599,7 +613,7 @@ const generatePassword = () => {
   let pwd = '';
   const array = new Uint8Array(16);
   window.crypto.getRandomValues(array);
-  
+
   pwd += upper[array[0] % upper.length];
   pwd += lower[array[1] % lower.length];
   pwd += digits[array[2] % digits.length];
@@ -609,7 +623,10 @@ const generatePassword = () => {
     pwd += all[array[i] % all.length];
   }
 
-  addForm.value.password = pwd.split('').sort(() => 0.5 - Math.random()).join('');
+  addForm.value.password = pwd
+    .split('')
+    .sort(() => 0.5 - Math.random())
+    .join('');
   addForm.value.showPassword = true;
 };
 
@@ -823,7 +840,9 @@ onUnmounted(() => {
 <template>
   <div class="min-h-screen bg-slate-100 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-sans">
     <!-- Standalone Top Bar Header -->
-    <header class="h-14 md:h-16 bg-white dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+    <header
+      class="h-14 md:h-16 bg-white dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30"
+    >
       <div class="flex items-center gap-3">
         <a
           href="/"
@@ -834,25 +853,42 @@ onUnmounted(() => {
         </a>
         <div class="h-4 w-px bg-slate-200 dark:bg-[#1b2234]"></div>
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#293681]/30 border border-blue-200 dark:border-[#4274D9]/40 flex items-center justify-center">
+          <div
+            class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#293681]/30 border border-blue-200 dark:border-[#4274D9]/40 flex items-center justify-center"
+          >
             <Key class="w-4 h-4 text-blue-600 dark:text-[#95CCDD]" />
           </div>
           <div>
             <span class="text-xs font-bold text-slate-900 dark:text-white tracking-tight">VAULTWARDEN</span>
-            <span class="text-[10px] text-slate-400 dark:text-slate-500 font-mono ml-1.5 hidden sm:inline">E2EE VAULT</span>
+            <span class="text-[10px] text-slate-400 dark:text-slate-500 font-mono ml-1.5 hidden sm:inline"
+              >E2EE VAULT</span
+            >
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
         <!-- Connected status & Ownership / Sharing status -->
-        <div v-if="isConfigured" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] text-[11px] text-slate-500 dark:text-slate-400">
+        <div
+          v-if="isConfigured"
+          class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] text-[11px] text-slate-500 dark:text-slate-400"
+        >
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span>Connected</span>
-          <span v-if="config?.isOwner" class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-[#141b2d] border border-slate-200 dark:border-[#1f2842] text-slate-600 dark:text-slate-400">
-            {{ (config.visibility === 'shared' || (config.sharesCount && config.sharesCount > 0)) ? `Shared (${config.sharesCount || 0})` : 'Private' }}
+          <span
+            v-if="config?.isOwner"
+            class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-[#141b2d] border border-slate-200 dark:border-[#1f2842] text-slate-600 dark:text-slate-400"
+          >
+            {{
+              config.visibility === 'shared' || (config.sharesCount && config.sharesCount > 0)
+                ? `Shared (${config.sharesCount || 0})`
+                : 'Private'
+            }}
           </span>
-          <span v-else-if="config?.ownerUsername" class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400">
+          <span
+            v-else-if="config?.ownerUsername"
+            class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400"
+          >
             Shared by @{{ config.ownerUsername }}
           </span>
         </div>
@@ -866,13 +902,19 @@ onUnmounted(() => {
         >
           <Users class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
           <span>Share Access</span>
-          <span v-if="config?.sharesCount" class="px-1.5 py-0.2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-mono">
+          <span
+            v-if="config?.sharesCount"
+            class="px-1.5 py-0.2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-mono"
+          >
             {{ config.sharesCount }}
           </span>
         </button>
 
         <!-- Auto-sync selector -->
-        <div v-if="isConfigured" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] text-[11px] text-slate-600 dark:text-slate-400">
+        <div
+          v-if="isConfigured"
+          class="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] text-[11px] text-slate-600 dark:text-slate-400"
+        >
           <Clock class="w-3 h-3 text-slate-400" />
           <span>Auto-sync:</span>
           <select
@@ -921,7 +963,11 @@ onUnmounted(() => {
       <div
         v-if="feedbackMessage"
         class="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium border"
-        :class="feedbackMessage.type === 'success' ? 'bg-white dark:bg-[#111624] border-emerald-500 text-slate-900 dark:text-white' : 'bg-white dark:bg-[#111624] border-rose-500 text-slate-900 dark:text-white'"
+        :class="
+          feedbackMessage.type === 'success'
+            ? 'bg-white dark:bg-[#111624] border-emerald-500 text-slate-900 dark:text-white'
+            : 'bg-white dark:bg-[#111624] border-rose-500 text-slate-900 dark:text-white'
+        "
       >
         <CheckCircle2 v-if="feedbackMessage.type === 'success'" class="w-4 h-4 text-emerald-500 shrink-0" />
         <AlertCircle v-else class="w-4 h-4 text-rose-500 shrink-0" />
@@ -932,18 +978,20 @@ onUnmounted(() => {
     <!-- Main Content Container -->
     <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
       <!-- Standard Header (Clean text without icon, matching AGENTS.md) -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+      <div
+        class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+      >
         <div>
           <div class="flex items-center gap-2">
             <InfoButton
               title="Vaultwarden Credentials"
               description="End-to-end encrypted credential vault synchronized from your Vaultwarden instance."
-              />
-            <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Vaultwarden Credentials
-            </h1>
+            />
+            <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Vaultwarden Credentials</h1>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">End-to-end encrypted credential vault synchronized from your Vaultwarden instance.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            End-to-end encrypted credential vault synchronized from your Vaultwarden instance.
+          </p>
         </div>
 
         <div v-if="isConfigured" class="flex items-center gap-3 shrink-0 flex-wrap sm:flex-nowrap">
@@ -951,7 +999,8 @@ onUnmounted(() => {
             Owner: <strong class="text-slate-800 dark:text-slate-200">@{{ config?.ownerUsername || 'You' }}</strong>
           </span>
           <span class="text-xs text-slate-500 dark:text-slate-400">
-            Last sync: <strong class="text-slate-800 dark:text-slate-200">{{ formatRelativeTime(config?.lastSyncedAt) }}</strong>
+            Last sync:
+            <strong class="text-slate-800 dark:text-slate-200">{{ formatRelativeTime(config?.lastSyncedAt) }}</strong>
           </span>
           <button
             v-if="isOwnerOrManager"
@@ -981,14 +1030,20 @@ onUnmounted(() => {
       </div>
 
       <!-- Unconfigured Empty State -->
-      <div v-else-if="!isConfigured" class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5 shadow-xs">
-        <div class="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center mx-auto text-blue-600 dark:text-[#95CCDD]">
+      <div
+        v-else-if="!isConfigured"
+        class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-2xl p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5 shadow-xs"
+      >
+        <div
+          class="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center mx-auto text-blue-600 dark:text-[#95CCDD]"
+        >
           <Shield class="w-8 h-8" />
         </div>
         <div class="space-y-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Connect Your Vaultwarden Service</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-            Link your self-hosted Vaultwarden server to access, search, and manage credentials securely within Hephaestus Control Panel without opening separate dashboards.
+            Link your self-hosted Vaultwarden server to access, search, and manage credentials securely within
+            Hephaestus Control Panel without opening separate dashboards.
           </p>
         </div>
         <div class="pt-2">
@@ -1006,7 +1061,9 @@ onUnmounted(() => {
       <div v-else class="space-y-6">
         <!-- Metric Overview Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-4 shadow-xs">
+          <div
+            class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-4 shadow-xs"
+          >
             <div class="flex items-center justify-between text-slate-400 mb-2">
               <span class="text-xs font-medium">Total Items</span>
               <Layers class="w-4 h-4 text-slate-400 dark:text-slate-500" />
@@ -1015,7 +1072,9 @@ onUnmounted(() => {
             <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Stored in vault</div>
           </div>
 
-          <div class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-4 shadow-xs">
+          <div
+            class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-4 shadow-xs"
+          >
             <div class="flex items-center justify-between text-slate-400 mb-2">
               <span class="text-xs font-medium">Logins & Accounts</span>
               <Key class="w-4 h-4 text-slate-400 dark:text-slate-500" />
@@ -1024,7 +1083,9 @@ onUnmounted(() => {
             <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Credentials available</div>
           </div>
 
-          <div class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-4 shadow-xs">
+          <div
+            class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-4 shadow-xs"
+          >
             <div class="flex items-center justify-between text-slate-400 mb-2">
               <span class="text-xs font-medium">Secure Notes</span>
               <FileText class="w-4 h-4 text-slate-400 dark:text-slate-500" />
@@ -1033,7 +1094,9 @@ onUnmounted(() => {
             <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Encrypted notes</div>
           </div>
 
-          <div class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-4 shadow-xs">
+          <div
+            class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-4 shadow-xs"
+          >
             <div class="flex items-center justify-between text-slate-400 mb-2">
               <span class="text-xs font-medium">Vault Server</span>
               <Clock class="w-4 h-4 text-slate-400 dark:text-slate-500" />
@@ -1041,9 +1104,13 @@ onUnmounted(() => {
             <div class="flex items-center justify-between gap-1.5">
               <div
                 class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate font-mono"
-                :title="showServerUrl ? (config?.serverUrl || '') : 'Server URL hidden'"
+                :title="showServerUrl ? config?.serverUrl || '' : 'Server URL hidden'"
               >
-                {{ showServerUrl ? (config?.serverUrl?.replace(/^https?:\/\//, '') || 'Not configured') : '••••••••••••••••' }}
+                {{
+                  showServerUrl
+                    ? config?.serverUrl?.replace(/^https?:\/\//, '') || 'Not configured'
+                    : '••••••••••••••••'
+                }}
               </div>
               <button
                 type="button"
@@ -1063,7 +1130,9 @@ onUnmounted(() => {
         </div>
 
         <!-- Filter & Search Toolbar -->
-        <div class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
+        <div
+          class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs"
+        >
           <div class="relative w-full sm:w-80">
             <Search class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -1114,7 +1183,10 @@ onUnmounted(() => {
         </div>
 
         <!-- Empty Filter Result -->
-        <div v-if="filteredCiphers.length === 0" class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-8 text-center text-slate-400">
+        <div
+          v-if="filteredCiphers.length === 0"
+          class="bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl p-8 text-center text-slate-400"
+        >
           <p class="text-xs">No credentials found matching the search criteria.</p>
         </div>
 
@@ -1129,7 +1201,9 @@ onUnmounted(() => {
             <div class="space-y-1">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2 overflow-hidden">
-                  <div class="w-6 h-6 rounded-md bg-slate-100 dark:bg-[#141b2d] border border-slate-200 dark:border-[#1f283d] flex items-center justify-center shrink-0">
+                  <div
+                    class="w-6 h-6 rounded-md bg-slate-100 dark:bg-[#141b2d] border border-slate-200 dark:border-[#1f283d] flex items-center justify-center shrink-0"
+                  >
                     <Key v-if="item.type === 1" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                     <FileText v-else class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                   </div>
@@ -1139,17 +1213,25 @@ onUnmounted(() => {
                 </div>
 
                 <div class="flex items-center gap-1 shrink-0">
-                  <span v-if="item.folderName" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#151c2d] text-slate-600 dark:text-slate-400 font-mono">
+                  <span
+                    v-if="item.folderName"
+                    class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#151c2d] text-slate-600 dark:text-slate-400 font-mono"
+                  >
                     {{ item.folderName }}
                   </span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#1b2234] text-slate-500 font-mono">
+                  <span
+                    class="text-[10px] px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#1b2234] text-slate-500 font-mono"
+                  >
                     {{ item.typeLabel }}
                   </span>
                 </div>
               </div>
 
               <!-- URI / Target URL -->
-              <div v-if="item.uris && item.uris.length > 0" class="flex items-center gap-1.5 text-[11px] text-blue-600 dark:text-[#95CCDD] truncate pt-0.5">
+              <div
+                v-if="item.uris && item.uris.length > 0"
+                class="flex items-center gap-1.5 text-[11px] text-blue-600 dark:text-[#95CCDD] truncate pt-0.5"
+              >
                 <ExternalLink class="w-3 h-3 shrink-0" />
                 <a :href="item.uris[0]" target="_blank" class="hover:underline truncate" :title="item.uris[0]">
                   {{ item.uris[0].replace(/^https?:\/\//, '') }}
@@ -1160,10 +1242,16 @@ onUnmounted(() => {
             <!-- Credentials Fields -->
             <div class="space-y-2 pt-1 border-t border-slate-100 dark:border-[#161d2d]">
               <!-- Username Row -->
-              <div v-if="item.username" class="flex items-center justify-between bg-slate-50 dark:bg-[#111624] px-2.5 py-1.5 rounded-lg text-xs">
+              <div
+                v-if="item.username"
+                class="flex items-center justify-between bg-slate-50 dark:bg-[#111624] px-2.5 py-1.5 rounded-lg text-xs"
+              >
                 <span class="text-slate-500 dark:text-slate-400 text-[11px] select-none">Username</span>
                 <div class="flex items-center gap-1.5 overflow-hidden pl-2">
-                  <span class="text-slate-800 dark:text-slate-200 font-mono text-[11px] truncate max-w-[150px]" :title="item.username">
+                  <span
+                    class="text-slate-800 dark:text-slate-200 font-mono text-[11px] truncate max-w-[150px]"
+                    :title="item.username"
+                  >
                     {{ item.username }}
                   </span>
                   <button
@@ -1178,7 +1266,10 @@ onUnmounted(() => {
               </div>
 
               <!-- Password Row -->
-              <div v-if="item.password" class="flex items-center justify-between bg-slate-50 dark:bg-[#111624] px-2.5 py-1.5 rounded-lg text-xs">
+              <div
+                v-if="item.password"
+                class="flex items-center justify-between bg-slate-50 dark:bg-[#111624] px-2.5 py-1.5 rounded-lg text-xs"
+              >
                 <span class="text-slate-500 dark:text-slate-400 text-[11px] select-none">Password</span>
                 <div class="flex items-center gap-1.5">
                   <span class="font-mono text-[11px] tracking-wider text-slate-800 dark:text-slate-200">
@@ -1210,7 +1301,9 @@ onUnmounted(() => {
             </div>
 
             <!-- Card Actions -->
-            <div class="pt-1 flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-100 dark:border-[#161d2d]">
+            <div
+              class="pt-1 flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-100 dark:border-[#161d2d]"
+            >
               <span>Modified: {{ formatRelativeTime(item.revisionDate) }}</span>
               <div class="flex items-center gap-2">
                 <button
@@ -1247,18 +1340,27 @@ onUnmounted(() => {
       v-if="showConfigModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-5">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-5"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center text-blue-600 dark:text-[#95CCDD]">
+            <div
+              class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center text-blue-600 dark:text-[#95CCDD]"
+            >
               <Key class="w-4 h-4" />
             </div>
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Vaultwarden Connection</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Configure self-hosted Bitwarden/Vaultwarden credentials</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Configure self-hosted Bitwarden/Vaultwarden credentials
+              </p>
             </div>
           </div>
-          <button @click="showConfigModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showConfigModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-5 h-5" />
           </button>
         </div>
@@ -1273,7 +1375,9 @@ onUnmounted(() => {
               placeholder="https://vault.yourdomain.com"
               class="w-full px-3 py-2 bg-slate-50 dark:bg-[#151c2d] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
             />
-            <p class="text-[10px] text-slate-400">Base URL where your Vaultwarden instance is hosted (HTTP or HTTPS).</p>
+            <p class="text-[10px] text-slate-400">
+              Base URL where your Vaultwarden instance is hosted (HTTP or HTTPS).
+            </p>
           </div>
 
           <!-- Email -->
@@ -1291,7 +1395,9 @@ onUnmounted(() => {
           <div class="space-y-1.5">
             <label class="font-semibold text-slate-700 dark:text-slate-300">
               Master Password
-              <span v-if="isConfigured" class="text-[10px] font-normal text-slate-400">(leave blank to keep current saved password)</span>
+              <span v-if="isConfigured" class="text-[10px] font-normal text-slate-400"
+                >(leave blank to keep current saved password)</span
+              >
             </label>
             <div class="relative">
               <input
@@ -1318,7 +1424,11 @@ onUnmounted(() => {
           <div
             v-if="testResult"
             class="p-3 rounded-lg border text-xs flex items-start gap-2"
-            :class="testResult.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'"
+            :class="
+              testResult.ok
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
+            "
           >
             <CheckCircle2 v-if="testResult.ok" class="w-4 h-4 shrink-0 mt-0.5" />
             <AlertCircle v-else class="w-4 h-4 shrink-0 mt-0.5" />
@@ -1368,14 +1478,19 @@ onUnmounted(() => {
       v-if="showDetailModal && selectedItem"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div class="flex items-center gap-2">
             <Key v-if="selectedItem.type === 1" class="w-4 h-4 text-blue-600 dark:text-[#95CCDD]" />
             <FileText v-else class="w-4 h-4 text-blue-600 dark:text-[#95CCDD]" />
             <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ selectedItem.name }}</h3>
           </div>
-          <button @click="showDetailModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showDetailModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -1383,9 +1498,14 @@ onUnmounted(() => {
         <div class="space-y-3 text-xs">
           <div v-if="selectedItem.username" class="space-y-1">
             <span class="text-[11px] text-slate-400 font-medium">Username</span>
-            <div class="flex items-center justify-between p-2 bg-slate-50 dark:bg-[#151c2d] rounded-lg font-mono text-[11px]">
+            <div
+              class="flex items-center justify-between p-2 bg-slate-50 dark:bg-[#151c2d] rounded-lg font-mono text-[11px]"
+            >
               <span class="truncate">{{ selectedItem.username }}</span>
-              <button @click="copyToClipboard(selectedItem.username, 'modal-user', 'Username')" class="text-slate-400 hover:text-white">
+              <button
+                @click="copyToClipboard(selectedItem.username, 'modal-user', 'Username')"
+                class="text-slate-400 hover:text-white"
+              >
                 <Copy class="w-3.5 h-3.5" />
               </button>
             </div>
@@ -1393,9 +1513,14 @@ onUnmounted(() => {
 
           <div v-if="selectedItem.password" class="space-y-1">
             <span class="text-[11px] text-slate-400 font-medium">Password</span>
-            <div class="flex items-center justify-between p-2 bg-slate-50 dark:bg-[#151c2d] rounded-lg font-mono text-[11px]">
+            <div
+              class="flex items-center justify-between p-2 bg-slate-50 dark:bg-[#151c2d] rounded-lg font-mono text-[11px]"
+            >
               <span class="truncate">{{ selectedItem.password }}</span>
-              <button @click="copyToClipboard(selectedItem.password, 'modal-pass', 'Password')" class="text-slate-400 hover:text-white">
+              <button
+                @click="copyToClipboard(selectedItem.password, 'modal-pass', 'Password')"
+                class="text-slate-400 hover:text-white"
+              >
                 <Copy class="w-3.5 h-3.5" />
               </button>
             </div>
@@ -1403,8 +1528,16 @@ onUnmounted(() => {
 
           <div v-if="selectedItem.uris && selectedItem.uris.length > 0" class="space-y-1">
             <span class="text-[11px] text-slate-400 font-medium">URIs / Target Host</span>
-            <div v-for="u in selectedItem.uris" :key="u" class="p-2 bg-slate-50 dark:bg-[#151c2d] rounded-lg text-[11px] truncate">
-              <a :href="u" target="_blank" class="text-blue-600 dark:text-[#95CCDD] hover:underline flex items-center gap-1.5">
+            <div
+              v-for="u in selectedItem.uris"
+              :key="u"
+              class="p-2 bg-slate-50 dark:bg-[#151c2d] rounded-lg text-[11px] truncate"
+            >
+              <a
+                :href="u"
+                target="_blank"
+                class="text-blue-600 dark:text-[#95CCDD] hover:underline flex items-center gap-1.5"
+              >
                 <ExternalLink class="w-3 h-3 shrink-0" />
                 <span class="truncate">{{ u }}</span>
               </a>
@@ -1413,7 +1546,9 @@ onUnmounted(() => {
 
           <div v-if="selectedItem.notes" class="space-y-1">
             <span class="text-[11px] text-slate-400 font-medium">Secure Notes</span>
-            <div class="p-2.5 bg-slate-50 dark:bg-[#151c2d] rounded-lg text-[11px] text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-mono max-h-40 overflow-y-auto">
+            <div
+              class="p-2.5 bg-slate-50 dark:bg-[#151c2d] rounded-lg text-[11px] text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-mono max-h-40 overflow-y-auto"
+            >
               {{ selectedItem.notes }}
             </div>
           </div>
@@ -1422,7 +1557,10 @@ onUnmounted(() => {
         <div class="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-[#1b2234]">
           <button
             v-if="isOwnerOrManager"
-            @click="showDetailModal = false; confirmDeleteCipher(selectedItem)"
+            @click="
+              showDetailModal = false;
+              confirmDeleteCipher(selectedItem);
+            "
             class="px-3 py-1.5 text-xs text-rose-600 hover:text-rose-700 font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             <Trash2 class="w-3.5 h-3.5" />
@@ -1454,7 +1592,9 @@ onUnmounted(() => {
       v-if="showAddModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div class="flex items-center gap-2">
             <Pencil v-if="editingCipherId" class="w-4 h-4 text-blue-600 dark:text-[#95CCDD]" />
@@ -1463,7 +1603,10 @@ onUnmounted(() => {
               {{ editingCipherId ? 'Edit Credential' : 'Add Credential to Vaultwarden' }}
             </h3>
           </div>
-          <button @click="showAddModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showAddModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -1480,7 +1623,7 @@ onUnmounted(() => {
                   'py-1.5 px-3 rounded-lg border text-xs font-medium transition cursor-pointer text-center',
                   addForm.type === 1
                     ? 'bg-blue-500/10 border-blue-500 text-blue-600 dark:text-blue-400'
-                    : 'bg-slate-50 dark:bg-[#151c2d] border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400'
+                    : 'bg-slate-50 dark:bg-[#151c2d] border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400',
                 ]"
               >
                 Login Account
@@ -1492,7 +1635,7 @@ onUnmounted(() => {
                   'py-1.5 px-3 rounded-lg border text-xs font-medium transition cursor-pointer text-center',
                   addForm.type === 2
                     ? 'bg-blue-500/10 border-blue-500 text-blue-600 dark:text-blue-400'
-                    : 'bg-slate-50 dark:bg-[#151c2d] border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400'
+                    : 'bg-slate-50 dark:bg-[#151c2d] border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400',
                 ]"
               >
                 Secure Note
@@ -1609,7 +1752,9 @@ onUnmounted(() => {
               class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               <RefreshCw v-if="addingCredential" class="w-3.5 h-3.5 animate-spin" />
-              <span>{{ addingCredential ? 'Encrypting & Saving...' : (editingCipherId ? 'Update Credential' : 'Save Credential') }}</span>
+              <span>{{
+                addingCredential ? 'Encrypting & Saving...' : editingCipherId ? 'Update Credential' : 'Save Credential'
+              }}</span>
             </button>
           </div>
         </form>
@@ -1621,14 +1766,18 @@ onUnmounted(() => {
       v-if="showDeleteCipherModal && cipherToDelete"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Credential?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ cipherToDelete.name }}</strong> from Vaultwarden? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ cipherToDelete.name }}</strong> from Vaultwarden? This
+            action cannot be undone.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">
@@ -1654,14 +1803,18 @@ onUnmounted(() => {
       v-if="showDeleteModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Disconnect Vaultwarden?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ config?.name || 'Vaultwarden' }}</strong> integration? Stored master password and cached credentials will be removed.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ config?.name || 'Vaultwarden' }}</strong> integration?
+            Stored master password and cached credentials will be removed.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">
@@ -1687,11 +1840,15 @@ onUnmounted(() => {
       v-if="isShareModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4"
+      >
         <!-- Modal Header -->
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+            <div
+              class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center"
+            >
               <Users class="w-4 h-4" />
             </div>
             <div>
@@ -1711,16 +1868,24 @@ onUnmounted(() => {
 
         <div class="space-y-4">
           <!-- Vault Owner Banner -->
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs">
+          <div
+            class="p-3 rounded-xl bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs"
+          >
             <span class="text-slate-500 dark:text-slate-400 font-medium">Vault Owner</span>
-            <span class="text-slate-800 dark:text-slate-200 font-semibold font-mono bg-white dark:bg-[#141b2d] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#1f2842]">
+            <span
+              class="text-slate-800 dark:text-slate-200 font-semibold font-mono bg-white dark:bg-[#141b2d] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#1f2842]"
+            >
               @{{ config?.ownerUsername || 'You' }}
             </span>
           </div>
 
           <!-- Grant Access Form -->
-          <div class="p-4 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-3">
-            <h4 class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
+          <div
+            class="p-4 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-3"
+          >
+            <h4
+              class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2"
+            >
               <Users class="w-3.5 h-3.5 text-slate-400" />
               <span>Grant Access to User</span>
             </h4>
@@ -1734,7 +1899,9 @@ onUnmounted(() => {
                 >
                   <option value="" disabled>Choose user...</option>
                   <option
-                    v-for="u in availableUsers.filter(u => u.id !== authStore.user?.id && (!config?.userId || u.id !== config.userId))"
+                    v-for="u in availableUsers.filter(
+                      (u) => u.id !== authStore.user?.id && (!config?.userId || u.id !== config.userId),
+                    )"
                     :key="u.id"
                     :value="u.id"
                   >
@@ -1774,10 +1941,11 @@ onUnmounted(() => {
               Currently Shared Users ({{ vaultShares.length }})
             </h4>
 
-            <div v-if="isShareLoading" class="p-6 text-center text-xs text-slate-500">
-              Loading access list...
-            </div>
-            <div v-else-if="vaultShares.length === 0" class="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-[#0c101a] rounded-xl border border-slate-200 dark:border-[#1b2234]">
+            <div v-if="isShareLoading" class="p-6 text-center text-xs text-slate-500">Loading access list...</div>
+            <div
+              v-else-if="vaultShares.length === 0"
+              class="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-[#0c101a] rounded-xl border border-slate-200 dark:border-[#1b2234]"
+            >
               This vault connection is private. Only you can view and decrypt credentials stored in it.
             </div>
             <div v-else class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -1787,14 +1955,14 @@ onUnmounted(() => {
                 class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl flex items-center justify-between gap-3 text-xs"
               >
                 <div class="flex items-center gap-2.5">
-                  <div class="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-white font-bold text-xs flex items-center justify-center shrink-0">
+                  <div
+                    class="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-white font-bold text-xs flex items-center justify-center shrink-0"
+                  >
                     {{ s.username.substring(0, 2).toUpperCase() }}
                   </div>
                   <div>
                     <p class="font-semibold text-slate-900 dark:text-white">@{{ s.username }}</p>
-                    <p class="text-[10px] text-slate-500 font-mono">
-                      Granted by @{{ s.sharedByUsername || 'Admin' }}
-                    </p>
+                    <p class="text-[10px] text-slate-500 font-mono">Granted by @{{ s.sharedByUsername || 'Admin' }}</p>
                   </div>
                 </div>
 
@@ -1802,7 +1970,9 @@ onUnmounted(() => {
                   <span
                     :class="[
                       'px-2 py-0.5 rounded text-[10px] font-bold uppercase',
-                      s.permission === 'manage' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30'
+                      s.permission === 'manage'
+                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                        : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30',
                     ]"
                   >
                     {{ s.permission === 'manage' ? 'Full Control' : 'Read Only' }}
@@ -1839,16 +2009,22 @@ onUnmounted(() => {
       v-if="showFolderModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+      >
         <!-- Modal Header -->
         <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-[#1b2234] flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <div
+              class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"
+            >
               <Folder class="w-4 h-4" />
             </div>
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Folder Management</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Organize your encrypted credentials into folders</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Organize your encrypted credentials into folders
+              </p>
             </div>
           </div>
           <button
@@ -1861,7 +2037,10 @@ onUnmounted(() => {
 
         <div class="p-4 sm:p-5 space-y-4 overflow-y-auto">
           <!-- Folder Form (Create or Edit) -->
-          <form @submit.prevent="handleSaveFolder" class="space-y-3 p-3.5 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl">
+          <form
+            @submit.prevent="handleSaveFolder"
+            class="space-y-3 p-3.5 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl"
+          >
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold text-slate-700 dark:text-slate-300">
                 {{ folderForm.id ? 'Edit Folder Name' : 'Create New Folder' }}
@@ -1888,7 +2067,7 @@ onUnmounted(() => {
                 class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition cursor-pointer disabled:opacity-50 shrink-0 flex items-center gap-1.5"
               >
                 <RefreshCw v-if="savingFolder" class="w-3.5 h-3.5 animate-spin" />
-                <span>{{ savingFolder ? 'Saving...' : (folderForm.id ? 'Update' : 'Create') }}</span>
+                <span>{{ savingFolder ? 'Saving...' : folderForm.id ? 'Update' : 'Create' }}</span>
               </button>
             </div>
           </form>
@@ -1903,7 +2082,10 @@ onUnmounted(() => {
               <RefreshCw class="w-4 h-4 animate-spin mx-auto mb-1 text-slate-400" />
               Loading folders...
             </div>
-            <div v-else-if="folders.length === 0" class="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-[#0c101a] rounded-xl border border-slate-200 dark:border-[#1b2234]">
+            <div
+              v-else-if="folders.length === 0"
+              class="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-[#0c101a] rounded-xl border border-slate-200 dark:border-[#1b2234]"
+            >
               No folders created yet. Type a name above and click Create.
             </div>
             <div v-else class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
@@ -1917,7 +2099,9 @@ onUnmounted(() => {
                   <span class="font-medium text-slate-900 dark:text-white truncate" :title="f.name">
                     {{ f.name }}
                   </span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#1b2234] text-slate-600 dark:text-slate-400 font-mono shrink-0">
+                  <span
+                    class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#1b2234] text-slate-600 dark:text-slate-400 font-mono shrink-0"
+                  >
                     {{ getFolderCipherCount(f) }} items
                   </span>
                 </div>
@@ -1945,7 +2129,9 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div class="p-3 sm:p-4 bg-slate-50 dark:bg-[#0c101a] border-t border-slate-200 dark:border-[#1b2234] flex justify-end">
+        <div
+          class="p-3 sm:p-4 bg-slate-50 dark:bg-[#0c101a] border-t border-slate-200 dark:border-[#1b2234] flex justify-end"
+        >
           <button
             type="button"
             @click="showFolderModal = false"
@@ -1962,19 +2148,26 @@ onUnmounted(() => {
       v-if="showDeleteFolderModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Folder?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove folder <strong class="text-slate-800 dark:text-slate-200">{{ folderToDelete?.name }}</strong>? Credentials inside this folder will remain safe and become unassigned.
+            Are you sure you want to remove folder
+            <strong class="text-slate-800 dark:text-slate-200">{{ folderToDelete?.name }}</strong>? Credentials inside
+            this folder will remain safe and become unassigned.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">
           <button
-            @click="showDeleteFolderModal = false; folderToDelete = null"
+            @click="
+              showDeleteFolderModal = false;
+              folderToDelete = null;
+            "
             class="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             Cancel

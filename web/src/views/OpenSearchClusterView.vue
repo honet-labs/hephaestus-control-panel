@@ -98,7 +98,9 @@ const copyShareUrl = async () => {
   try {
     await navigator.clipboard.writeText(generatedShareUrl.value);
     copiedUrl.value = true;
-    setTimeout(() => { copiedUrl.value = false; }, 2500);
+    setTimeout(() => {
+      copiedUrl.value = false;
+    }, 2500);
   } catch (_) {}
 };
 
@@ -106,7 +108,9 @@ const copyIframeCode = async () => {
   try {
     await navigator.clipboard.writeText(generatedIframeCode.value);
     copiedIframe.value = true;
-    setTimeout(() => { copiedIframe.value = false; }, 2500);
+    setTimeout(() => {
+      copiedIframe.value = false;
+    }, 2500);
   } catch (_) {}
 };
 
@@ -209,7 +213,7 @@ const totalDocumentsCount = computed(() => {
 
 // Shard State Categorization (Unassigned & In-Flight Replications)
 const unassignedShards = computed(() => {
-  return shardsList.value.filter(s => {
+  return shardsList.value.filter((s) => {
     const state = (s.state || '').toUpperCase();
     const node = s.node || s.nodeName;
     return state === 'UNASSIGNED' || !node || node === 'UNASSIGNED';
@@ -217,14 +221,14 @@ const unassignedShards = computed(() => {
 });
 
 const inFlightShards = computed(() => {
-  return shardsList.value.filter(s => {
+  return shardsList.value.filter((s) => {
     const state = (s.state || '').toUpperCase();
     return state === 'INITIALIZING' || state === 'RELOCATING';
   });
 });
 
 const startedShards = computed(() => {
-  return shardsList.value.filter(s => {
+  return shardsList.value.filter((s) => {
     const state = (s.state || '').toUpperCase();
     const node = s.node || s.nodeName;
     return state === 'STARTED' && node && node !== 'UNASSIGNED';
@@ -235,10 +239,11 @@ const startedShards = computed(() => {
 const filteredRecoveryList = computed(() => {
   if (!shardSearch.value) return recoveryList.value;
   const q = shardSearch.value.toLowerCase();
-  return recoveryList.value.filter((rec: any) =>
-    (rec.index || '').toLowerCase().includes(q) ||
-    (rec.source_node || '').toLowerCase().includes(q) ||
-    (rec.target_node || '').toLowerCase().includes(q)
+  return recoveryList.value.filter(
+    (rec: any) =>
+      (rec.index || '').toLowerCase().includes(q) ||
+      (rec.source_node || '').toLowerCase().includes(q) ||
+      (rec.target_node || '').toLowerCase().includes(q),
   );
 });
 
@@ -247,9 +252,10 @@ const filteredInFlightShards = computed(() => {
   if (!shardSearch.value) return list;
   const q = shardSearch.value.toLowerCase();
   return list.filter(
-    s => (s.index || s.name || '').toLowerCase().includes(q) ||
-         (s.node || s.nodeName || '').toLowerCase().includes(q) ||
-         (s.ip || '').toLowerCase().includes(q)
+    (s) =>
+      (s.index || s.name || '').toLowerCase().includes(q) ||
+      (s.node || s.nodeName || '').toLowerCase().includes(q) ||
+      (s.ip || '').toLowerCase().includes(q),
   );
 });
 
@@ -258,21 +264,22 @@ const filteredUnassignedShards = computed(() => {
   if (!shardSearch.value) return list;
   const q = shardSearch.value.toLowerCase();
   return list.filter(
-    s => (s.index || s.name || '').toLowerCase().includes(q) ||
-         (s.node || s.nodeName || '').toLowerCase().includes(q) ||
-         (s.ip || '').toLowerCase().includes(q)
+    (s) =>
+      (s.index || s.name || '').toLowerCase().includes(q) ||
+      (s.node || s.nodeName || '').toLowerCase().includes(q) ||
+      (s.ip || '').toLowerCase().includes(q),
   );
 });
 
 const unhealthyIndices = computed(() => {
-  return indicesList.value.filter(idx => {
+  return indicesList.value.filter((idx) => {
     const health = (idx.health || '').toLowerCase();
     return health === 'yellow' || health === 'red';
   });
 });
 
 const greenIndices = computed(() => {
-  return indicesList.value.filter(idx => {
+  return indicesList.value.filter((idx) => {
     const health = (idx.health || '').toLowerCase();
     return health === 'green';
   });
@@ -353,8 +360,8 @@ const totalStoreSizeBytes = computed(() => {
 // All Distinct Actual Node Names (excluding unassigned)
 const clusterNodes = computed(() => {
   const map: Record<string, { name: string; ip: string; primaryCount: number; replicaCount: number }> = {};
-  
-  nodesList.value.forEach(n => {
+
+  nodesList.value.forEach((n) => {
     if (n.name && n.name.toLowerCase() !== 'unassigned') {
       map[n.name] = {
         name: n.name,
@@ -365,7 +372,7 @@ const clusterNodes = computed(() => {
     }
   });
 
-  shardsList.value.forEach(s => {
+  shardsList.value.forEach((s) => {
     const nodeName = s.node || s.nodeName;
     if (!nodeName || nodeName.toLowerCase() === 'unassigned' || s.state === 'UNASSIGNED') return;
     if (!map[nodeName]) {
@@ -418,21 +425,23 @@ const sortSelectValue = computed({
       indexSortKey.value = key;
       indexSortOrder.value = order;
     }
-  }
+  },
 });
 
 // Filtered and sorted indices (with Health Filter tab & Size/Docs/Name Sort support)
 const filteredIndices = computed(() => {
   let list = indicesList.value.slice();
   if (indexHealthFilter.value === 'unhealthy') {
-    list = list.filter(idx => (idx.health || '').toLowerCase() === 'yellow' || (idx.health || '').toLowerCase() === 'red');
+    list = list.filter(
+      (idx) => (idx.health || '').toLowerCase() === 'yellow' || (idx.health || '').toLowerCase() === 'red',
+    );
   } else if (indexHealthFilter.value === 'green') {
-    list = list.filter(idx => (idx.health || '').toLowerCase() === 'green');
+    list = list.filter((idx) => (idx.health || '').toLowerCase() === 'green');
   }
 
   if (indexSearch.value) {
     const q = indexSearch.value.toLowerCase();
-    list = list.filter(idx => (idx.index || idx.name || '').toLowerCase().includes(q));
+    list = list.filter((idx) => (idx.index || idx.name || '').toLowerCase().includes(q));
   }
 
   if (indexSortKey.value === 'default') {
@@ -489,7 +498,7 @@ const exportIndicesToCsv = () => {
     return `"${s}"`;
   };
 
-  const rows = filteredIndices.value.map(idx => [
+  const rows = filteredIndices.value.map((idx) => [
     escapeCsv(idx.health || 'green'),
     escapeCsv(idx.status || 'open'),
     escapeCsv(idx.index || idx.name || ''),
@@ -502,7 +511,7 @@ const exportIndicesToCsv = () => {
     escapeCsv(idx['pri.store.size'] || idx.priStoreSize || '0b'),
   ]);
 
-  const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -539,38 +548,38 @@ const DEFAULT_QUERY_RESULT = {
     items: [
       {
         create: {
-          _index: "students",
-          _id: "2",
+          _index: 'students',
+          _id: '2',
           _version: 1,
-          result: "created",
+          result: 'created',
           _shards: {
             total: 2,
             successful: 1,
-            failed: 0
+            failed: 0,
           },
           _seq_no: 0,
           _primary_term: 1,
-          status: 201
-        }
+          status: 201,
+        },
       },
       {
         create: {
-          _index: "students",
-          _id: "3",
+          _index: 'students',
+          _id: '3',
           _version: 1,
-          result: "created",
+          result: 'created',
           _shards: {
             total: 2,
             successful: 1,
-            failed: 0
+            failed: 0,
           },
           _seq_no: 1,
           _primary_term: 1,
-          status: 201
-        }
-      }
-    ]
-  }
+          status: 201,
+        },
+      },
+    ],
+  },
 };
 
 const DEFAULT_QUERY_HISTORY = [
@@ -579,8 +588,8 @@ const DEFAULT_QUERY_HISTORY = [
     endpoint: '/_bulk',
     body: `POST _bulk\n{ "create": { "_index": "students", "_id": "2" } }\n{ "name": "Jonathan Powers", "gpa": 3.85, "grad_year": 2025 }\n{ "create": { "_index": "students", "_id": "3" } }\n{ "name": "Jane Doe", "gpa": 3.52, "grad_year": 2024 }`,
     timestamp: 'Recent',
-    status: 200
-  }
+    status: 200,
+  },
 ];
 
 const loadSavedConsoleInput = (): string => {
@@ -635,7 +644,10 @@ const queryResult = ref<{
 
 const copiedQueryResult = ref(false);
 const copiedCurl = ref(false);
-const queryHistory = ref<Array<{ method: string; endpoint: string; body: string; timestamp: string; status: number }>>(loadSavedQueryHistory());
+const queryHistory =
+  ref<Array<{ method: string; endpoint: string; body: string; timestamp: string; status: number }>>(
+    loadSavedQueryHistory(),
+  );
 
 // Modals & Menu State
 const showHistoryModal = ref(false);
@@ -664,21 +676,29 @@ watch(consoleInput, (val) => {
   } catch (_) {}
 });
 
-watch(queryResult, (val) => {
-  try {
-    if (val) {
-      localStorage.setItem('hcp_opensearch_console_result', JSON.stringify(val));
-    } else {
-      localStorage.removeItem('hcp_opensearch_console_result');
-    }
-  } catch (_) {}
-}, { deep: true });
+watch(
+  queryResult,
+  (val) => {
+    try {
+      if (val) {
+        localStorage.setItem('hcp_opensearch_console_result', JSON.stringify(val));
+      } else {
+        localStorage.removeItem('hcp_opensearch_console_result');
+      }
+    } catch (_) {}
+  },
+  { deep: true },
+);
 
-watch(queryHistory, (val) => {
-  try {
-    localStorage.setItem('hcp_opensearch_console_history', JSON.stringify(val));
-  } catch (_) {}
-}, { deep: true });
+watch(
+  queryHistory,
+  (val) => {
+    try {
+      localStorage.setItem('hcp_opensearch_console_history', JSON.stringify(val));
+    } catch (_) {}
+  },
+  { deep: true },
+);
 
 watch(editorWidthPercent, (val) => {
   try {
@@ -688,13 +708,13 @@ watch(editorWidthPercent, (val) => {
 
 // Profiler tab state
 const profilerQueryInput = ref(
-`POST _search
+  `POST _search
 {
   "profile": true,
   "query": {
     "match_all": {}
   }
-}`
+}`,
 );
 const profilerLoading = ref(false);
 const profilerResult = ref<any>(null);
@@ -843,10 +863,7 @@ const responseLineItems = computed(() => {
 });
 
 function escapeHtml(str: string) {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function syntaxHighlightJson(jsonObj: any): string {
@@ -855,7 +872,7 @@ function syntaxHighlightJson(jsonObj: any): string {
   const escaped = escapeHtml(str);
 
   return escaped.replace(
-    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g,
     (match) => {
       let cls = 'text-[#005a9e] dark:text-[#818cf8]'; // numbers
       if (/^"/.test(match)) {
@@ -875,7 +892,7 @@ function syntaxHighlightJson(jsonObj: any): string {
         cls = 'text-slate-400 dark:text-slate-500 italic';
       }
       return `<span class="${cls}">${match}</span>`;
-    }
+    },
   );
 }
 
@@ -886,12 +903,21 @@ function highlightCatOrPlainText(raw: string): string {
   const processedLines = lines.map((line, idx) => {
     let escaped = escapeHtml(line);
     // Header row detection for _cat output (e.g. lines containing health, status, index, pri, rep, docs.count, etc.)
-    if (idx === 0 && /\b(health|status|index|node|pri|rep|docs\.count|ip|uuid|disk\.used|load_1m|master|heap\.percent)\b/i.test(line)) {
+    if (
+      idx === 0 &&
+      /\b(health|status|index|node|pri|rep|docs\.count|ip|uuid|disk\.used|load_1m|master|heap\.percent)\b/i.test(line)
+    ) {
       return `<span class="text-slate-900 dark:text-white font-bold opacity-90">${escaped}</span>`;
     }
     // Semantic health highlights per AGENTS.md guidelines (emerald for green, amber for yellow, rose for red)
-    escaped = escaped.replace(/\b(green)\b/g, '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">$1</span>');
-    escaped = escaped.replace(/\b(yellow)\b/g, '<span class="text-amber-600 dark:text-amber-400 font-semibold">$1</span>');
+    escaped = escaped.replace(
+      /\b(green)\b/g,
+      '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">$1</span>',
+    );
+    escaped = escaped.replace(
+      /\b(yellow)\b/g,
+      '<span class="text-amber-600 dark:text-amber-400 font-semibold">$1</span>',
+    );
     escaped = escaped.replace(/\b(red)\b/g, '<span class="text-rose-600 dark:text-rose-400 font-semibold">$1</span>');
     // Index status highlights
     escaped = escaped.replace(/\b(open)\b/g, '<span class="text-teal-600 dark:text-teal-400">$1</span>');
@@ -917,7 +943,7 @@ interface RequestBlock {
   body: any;
   bodyText: string;
   startLine: number; // 0-indexed
-  endLine: number;   // 0-indexed
+  endLine: number; // 0-indexed
   raw: string;
 }
 
@@ -948,10 +974,12 @@ function getConsoleRequestBlocks(fullText: string): RequestBlock[] {
           if (currentEndpoint.includes('_bulk')) {
             bVal = bText.endsWith('\n') ? bText : bText + '\n';
           } else {
-            const sanitized = bText
-              .replace(/\/\/.*$/gm, '')
-              .replace(/,\s*([}\]])/g, '$1');
-            try { bVal = JSON.parse(sanitized); } catch { bVal = bText; }
+            const sanitized = bText.replace(/\/\/.*$/gm, '').replace(/,\s*([}\]])/g, '$1');
+            try {
+              bVal = JSON.parse(sanitized);
+            } catch {
+              bVal = bText;
+            }
           }
         }
         blocks.push({
@@ -985,10 +1013,12 @@ function getConsoleRequestBlocks(fullText: string): RequestBlock[] {
       if (currentEndpoint.includes('_bulk')) {
         bVal = bText.endsWith('\n') ? bText : bText + '\n';
       } else {
-        const sanitized = bText
-          .replace(/\/\/.*$/gm, '')
-          .replace(/,\s*([}\]])/g, '$1');
-        try { bVal = JSON.parse(sanitized); } catch { bVal = bText; }
+        const sanitized = bText.replace(/\/\/.*$/gm, '').replace(/,\s*([}\]])/g, '$1');
+        try {
+          bVal = JSON.parse(sanitized);
+        } catch {
+          bVal = bText;
+        }
       }
     }
     blocks.push({
@@ -1052,9 +1082,7 @@ function parseConsoleQuery(rawText: string) {
     if (endpoint.includes('_bulk')) {
       body = bodyText.endsWith('\n') ? bodyText : bodyText + '\n';
     } else {
-      const sanitized = bodyText
-        .replace(/\/\/.*$/gm, '')
-        .replace(/,\s*([}\]])/g, '$1');
+      const sanitized = bodyText.replace(/\/\/.*$/gm, '').replace(/,\s*([}\]])/g, '$1');
       try {
         body = JSON.parse(sanitized);
       } catch (_) {
@@ -1090,9 +1118,8 @@ function getActiveQueryToExecute(): {
   const textBeforeCursor = text.substring(0, selStart);
   const cursorLine = textBeforeCursor.split('\n').length - 1; // 0-indexed
   const blocks = getConsoleRequestBlocks(text);
-  const activeBlock = blocks.length > 0
-    ? (blocks.find(b => cursorLine >= b.startLine && cursorLine <= b.endLine) || blocks[0])
-    : null;
+  const activeBlock =
+    blocks.length > 0 ? blocks.find((b) => cursorLine >= b.startLine && cursorLine <= b.endLine) || blocks[0] : null;
 
   // 1. IF TEXT IS SELECTED (BLOCKED): ONLY EXECUTE THE SELECTED TEXT
   if (selStart !== selEnd) {
@@ -1333,32 +1360,67 @@ const dslKeywords = [
   { label: '"match"', detail: 'Full-text match search', snippet: '"match": {\n  "field": "value"\n}' },
   { label: '"term"', detail: 'Exact keyword match', snippet: '"term": {\n  "field.keyword": "value"\n}' },
   { label: '"terms"', detail: 'Multiple exact matches', snippet: '"terms": {\n  "field.keyword": ["val1", "val2"]\n}' },
-  { label: '"bool"', detail: 'Boolean compound query', snippet: '"bool": {\n  "must": [],\n  "filter": [],\n  "should": [],\n  "must_not": []\n}' },
-  { label: '"range"', detail: 'Range condition filter', snippet: '"range": {\n  "@timestamp": {\n    "gte": "now-24h",\n    "lte": "now"\n  }\n}' },
-  { label: '"must"', detail: 'Must clause in bool', snippet: '"must": [\n  {\n    "match": { "field": "value" }\n  }\n]' },
-  { label: '"filter"', detail: 'Filter clause in bool (cached)', snippet: '"filter": [\n  {\n    "term": { "status": "active" }\n  }\n]' },
-  { label: '"should"', detail: 'Should clause in bool (OR)', snippet: '"should": [\n  {\n    "match": { "field": "value" }\n  }\n]' },
+  {
+    label: '"bool"',
+    detail: 'Boolean compound query',
+    snippet: '"bool": {\n  "must": [],\n  "filter": [],\n  "should": [],\n  "must_not": []\n}',
+  },
+  {
+    label: '"range"',
+    detail: 'Range condition filter',
+    snippet: '"range": {\n  "@timestamp": {\n    "gte": "now-24h",\n    "lte": "now"\n  }\n}',
+  },
+  {
+    label: '"must"',
+    detail: 'Must clause in bool',
+    snippet: '"must": [\n  {\n    "match": { "field": "value" }\n  }\n]',
+  },
+  {
+    label: '"filter"',
+    detail: 'Filter clause in bool (cached)',
+    snippet: '"filter": [\n  {\n    "term": { "status": "active" }\n  }\n]',
+  },
+  {
+    label: '"should"',
+    detail: 'Should clause in bool (OR)',
+    snippet: '"should": [\n  {\n    "match": { "field": "value" }\n  }\n]',
+  },
   { label: '"size"', detail: 'Limit results count', snippet: '"size": 20,' },
   { label: '"from"', detail: 'Pagination offset', snippet: '"from": 0,' },
-  { label: '"sort"', detail: 'Sort order definition', snippet: '"sort": [\n  { "@timestamp": { "order": "desc" } }\n],' },
+  {
+    label: '"sort"',
+    detail: 'Sort order definition',
+    snippet: '"sort": [\n  { "@timestamp": { "order": "desc" } }\n],',
+  },
   { label: '"_source"', detail: 'Field filter inclusion', snippet: '"_source": ["@timestamp", "message"],' },
-  { label: '"aggs"', detail: 'Aggregations / analytics', snippet: '"aggs": {\n  "top_items": {\n    "terms": { "field": "item.keyword", "size": 10 }\n  }\n}' },
+  {
+    label: '"aggs"',
+    detail: 'Aggregations / analytics',
+    snippet: '"aggs": {\n  "top_items": {\n    "terms": { "field": "item.keyword", "size": 10 }\n  }\n}',
+  },
   { label: 'GET _cat/indices?v', detail: 'Cat indices table', snippet: 'GET _cat/indices?v' },
   { label: 'GET _cat/nodes?v', detail: 'Cat cluster nodes', snippet: 'GET _cat/nodes?v' },
   { label: 'GET _cluster/health', detail: 'Cluster health status', snippet: 'GET _cluster/health?pretty' },
-  { label: 'POST /<index>/_search', detail: 'Search endpoint', snippet: 'POST /<index>/_search\n{\n  "query": {\n    "match_all": {}\n  }\n}' },
+  {
+    label: 'POST /<index>/_search',
+    detail: 'Search endpoint',
+    snippet: 'POST /<index>/_search\n{\n  "query": {\n    "match_all": {}\n  }\n}',
+  },
 ];
 
-const dslCategories = computed(() => ['All', ...new Set(dslSnippets.map(snippet => snippet.category))]);
+const dslCategories = computed(() => ['All', ...new Set(dslSnippets.map((snippet) => snippet.category))]);
 
 const filteredDslSnippets = computed(() => {
   let list = dslSnippets;
   if (dslActiveCategory.value !== 'All') {
-    list = list.filter(s => s.category === dslActiveCategory.value);
+    list = list.filter((s) => s.category === dslActiveCategory.value);
   }
   if (dslSearch.value.trim()) {
     const q = dslSearch.value.toLowerCase().trim();
-    list = list.filter(s => s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.template.toLowerCase().includes(q));
+    list = list.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.template.toLowerCase().includes(q),
+    );
   }
   return list;
 });
@@ -1393,7 +1455,9 @@ const copyDslSnippet = async (snippet: { name: string; template: string }) => {
   try {
     await navigator.clipboard.writeText(snippet.template);
     copiedDslSnippet.value = snippet.name;
-    setTimeout(() => { copiedDslSnippet.value = null; }, 2000);
+    setTimeout(() => {
+      copiedDslSnippet.value = null;
+    }, 2000);
   } catch (_) {}
 };
 
@@ -1437,7 +1501,8 @@ const onEditorKeydown = (e: KeyboardEvent) => {
     }
     if (e.key === 'ArrowUp') {
       e.preventDefault();
-      activeSuggestionIndex.value = (activeSuggestionIndex.value - 1 + inlineSuggestions.value.length) % inlineSuggestions.value.length;
+      activeSuggestionIndex.value =
+        (activeSuggestionIndex.value - 1 + inlineSuggestions.value.length) % inlineSuggestions.value.length;
       return;
     }
     if (e.key === 'Enter' || e.key === 'Tab') {
@@ -1469,7 +1534,10 @@ const onEditorKeydown = (e: KeyboardEvent) => {
         const textBefore = text.substring(0, s);
         const lastLineStart = textBefore.lastIndexOf('\n') + 1;
         const fullBlock = text.substring(lastLineStart, end);
-        const unindented = fullBlock.split('\n').map(l => l.replace(/^ {1,2}/, '')).join('\n');
+        const unindented = fullBlock
+          .split('\n')
+          .map((l) => l.replace(/^ {1,2}/, ''))
+          .join('\n');
 
         consoleInput.value = text.substring(0, lastLineStart) + unindented + text.substring(end);
         nextTick(() => {
@@ -1489,7 +1557,10 @@ const onEditorKeydown = (e: KeyboardEvent) => {
           // Indent selected lines
           const lastLineStart = text.substring(0, s).lastIndexOf('\n') + 1;
           const fullBlock = text.substring(lastLineStart, end);
-          const indented = fullBlock.split('\n').map(l => '  ' + l).join('\n');
+          const indented = fullBlock
+            .split('\n')
+            .map((l) => '  ' + l)
+            .join('\n');
           consoleInput.value = text.substring(0, lastLineStart) + indented + text.substring(end);
           nextTick(() => {
             textarea.setSelectionRange(s + 2, lastLineStart + indented.length);
@@ -1581,7 +1652,9 @@ const onEditorInput = () => {
 
   if (match && match[1].length >= 2) {
     const word = match[1].toLowerCase();
-    const matched = dslKeywords.filter(k => k.label.toLowerCase().includes(word) || k.detail.toLowerCase().includes(word));
+    const matched = dslKeywords.filter(
+      (k) => k.label.toLowerCase().includes(word) || k.detail.toLowerCase().includes(word),
+    );
     if (matched.length > 0) {
       inlineSuggestions.value = matched;
       activeSuggestionIndex.value = 0;
@@ -1628,7 +1701,9 @@ const onEditorClick = (e: MouseEvent) => {
 
   if (match && match[1].length >= 2) {
     const word = match[1].toLowerCase();
-    const matched = dslKeywords.filter(k => k.label.toLowerCase().includes(word) || k.detail.toLowerCase().includes(word));
+    const matched = dslKeywords.filter(
+      (k) => k.label.toLowerCase().includes(word) || k.detail.toLowerCase().includes(word),
+    );
     if (matched.length > 0) {
       inlineSuggestions.value = matched;
       activeSuggestionIndex.value = 0;
@@ -1750,7 +1825,7 @@ const formatJsonText = (jsonStr: string, isBulk = false): string => {
   if (isBulk) {
     const lines = trimmed.split('\n');
     return lines
-      .map(l => {
+      .map((l) => {
         const t = l.trim();
         if (!t) return '';
         try {
@@ -1816,7 +1891,7 @@ const beautifyConsoleJson = (onlyActive = false) => {
       const e = textarea.selectionEnd;
       consoleInput.value = consoleInput.value.substring(0, s) + newBlockText + consoleInput.value.substring(e);
     } else {
-      const formattedBlocks = blocks.map(b => {
+      const formattedBlocks = blocks.map((b) => {
         if (b.startLine === target.startLine) {
           if (!b.bodyText) return `${b.method} ${b.endpoint}`;
           return `${b.method} ${b.endpoint}\n${formatJsonText(b.bodyText, b.endpoint.includes('_bulk'))}`;
@@ -1827,7 +1902,7 @@ const beautifyConsoleJson = (onlyActive = false) => {
     }
   } else {
     // Format ALL query blocks across the console!
-    const formattedBlocks = blocks.map(b => {
+    const formattedBlocks = blocks.map((b) => {
       if (!b.bodyText) {
         return `${b.method} ${b.endpoint}`;
       }
@@ -1875,7 +1950,9 @@ const copyAsCurl = async () => {
     await navigator.clipboard.writeText(curl);
     copiedCurl.value = true;
     showWrenchMenu.value = false;
-    setTimeout(() => { copiedCurl.value = false; }, 2000);
+    setTimeout(() => {
+      copiedCurl.value = false;
+    }, 2000);
   } catch (_) {}
 };
 
@@ -1885,7 +1962,9 @@ const copyResponseJson = async () => {
   try {
     await navigator.clipboard.writeText(formattedResponseStr.value);
     copiedQueryResult.value = true;
-    setTimeout(() => { copiedQueryResult.value = false; }, 2000);
+    setTimeout(() => {
+      copiedQueryResult.value = false;
+    }, 2000);
   } catch (_) {}
 };
 
@@ -2031,21 +2110,22 @@ const filteredShards = computed(() => {
   if (!shardSearch.value) return list;
   const q = shardSearch.value.toLowerCase();
   return list.filter(
-    s => (s.index || s.name || '').toLowerCase().includes(q) ||
-         (s.node || s.nodeName || '').toLowerCase().includes(q) ||
-         (s.ip || '').toLowerCase().includes(q) ||
-         (s.state || '').toLowerCase().includes(q)
+    (s) =>
+      (s.index || s.name || '').toLowerCase().includes(q) ||
+      (s.node || s.nodeName || '').toLowerCase().includes(q) ||
+      (s.ip || '').toLowerCase().includes(q) ||
+      (s.state || '').toLowerCase().includes(q),
   );
 });
 
 // Grouped shards per node (only assigned active shards)
 const shardsByNode = computed(() => {
   const map: Record<string, any[]> = {};
-  clusterNodes.value.forEach(n => {
+  clusterNodes.value.forEach((n) => {
     map[n.name] = [];
   });
 
-  shardsList.value.forEach(shard => {
+  shardsList.value.forEach((shard) => {
     const nodeName = shard.node || shard.nodeName;
     if (nodeName && map[nodeName] && shard.state !== 'UNASSIGNED' && nodeName !== 'UNASSIGNED') {
       map[nodeName].push(shard);
@@ -2058,11 +2138,11 @@ const shardsByNode = computed(() => {
 // Grouped filtered shards per node (only assigned active shards, filtered by search & state filter)
 const filteredShardsByNode = computed(() => {
   const map: Record<string, any[]> = {};
-  clusterNodes.value.forEach(n => {
+  clusterNodes.value.forEach((n) => {
     map[n.name] = [];
   });
 
-  filteredShards.value.forEach(shard => {
+  filteredShards.value.forEach((shard) => {
     const nodeName = shard.node || shard.nodeName;
     if (nodeName && map[nodeName] && shard.state !== 'UNASSIGNED' && nodeName !== 'UNASSIGNED') {
       map[nodeName].push(shard);
@@ -2091,7 +2171,7 @@ const getNodeShardCounts = (nodeName: string) => {
 const openShardIndexDetails = (shard: any) => {
   const idxName = shard.index || shard.name;
   if (!idxName) return;
-  const found = indicesList.value.find(i => (i.index || i.name) === idxName);
+  const found = indicesList.value.find((i) => (i.index || i.name) === idxName);
   if (found) {
     selectedIndexModal.value = found;
   } else {
@@ -2108,7 +2188,7 @@ const openShardIndexDetails = (shard: any) => {
 const selectedIndexShards = computed(() => {
   if (!selectedIndexModal.value) return [];
   const idxName = selectedIndexModal.value.index || selectedIndexModal.value.name;
-  return shardsList.value.filter(s => s.index === idxName);
+  return shardsList.value.filter((s) => s.index === idxName);
 });
 
 function formatBytes(bytes: number, decimals = 1) {
@@ -2130,15 +2210,16 @@ const fetchClusterData = async () => {
   isRefreshing.value = true;
   error.value = '';
   try {
-    const [healthRes, nodesStatsRes, nodesInfoRes, indicesRes, shardsRes, logsRes, recoveryRes] = await Promise.allSettled([
-      axios.get('/api/v1/opensearch/health'),
-      axios.get('/api/v1/opensearch/nodes'),
-      axios.get('/api/v1/opensearch/nodes/info'),
-      axios.get('/api/v1/opensearch/indices'),
-      axios.get('/api/v1/opensearch/shards'),
-      axios.get('/api/v1/logs'),
-      axios.get('/api/v1/opensearch/recovery'),
-    ]);
+    const [healthRes, nodesStatsRes, nodesInfoRes, indicesRes, shardsRes, logsRes, recoveryRes] =
+      await Promise.allSettled([
+        axios.get('/api/v1/opensearch/health'),
+        axios.get('/api/v1/opensearch/nodes'),
+        axios.get('/api/v1/opensearch/nodes/info'),
+        axios.get('/api/v1/opensearch/indices'),
+        axios.get('/api/v1/opensearch/shards'),
+        axios.get('/api/v1/logs'),
+        axios.get('/api/v1/opensearch/recovery'),
+      ]);
 
     if (healthRes.status === 'fulfilled' && healthRes.value.data.success) {
       clusterHealth.value = healthRes.value.data.data;
@@ -2146,7 +2227,11 @@ const fetchClusterData = async () => {
       clusterHealth.value = null;
     }
 
-    if (indicesRes.status === 'fulfilled' && indicesRes.value.data.success && Array.isArray(indicesRes.value.data.data)) {
+    if (
+      indicesRes.status === 'fulfilled' &&
+      indicesRes.value.data.success &&
+      Array.isArray(indicesRes.value.data.data)
+    ) {
       indicesList.value = indicesRes.value.data.data;
     } else {
       indicesList.value = [];
@@ -2158,20 +2243,30 @@ const fetchClusterData = async () => {
       shardsList.value = [];
     }
 
-    if (recoveryRes.status === 'fulfilled' && recoveryRes.value.data.success && Array.isArray(recoveryRes.value.data.data)) {
+    if (
+      recoveryRes.status === 'fulfilled' &&
+      recoveryRes.value.data.success &&
+      Array.isArray(recoveryRes.value.data.data)
+    ) {
       recoveryList.value = recoveryRes.value.data.data;
     } else {
       recoveryList.value = [];
     }
 
     if (nodesStatsRes.status === 'fulfilled' && nodesStatsRes.value.data.success) {
-      parseNodesData(nodesStatsRes.value.data.data, nodesInfoRes.status === 'fulfilled' ? nodesInfoRes.value.data.data : null);
+      parseNodesData(
+        nodesStatsRes.value.data.data,
+        nodesInfoRes.status === 'fulfilled' ? nodesInfoRes.value.data.data : null,
+      );
     } else {
       nodesList.value = [];
     }
 
     if (logsRes.status === 'fulfilled' && logsRes.value.data.success && Array.isArray(logsRes.value.data.data)) {
-      logsList.value = logsRes.value.data.data.filter((l: any) => l.source === 'OpenSearch' || l.category === 'OpenSearch' || (l.message && l.message.includes('OpenSearch')));
+      logsList.value = logsRes.value.data.data.filter(
+        (l: any) =>
+          l.source === 'OpenSearch' || l.category === 'OpenSearch' || (l.message && l.message.includes('OpenSearch')),
+      );
     }
   } catch (err: any) {
     console.error('Error fetching OpenSearch data:', err);
@@ -2190,7 +2285,7 @@ const parseNodesData = (stats: any, info: any) => {
   const nodesMap = stats.nodes;
   const infoMap = info?.nodes || {};
 
-  Object.keys(nodesMap).forEach(nodeId => {
+  Object.keys(nodesMap).forEach((nodeId) => {
     const n = nodesMap[nodeId];
     const inf = infoMap[nodeId] || {};
     const os = n.os || {};
@@ -2210,9 +2305,9 @@ const parseNodesData = (stats: any, info: any) => {
     const load5 = os.cpu?.load_average?.['5m'] ?? '0.00';
     const load15 = os.cpu?.load_average?.['15m'] ?? '0.00';
 
-    const nodeShards = shardsList.value.filter(s => (s.node === n.name || s.nodeName === n.name));
-    const priCount = nodeShards.filter(s => s.prirep === 'p' || s.type === 'Primary').length;
-    const repCount = nodeShards.filter(s => s.prirep === 'r' || s.type === 'Replica').length;
+    const nodeShards = shardsList.value.filter((s) => s.node === n.name || s.nodeName === n.name);
+    const priCount = nodeShards.filter((s) => s.prirep === 'p' || s.type === 'Primary').length;
+    const repCount = nodeShards.filter((s) => s.prirep === 'r' || s.type === 'Replica').length;
 
     let ramPct = os.mem?.used_percent ?? 0;
     if (os.mem?.actual_used_in_bytes && os.mem?.total_in_bytes) {
@@ -2313,7 +2408,7 @@ const switchConnection = async (connId: string) => {
       axios.defaults.headers.common['X-OpenSearch-Config-Id'] = connId;
 
       connections.value.forEach((c: any) => {
-        c.isActive = (c.id === connId);
+        c.isActive = c.id === connId;
       });
 
       if (res.data.data) {
@@ -2425,7 +2520,10 @@ const testSpecificConnection = async (conn: any) => {
       verifySsl: conn.verifySsl,
     });
     if (res.data.success) {
-      showNotification('success', `Connected: Cluster "${res.data.data?.cluster_name || conn.name}" status is ${res.data.data?.status || 'green'}.`);
+      showNotification(
+        'success',
+        `Connected: Cluster "${res.data.data?.cluster_name || conn.name}" status is ${res.data.data?.status || 'green'}.`,
+      );
     } else {
       showNotification('error', res.data.error || `Connection test failed for "${conn.name}"`);
     }
@@ -2593,7 +2691,9 @@ onUnmounted(() => {
           />
           <h1 class="text-xs font-semibold text-slate-900 dark:text-white tracking-wide">
             OpenSearch Cluster Monitor
-            <span v-if="isEmbedMode && currentConnection.name" class="text-slate-400 font-normal"> · {{ currentConnection.name }}</span>
+            <span v-if="isEmbedMode && currentConnection.name" class="text-slate-400 font-normal">
+              · {{ currentConnection.name }}</span
+            >
           </h1>
         </div>
 
@@ -2601,9 +2701,24 @@ onUnmounted(() => {
         <div
           v-if="clusterHealth"
           class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono border"
-          :class="clusterHealth.status === 'green' ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : clusterHealth.status === 'yellow' ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-amber-400' : 'bg-red-50 dark:bg-red-500/10 border-red-300 dark:border-red-500/30 text-red-700 dark:text-red-400'"
+          :class="
+            clusterHealth.status === 'green'
+              ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+              : clusterHealth.status === 'yellow'
+                ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-amber-400'
+                : 'bg-red-50 dark:bg-red-500/10 border-red-300 dark:border-red-500/30 text-red-700 dark:text-red-400'
+          "
         >
-          <span class="w-1.5 h-1.5 rounded-full" :class="clusterHealth.status === 'green' ? 'bg-emerald-500 dark:bg-emerald-400' : clusterHealth.status === 'yellow' ? 'bg-amber-500 dark:bg-amber-400' : 'bg-red-500 dark:bg-red-400'"></span>
+          <span
+            class="w-1.5 h-1.5 rounded-full"
+            :class="
+              clusterHealth.status === 'green'
+                ? 'bg-emerald-500 dark:bg-emerald-400'
+                : clusterHealth.status === 'yellow'
+                  ? 'bg-amber-500 dark:bg-amber-400'
+                  : 'bg-red-500 dark:bg-red-400'
+            "
+          ></span>
           <span class="uppercase font-bold">{{ clusterHealth.status }}</span>
         </div>
       </div>
@@ -2611,7 +2726,10 @@ onUnmounted(() => {
       <!-- Right Actions: Refresh, Countdown, Gear, ThemeToggle, Share, Back to Portal -->
       <div class="flex flex-wrap items-center gap-2.5">
         <!-- Countdown indicator -->
-        <div v-if="refreshIntervalSec > 0" class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono">
+        <div
+          v-if="refreshIntervalSec > 0"
+          class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono"
+        >
           <Clock class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
           <span>{{ countdown }}s</span>
         </div>
@@ -2683,7 +2801,7 @@ onUnmounted(() => {
           { id: 'shards', label: 'Shards & Allocation' },
           { id: 'query', label: 'Dev Tools / Query' },
           { id: 'connection', label: 'Connections' },
-          { id: 'logs', label: 'Logs' }
+          { id: 'logs', label: 'Logs' },
         ]"
         :key="tab.id"
         type="button"
@@ -2692,7 +2810,7 @@ onUnmounted(() => {
           'py-3 transition border-b-2 bg-transparent outline-none focus:outline-none cursor-pointer shrink-0',
           activeTab === tab.id
             ? 'border-blue-600 text-blue-600 dark:border-brand-500 dark:text-brand-400 font-bold'
-            : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 font-medium'
+            : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 font-medium',
         ]"
       >
         <span>{{ tab.label }}</span>
@@ -2702,21 +2820,29 @@ onUnmounted(() => {
     <!-- Main Content Container (Uses natural browser window scrolling, locked full height for Query tab) -->
     <main
       class="flex-1 w-full"
-      :class="activeTab === 'query' ? 'p-2 sm:p-3 max-w-none flex flex-col min-h-0 overflow-hidden' : ['shards', 'indices', 'logs'].includes(activeTab) ? 'p-3.5 sm:p-5 md:p-6 space-y-6 max-w-none' : 'p-3.5 sm:p-5 md:p-6 space-y-6 max-w-[1600px] mx-auto'"
+      :class="
+        activeTab === 'query'
+          ? 'p-2 sm:p-3 max-w-none flex flex-col min-h-0 overflow-hidden'
+          : ['shards', 'indices', 'logs'].includes(activeTab)
+            ? 'p-3.5 sm:p-5 md:p-6 space-y-6 max-w-none'
+            : 'p-3.5 sm:p-5 md:p-6 space-y-6 max-w-[1600px] mx-auto'
+      "
     >
-      
       <!-- ================================================================= -->
       <!-- TAB 1: OVERVIEW -->
       <!-- ================================================================= -->
       <div v-if="activeTab === 'overview'" class="space-y-6">
         <!-- Not Connected Notice -->
         <div v-if="!clusterHealth" class="p-6 bg-[#1b1e26] border border-slate-800/80 rounded-xl text-center space-y-3">
-          <div class="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
+          <div
+            class="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto"
+          >
             <AlertCircle class="w-5 h-5" />
           </div>
           <h3 class="text-sm font-bold text-white">No OpenSearch Cluster Connected</h3>
           <p class="text-xs text-slate-400 max-w-md mx-auto">
-            Configure your OpenSearch endpoint host and credentials in the Connection tab to start monitoring cluster telemetry.
+            Configure your OpenSearch endpoint host and credentials in the Connection tab to start monitoring cluster
+            telemetry.
           </p>
           <button
             @click="activeTab = 'connection'"
@@ -2729,19 +2855,42 @@ onUnmounted(() => {
         <!-- Metric Cards Row (4 cards) -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <!-- Card 1: Cluster Health -->
-          <div class="p-5 bg-[#1b1e26] border border-slate-800/80 rounded-xl relative overflow-hidden flex flex-col justify-between h-32 shadow-lg">
+          <div
+            class="p-5 bg-[#1b1e26] border border-slate-800/80 rounded-xl relative overflow-hidden flex flex-col justify-between h-32 shadow-lg"
+          >
             <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Cluster Health</span>
-            <div class="text-2xl font-black tracking-tight uppercase" :class="clusterHealth?.status === 'green' ? 'text-emerald-400' : clusterHealth?.status === 'yellow' ? 'text-amber-400' : clusterHealth?.status === 'red' ? 'text-red-400' : 'text-slate-500'">
+            <div
+              class="text-2xl font-black tracking-tight uppercase"
+              :class="
+                clusterHealth?.status === 'green'
+                  ? 'text-emerald-400'
+                  : clusterHealth?.status === 'yellow'
+                    ? 'text-amber-400'
+                    : clusterHealth?.status === 'red'
+                      ? 'text-red-400'
+                      : 'text-slate-500'
+              "
+            >
               {{ clusterHealth?.status || 'NOT CONNECTED' }}
             </div>
             <div
               class="w-full h-1 rounded-full shadow-sm"
-              :class="clusterHealth?.status === 'green' ? 'bg-emerald-500' : clusterHealth?.status === 'yellow' ? 'bg-amber-500' : clusterHealth?.status === 'red' ? 'bg-red-500' : 'bg-slate-700'"
+              :class="
+                clusterHealth?.status === 'green'
+                  ? 'bg-emerald-500'
+                  : clusterHealth?.status === 'yellow'
+                    ? 'bg-amber-500'
+                    : clusterHealth?.status === 'red'
+                      ? 'bg-red-500'
+                      : 'bg-slate-700'
+              "
             ></div>
           </div>
 
           <!-- Card 2: Total Indices -->
-          <div class="p-5 bg-[#1b1e26] border border-slate-800/80 rounded-xl flex flex-col justify-between h-32 shadow-lg">
+          <div
+            class="p-5 bg-[#1b1e26] border border-slate-800/80 rounded-xl flex flex-col justify-between h-32 shadow-lg"
+          >
             <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Indices</span>
             <div class="text-3xl font-bold text-white tracking-tight">
               {{ formatNumber(totalIndicesCount) }}
@@ -2750,7 +2899,9 @@ onUnmounted(() => {
           </div>
 
           <!-- Card 3: Total Documents -->
-          <div class="p-5 bg-[#1b1e26] border border-slate-800/80 rounded-xl flex flex-col justify-between h-32 shadow-lg">
+          <div
+            class="p-5 bg-[#1b1e26] border border-slate-800/80 rounded-xl flex flex-col justify-between h-32 shadow-lg"
+          >
             <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Documents</span>
             <div class="text-3xl font-bold text-white tracking-tight">
               {{ formatNumber(totalDocumentsCount) }}
@@ -2759,7 +2910,9 @@ onUnmounted(() => {
           </div>
 
           <!-- Card 4: Store Size -->
-          <div class="p-5 bg-[#1b1e26] border border-slate-800/80 rounded-xl flex flex-col justify-between h-32 shadow-lg">
+          <div
+            class="p-5 bg-[#1b1e26] border border-slate-800/80 rounded-xl flex flex-col justify-between h-32 shadow-lg"
+          >
             <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Store Size</span>
             <div class="text-3xl font-bold text-white tracking-tight">
               {{ totalStoreSizeBytes }}
@@ -2770,31 +2923,46 @@ onUnmounted(() => {
 
         <!-- Cluster Health & Activity Alert Banner -->
         <div
-          v-if="clusterHealth && (clusterHealth.status !== 'green' || unassignedShards.length > 0 || inFlightShards.length > 0)"
+          v-if="
+            clusterHealth &&
+            (clusterHealth.status !== 'green' || unassignedShards.length > 0 || inFlightShards.length > 0)
+          "
           class="p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md"
-          :class="clusterHealth.status === 'red' ? 'bg-red-950/20 border-red-500/30 text-red-300' : 'bg-amber-950/20 border-amber-500/30 text-amber-300'"
+          :class="
+            clusterHealth.status === 'red'
+              ? 'bg-red-950/20 border-red-500/30 text-red-300'
+              : 'bg-amber-950/20 border-amber-500/30 text-amber-300'
+          "
         >
           <div class="flex items-start sm:items-center gap-3">
-            <div class="p-2 rounded-lg" :class="clusterHealth?.status === 'red' ? 'bg-red-500/10 text-red-400' : 'bg-amber-500/10 text-amber-400'">
+            <div
+              class="p-2 rounded-lg"
+              :class="clusterHealth?.status === 'red' ? 'bg-red-500/10 text-red-400' : 'bg-amber-500/10 text-amber-400'"
+            >
               <AlertTriangle class="w-5 h-5" />
             </div>
             <div>
               <div class="font-bold text-xs uppercase tracking-wide flex items-center gap-2">
                 <span>Cluster Health Attention: {{ clusterHealth?.status?.toUpperCase() || 'YELLOW' }}</span>
-                <span v-if="inFlightShards.length > 0 || clusterHealth?.initializing_shards > 0" class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-[10px] font-mono animate-pulse">
+                <span
+                  v-if="inFlightShards.length > 0 || clusterHealth?.initializing_shards > 0"
+                  class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-[10px] font-mono animate-pulse"
+                >
                   Shard Replication / Relocation In Progress
                 </span>
               </div>
               <p class="text-[11px] opacity-90 mt-0.5">
                 <span v-if="unassignedShards.length > 0 || clusterHealth?.unassigned_shards > 0">
-                  There are <strong>{{ unassignedShards.length || clusterHealth?.unassigned_shards }} unassigned shards</strong> not allocated to any node.
+                  There are
+                  <strong>{{ unassignedShards.length || clusterHealth?.unassigned_shards }} unassigned shards</strong>
+                  not allocated to any node.
                 </span>
                 <span v-if="inFlightShards.length > 0 || clusterHealth?.initializing_shards > 0">
-                  Currently replicating / synchronizing <strong>{{ inFlightShards.length || clusterHealth?.initializing_shards }} shards</strong> across nodes.
+                  Currently replicating / synchronizing
+                  <strong>{{ inFlightShards.length || clusterHealth?.initializing_shards }} shards</strong> across
+                  nodes.
                 </span>
-                <span v-if="unhealthyIndices.length > 0">
-                  ({{ unhealthyIndices.length }} indices affected).
-                </span>
+                <span v-if="unhealthyIndices.length > 0"> ({{ unhealthyIndices.length }} indices affected). </span>
               </p>
             </div>
           </div>
@@ -2802,14 +2970,20 @@ onUnmounted(() => {
           <div class="flex items-center gap-2 self-end sm:self-auto shrink-0">
             <button
               v-if="unassignedShards.length > 0 || clusterHealth?.unassigned_shards > 0"
-              @click="activeTab = 'shards'; shardStateFilter = 'unassigned'"
+              @click="
+                activeTab = 'shards';
+                shardStateFilter = 'unassigned';
+              "
               class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition cursor-pointer shadow-sm"
             >
               View Unassigned Shards ({{ unassignedShards.length || clusterHealth?.unassigned_shards }})
             </button>
             <button
               v-if="unhealthyIndices.length > 0"
-              @click="activeTab = 'indices'; indexHealthFilter = 'unhealthy'"
+              @click="
+                activeTab = 'indices';
+                indexHealthFilter = 'unhealthy';
+              "
               class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 transition cursor-pointer"
             >
               View Problem Indices ({{ unhealthyIndices.length }})
@@ -2827,11 +3001,15 @@ onUnmounted(() => {
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-6 text-xs font-sans">
               <div>
                 <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Primary Indices</p>
-                <p class="text-xl font-bold text-emerald-400 font-mono">{{ clusterHealth?.active_primary_shards ?? 0 }}</p>
+                <p class="text-xl font-bold text-emerald-400 font-mono">
+                  {{ clusterHealth?.active_primary_shards ?? 0 }}
+                </p>
               </div>
               <div>
                 <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Replica Indices</p>
-                <p class="text-xl font-bold text-sky-400 font-mono">{{ clusterHealth ? (clusterHealth.active_shards - clusterHealth.active_primary_shards) : 0 }}</p>
+                <p class="text-xl font-bold text-sky-400 font-mono">
+                  {{ clusterHealth ? clusterHealth.active_shards - clusterHealth.active_primary_shards : 0 }}
+                </p>
               </div>
               <div>
                 <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Total Indices</p>
@@ -2839,22 +3017,60 @@ onUnmounted(() => {
               </div>
               <div>
                 <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Unassigned Indices</p>
-                <p class="text-xl font-bold font-mono" :class="(clusterHealth?.unassigned_shards > 0 || unassignedShards.length > 0) ? 'text-amber-400 font-black' : 'text-slate-400'">
+                <p
+                  class="text-xl font-bold font-mono"
+                  :class="
+                    clusterHealth?.unassigned_shards > 0 || unassignedShards.length > 0
+                      ? 'text-amber-400 font-black'
+                      : 'text-slate-400'
+                  "
+                >
                   {{ clusterHealth?.unassigned_shards ?? unassignedShards.length }}
                 </p>
               </div>
               <div>
-                <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Initializing (Sync)</p>
-                <p class="text-xl font-bold font-mono flex items-center gap-1.5" :class="(clusterHealth?.initializing_shards > 0 || inFlightShards.some(s => s.state === 'INITIALIZING')) ? 'text-amber-400 animate-pulse' : 'text-slate-400'">
-                  <span>{{ clusterHealth?.initializing_shards ?? inFlightShards.filter(s => s.state === 'INITIALIZING').length }}</span>
-                  <RotateCw v-if="clusterHealth?.initializing_shards > 0 || inFlightShards.some(s => s.state === 'INITIALIZING')" class="w-3.5 h-3.5 animate-spin text-amber-400 inline" />
+                <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                  Initializing (Sync)
+                </p>
+                <p
+                  class="text-xl font-bold font-mono flex items-center gap-1.5"
+                  :class="
+                    clusterHealth?.initializing_shards > 0 || inFlightShards.some((s) => s.state === 'INITIALIZING')
+                      ? 'text-amber-400 animate-pulse'
+                      : 'text-slate-400'
+                  "
+                >
+                  <span>{{
+                    clusterHealth?.initializing_shards ??
+                    inFlightShards.filter((s) => s.state === 'INITIALIZING').length
+                  }}</span>
+                  <RotateCw
+                    v-if="
+                      clusterHealth?.initializing_shards > 0 || inFlightShards.some((s) => s.state === 'INITIALIZING')
+                    "
+                    class="w-3.5 h-3.5 animate-spin text-amber-400 inline"
+                  />
                 </p>
               </div>
               <div>
-                <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Relocating (Moving)</p>
-                <p class="text-xl font-bold font-mono flex items-center gap-1.5" :class="(clusterHealth?.relocating_shards > 0 || inFlightShards.some(s => s.state === 'RELOCATING')) ? 'text-purple-400 animate-pulse' : 'text-slate-400'">
-                  <span>{{ clusterHealth?.relocating_shards ?? inFlightShards.filter(s => s.state === 'RELOCATING').length }}</span>
-                  <Zap v-if="clusterHealth?.relocating_shards > 0 || inFlightShards.some(s => s.state === 'RELOCATING')" class="w-3.5 h-3.5 text-purple-400 inline" />
+                <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                  Relocating (Moving)
+                </p>
+                <p
+                  class="text-xl font-bold font-mono flex items-center gap-1.5"
+                  :class="
+                    clusterHealth?.relocating_shards > 0 || inFlightShards.some((s) => s.state === 'RELOCATING')
+                      ? 'text-purple-400 animate-pulse'
+                      : 'text-slate-400'
+                  "
+                >
+                  <span>{{
+                    clusterHealth?.relocating_shards ?? inFlightShards.filter((s) => s.state === 'RELOCATING').length
+                  }}</span>
+                  <Zap
+                    v-if="clusterHealth?.relocating_shards > 0 || inFlightShards.some((s) => s.state === 'RELOCATING')"
+                    class="w-3.5 h-3.5 text-purple-400 inline"
+                  />
                 </p>
               </div>
             </div>
@@ -2899,11 +3115,17 @@ onUnmounted(() => {
             <!-- Mini Legend -->
             <div class="flex items-center gap-4 text-xs font-mono">
               <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded bg-[#0f3d28] border border-[#1c6b47] flex items-center justify-center text-[9px] font-bold text-[#4ade80]">P#</span>
+                <span
+                  class="px-1.5 py-0.5 rounded bg-[#0f3d28] border border-[#1c6b47] flex items-center justify-center text-[9px] font-bold text-[#4ade80]"
+                  >P#</span
+                >
                 <span class="text-slate-400">Primary (e.g. P0, P1)</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded bg-[#132c4a] border border-[#1e4976] flex items-center justify-center text-[9px] font-bold text-[#60a5fa]">R#</span>
+                <span
+                  class="px-1.5 py-0.5 rounded bg-[#132c4a] border border-[#1e4976] flex items-center justify-center text-[9px] font-bold text-[#60a5fa]"
+                  >R#</span
+                >
                 <span class="text-slate-400">Replica (e.g. R0, R1)</span>
               </div>
             </div>
@@ -2914,7 +3136,11 @@ onUnmounted(() => {
           </div>
 
           <!-- Node Rows with Matrix of Shard Tiles -->
-          <div v-for="node in clusterNodes" :key="node.name" class="space-y-2 border-b border-slate-800/80 pb-6 last:border-b-0 last:pb-0">
+          <div
+            v-for="node in clusterNodes"
+            :key="node.name"
+            class="space-y-2 border-b border-slate-800/80 pb-6 last:border-b-0 last:pb-0"
+          >
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold text-white text-xs tracking-wide">{{ node.name }}</span>
               <div class="flex items-center gap-4 text-slate-400 text-[11px] font-mono">
@@ -2924,9 +3150,11 @@ onUnmounted(() => {
             </div>
 
             <!-- Visual Shard Blocks Matrix -->
-            <div class="flex flex-wrap gap-1.5 p-3.5 bg-[#13161c] rounded-xl border border-slate-800/80 min-h-[50px] items-center">
+            <div
+              class="flex flex-wrap gap-1.5 p-3.5 bg-[#13161c] rounded-xl border border-slate-800/80 min-h-[50px] items-center"
+            >
               <div
-                v-for="(shard, sIdx) in (shardsByNode[node.name] || [])"
+                v-for="(shard, sIdx) in shardsByNode[node.name] || []"
                 :key="sIdx"
                 @mouseenter="showTooltip($event, shard)"
                 @mouseleave="hideTooltip"
@@ -2935,24 +3163,24 @@ onUnmounted(() => {
                   'min-w-[26px] h-6 px-1 rounded flex items-center justify-center font-bold text-[10px] font-mono cursor-pointer transition-all duration-150 transform select-none',
                   // 1. Highlighted state: ALL primary and replica shards of the hovered index are highlighted with glowing white border
                   isShardHighlighted(shard)
-                    ? (shard.prirep === 'p' || shard.type === 'Primary'
-                        ? 'bg-[#10b981] text-white border-2 border-white ring-4 ring-emerald-500/40 scale-125 z-30 shadow-2xl font-black'
-                        : shard.prirep === 'r' || shard.type === 'Replica'
+                    ? shard.prirep === 'p' || shard.type === 'Primary'
+                      ? 'bg-[#10b981] text-white border-2 border-white ring-4 ring-emerald-500/40 scale-125 z-30 shadow-2xl font-black'
+                      : shard.prirep === 'r' || shard.type === 'Replica'
                         ? 'bg-[#3b82f6] text-white border-2 border-white ring-4 ring-blue-500/40 scale-125 z-30 shadow-2xl font-black'
-                        : 'bg-red-500 text-white border-2 border-white ring-4 ring-red-500/40 scale-125 z-30 shadow-2xl font-black')
-                    // 2. Dimmed state: other unrelated indices are dimmed
-                    : isShardDimmed(shard)
-                    ? (shard.prirep === 'p' || shard.type === 'Primary'
+                        : 'bg-red-500 text-white border-2 border-white ring-4 ring-red-500/40 scale-125 z-30 shadow-2xl font-black'
+                    : // 2. Dimmed state: other unrelated indices are dimmed
+                      isShardDimmed(shard)
+                      ? shard.prirep === 'p' || shard.type === 'Primary'
                         ? 'bg-[#0f3d28]/25 border border-[#1c6b47]/20 text-[#4ade80]/30 opacity-20 scale-90'
                         : shard.prirep === 'r' || shard.type === 'Replica'
-                        ? 'bg-[#132c4a]/25 border border-[#1e4976]/20 text-[#60a5fa]/30 opacity-20 scale-90'
-                        : 'bg-[#3b1219]/25 border border-[#822735]/20 text-[#f87171]/30 opacity-20 scale-90')
-                    // 3. Normal idle state
-                    : (shard.prirep === 'p' || shard.type === 'Primary'
+                          ? 'bg-[#132c4a]/25 border border-[#1e4976]/20 text-[#60a5fa]/30 opacity-20 scale-90'
+                          : 'bg-[#3b1219]/25 border border-[#822735]/20 text-[#f87171]/30 opacity-20 scale-90'
+                      : // 3. Normal idle state
+                        shard.prirep === 'p' || shard.type === 'Primary'
                         ? 'bg-[#0f3d28] border border-[#1c6b47] text-[#4ade80] hover:scale-125 hover:border-2 hover:border-white hover:z-30 shadow-md'
                         : shard.prirep === 'r' || shard.type === 'Replica'
-                        ? 'bg-[#132c4a] border border-[#1e4976] text-[#60a5fa] hover:scale-125 hover:border-2 hover:border-white hover:z-30 shadow-md'
-                        : 'bg-[#3b1219] border border-[#822735] text-[#f87171] hover:scale-125 hover:border-2 hover:border-white hover:z-30 shadow-md')
+                          ? 'bg-[#132c4a] border border-[#1e4976] text-[#60a5fa] hover:scale-125 hover:border-2 hover:border-white hover:z-30 shadow-md'
+                          : 'bg-[#3b1219] border border-[#822735] text-[#f87171] hover:scale-125 hover:border-2 hover:border-white hover:z-30 shadow-md',
                 ]"
               >
                 {{ getShardBadgeLabel(shard) }}
@@ -2969,7 +3197,10 @@ onUnmounted(() => {
       <!-- TAB 2: NODES -->
       <!-- ================================================================= -->
       <div v-if="activeTab === 'nodes'" class="space-y-4">
-        <div v-if="nodesList.length === 0" class="p-8 bg-[#1b1e26] border border-slate-800/80 rounded-xl text-center space-y-2">
+        <div
+          v-if="nodesList.length === 0"
+          class="p-8 bg-[#1b1e26] border border-slate-800/80 rounded-xl text-center space-y-2"
+        >
           <p class="text-xs text-slate-400">No node telemetry discovered. Ensure OpenSearch cluster is reachable.</p>
         </div>
 
@@ -3050,22 +3281,36 @@ onUnmounted(() => {
             <div class="flex items-center bg-[#14161b] p-0.5 rounded-lg border border-slate-800 text-xs font-semibold">
               <button
                 @click="indexHealthFilter = 'all'"
-                :class="indexHealthFilter === 'all' ? 'bg-[#4274D9] text-white shadow-sm' : 'text-slate-400 hover:text-white'"
+                :class="
+                  indexHealthFilter === 'all' ? 'bg-[#4274D9] text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                "
                 class="px-3 py-1 rounded-md transition cursor-pointer text-[11px]"
               >
                 All ({{ indicesList.length }})
               </button>
               <button
                 @click="indexHealthFilter = 'unhealthy'"
-                :class="indexHealthFilter === 'unhealthy' ? 'bg-amber-500 text-slate-950 font-bold shadow-sm' : 'text-amber-400 hover:text-amber-300'"
+                :class="
+                  indexHealthFilter === 'unhealthy'
+                    ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
+                    : 'text-amber-400 hover:text-amber-300'
+                "
                 class="px-3 py-1 rounded-md transition cursor-pointer text-[11px] flex items-center gap-1.5"
               >
                 <span>Issues / Unassigned</span>
-                <span v-if="unhealthyIndices.length > 0" class="px-1.5 py-0.2 rounded-full bg-amber-950 text-amber-300 font-mono text-[9px]">{{ unhealthyIndices.length }}</span>
+                <span
+                  v-if="unhealthyIndices.length > 0"
+                  class="px-1.5 py-0.2 rounded-full bg-amber-950 text-amber-300 font-mono text-[9px]"
+                  >{{ unhealthyIndices.length }}</span
+                >
               </button>
               <button
                 @click="indexHealthFilter = 'green'"
-                :class="indexHealthFilter === 'green' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'"
+                :class="
+                  indexHealthFilter === 'green'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                "
                 class="px-3 py-1 rounded-md transition cursor-pointer text-[11px]"
               >
                 Healthy ({{ greenIndices.length }})
@@ -3082,7 +3327,9 @@ onUnmounted(() => {
                 <option value="default" class="bg-[#1b1e26] text-slate-300">Sort: Default</option>
                 <option value="storeSize_desc" class="bg-[#1b1e26] text-slate-300">Store Size: Highest First</option>
                 <option value="storeSize_asc" class="bg-[#1b1e26] text-slate-300">Store Size: Lowest First</option>
-                <option value="priStoreSize_desc" class="bg-[#1b1e26] text-slate-300">Primary Size: Highest First</option>
+                <option value="priStoreSize_desc" class="bg-[#1b1e26] text-slate-300">
+                  Primary Size: Highest First
+                </option>
                 <option value="priStoreSize_asc" class="bg-[#1b1e26] text-slate-300">Primary Size: Lowest First</option>
                 <option value="docs_desc" class="bg-[#1b1e26] text-slate-300">Docs Count: Highest First</option>
                 <option value="docs_asc" class="bg-[#1b1e26] text-slate-300">Docs Count: Lowest First</option>
@@ -3103,50 +3350,90 @@ onUnmounted(() => {
               <Download class="w-3.5 h-3.5 text-slate-400" />
               <span>Export CSV</span>
             </button>
-            <span class="text-xs text-slate-400 font-mono">Showing {{ filteredIndices.length }} of {{ indicesList.length }} indices</span>
+            <span class="text-xs text-slate-400 font-mono"
+              >Showing {{ filteredIndices.length }} of {{ indicesList.length }} indices</span
+            >
           </div>
         </div>
 
         <div class="bg-[#1b1e26] border border-slate-800/80 rounded-xl overflow-hidden shadow-xl">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800">
+              <thead
+                class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800"
+              >
                 <tr>
                   <th class="py-3 px-6">Health</th>
                   <th class="py-3 px-4">Status</th>
-                  <th class="py-3 px-4 cursor-pointer hover:text-white transition select-none group" @click="toggleSort('name')">
+                  <th
+                    class="py-3 px-4 cursor-pointer hover:text-white transition select-none group"
+                    @click="toggleSort('name')"
+                  >
                     <div class="flex items-center gap-1">
                       <span>Index</span>
-                      <ArrowUp v-if="indexSortKey === 'name' && indexSortOrder === 'asc'" class="w-3 h-3 text-brand-400" />
-                      <ArrowDown v-else-if="indexSortKey === 'name' && indexSortOrder === 'desc'" class="w-3 h-3 text-brand-400" />
+                      <ArrowUp
+                        v-if="indexSortKey === 'name' && indexSortOrder === 'asc'"
+                        class="w-3 h-3 text-brand-400"
+                      />
+                      <ArrowDown
+                        v-else-if="indexSortKey === 'name' && indexSortOrder === 'desc'"
+                        class="w-3 h-3 text-brand-400"
+                      />
                       <ArrowUpDown v-else class="w-3 h-3 text-slate-600 group-hover:text-slate-400 opacity-60" />
                     </div>
                   </th>
                   <th class="py-3 px-4">UUID</th>
                   <th class="py-3 px-4">Primary</th>
                   <th class="py-3 px-4">Replica</th>
-                  <th class="py-3 px-4 cursor-pointer hover:text-white transition select-none group" @click="toggleSort('docs')">
+                  <th
+                    class="py-3 px-4 cursor-pointer hover:text-white transition select-none group"
+                    @click="toggleSort('docs')"
+                  >
                     <div class="flex items-center gap-1">
                       <span>Docs Count</span>
-                      <ArrowUp v-if="indexSortKey === 'docs' && indexSortOrder === 'asc'" class="w-3 h-3 text-brand-400" />
-                      <ArrowDown v-else-if="indexSortKey === 'docs' && indexSortOrder === 'desc'" class="w-3 h-3 text-brand-400" />
+                      <ArrowUp
+                        v-if="indexSortKey === 'docs' && indexSortOrder === 'asc'"
+                        class="w-3 h-3 text-brand-400"
+                      />
+                      <ArrowDown
+                        v-else-if="indexSortKey === 'docs' && indexSortOrder === 'desc'"
+                        class="w-3 h-3 text-brand-400"
+                      />
                       <ArrowUpDown v-else class="w-3 h-3 text-slate-600 group-hover:text-slate-400 opacity-60" />
                     </div>
                   </th>
                   <th class="py-3 px-4">Docs Deleted</th>
-                  <th class="py-3 px-4 cursor-pointer hover:text-white transition select-none group" @click="toggleSort('storeSize')">
+                  <th
+                    class="py-3 px-4 cursor-pointer hover:text-white transition select-none group"
+                    @click="toggleSort('storeSize')"
+                  >
                     <div class="flex items-center gap-1">
                       <span>Store Size</span>
-                      <ArrowUp v-if="indexSortKey === 'storeSize' && indexSortOrder === 'asc'" class="w-3 h-3 text-brand-400" />
-                      <ArrowDown v-else-if="indexSortKey === 'storeSize' && indexSortOrder === 'desc'" class="w-3 h-3 text-brand-400" />
+                      <ArrowUp
+                        v-if="indexSortKey === 'storeSize' && indexSortOrder === 'asc'"
+                        class="w-3 h-3 text-brand-400"
+                      />
+                      <ArrowDown
+                        v-else-if="indexSortKey === 'storeSize' && indexSortOrder === 'desc'"
+                        class="w-3 h-3 text-brand-400"
+                      />
                       <ArrowUpDown v-else class="w-3 h-3 text-slate-600 group-hover:text-slate-400 opacity-60" />
                     </div>
                   </th>
-                  <th class="py-3 px-6 cursor-pointer hover:text-white transition select-none group" @click="toggleSort('priStoreSize')">
+                  <th
+                    class="py-3 px-6 cursor-pointer hover:text-white transition select-none group"
+                    @click="toggleSort('priStoreSize')"
+                  >
                     <div class="flex items-center gap-1">
                       <span>Primary Size</span>
-                      <ArrowUp v-if="indexSortKey === 'priStoreSize' && indexSortOrder === 'asc'" class="w-3 h-3 text-brand-400" />
-                      <ArrowDown v-else-if="indexSortKey === 'priStoreSize' && indexSortOrder === 'desc'" class="w-3 h-3 text-brand-400" />
+                      <ArrowUp
+                        v-if="indexSortKey === 'priStoreSize' && indexSortOrder === 'asc'"
+                        class="w-3 h-3 text-brand-400"
+                      />
+                      <ArrowDown
+                        v-else-if="indexSortKey === 'priStoreSize' && indexSortOrder === 'desc'"
+                        class="w-3 h-3 text-brand-400"
+                      />
                       <ArrowUpDown v-else class="w-3 h-3 text-slate-600 group-hover:text-slate-400 opacity-60" />
                     </div>
                   </th>
@@ -3164,19 +3451,27 @@ onUnmounted(() => {
                     <span
                       :class="[
                         'px-2 py-0.5 rounded text-[10px] font-semibold lowercase',
-                        idx.health === 'green' ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400' : idx.health === 'yellow' ? 'bg-amber-500/10 border border-amber-500/30 text-amber-400' : 'bg-red-500/10 text-red-400'
+                        idx.health === 'green'
+                          ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400'
+                          : idx.health === 'yellow'
+                            ? 'bg-amber-500/10 border border-amber-500/30 text-amber-400'
+                            : 'bg-red-500/10 text-red-400',
                       ]"
                     >
                       {{ idx.health || 'green' }}
                     </span>
                   </td>
                   <td class="py-3 px-4 text-slate-400 lowercase font-sans">{{ idx.status || 'open' }}</td>
-                  <td class="py-3 px-4 font-sans font-medium text-slate-200 group-hover:text-brand-400 transition">{{ idx.index || idx.name }}</td>
+                  <td class="py-3 px-4 font-sans font-medium text-slate-200 group-hover:text-brand-400 transition">
+                    {{ idx.index || idx.name }}
+                  </td>
                   <td class="py-3 px-4 text-slate-500 truncate max-w-[140px]">{{ idx.uuid || '-' }}</td>
                   <td class="py-3 px-4 text-emerald-400 font-bold">{{ idx.pri || idx.primary || 1 }}</td>
                   <td class="py-3 px-4 text-sky-400 font-bold">{{ idx.rep || idx.replica || 0 }}</td>
                   <td class="py-3 px-4 text-slate-300">{{ formatNumber(idx['docs.count'] || idx.docsCount || 0) }}</td>
-                  <td class="py-3 px-4 text-slate-500">{{ formatNumber(idx['docs.deleted'] || idx.docsDeleted || 0) }}</td>
+                  <td class="py-3 px-4 text-slate-500">
+                    {{ formatNumber(idx['docs.deleted'] || idx.docsDeleted || 0) }}
+                  </td>
                   <td class="py-3 px-4 text-slate-300">{{ idx['store.size'] || idx.storeSize || '-' }}</td>
                   <td class="py-3 px-6 text-slate-300">{{ idx['pri.store.size'] || idx.priStoreSize || '-' }}</td>
                   <td class="py-3 px-4 text-right font-sans" @click.stop>
@@ -3193,9 +3488,7 @@ onUnmounted(() => {
               </tbody>
               <tbody v-else>
                 <tr>
-                  <td colspan="11" class="text-center py-8 text-slate-500 text-xs font-sans">
-                    No indices found.
-                  </td>
+                  <td colspan="11" class="text-center py-8 text-slate-500 text-xs font-sans">No indices found.</td>
                 </tr>
               </tbody>
             </table>
@@ -3208,32 +3501,52 @@ onUnmounted(() => {
       <!-- ================================================================= -->
       <div v-if="activeTab === 'shards'" class="space-y-6">
         <!-- Legend Bar -->
-        <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-xs bg-[#1b1e26] border border-slate-800/80 p-3 px-5 rounded-xl shadow-lg">
+        <div
+          class="flex flex-wrap items-center gap-4 sm:gap-6 text-xs bg-[#1b1e26] border border-slate-800/80 p-3 px-5 rounded-xl shadow-lg"
+        >
           <div class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded bg-[#0f3d28] border border-[#1c6b47] flex items-center justify-center text-[9px] font-bold text-[#4ade80]">P</span>
+            <span
+              class="w-4 h-4 rounded bg-[#0f3d28] border border-[#1c6b47] flex items-center justify-center text-[9px] font-bold text-[#4ade80]"
+              >P</span
+            >
             <span class="text-slate-300 font-medium">Primary Shard</span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded bg-[#132c4a] border border-[#1e4976] flex items-center justify-center text-[9px] font-bold text-[#60a5fa]">R</span>
+            <span
+              class="w-4 h-4 rounded bg-[#132c4a] border border-[#1e4976] flex items-center justify-center text-[9px] font-bold text-[#60a5fa]"
+              >R</span
+            >
             <span class="text-slate-300 font-medium">Replica Shard</span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded bg-[#3b2a12] border border-[#784e1b] flex items-center justify-center text-[9px] font-bold text-amber-300 animate-pulse">I</span>
+            <span
+              class="w-4 h-4 rounded bg-[#3b2a12] border border-[#784e1b] flex items-center justify-center text-[9px] font-bold text-amber-300 animate-pulse"
+              >I</span
+            >
             <span class="text-slate-300 font-medium">Initializing / Syncing</span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded bg-[#2e153b] border border-[#6b258a] flex items-center justify-center text-[9px] font-bold text-purple-300 animate-pulse">M</span>
+            <span
+              class="w-4 h-4 rounded bg-[#2e153b] border border-[#6b258a] flex items-center justify-center text-[9px] font-bold text-purple-300 animate-pulse"
+              >M</span
+            >
             <span class="text-slate-300 font-medium">Relocating / Moving</span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded bg-[#3b1219] border border-[#822735] flex items-center justify-center text-[9px] font-bold text-[#f87171]">U</span>
+            <span
+              class="w-4 h-4 rounded bg-[#3b1219] border border-[#822735] flex items-center justify-center text-[9px] font-bold text-[#f87171]"
+              >U</span
+            >
             <span class="text-slate-300 font-medium">Unassigned Shard</span>
           </div>
         </div>
 
         <!-- Live Shard Replication & Recovery Progress Panel (In-Progress Shard Replication & Relocation) -->
         <div
-          v-if="(recoveryList.length > 0 || inFlightShards.length > 0) && (filteredRecoveryList.length > 0 || filteredInFlightShards.length > 0 || !shardSearch)"
+          v-if="
+            (recoveryList.length > 0 || inFlightShards.length > 0) &&
+            (filteredRecoveryList.length > 0 || filteredInFlightShards.length > 0 || !shardSearch)
+          "
           class="bg-[#1b1e26] border border-blue-500/40 rounded-xl p-5 space-y-4 shadow-xl animate-in fade-in duration-200"
         >
           <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
@@ -3261,7 +3574,10 @@ onUnmounted(() => {
                   <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
                   <span class="font-bold text-white">{{ rec.index }}</span>
                   <span class="text-slate-400">[Shard #{{ rec.shard }}]</span>
-                  <span class="px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-400 border border-blue-500/30 text-[10px] uppercase font-bold">{{ rec.stage || rec.type || 'sync' }}</span>
+                  <span
+                    class="px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-400 border border-blue-500/30 text-[10px] uppercase font-bold"
+                    >{{ rec.stage || rec.type || 'sync' }}</span
+                  >
                 </div>
                 <div class="text-slate-300 flex items-center gap-2 text-xs">
                   <span>{{ rec.source_node || rec.source_host || 'source' }}</span>
@@ -3273,8 +3589,18 @@ onUnmounted(() => {
               <!-- Progress bar -->
               <div class="space-y-1">
                 <div class="flex justify-between text-[10.5px] text-slate-400">
-                  <span>Bytes: {{ rec.bytes_recovered || rec['bytes.recovered'] || '-' }} / {{ rec.bytes_total || rec['bytes.total'] || '-' }} ({{ rec.bytes_percent || rec['bytes.percent'] || '0%' }})</span>
-                  <span>Files: {{ rec.files_recovered || rec['files.recovered'] || '-' }} / {{ rec.files_total || rec['files.total'] || '-' }} ({{ rec.files_percent || rec['files.percent'] || '0%' }})</span>
+                  <span
+                    >Bytes: {{ rec.bytes_recovered || rec['bytes.recovered'] || '-' }} /
+                    {{ rec.bytes_total || rec['bytes.total'] || '-' }} ({{
+                      rec.bytes_percent || rec['bytes.percent'] || '0%'
+                    }})</span
+                  >
+                  <span
+                    >Files: {{ rec.files_recovered || rec['files.recovered'] || '-' }} /
+                    {{ rec.files_total || rec['files.total'] || '-' }} ({{
+                      rec.files_percent || rec['files.percent'] || '0%'
+                    }})</span
+                  >
                 </div>
                 <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
                   <div
@@ -3286,27 +3612,32 @@ onUnmounted(() => {
             </div>
 
             <!-- Fallback if recoveryList is empty but inFlightShards has records -->
-            <div
-              v-if="filteredRecoveryList.length === 0"
-              v-for="(shard, fIdx) in filteredInFlightShards"
-              :key="'flight-' + fIdx"
-              class="p-3 bg-[#13161c] border border-slate-800 rounded-lg flex items-center justify-between text-xs font-mono"
-            >
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-                <span class="font-bold text-white">{{ shard.index }}</span>
-                <span class="text-slate-400">[Shard #{{ shard.shard }}]</span>
-                <span
-                  class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase"
-                  :class="shard.state === 'INITIALIZING' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30' : 'bg-purple-500/10 text-purple-400 border border-purple-500/30'"
-                >
-                  {{ shard.state }}
-                </span>
+            <template v-if="filteredRecoveryList.length === 0">
+              <div
+                v-for="(shard, fIdx) in filteredInFlightShards"
+                :key="'flight-' + fIdx"
+                class="p-3 bg-[#13161c] border border-slate-800 rounded-lg flex items-center justify-between text-xs font-mono"
+              >
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                  <span class="font-bold text-white">{{ shard.index }}</span>
+                  <span class="text-slate-400">[Shard #{{ shard.shard }}]</span>
+                  <span
+                    class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase"
+                    :class="
+                      shard.state === 'INITIALIZING'
+                        ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                        : 'bg-purple-500/10 text-purple-400 border border-purple-500/30'
+                    "
+                  >
+                    {{ shard.state }}
+                  </span>
+                </div>
+                <div class="text-slate-300 text-[11px]">
+                  Target Node: <strong class="text-white">{{ shard.node || 'Allocating...' }}</strong>
+                </div>
               </div>
-              <div class="text-slate-300 text-[11px]">
-                Target Node: <strong class="text-white">{{ shard.node || 'Allocating...' }}</strong>
-              </div>
-            </div>
+            </template>
           </div>
         </div>
 
@@ -3319,18 +3650,28 @@ onUnmounted(() => {
             <div class="flex items-center gap-2">
               <AlertTriangle class="w-4 h-4 text-rose-400" />
               <h3 class="text-xs font-bold text-rose-400 tracking-wide uppercase">
-                Unassigned Shards ({{ filteredUnassignedShards.length }}<span v-if="filteredUnassignedShards.length !== unassignedShards.length" class="text-slate-400 font-normal"> of {{ unassignedShards.length }}</span>)
+                Unassigned Shards ({{ filteredUnassignedShards.length
+                }}<span
+                  v-if="filteredUnassignedShards.length !== unassignedShards.length"
+                  class="text-slate-400 font-normal"
+                >
+                  of {{ unassignedShards.length }}</span
+                >)
               </h3>
             </div>
             <span class="text-[11px] text-slate-400 font-mono">Not allocated to any node</span>
           </div>
 
           <p class="text-xs text-slate-300 font-sans">
-            The following shards have not been allocated to an active node (unassigned). Hover over the <code class="bg-rose-950 px-1 py-0.5 rounded text-rose-300 font-bold">U</code> block to see the index and unassigned reason. Click to inspect index.
+            The following shards have not been allocated to an active node (unassigned). Hover over the
+            <code class="bg-rose-950 px-1 py-0.5 rounded text-rose-300 font-bold">U</code> block to see the index and
+            unassigned reason. Click to inspect index.
           </p>
 
           <!-- Visual Unassigned Shards Matrix -->
-          <div class="flex flex-wrap gap-1.5 p-3.5 bg-[#13161c] rounded-xl border border-rose-900/30 min-h-[50px] items-center">
+          <div
+            class="flex flex-wrap gap-1.5 p-3.5 bg-[#13161c] rounded-xl border border-rose-900/30 min-h-[50px] items-center"
+          >
             <div
               v-for="(shard, uIdx) in filteredUnassignedShards"
               :key="'unassigned-' + uIdx"
@@ -3353,11 +3694,17 @@ onUnmounted(() => {
             <h3 class="text-xs font-bold text-white tracking-wide uppercase">Shard Allocation by Node</h3>
             <div class="flex items-center gap-4 text-xs font-mono">
               <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded bg-[#0f3d28] border border-[#1c6b47] flex items-center justify-center text-[9px] font-bold text-[#4ade80]">P#</span>
+                <span
+                  class="px-1.5 py-0.5 rounded bg-[#0f3d28] border border-[#1c6b47] flex items-center justify-center text-[9px] font-bold text-[#4ade80]"
+                  >P#</span
+                >
                 <span class="text-slate-400">Primary (e.g. P0, P1)</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded bg-[#132c4a] border border-[#1e4976] flex items-center justify-center text-[9px] font-bold text-[#60a5fa]">R#</span>
+                <span
+                  class="px-1.5 py-0.5 rounded bg-[#132c4a] border border-[#1e4976] flex items-center justify-center text-[9px] font-bold text-[#60a5fa]"
+                  >R#</span
+                >
                 <span class="text-slate-400">Replica (e.g. R0, R1)</span>
               </div>
               <span class="text-xs text-slate-400 font-mono">{{ clusterNodes.length }} active nodes</span>
@@ -3369,7 +3716,11 @@ onUnmounted(() => {
           </div>
 
           <!-- Node Rows with Matrix of Shard Tiles -->
-          <div v-for="node in clusterNodes" :key="node.name" class="space-y-2 border-b border-slate-800/80 pb-6 last:border-b-0 last:pb-0">
+          <div
+            v-for="node in clusterNodes"
+            :key="node.name"
+            class="space-y-2 border-b border-slate-800/80 pb-6 last:border-b-0 last:pb-0"
+          >
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold text-white text-xs tracking-wide">{{ node.name }}</span>
               <div class="flex items-center gap-4 text-slate-400 text-[11px] font-mono">
@@ -3382,9 +3733,11 @@ onUnmounted(() => {
             </div>
 
             <!-- Visual Shard Blocks Matrix -->
-            <div class="flex flex-wrap gap-1.5 p-3.5 bg-[#13161c] rounded-xl border border-slate-800/80 min-h-[50px] items-center">
+            <div
+              class="flex flex-wrap gap-1.5 p-3.5 bg-[#13161c] rounded-xl border border-slate-800/80 min-h-[50px] items-center"
+            >
               <div
-                v-for="(shard, sIdx) in (filteredShardsByNode[node.name] || [])"
+                v-for="(shard, sIdx) in filteredShardsByNode[node.name] || []"
                 :key="sIdx"
                 @mouseenter="showTooltip($event, shard)"
                 @mouseleave="hideTooltip"
@@ -3394,18 +3747,27 @@ onUnmounted(() => {
                   'min-w-[26px] h-6 px-1 rounded flex items-center justify-center font-bold text-[10px] font-mono cursor-pointer transition-all duration-150 transform select-none',
                   // 1. Highlighted state: ALL primary and replica shards of the hovered index are highlighted with glowing white border
                   isShardHighlighted(shard)
-                    ? 'border-2 border-white ring-4 scale-125 z-30 shadow-2xl font-black ' + getShardColorClass(shard, true)
-                    // 2. Dimmed state: other unrelated indices are dimmed
-                    : isShardDimmed(shard)
-                    ? 'opacity-20 scale-90 ' + getShardColorClass(shard, false, true)
-                    // 3. Normal idle state
-                    : 'hover:scale-125 hover:border-2 hover:border-white hover:z-30 shadow-md ' + getShardColorClass(shard)
+                    ? 'border-2 border-white ring-4 scale-125 z-30 shadow-2xl font-black ' +
+                      getShardColorClass(shard, true)
+                    : // 2. Dimmed state: other unrelated indices are dimmed
+                      isShardDimmed(shard)
+                      ? 'opacity-20 scale-90 ' + getShardColorClass(shard, false, true)
+                      : // 3. Normal idle state
+                        'hover:scale-125 hover:border-2 hover:border-white hover:z-30 shadow-md ' +
+                        getShardColorClass(shard),
                 ]"
               >
                 {{ getShardBadgeLabel(shard) }}
               </div>
-              <span v-if="(filteredShardsByNode[node.name] || []).length === 0" class="text-[11px] text-slate-500 italic py-1 px-1">
-                {{ shardSearch ? 'No matching shards on this node for "' + shardSearch + '"' : 'No active shards on this node.' }}
+              <span
+                v-if="(filteredShardsByNode[node.name] || []).length === 0"
+                class="text-[11px] text-slate-500 italic py-1 px-1"
+              >
+                {{
+                  shardSearch
+                    ? 'No matching shards on this node for "' + shardSearch + '"'
+                    : 'No active shards on this node.'
+                }}
               </span>
             </div>
           </div>
@@ -3413,38 +3775,64 @@ onUnmounted(() => {
 
         <!-- Bottom: All Shards Table -->
         <div class="bg-[#1b1e26] border border-slate-800/80 rounded-xl overflow-hidden shadow-xl">
-          <div class="p-4 px-6 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div
+            class="p-4 px-6 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
             <div class="flex flex-wrap items-center gap-3">
               <h3 class="text-xs font-bold text-white tracking-wide">All Shards ({{ filteredShards.length }})</h3>
 
               <!-- State Quick Filters -->
-              <div class="flex items-center bg-[#14161b] p-0.5 rounded-lg border border-slate-800 text-[11px] font-semibold">
+              <div
+                class="flex items-center bg-[#14161b] p-0.5 rounded-lg border border-slate-800 text-[11px] font-semibold"
+              >
                 <button
                   @click="shardStateFilter = 'all'"
-                  :class="shardStateFilter === 'all' ? 'bg-[#4274D9] text-white shadow-sm' : 'text-slate-400 hover:text-white'"
+                  :class="
+                    shardStateFilter === 'all' ? 'bg-[#4274D9] text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                  "
                   class="px-2.5 py-0.5 rounded transition cursor-pointer"
                 >
                   All ({{ shardsList.length }})
                 </button>
                 <button
                   @click="shardStateFilter = 'unassigned'"
-                  :class="shardStateFilter === 'unassigned' ? 'bg-rose-600 text-white shadow-sm' : 'text-rose-400 hover:text-rose-300'"
+                  :class="
+                    shardStateFilter === 'unassigned'
+                      ? 'bg-rose-600 text-white shadow-sm'
+                      : 'text-rose-400 hover:text-rose-300'
+                  "
                   class="px-2.5 py-0.5 rounded transition cursor-pointer flex items-center gap-1"
                 >
                   <span>Unassigned</span>
-                  <span v-if="unassignedShards.length > 0" class="px-1.5 py-0.2 rounded-full bg-rose-950 text-rose-300 text-[9px] font-mono">{{ unassignedShards.length }}</span>
+                  <span
+                    v-if="unassignedShards.length > 0"
+                    class="px-1.5 py-0.2 rounded-full bg-rose-950 text-rose-300 text-[9px] font-mono"
+                    >{{ unassignedShards.length }}</span
+                  >
                 </button>
                 <button
                   @click="shardStateFilter = 'inflight'"
-                  :class="shardStateFilter === 'inflight' ? 'bg-amber-500 text-slate-950 font-bold shadow-sm' : 'text-amber-400 hover:text-amber-300'"
+                  :class="
+                    shardStateFilter === 'inflight'
+                      ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
+                      : 'text-amber-400 hover:text-amber-300'
+                  "
                   class="px-2.5 py-0.5 rounded transition cursor-pointer flex items-center gap-1"
                 >
                   <span>Replicating / Sync</span>
-                  <span v-if="inFlightShards.length > 0" class="px-1.5 py-0.2 rounded-full bg-amber-950 text-amber-300 text-[9px] font-mono">{{ inFlightShards.length }}</span>
+                  <span
+                    v-if="inFlightShards.length > 0"
+                    class="px-1.5 py-0.2 rounded-full bg-amber-950 text-amber-300 text-[9px] font-mono"
+                    >{{ inFlightShards.length }}</span
+                  >
                 </button>
                 <button
                   @click="shardStateFilter = 'started'"
-                  :class="shardStateFilter === 'started' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'"
+                  :class="
+                    shardStateFilter === 'started'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-white'
+                  "
                   class="px-2.5 py-0.5 rounded transition cursor-pointer"
                 >
                   Started
@@ -3472,7 +3860,9 @@ onUnmounted(() => {
 
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800">
+              <thead
+                class="bg-[#20242e] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800"
+              >
                 <tr>
                   <th class="py-3 px-6">Index</th>
                   <th class="py-3 px-4">Shard</th>
@@ -3498,7 +3888,7 @@ onUnmounted(() => {
                         'px-2 py-0.5 rounded text-[10px] font-semibold',
                         shard.prirep === 'p' || shard.type === 'Primary'
                           ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400'
-                          : 'bg-sky-500/10 border border-sky-500/30 text-sky-400'
+                          : 'bg-sky-500/10 border border-sky-500/30 text-sky-400',
                       ]"
                     >
                       {{ shard.prirep === 'p' || shard.type === 'Primary' ? 'Primary' : 'Replica' }}
@@ -3511,10 +3901,10 @@ onUnmounted(() => {
                         shard.state === 'INITIALIZING'
                           ? 'bg-amber-500/10 border border-amber-500/30 text-amber-400 animate-pulse'
                           : shard.state === 'RELOCATING'
-                          ? 'bg-purple-500/10 border border-purple-500/30 text-purple-400 animate-pulse'
-                          : shard.state === 'UNASSIGNED'
-                          ? 'bg-rose-500/10 border border-rose-500/30 text-rose-400 font-bold'
-                          : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400'
+                            ? 'bg-purple-500/10 border border-purple-500/30 text-purple-400 animate-pulse'
+                            : shard.state === 'UNASSIGNED'
+                              ? 'bg-rose-500/10 border border-rose-500/30 text-rose-400 font-bold'
+                              : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400',
                       ]"
                     >
                       {{ shard.state || 'STARTED' }}
@@ -3525,7 +3915,11 @@ onUnmounted(() => {
                   <td class="py-3 px-4 text-slate-400">{{ shard.ip || '-' }}</td>
                   <td class="py-3 px-6 text-slate-300 font-sans">
                     <span v-if="shard.node && shard.node !== 'UNASSIGNED'">{{ shard.node }}</span>
-                    <span v-else class="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30 text-[10px] font-bold">UNASSIGNED</span>
+                    <span
+                      v-else
+                      class="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30 text-[10px] font-bold"
+                      >UNASSIGNED</span
+                    >
                   </td>
                 </tr>
               </tbody>
@@ -3546,14 +3940,22 @@ onUnmounted(() => {
       <!-- ================================================================= -->
       <div v-if="activeTab === 'query'" class="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
         <!-- Main Console Outer Card -->
-        <div class="flex-1 flex flex-col h-full min-h-0 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl overflow-hidden shadow-lg">
+        <div
+          class="flex-1 flex flex-col h-full min-h-0 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl overflow-hidden shadow-lg"
+        >
           <!-- Top Navigation Tabs (Console & Query Profiler) -->
-          <div class="flex items-center gap-6 px-4 pt-3 border-b border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#111624] shrink-0">
+          <div
+            class="flex items-center gap-6 px-4 pt-3 border-b border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#111624] shrink-0"
+          >
             <button
               type="button"
               @click="activeDevToolsTab = 'console'"
               class="pb-2.5 text-sm font-semibold tracking-tight border-b-2 transition cursor-pointer flex items-center gap-1.5"
-              :class="activeDevToolsTab === 'console' ? 'border-[#00805a] text-[#00805a] dark:border-[#00a699] dark:text-[#00a699]' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
+              :class="
+                activeDevToolsTab === 'console'
+                  ? 'border-[#00805a] text-[#00805a] dark:border-[#00a699] dark:text-[#00a699]'
+                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+              "
             >
               Console
             </button>
@@ -3561,14 +3963,20 @@ onUnmounted(() => {
               type="button"
               @click="activeDevToolsTab = 'profiler'"
               class="pb-2.5 text-sm font-semibold tracking-tight border-b-2 transition cursor-pointer flex items-center gap-1.5"
-              :class="activeDevToolsTab === 'profiler' ? 'border-[#00805a] text-[#00805a] dark:border-[#00a699] dark:text-[#00a699]' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
+              :class="
+                activeDevToolsTab === 'profiler'
+                  ? 'border-[#00805a] text-[#00805a] dark:border-[#00a699] dark:text-[#00a699]'
+                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+              "
             >
               Query Profiler
             </button>
           </div>
 
           <!-- Sub-header Toolbar: History, Settings, Help, Export, Import + Status Badges -->
-          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2 bg-[#f8fafc] dark:bg-[#131826] border-b border-slate-200 dark:border-[#1f283d] select-none text-xs shrink-0">
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 px-4 py-2 bg-[#f8fafc] dark:bg-[#131826] border-b border-slate-200 dark:border-[#1f283d] select-none text-xs shrink-0"
+          >
             <!-- Left Toolbar Action Links -->
             <div class="flex items-center gap-4 text-slate-600 dark:text-slate-300">
               <button
@@ -3639,7 +4047,10 @@ onUnmounted(() => {
 
             <!-- Right Status Badges (matches screenshot: 200 - OK & 651 ms) -->
             <div class="flex items-center gap-2">
-              <div v-if="queryLoading" class="flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-xs font-mono font-medium">
+              <div
+                v-if="queryLoading"
+                class="flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-xs font-mono font-medium"
+              >
                 <RotateCw class="w-3.5 h-3.5 animate-spin" />
                 <span>Sending request...</span>
               </div>
@@ -3648,13 +4059,19 @@ onUnmounted(() => {
                 <!-- Status code badge -->
                 <span
                   class="px-2.5 py-0.5 rounded text-xs font-semibold tracking-wide font-mono shadow-xs transition"
-                  :class="queryResult.statusCode >= 200 && queryResult.statusCode < 300 ? 'bg-[#007f5f] text-white' : 'bg-rose-600 text-white'"
+                  :class="
+                    queryResult.statusCode >= 200 && queryResult.statusCode < 300
+                      ? 'bg-[#007f5f] text-white'
+                      : 'bg-rose-600 text-white'
+                  "
                 >
                   {{ queryResult.statusCode }} - {{ queryResult.statusText || 'OK' }}
                 </span>
 
                 <!-- Latency badge -->
-                <span class="px-2.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700/80 text-slate-800 dark:text-slate-200 text-xs font-mono font-medium tracking-tight shadow-xs">
+                <span
+                  class="px-2.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700/80 text-slate-800 dark:text-slate-200 text-xs font-mono font-medium tracking-tight shadow-xs"
+                >
                   {{ queryResult.latencyMs }} ms
                 </span>
 
@@ -3691,11 +4108,7 @@ onUnmounted(() => {
                   @wheel.prevent="onEditorGutterWheel"
                   class="w-10 sm:w-12 shrink-0 py-3 select-none text-right pr-2 text-xs font-mono leading-[22px] overflow-hidden bg-[#f0f2f5] dark:bg-[#0d1017] border-r border-slate-200 dark:border-[#1e2536] text-slate-400 dark:text-slate-600 space-y-0 h-full min-h-0 self-stretch"
                 >
-                  <div
-                    v-for="lineNum in editorLines"
-                    :key="'ed-line-' + lineNum"
-                    class="h-[22px] leading-[22px]"
-                  >
+                  <div v-for="lineNum in editorLines" :key="'ed-line-' + lineNum" class="h-[22px] leading-[22px]">
                     {{ lineNum }}
                   </div>
                 </div>
@@ -3716,9 +4129,9 @@ onUnmounted(() => {
                     class="w-full flex-1 min-h-0 h-full py-3 px-3.5 bg-white dark:bg-[#111624] text-slate-900 dark:text-slate-100 font-mono text-xs leading-[22px] border-none outline-none resize-none selection:bg-teal-500/25 overflow-y-auto whitespace-pre overscroll-contain"
                     :style="{
                       tabSize: 2,
-                      paddingBottom: `${Math.max(12, (totalDevToolsRows - ((consoleInput || '').split('\n').length)) * 22 + 12)}px`
+                      paddingBottom: `${Math.max(12, (totalDevToolsRows - (consoleInput || '').split('\n').length) * 22 + 12)}px`,
                     }"
-                    placeholder="METHOD endpoint&#10;{&#10;  &quot;query&quot;: { &quot;match_all&quot;: {} }&#10;}"
+                    placeholder='METHOD endpoint&#10;{&#10;  "query": { "match_all": {} }&#10;}'
                   ></textarea>
 
                   <!-- Inline DSL Autocomplete Dropdown (Follows Cursor) -->
@@ -3730,7 +4143,9 @@ onUnmounted(() => {
                       left: `${autocompleteLeft}px`,
                     }"
                   >
-                    <div class="px-2 py-1 text-[10px] font-sans font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 mb-1 flex items-center justify-between">
+                    <div
+                      class="px-2 py-1 text-[10px] font-sans font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 mb-1 flex items-center justify-between"
+                    >
                       <span>DSL Autocomplete (Tab/Enter)</span>
                       <span class="text-[9px]">Esc to close</span>
                     </div>
@@ -3739,10 +4154,16 @@ onUnmounted(() => {
                       :key="idx"
                       @mousedown.prevent="selectInlineSuggestion(sug)"
                       class="px-2.5 py-1.5 rounded-lg cursor-pointer flex items-center justify-between gap-2 transition"
-                      :class="activeSuggestionIndex === idx ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 font-bold' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'"
+                      :class="
+                        activeSuggestionIndex === idx
+                          ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 font-bold'
+                          : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+                      "
                     >
                       <span class="text-teal-600 dark:text-teal-400 font-semibold">{{ sug.label }}</span>
-                      <span class="text-[10px] text-slate-400 font-sans font-normal truncate max-w-[130px]">{{ sug.detail }}</span>
+                      <span class="text-[10px] text-slate-400 font-sans font-normal truncate max-w-[130px]">{{
+                        sug.detail
+                      }}</span>
                     </div>
                   </div>
 
@@ -3765,8 +4186,12 @@ onUnmounted(() => {
                       </button>
 
                       <!-- Dark Tooltip matching Kibana UI -->
-                      <div class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 hidden group-hover:flex flex-col items-center pointer-events-none z-30">
-                        <div class="px-2.5 py-1 bg-slate-900 text-white text-[11px] font-sans font-medium rounded shadow-xl whitespace-nowrap">
+                      <div
+                        class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 hidden group-hover:flex flex-col items-center pointer-events-none z-30"
+                      >
+                        <div
+                          class="px-2.5 py-1 bg-slate-900 text-white text-[11px] font-sans font-medium rounded shadow-xl whitespace-nowrap"
+                        >
                           {{ isTextSelected ? 'Send selected query' : 'Send request' }}
                         </div>
                         <div class="w-2 h-1 border-x-4 border-x-transparent border-t-4 border-t-slate-900"></div>
@@ -3801,7 +4226,10 @@ onUnmounted(() => {
                             <Sparkles class="w-3.5 h-3.5 text-slate-400" />
                             <span>Auto-indent (Beautify)</span>
                           </div>
-                          <kbd class="text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700">Ctrl+I</kbd>
+                          <kbd
+                            class="text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700"
+                            >Ctrl+I</kbd
+                          >
                         </button>
                         <button
                           type="button"
@@ -3813,7 +4241,10 @@ onUnmounted(() => {
                         </button>
                         <button
                           type="button"
-                          @click="showSettingsModal = true; showWrenchMenu = false"
+                          @click="
+                            showSettingsModal = true;
+                            showWrenchMenu = false;
+                          "
                           class="w-full text-left px-3 py-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 flex items-center gap-2 cursor-pointer"
                         >
                           <FileText class="w-3.5 h-3.5 text-slate-400" />
@@ -3822,7 +4253,10 @@ onUnmounted(() => {
                         <div class="h-px bg-slate-200 dark:bg-slate-800 my-1"></div>
                         <button
                           type="button"
-                          @click="consoleInput = ''; showWrenchMenu = false"
+                          @click="
+                            consoleInput = '';
+                            showWrenchMenu = false;
+                          "
                           class="w-full text-left px-3 py-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2 cursor-pointer"
                         >
                           <Trash2 class="w-3.5 h-3.5 text-rose-500" />
@@ -3841,11 +4275,16 @@ onUnmounted(() => {
                 class="hidden lg:flex w-2 hover:w-3 bg-slate-100 dark:bg-[#0c0f17] hover:bg-teal-500/20 dark:hover:bg-teal-500/30 border-x border-slate-200 dark:border-[#1e2536] cursor-col-resize items-center justify-center select-none text-slate-400 dark:text-slate-600 text-[10px] tracking-tighter transition-all group shrink-0"
                 title="Drag to resize panes (Double-click to reset 50/50)"
               >
-                <span class="font-bold text-slate-400 dark:text-slate-600 group-hover:text-teal-600 dark:group-hover:text-teal-400">||</span>
+                <span
+                  class="font-bold text-slate-400 dark:text-slate-600 group-hover:text-teal-600 dark:group-hover:text-teal-400"
+                  >||</span
+                >
               </div>
 
               <!-- RIGHT PANE: Response Inspector -->
-              <div class="flex-1 relative flex flex-row overflow-hidden bg-[#f8fafc] dark:bg-[#0f1420] h-full min-h-0 self-stretch">
+              <div
+                class="flex-1 relative flex flex-row overflow-hidden bg-[#f8fafc] dark:bg-[#0f1420] h-full min-h-0 self-stretch"
+              >
                 <!-- Response Line Numbers Gutter with Fold Arrows ▾ -->
                 <div
                   ref="responseGutterRef"
@@ -3861,7 +4300,8 @@ onUnmounted(() => {
                     <span
                       v-if="item.hasFold"
                       class="text-[9px] text-slate-400 dark:text-slate-500 select-none font-bold"
-                    >▾</span>
+                      >▾</span
+                    >
                     <span v-else class="w-2"></span>
                   </div>
                 </div>
@@ -3873,7 +4313,10 @@ onUnmounted(() => {
                   class="flex-1 py-3 px-3.5 overflow-auto font-mono text-xs leading-[22px] select-text h-full min-h-0 self-stretch overscroll-contain"
                 >
                   <!-- Loading State -->
-                  <div v-if="queryLoading" class="h-full flex flex-col items-center justify-center p-8 space-y-3 text-slate-400">
+                  <div
+                    v-if="queryLoading"
+                    class="h-full flex flex-col items-center justify-center p-8 space-y-3 text-slate-400"
+                  >
                     <RotateCw class="w-6 h-6 animate-spin text-teal-600 dark:text-teal-400" />
                     <span class="text-xs font-mono">Executing query against OpenSearch cluster...</span>
                   </div>
@@ -3883,7 +4326,7 @@ onUnmounted(() => {
                     v-else-if="queryResult"
                     class="whitespace-pre font-mono leading-[22px] focus:outline-none select-text pr-12 min-w-max text-slate-800 dark:text-slate-200"
                     :style="{
-                      paddingBottom: `${Math.max(12, (totalDevToolsRows - ((formattedResponseStr || '').split('\n').length)) * 22 + 12)}px`
+                      paddingBottom: `${Math.max(12, (totalDevToolsRows - (formattedResponseStr || '').split('\n').length) * 22 + 12)}px`,
                     }"
                     v-html="highlightedResponseHtml"
                   ></pre>
@@ -3896,7 +4339,8 @@ onUnmounted(() => {
                     <Terminal class="w-8 h-8 text-slate-300 dark:text-slate-600" />
                     <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">No Query Executed Yet</p>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-sm">
-                      Write your REST command on the left and click the Play button ▶ (or press <strong class="text-slate-700 dark:text-slate-300">Ctrl+Enter</strong>) to run.
+                      Write your REST command on the left and click the Play button ▶ (or press
+                      <strong class="text-slate-700 dark:text-slate-300">Ctrl+Enter</strong>) to run.
                     </p>
                   </div>
                 </div>
@@ -3917,7 +4361,9 @@ onUnmounted(() => {
               <!-- Profiler Query Input -->
               <div class="space-y-3">
                 <div class="flex items-center justify-between">
-                  <label class="text-xs font-semibold text-slate-800 dark:text-slate-200">Query DSL (with profile: true)</label>
+                  <label class="text-xs font-semibold text-slate-800 dark:text-slate-200"
+                    >Query DSL (with profile: true)</label
+                  >
                   <button
                     type="button"
                     @click="executeProfilerQuery"
@@ -3941,15 +4387,28 @@ onUnmounted(() => {
               <!-- Profiler Results / Breakdown -->
               <div class="space-y-3">
                 <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Profile Timing Breakdown</span>
-                <div class="bg-[#f8fafc] dark:bg-[#0f1420] rounded-lg border border-slate-200 dark:border-slate-800 p-4 min-h-[380px] overflow-auto text-xs font-mono">
-                  <div v-if="profilerLoading" class="h-64 flex flex-col items-center justify-center space-y-2 text-slate-400">
+                <div
+                  class="bg-[#f8fafc] dark:bg-[#0f1420] rounded-lg border border-slate-200 dark:border-slate-800 p-4 min-h-[380px] overflow-auto text-xs font-mono"
+                >
+                  <div
+                    v-if="profilerLoading"
+                    class="h-64 flex flex-col items-center justify-center space-y-2 text-slate-400"
+                  >
                     <RotateCw class="w-6 h-6 animate-spin text-teal-600" />
                     <span>Profiling search execution timings...</span>
                   </div>
-                  <pre v-else-if="profilerResult" class="whitespace-pre font-mono leading-relaxed select-text">{{ JSON.stringify(profilerResult, null, 2) }}</pre>
-                  <div v-else class="h-64 flex flex-col items-center justify-center text-center text-slate-400 space-y-2">
+                  <pre v-else-if="profilerResult" class="whitespace-pre font-mono leading-relaxed select-text">{{
+                    JSON.stringify(profilerResult, null, 2)
+                  }}</pre>
+                  <div
+                    v-else
+                    class="h-64 flex flex-col items-center justify-center text-center text-slate-400 space-y-2"
+                  >
                     <Terminal class="w-8 h-8 text-slate-300 dark:text-slate-600" />
-                    <p class="text-xs">Click <strong class="text-slate-700 dark:text-slate-300">Profile Query</strong> to inspect Lucene query stages, shard timings, and collectors.</p>
+                    <p class="text-xs">
+                      Click <strong class="text-slate-700 dark:text-slate-300">Profile Query</strong> to inspect Lucene
+                      query stages, shard timings, and collectors.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -3964,7 +4423,9 @@ onUnmounted(() => {
           v-if="showHistoryModal"
           class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
         >
-          <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl p-5 space-y-4">
+          <div
+            class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl p-5 space-y-4"
+          >
             <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3">
               <div class="flex items-center gap-2">
                 <History class="w-4 h-4 text-slate-500 dark:text-slate-400" />
@@ -3982,7 +4443,10 @@ onUnmounted(() => {
               <div
                 v-for="(hist, hIdx) in queryHistory"
                 :key="'hist-modal-' + hIdx"
-                @click="consoleInput = hist.body; showHistoryModal = false"
+                @click="
+                  consoleInput = hist.body;
+                  showHistoryModal = false;
+                "
                 class="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-[#f8fafc] dark:bg-[#141824] hover:border-teal-500/50 cursor-pointer transition text-xs font-mono space-y-1.5 group"
               >
                 <div class="flex items-center justify-between">
@@ -3999,10 +4463,15 @@ onUnmounted(() => {
                     >
                       {{ hist.method }}
                     </span>
-                    <span class="font-bold text-slate-800 dark:text-slate-200 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition">{{ hist.endpoint }}</span>
+                    <span
+                      class="font-bold text-slate-800 dark:text-slate-200 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition"
+                      >{{ hist.endpoint }}</span
+                    >
                   </div>
                   <div class="flex items-center gap-2 text-slate-400 text-[11px]">
-                    <span class="px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-800 text-[10px]">{{ hist.status }}</span>
+                    <span class="px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-800 text-[10px]">{{
+                      hist.status
+                    }}</span>
                     <span>{{ hist.timestamp }}</span>
                   </div>
                 </div>
@@ -4036,7 +4505,9 @@ onUnmounted(() => {
           v-if="showSettingsModal"
           class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
         >
-          <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-xl shadow-2xl p-5 space-y-4">
+          <div
+            class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-xl shadow-2xl p-5 space-y-4"
+          >
             <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3">
               <div class="flex items-center gap-2">
                 <Settings class="w-4 h-4 text-slate-500 dark:text-slate-400" />
@@ -4052,7 +4523,9 @@ onUnmounted(() => {
 
             <!-- Predefined Query Templates Catalog -->
             <div class="space-y-2">
-              <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Load Built-in Preset Templates</span>
+              <span class="text-xs font-semibold text-slate-800 dark:text-slate-200"
+                >Load Built-in Preset Templates</span
+              >
               <div class="max-h-60 overflow-y-auto space-y-1.5 pr-1">
                 <div
                   v-for="preset in QUERY_PRESETS"
@@ -4062,14 +4535,21 @@ onUnmounted(() => {
                 >
                   <div class="space-y-0.5">
                     <div class="flex items-center gap-2">
-                      <span class="px-1.5 py-0.2 rounded text-[10px] font-bold uppercase font-mono bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                      <span
+                        class="px-1.5 py-0.2 rounded text-[10px] font-bold uppercase font-mono bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                      >
                         {{ preset.method }}
                       </span>
-                      <span class="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-teal-600 dark:group-hover:text-teal-400">{{ preset.name }}</span>
+                      <span
+                        class="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-teal-600 dark:group-hover:text-teal-400"
+                        >{{ preset.name }}</span
+                      >
                     </div>
                     <p class="text-[11px] text-slate-400">{{ preset.description }}</p>
                   </div>
-                  <span class="text-[11px] text-teal-600 dark:text-teal-400 font-medium group-hover:underline">Load</span>
+                  <span class="text-[11px] text-teal-600 dark:text-teal-400 font-medium group-hover:underline"
+                    >Load</span
+                  >
                 </div>
               </div>
             </div>
@@ -4092,7 +4572,9 @@ onUnmounted(() => {
           v-if="showHelpModal"
           class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
         >
-          <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-xl shadow-2xl p-5 space-y-4">
+          <div
+            class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-xl shadow-2xl p-5 space-y-4"
+          >
             <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3">
               <div class="flex items-center gap-2">
                 <HelpCircle class="w-4 h-4 text-slate-500 dark:text-slate-400" />
@@ -4110,7 +4592,10 @@ onUnmounted(() => {
               <div class="space-y-1">
                 <h4 class="font-bold text-slate-900 dark:text-white">Request Format</h4>
                 <p>The console allows you to compose requests just like in Kibana or OpenSearch Dashboards:</p>
-                <pre class="bg-slate-100 dark:bg-[#151b2b] p-2.5 rounded font-mono text-[11px] text-slate-800 dark:text-slate-200">METHOD endpoint
+                <pre
+                  class="bg-slate-100 dark:bg-[#151b2b] p-2.5 rounded font-mono text-[11px] text-slate-800 dark:text-slate-200"
+                >
+METHOD endpoint
 {
   ...optional JSON or NDJSON body...
 }</pre>
@@ -4132,7 +4617,14 @@ onUnmounted(() => {
 
               <div class="space-y-1">
                 <h4 class="font-bold text-slate-900 dark:text-white">Supported Operations</h4>
-                <p>You can execute all standard OpenSearch HTTP verbs: <code class="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono font-bold">GET</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono font-bold">POST</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono font-bold">PUT</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono font-bold">DELETE</code>, and <code class="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono font-bold">HEAD</code>.</p>
+                <p>
+                  You can execute all standard OpenSearch HTTP verbs:
+                  <code class="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono font-bold">GET</code>,
+                  <code class="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono font-bold">POST</code>,
+                  <code class="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono font-bold">PUT</code>,
+                  <code class="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono font-bold">DELETE</code>,
+                  and <code class="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono font-bold">HEAD</code>.
+                </p>
               </div>
             </div>
 
@@ -4154,7 +4646,9 @@ onUnmounted(() => {
           v-if="showImportModal"
           class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
         >
-          <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4">
+          <div
+            class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4"
+          >
             <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3">
               <div class="flex items-center gap-2">
                 <Upload class="w-4 h-4 text-slate-500 dark:text-slate-400" />
@@ -4173,7 +4667,7 @@ onUnmounted(() => {
               <textarea
                 v-model="importInputText"
                 rows="8"
-                placeholder="POST _bulk&#10;{ &quot;create&quot;: { &quot;_index&quot;: &quot;test&quot; } }&#10;{ &quot;field&quot;: &quot;value&quot; }"
+                placeholder='POST _bulk&#10;{ "create": { "_index": "test" } }&#10;{ "field": "value" }'
                 class="w-full bg-[#f8fafc] dark:bg-[#141824] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500"
               ></textarea>
             </div>
@@ -4203,14 +4697,20 @@ onUnmounted(() => {
           v-if="showDslModal"
           class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
         >
-          <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-3xl shadow-2xl p-5 space-y-4 max-h-[90vh] flex flex-col">
+          <div
+            class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-3xl shadow-2xl p-5 space-y-4 max-h-[90vh] flex flex-col"
+          >
             <!-- Header -->
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3 shrink-0">
+            <div
+              class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3 shrink-0"
+            >
               <div class="flex items-center gap-2">
                 <Code2 class="w-4 h-4 text-slate-500 dark:text-slate-400" />
                 <div>
                   <h3 class="text-sm font-bold text-slate-900 dark:text-white">Query DSL Suggestions & Templates</h3>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Pre-built query templates for OpenSearch search, bool filters, metrics, and aggregations</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                    Pre-built query templates for OpenSearch search, bool filters, metrics, and aggregations
+                  </p>
                 </div>
               </div>
               <button
@@ -4230,7 +4730,11 @@ onUnmounted(() => {
                   @click="dslActiveCategory = cat"
                   type="button"
                   class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition whitespace-nowrap"
-                  :class="dslActiveCategory === cat ? 'bg-teal-600 text-white font-semibold' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
+                  :class="
+                    dslActiveCategory === cat
+                      ? 'bg-teal-600 text-white font-semibold'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  "
                 >
                   {{ cat }}
                 </button>
@@ -4263,7 +4767,9 @@ onUnmounted(() => {
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-800 dark:text-slate-200">{{ snippet.name }}</span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
+                    <span
+                      class="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20"
+                    >
                       {{ snippet.category }}
                     </span>
                   </div>
@@ -4290,13 +4796,19 @@ onUnmounted(() => {
                 <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{{ snippet.desc }}</p>
 
                 <!-- Code Block Preview -->
-                <pre class="p-2.5 bg-slate-900 text-teal-300 rounded-lg text-[11px] font-mono overflow-x-auto max-h-36 leading-relaxed select-all">{{ snippet.template }}</pre>
+                <pre
+                  class="p-2.5 bg-slate-900 text-teal-300 rounded-lg text-[11px] font-mono overflow-x-auto max-h-36 leading-relaxed select-all"
+                  >{{ snippet.template }}</pre>
               </div>
             </div>
 
             <!-- Footer -->
-            <div class="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-[#1f283d] shrink-0 text-xs text-slate-500 dark:text-slate-400">
-              <span class="font-mono text-[11px]">Tip: Press Ctrl+Space in Console to trigger inline DSL autocomplete</span>
+            <div
+              class="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-[#1f283d] shrink-0 text-xs text-slate-500 dark:text-slate-400"
+            >
+              <span class="font-mono text-[11px]"
+                >Tip: Press Ctrl+Space in Console to trigger inline DSL autocomplete</span
+              >
               <button
                 @click="showDslModal = false"
                 class="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold cursor-pointer transition"
@@ -4312,29 +4824,42 @@ onUnmounted(() => {
       <!-- TAB 5: CONNECTION CONFIGURATION & MANAGEMENT -->
       <!-- ================================================================= -->
       <div v-if="activeTab === 'connection'" class="max-w-4xl mx-auto space-y-6">
-        
         <!-- Active Cluster Overview Banner -->
-        <div class="p-4 sm:p-5 rounded-xl border border-blue-200 dark:border-[#22304d] bg-blue-50/50 dark:bg-[#121929] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div
+          class="p-4 sm:p-5 rounded-xl border border-blue-200 dark:border-[#22304d] bg-blue-50/50 dark:bg-[#121929] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
+        >
           <div class="flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <div
+              class="w-10 h-10 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"
+            >
               <Server class="w-5 h-5" />
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-bold text-slate-900 dark:text-white">{{ currentConnection.name }}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/60">
+                <span
+                  class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/60"
+                >
                   CURRENT ACTIVE CLUSTER
                 </span>
                 <span
                   v-if="clusterHealth"
                   class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase"
-                  :class="clusterHealth.status === 'green' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30' : clusterHealth.status === 'yellow' ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30' : 'bg-rose-50 dark:bg-red-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-red-500/30'"
+                  :class="
+                    clusterHealth.status === 'green'
+                      ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
+                      : clusterHealth.status === 'yellow'
+                        ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
+                        : 'bg-rose-50 dark:bg-red-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-red-500/30'
+                  "
                 >
                   {{ clusterHealth.status }}
                 </span>
               </div>
               <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">
-                {{ currentConnection.useSsl ? 'https://' : 'http://' }}{{ currentConnection.host }}:{{ currentConnection.port }}
+                {{ currentConnection.useSsl ? 'https://' : 'http://' }}{{ currentConnection.host }}:{{
+                  currentConnection.port
+                }}
               </div>
             </div>
           </div>
@@ -4350,8 +4875,12 @@ onUnmounted(() => {
         </div>
 
         <!-- Section 1: Configured Connections List -->
-        <div class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 sm:p-6 space-y-4 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div
+          class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 sm:p-6 space-y-4 shadow-sm"
+        >
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4"
+          >
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Configured Cluster Connections</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -4372,7 +4901,9 @@ onUnmounted(() => {
           <!-- Connections Table / Cards -->
           <div v-if="connections.length > 0" class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="text-[11px] uppercase tracking-wider text-slate-400 bg-slate-50 dark:bg-[#14161b] border-b border-slate-200 dark:border-slate-800">
+              <thead
+                class="text-[11px] uppercase tracking-wider text-slate-400 bg-slate-50 dark:bg-[#14161b] border-b border-slate-200 dark:border-slate-800"
+              >
                 <tr>
                   <th class="py-2.5 px-3 font-semibold">Cluster Name</th>
                   <th class="py-2.5 px-3 font-semibold">Endpoint</th>
@@ -4393,9 +4924,15 @@ onUnmounted(() => {
                     <div class="flex items-center gap-2">
                       <span
                         class="w-2 h-2 rounded-full shrink-0"
-                        :class="conn.id === selectedConnectionId
-                          ? (clusterHealth?.status === 'green' ? 'bg-emerald-500' : clusterHealth?.status === 'yellow' ? 'bg-amber-500' : 'bg-rose-500')
-                          : 'bg-slate-300 dark:bg-slate-600'"
+                        :class="
+                          conn.id === selectedConnectionId
+                            ? clusterHealth?.status === 'green'
+                              ? 'bg-emerald-500'
+                              : clusterHealth?.status === 'yellow'
+                                ? 'bg-amber-500'
+                                : 'bg-rose-500'
+                            : 'bg-slate-300 dark:bg-slate-600'
+                        "
                       ></span>
                       <div>
                         <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -4417,7 +4954,14 @@ onUnmounted(() => {
                   <!-- Endpoint -->
                   <td class="py-3 px-3 font-mono text-[11px] text-slate-600 dark:text-slate-300">
                     <div class="flex items-center gap-1.5">
-                      <span class="px-1 py-0.2 rounded text-[9px] font-mono uppercase" :class="conn.useSsl ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'">
+                      <span
+                        class="px-1 py-0.2 rounded text-[9px] font-mono uppercase"
+                        :class="
+                          conn.useSsl
+                            ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                        "
+                      >
                         {{ conn.useSsl ? 'HTTPS' : 'HTTP' }}
                       </span>
                       <span>{{ conn.host }}:{{ conn.port }}</span>
@@ -4429,23 +4973,38 @@ onUnmounted(() => {
                     <span
                       v-if="conn.id === selectedConnectionId && clusterHealth"
                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase"
-                      :class="clusterHealth.status === 'green' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30' : clusterHealth.status === 'yellow' ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30' : 'bg-rose-50 dark:bg-red-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-red-500/30'"
+                      :class="
+                        clusterHealth.status === 'green'
+                          ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
+                          : clusterHealth.status === 'yellow'
+                            ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
+                            : 'bg-rose-50 dark:bg-red-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-red-500/30'
+                      "
                     >
-                      <span class="w-1.5 h-1.5 rounded-full" :class="clusterHealth.status === 'green' ? 'bg-emerald-500' : clusterHealth.status === 'yellow' ? 'bg-amber-500' : 'bg-red-500'"></span>
+                      <span
+                        class="w-1.5 h-1.5 rounded-full"
+                        :class="
+                          clusterHealth.status === 'green'
+                            ? 'bg-emerald-500'
+                            : clusterHealth.status === 'yellow'
+                              ? 'bg-amber-500'
+                              : 'bg-red-500'
+                        "
+                      ></span>
                       <span>{{ clusterHealth.status }}</span>
                     </span>
-                    <span v-else class="text-[10px] text-slate-400 font-mono">
-                      Ready
-                    </span>
+                    <span v-else class="text-[10px] text-slate-400 font-mono"> Ready </span>
                   </td>
 
                   <!-- Visibility -->
                   <td class="py-3 px-3 text-center">
                     <span
                       class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium uppercase"
-                      :class="conn.visibility === 'public'
-                        ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'"
+                      :class="
+                        conn.visibility === 'public'
+                          ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                      "
                     >
                       {{ conn.visibility || 'private' }}
                     </span>
@@ -4518,7 +5077,9 @@ onUnmounted(() => {
         </div>
 
         <!-- Section 2: Connection Form (Add / Edit) -->
-        <div class="p-6 bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800/80 rounded-xl space-y-6 shadow-sm">
+        <div
+          class="p-6 bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800/80 rounded-xl space-y-6 shadow-sm"
+        >
           <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
             <div class="flex items-center gap-3">
               <Sliders class="w-5 h-5 text-slate-400" />
@@ -4583,7 +5144,9 @@ onUnmounted(() => {
                 />
               </div>
               <div>
-                <label class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Password (Encrypted AES-256)</label>
+                <label class="block text-slate-600 dark:text-slate-400 mb-1 font-medium"
+                  >Password (Encrypted AES-256)</label
+                >
                 <input
                   v-model="configForm.password"
                   type="password"
@@ -4595,15 +5158,27 @@ onUnmounted(() => {
 
             <div class="flex flex-wrap items-center gap-6 pt-2">
               <label class="flex items-center gap-2 cursor-pointer">
-                <input v-model="configForm.useSsl" type="checkbox" class="rounded bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0" />
+                <input
+                  v-model="configForm.useSsl"
+                  type="checkbox"
+                  class="rounded bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0"
+                />
                 <span class="text-slate-700 dark:text-slate-300">Use HTTPS (SSL/TLS)</span>
               </label>
               <label class="flex items-center gap-2 cursor-pointer">
-                <input v-model="configForm.verifySsl" type="checkbox" class="rounded bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0" />
+                <input
+                  v-model="configForm.verifySsl"
+                  type="checkbox"
+                  class="rounded bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0"
+                />
                 <span class="text-slate-700 dark:text-slate-300">Verify SSL Certificate</span>
               </label>
               <label class="flex items-center gap-2 cursor-pointer">
-                <input v-model="configForm.isActive" type="checkbox" class="rounded bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0" />
+                <input
+                  v-model="configForm.isActive"
+                  type="checkbox"
+                  class="rounded bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0"
+                />
                 <span class="text-slate-700 dark:text-slate-300 font-semibold">Set as Active Cluster</span>
               </label>
             </div>
@@ -4611,11 +5186,13 @@ onUnmounted(() => {
             <div
               v-if="testResult"
               class="p-3 rounded-lg text-xs"
-              :class="isTestingConnection
-                ? 'bg-sky-50 dark:bg-sky-500/10 border border-sky-300 dark:border-sky-500/20 text-sky-700 dark:text-sky-400 animate-pulse'
-                : testSuccess
-                ? 'bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
-                : 'bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/20 text-red-700 dark:text-red-400'"
+              :class="
+                isTestingConnection
+                  ? 'bg-sky-50 dark:bg-sky-500/10 border border-sky-300 dark:border-sky-500/20 text-sky-700 dark:text-sky-400 animate-pulse'
+                  : testSuccess
+                    ? 'bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
+                    : 'bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/20 text-red-700 dark:text-red-400'
+              "
             >
               {{ testResult }}
             </div>
@@ -4645,7 +5222,7 @@ onUnmounted(() => {
                   :disabled="isSavingConfig"
                   class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition disabled:opacity-50 cursor-pointer"
                 >
-                  {{ isSavingConfig ? 'Saving...' : (isEditingConnection ? 'Update Configuration' : 'Save & Activate') }}
+                  {{ isSavingConfig ? 'Saving...' : isEditingConnection ? 'Update Configuration' : 'Save & Activate' }}
                 </button>
               </div>
             </div>
@@ -4669,22 +5246,29 @@ onUnmounted(() => {
               :key="lIdx"
               class="flex items-start gap-3 p-2 rounded hover:bg-slate-800/30 transition text-slate-300"
             >
-              <span class="text-slate-500 shrink-0">{{ log.timestamp ? new Date(log.timestamp).toLocaleTimeString() : '-' }}</span>
+              <span class="text-slate-500 shrink-0">{{
+                log.timestamp ? new Date(log.timestamp).toLocaleTimeString() : '-'
+              }}</span>
               <span
                 :class="[
                   'px-1.5 py-0.2 rounded text-[10px] font-bold shrink-0',
-                  log.level === 'ERROR' ? 'bg-red-500/20 text-red-400' : log.level === 'WARN' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'
+                  log.level === 'ERROR'
+                    ? 'bg-red-500/20 text-red-400'
+                    : log.level === 'WARN'
+                      ? 'bg-amber-500/20 text-amber-400'
+                      : 'bg-emerald-500/20 text-emerald-400',
                 ]"
               >
                 {{ log.level || 'INFO' }}
               </span>
               <span class="flex-1 text-slate-300">{{ log.message }}</span>
             </div>
-            <p v-if="logsList.length === 0" class="text-center py-8 text-slate-500 italic">No OpenSearch logs recorded.</p>
+            <p v-if="logsList.length === 0" class="text-center py-8 text-slate-500 italic">
+              No OpenSearch logs recorded.
+            </p>
           </div>
         </div>
       </div>
-
     </main>
 
     <!-- ================================================================= -->
@@ -4699,25 +5283,62 @@ onUnmounted(() => {
         {{ hoveredShard.index }}
       </div>
       <div class="space-y-1.5 text-[11px] font-sans text-slate-300">
-        <div class="flex justify-between"><span class="text-slate-400 font-medium">Index:</span> <span class="font-mono text-slate-200 truncate max-w-[180px]">{{ hoveredShard.index }}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400 font-medium">Size:</span> <span class="font-mono text-slate-200">{{ hoveredShard.store || hoveredShard['store.size'] || '-' }}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400 font-medium">Node:</span> <span class="text-slate-200 font-mono">{{ hoveredShard.node || '-' }}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400 font-medium">IP:</span> <span class="font-mono text-slate-200">{{ hoveredShard.ip || '-' }}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400 font-medium">Docs:</span> <span class="font-mono text-slate-200">{{ formatNumber(hoveredShard.docs || 0) }}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400 font-medium">Shard:</span> <span class="font-mono text-slate-200">{{ hoveredShard.shard || 0 }}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400 font-medium">Type:</span> <span :class="hoveredShard.prirep === 'p' || hoveredShard.type === 'Primary' ? 'text-emerald-400 font-bold' : 'text-sky-400 font-bold'">{{ hoveredShard.prirep === 'p' || hoveredShard.type === 'Primary' ? 'Primary' : 'Replica' }}</span></div>
+        <div class="flex justify-between">
+          <span class="text-slate-400 font-medium">Index:</span>
+          <span class="font-mono text-slate-200 truncate max-w-[180px]">{{ hoveredShard.index }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400 font-medium">Size:</span>
+          <span class="font-mono text-slate-200">{{ hoveredShard.store || hoveredShard['store.size'] || '-' }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400 font-medium">Node:</span>
+          <span class="text-slate-200 font-mono">{{ hoveredShard.node || '-' }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400 font-medium">IP:</span>
+          <span class="font-mono text-slate-200">{{ hoveredShard.ip || '-' }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400 font-medium">Docs:</span>
+          <span class="font-mono text-slate-200">{{ formatNumber(hoveredShard.docs || 0) }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400 font-medium">Shard:</span>
+          <span class="font-mono text-slate-200">{{ hoveredShard.shard || 0 }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400 font-medium">Type:</span>
+          <span
+            :class="
+              hoveredShard.prirep === 'p' || hoveredShard.type === 'Primary'
+                ? 'text-emerald-400 font-bold'
+                : 'text-sky-400 font-bold'
+            "
+            >{{ hoveredShard.prirep === 'p' || hoveredShard.type === 'Primary' ? 'Primary' : 'Replica' }}</span
+          >
+        </div>
         <div class="flex justify-between">
           <span class="text-slate-400 font-medium">State:</span>
           <span
             :class="[
               'uppercase font-bold tracking-wider',
-              hoveredShard.state === 'INITIALIZING' ? 'text-amber-400' : hoveredShard.state === 'RELOCATING' ? 'text-purple-400' : hoveredShard.state === 'UNASSIGNED' ? 'text-rose-400' : 'text-emerald-400'
+              hoveredShard.state === 'INITIALIZING'
+                ? 'text-amber-400'
+                : hoveredShard.state === 'RELOCATING'
+                  ? 'text-purple-400'
+                  : hoveredShard.state === 'UNASSIGNED'
+                    ? 'text-rose-400'
+                    : 'text-emerald-400',
             ]"
           >
             {{ hoveredShard.state || 'STARTED' }}
           </span>
         </div>
-        <div v-if="hoveredShard['unassigned.reason'] || hoveredShard['unassigned.for']" class="pt-1.5 border-t border-slate-700/60">
+        <div
+          v-if="hoveredShard['unassigned.reason'] || hoveredShard['unassigned.for']"
+          class="pt-1.5 border-t border-slate-700/60"
+        >
           <div class="flex justify-between text-rose-400">
             <span class="font-bold">Reason:</span>
             <span class="font-mono text-rose-300 font-semibold">{{ hoveredShard['unassigned.reason'] }}</span>
@@ -4782,7 +5403,13 @@ onUnmounted(() => {
                 <tr v-for="(s, sIdx) in selectedIndexShards" :key="sIdx" class="hover:bg-slate-800/30">
                   <td class="p-2.5 px-4 text-white">{{ s.shard }}</td>
                   <td class="p-2.5 px-4 font-sans">
-                    <span :class="s.prirep === 'p' || s.type === 'Primary' ? 'text-emerald-400 font-bold' : 'text-sky-400 font-bold'">
+                    <span
+                      :class="
+                        s.prirep === 'p' || s.type === 'Primary'
+                          ? 'text-emerald-400 font-bold'
+                          : 'text-sky-400 font-bold'
+                      "
+                    >
                       {{ s.prirep === 'p' || s.type === 'Primary' ? 'Primary' : 'Replica' }}
                     </span>
                   </td>
@@ -4800,7 +5427,10 @@ onUnmounted(() => {
         </div>
 
         <div class="flex justify-end pt-2">
-          <button @click="selectedIndexModal = null" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 hover:text-slate-900 dark:text-slate-300 rounded-lg text-xs font-semibold border border-slate-300 dark:border-transparent transition cursor-pointer">
+          <button
+            @click="selectedIndexModal = null"
+            class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 hover:text-slate-900 dark:text-slate-300 rounded-lg text-xs font-semibold border border-slate-300 dark:border-transparent transition cursor-pointer"
+          >
             Close
           </button>
         </div>
@@ -4834,7 +5464,7 @@ onUnmounted(() => {
               { label: 'Every 15 Seconds', sec: 15 },
               { label: 'Every 30 Seconds (Default)', sec: 30 },
               { label: 'Every 60 Seconds (1 Min)', sec: 60 },
-              { label: 'Every 300 Seconds (5 Min)', sec: 300 }
+              { label: 'Every 300 Seconds (5 Min)', sec: 300 },
             ]"
             :key="opt.sec"
             @click="setRefreshInterval(opt.sec)"
@@ -4842,7 +5472,7 @@ onUnmounted(() => {
               'w-full p-2.5 rounded-lg text-xs text-left transition flex items-center justify-between border',
               refreshIntervalSec === opt.sec
                 ? 'bg-brand-500/10 border-brand-500/40 text-brand-600 dark:text-brand-400 font-bold'
-                : 'bg-slate-50 hover:bg-slate-100 dark:bg-[#14161b] dark:hover:bg-[#1b2234] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer'
+                : 'bg-slate-50 hover:bg-slate-100 dark:bg-[#14161b] dark:hover:bg-[#1b2234] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer',
             ]"
           >
             <span>{{ opt.label }}</span>
@@ -4859,26 +5489,37 @@ onUnmounted(() => {
       v-if="isShareModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto"
     >
-      <div class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl p-6 space-y-5 shadow-2xl text-slate-800 dark:text-slate-200 my-8">
+      <div
+        class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl p-6 space-y-5 shadow-2xl text-slate-800 dark:text-slate-200 my-8"
+      >
         <!-- Modal Header -->
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+            <div
+              class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0"
+            >
               <Share2 class="w-4 h-4" />
             </div>
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Share & Embed Overview</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Generate standalone URL or iframe snippet for external dashboards & displays</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Generate standalone URL or iframe snippet for external dashboards & displays
+              </p>
             </div>
           </div>
-          <button @click="isShareModalOpen = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg">
+          <button
+            @click="isShareModalOpen = false"
+            class="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
 
         <!-- Direct Embed URL -->
         <div class="space-y-1.5">
-          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Embeddable Direct URL</label>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+            >Embeddable Direct URL</label
+          >
           <div class="flex items-center gap-2">
             <input
               :value="generatedShareUrl"
@@ -4899,7 +5540,9 @@ onUnmounted(() => {
         <!-- HTML iframe Code Snippet -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1">
+            <label
+              class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1"
+            >
               <Code2 class="w-3.5 h-3.5 text-blue-500" />
               <span>HTML iframe Embed Snippet</span>
             </label>
@@ -4921,8 +5564,12 @@ onUnmounted(() => {
         </div>
 
         <!-- Customization Options -->
-        <div class="p-4 bg-slate-50 dark:bg-[#14161b] border border-slate-200 dark:border-slate-800/80 rounded-xl space-y-3 text-xs">
-          <div class="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Embed Options</div>
+        <div
+          class="p-4 bg-slate-50 dark:bg-[#14161b] border border-slate-200 dark:border-slate-800/80 rounded-xl space-y-3 text-xs"
+        >
+          <div class="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+            Embed Options
+          </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
@@ -4951,7 +5598,9 @@ onUnmounted(() => {
               />
               <div>
                 <span class="font-medium text-slate-900 dark:text-white">Include Authentication Session Token</span>
-                <p class="text-[10px] text-slate-500">Allows external monitors, TVs, or iframes to load telemetry without manual login prompt.</p>
+                <p class="text-[10px] text-slate-500">
+                  Allows external monitors, TVs, or iframes to load telemetry without manual login prompt.
+                </p>
               </div>
             </label>
           </div>
@@ -5010,20 +5659,28 @@ onUnmounted(() => {
       v-if="showDeleteModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Connection?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ connectionToDelete?.name || 'this connection' }}</strong>? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{
+              connectionToDelete?.name || 'this connection'
+            }}</strong>? This action cannot be undone.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">
           <button
             type="button"
-            @click="showDeleteModal = false; connectionToDelete = null;"
+            @click="
+              showDeleteModal = false;
+              connectionToDelete = null;
+            "
             class="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             Cancel
@@ -5044,17 +5701,18 @@ onUnmounted(() => {
     <div
       v-if="notification"
       class="fixed top-14 right-6 z-50 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border animate-in fade-in slide-in-from-top-2 duration-200"
-      :class="notification.type === 'success'
-        ? 'bg-emerald-50 dark:bg-emerald-950/90 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200'
-        : notification.type === 'warning'
-        ? 'bg-amber-50 dark:bg-amber-950/90 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200'
-        : 'bg-rose-50 dark:bg-rose-950/90 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200'"
+      :class="
+        notification.type === 'success'
+          ? 'bg-emerald-50 dark:bg-emerald-950/90 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200'
+          : notification.type === 'warning'
+            ? 'bg-amber-50 dark:bg-amber-950/90 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200'
+            : 'bg-rose-50 dark:bg-rose-950/90 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200'
+      "
     >
       <CheckCircle2 v-if="notification.type === 'success'" class="w-4 h-4 text-emerald-500 shrink-0" />
       <AlertTriangle v-else-if="notification.type === 'warning'" class="w-4 h-4 text-amber-500 shrink-0" />
       <AlertCircle v-else class="w-4 h-4 text-rose-500 shrink-0" />
       <span>{{ notification.message }}</span>
     </div>
-
   </div>
 </template>

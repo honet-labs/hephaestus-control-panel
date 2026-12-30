@@ -481,7 +481,11 @@ onMounted(() => {
         <div
           v-if="toastMessage"
           class="fixed bottom-6 right-6 z-[9999] flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border backdrop-blur-md pointer-events-auto"
-          :class="toastMessage.isError ? 'bg-rose-900/90 text-rose-100 border-rose-700/60' : 'bg-slate-900/95 text-white border-emerald-500/50'"
+          :class="
+            toastMessage.isError
+              ? 'bg-rose-900/90 text-rose-100 border-rose-700/60'
+              : 'bg-slate-900/95 text-white border-emerald-500/50'
+          "
         >
           <span class="w-2 h-2 rounded-full" :class="toastMessage.isError ? 'bg-rose-500' : 'bg-emerald-400'"></span>
           <span>{{ toastMessage.text }}</span>
@@ -490,18 +494,20 @@ onMounted(() => {
     </Teleport>
 
     <!-- Standard Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
             title="Status Pages"
             description="Publish service availability and monitor real-time infrastructure health."
-            />
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Status Pages
-          </h1>
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Status Pages</h1>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Publish service availability and monitor real-time infrastructure health.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Publish service availability and monitor real-time infrastructure health.
+        </p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button
@@ -525,7 +531,11 @@ onMounted(() => {
 
     <!-- Loading Skeleton Grid (Instant Visual Feedback) -->
     <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 animate-pulse">
-      <div v-for="i in 3" :key="i" class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl p-5 space-y-4">
+      <div
+        v-for="i in 3"
+        :key="i"
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl p-5 space-y-4"
+      >
         <div class="flex items-start justify-between gap-3">
           <div class="space-y-2 flex-1">
             <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded-md w-3/4"></div>
@@ -550,7 +560,9 @@ onMounted(() => {
       v-else-if="pages.length === 0"
       class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl p-12 text-center space-y-4"
     >
-      <div class="w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-400 flex items-center justify-center mx-auto">
+      <div
+        class="w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-400 flex items-center justify-center mx-auto"
+      >
         <Activity class="w-7 h-7" />
       </div>
       <div class="space-y-1">
@@ -597,7 +609,11 @@ onMounted(() => {
             </div>
             <span
               class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide shrink-0"
-              :class="page.isPublic ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'"
+              :class="
+                page.isPublic
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+              "
             >
               {{ page.isPublic ? 'PUBLIC' : 'PRIVATE' }}
             </span>
@@ -609,7 +625,9 @@ onMounted(() => {
           </p>
 
           <!-- Stats chips -->
-          <div class="flex items-center gap-3 pt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800/80">
+          <div
+            class="flex items-center gap-3 pt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800/80"
+          >
             <span class="flex items-center gap-1">
               <Layers class="w-3.5 h-3.5 text-slate-400" />
               <span>{{ page.items?.length || 0 }} Services</span>
@@ -663,10 +681,15 @@ onMounted(() => {
       v-if="showCreateModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-5">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-5"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-[#1b2234] pb-3">
           <h3 class="text-base font-bold text-slate-900 dark:text-white">Add New Status Page</h3>
-          <button @click="showCreateModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showCreateModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-5 h-5" />
           </button>
         </div>
@@ -686,7 +709,9 @@ onMounted(() => {
 
           <div>
             <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Slug URL</label>
-            <div class="flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c0f17] px-3 py-2 text-xs">
+            <div
+              class="flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c0f17] px-3 py-2 text-xs"
+            >
               <span class="text-slate-400 select-none font-mono">/status/</span>
               <input
                 v-model="newPageForm.slug"
@@ -698,8 +723,14 @@ onMounted(() => {
               />
             </div>
             <ul class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 space-y-1 list-disc pl-4">
-              <li>Supported characters: <code class="text-blue-500">a-z</code>, <code class="text-blue-500">0-9</code>, <code class="text-blue-500">-</code></li>
-              <li>Special keyword <code class="text-emerald-500">default</code>: will be displayed directly at root route if configured.</li>
+              <li>
+                Supported characters: <code class="text-blue-500">a-z</code>, <code class="text-blue-500">0-9</code>,
+                <code class="text-blue-500">-</code>
+              </li>
+              <li>
+                Special keyword <code class="text-emerald-500">default</code>: will be displayed directly at root route
+                if configured.
+              </li>
             </ul>
           </div>
 
@@ -710,7 +741,11 @@ onMounted(() => {
                 type="button"
                 @click="newPageForm.isPublic = true"
                 class="flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition"
-                :class="newPageForm.isPublic ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400' : 'border-slate-200 dark:border-slate-800 text-slate-500'"
+                :class="
+                  newPageForm.isPublic
+                    ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-500'
+                "
               >
                 <Globe class="w-4 h-4" />
                 <span>Public (No Login Required)</span>
@@ -719,7 +754,11 @@ onMounted(() => {
                 type="button"
                 @click="newPageForm.isPublic = false"
                 class="flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition"
-                :class="!newPageForm.isPublic ? 'bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400' : 'border-slate-200 dark:border-slate-800 text-slate-500'"
+                :class="
+                  !newPageForm.isPublic
+                    ? 'bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-500'
+                "
               >
                 <Lock class="w-4 h-4" />
                 <span>Private (Login Required)</span>
@@ -754,9 +793,13 @@ onMounted(() => {
       v-if="showEditDrawer && editingPage"
       class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#0f131f] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-5xl h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div
+        class="bg-white dark:bg-[#0f131f] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-5xl h-[92vh] flex flex-col shadow-2xl overflow-hidden"
+      >
         <!-- Top Toolbar -->
-        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-[#1f283d] flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-[#131826]">
+        <div
+          class="px-5 py-3.5 border-b border-slate-200 dark:border-[#1f283d] flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-[#131826]"
+        >
           <div class="flex items-center gap-3">
             <h2 class="text-sm font-bold text-slate-900 dark:text-white">
               Edit Status Page: <span class="text-blue-500">{{ editingPage.title }}</span>
@@ -795,7 +838,9 @@ onMounted(() => {
         </div>
 
         <!-- Builder Body (Split Left Settings / Right Monitors) -->
-        <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-[#1f283d]">
+        <div
+          class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-[#1f283d]"
+        >
           <!-- Left Column: Page Settings (4 Cols) -->
           <div class="lg:col-span-4 p-5 space-y-4 overflow-y-auto bg-slate-50/30 dark:bg-[#111624]">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Page Settings</h4>
@@ -811,7 +856,9 @@ onMounted(() => {
 
             <div>
               <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Slug URL</label>
-              <div class="flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c0f17] px-2.5 py-1.5 text-xs font-mono">
+              <div
+                class="flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c0f17] px-2.5 py-1.5 text-xs font-mono"
+              >
                 <span class="text-slate-400">/status/</span>
                 <input
                   v-model="editingPage.slug"
@@ -852,7 +899,9 @@ onMounted(() => {
                 <option :value="120">120 Seconds (2 Minutes)</option>
                 <option :value="300">300 Seconds (5 Minutes)</option>
               </select>
-              <p class="text-[10px] text-slate-400 mt-1">Status page will automatically refresh live metrics periodically.</p>
+              <p class="text-[10px] text-slate-400 mt-1">
+                Status page will automatically refresh live metrics periodically.
+              </p>
             </div>
 
             <div>
@@ -862,7 +911,11 @@ onMounted(() => {
                   type="button"
                   @click="editingPage.isPublic = true"
                   class="flex-1 py-1.5 text-xs font-semibold rounded-lg border transition cursor-pointer"
-                  :class="editingPage.isPublic ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/40' : 'border-slate-200 dark:border-slate-800 text-slate-400'"
+                  :class="
+                    editingPage.isPublic
+                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/40'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-400'
+                  "
                 >
                   Public
                 </button>
@@ -870,7 +923,11 @@ onMounted(() => {
                   type="button"
                   @click="editingPage.isPublic = false"
                   class="flex-1 py-1.5 text-xs font-semibold rounded-lg border transition cursor-pointer"
-                  :class="!editingPage.isPublic ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/40' : 'border-slate-200 dark:border-slate-800 text-slate-400'"
+                  :class="
+                    !editingPage.isPublic
+                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/40'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-400'
+                  "
                 >
                   Private (Auth)
                 </button>
@@ -892,7 +949,9 @@ onMounted(() => {
               <div class="flex items-center justify-between">
                 <div>
                   <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Incidents & Maintenance</h4>
-                  <p class="text-[11px] text-slate-500">Display active incident notices or scheduled maintenance banners.</p>
+                  <p class="text-[11px] text-slate-500">
+                    Display active incident notices or scheduled maintenance banners.
+                  </p>
                 </div>
                 <button
                   v-if="canManage"
@@ -910,13 +969,21 @@ onMounted(() => {
                   v-for="inc in editingPage.incidents"
                   :key="inc.id"
                   class="p-3 rounded-xl border flex items-start justify-between gap-3"
-                  :class="inc.isActive ? 'bg-amber-500/5 border-amber-500/30' : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-60'"
+                  :class="
+                    inc.isActive
+                      ? 'bg-amber-500/5 border-amber-500/30'
+                      : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-60'
+                  "
                 >
                   <div class="space-y-1">
                     <div class="flex items-center gap-2">
                       <span
                         class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase"
-                        :class="inc.severity === 'critical' ? 'bg-rose-500/20 text-rose-500' : 'bg-amber-500/20 text-amber-500'"
+                        :class="
+                          inc.severity === 'critical'
+                            ? 'bg-rose-500/20 text-rose-500'
+                            : 'bg-amber-500/20 text-amber-500'
+                        "
                       >
                         {{ inc.severity }}
                       </span>
@@ -935,7 +1002,10 @@ onMounted(() => {
                   </button>
                 </div>
               </div>
-              <div v-else class="text-center py-4 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-400">
+              <div
+                v-else
+                class="text-center py-4 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-400"
+              >
                 No active incidents currently.
               </div>
             </div>
@@ -1004,7 +1074,9 @@ onMounted(() => {
                       <div class="flex items-center gap-2.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span class="font-semibold text-slate-800 dark:text-slate-200">{{ item.name }}</span>
-                        <span class="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                        <span
+                          class="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                        >
                           {{ item.sourceType }}
                         </span>
                         <span v-if="item.description" class="text-[11px] text-slate-400">- {{ item.description }}</span>
@@ -1018,13 +1090,13 @@ onMounted(() => {
                       </button>
                     </div>
                   </div>
-                  <div v-else class="text-center py-2 text-[11px] text-slate-400">
-                    No monitors in this group yet.
-                  </div>
+                  <div v-else class="text-center py-2 text-[11px] text-slate-400">No monitors in this group yet.</div>
                 </div>
 
                 <!-- Ungrouped Items -->
-                <div class="border border-dashed border-slate-200 dark:border-[#1f283d] rounded-xl p-4 bg-slate-50/50 dark:bg-[#0c0f17]/50 space-y-3">
+                <div
+                  class="border border-dashed border-slate-200 dark:border-[#1f283d] rounded-xl p-4 bg-slate-50/50 dark:bg-[#0c0f17]/50 space-y-3"
+                >
                   <div class="flex items-center justify-between">
                     <h5 class="text-xs font-semibold text-slate-600 dark:text-slate-400">Ungrouped Services</h5>
                     <button
@@ -1045,7 +1117,9 @@ onMounted(() => {
                       <div class="flex items-center gap-2.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span class="font-semibold text-slate-800 dark:text-slate-200">{{ item.name }}</span>
-                        <span class="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                        <span
+                          class="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                        >
                           {{ item.sourceType }}
                         </span>
                       </div>
@@ -1058,9 +1132,7 @@ onMounted(() => {
                       </button>
                     </div>
                   </div>
-                  <div v-else class="text-center py-2 text-[11px] text-slate-400">
-                    No ungrouped services.
-                  </div>
+                  <div v-else class="text-center py-2 text-[11px] text-slate-400">No ungrouped services.</div>
                 </div>
               </div>
             </div>
@@ -1076,7 +1148,9 @@ onMounted(() => {
       v-if="showItemModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-[#1b2234] pb-3">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Add Monitored Service</h3>
           <button @click="showItemModal = false" class="text-slate-400 hover:text-white cursor-pointer">
@@ -1087,49 +1161,86 @@ onMounted(() => {
         <form @submit.prevent="submitSaveItem" class="space-y-4">
           <!-- Source Type Selector -->
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Select Data Source</label>
+            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+              >Select Data Source</label
+            >
             <div class="grid grid-cols-3 gap-2">
               <button
                 type="button"
-                @click="itemForm.sourceType = 'topology'; itemForm.sourceId = ''"
+                @click="
+                  itemForm.sourceType = 'topology';
+                  itemForm.sourceId = '';
+                "
                 class="flex items-center gap-1.5 p-2 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
-                :class="itemForm.sourceType === 'topology' ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300' : 'border-slate-200 dark:border-slate-800 text-slate-500'"
+                :class="
+                  itemForm.sourceType === 'topology'
+                    ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-500'
+                "
               >
                 <Network class="w-3.5 h-3.5" />
                 <span>Topology</span>
               </button>
               <button
                 type="button"
-                @click="itemForm.sourceType = 'opensearch'; itemForm.sourceId = ''"
+                @click="
+                  itemForm.sourceType = 'opensearch';
+                  itemForm.sourceId = '';
+                "
                 class="flex items-center gap-1.5 p-2 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
-                :class="itemForm.sourceType === 'opensearch' ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300' : 'border-slate-200 dark:border-slate-800 text-slate-500'"
+                :class="
+                  itemForm.sourceType === 'opensearch'
+                    ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-500'
+                "
               >
                 <Database class="w-3.5 h-3.5" />
                 <span>OpenSearch</span>
               </button>
               <button
                 type="button"
-                @click="itemForm.sourceType = 'prometheus'; itemForm.sourceId = ''"
+                @click="
+                  itemForm.sourceType = 'prometheus';
+                  itemForm.sourceId = '';
+                "
                 class="flex items-center gap-1.5 p-2 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
-                :class="itemForm.sourceType === 'prometheus' ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300' : 'border-slate-200 dark:border-slate-800 text-slate-500'"
+                :class="
+                  itemForm.sourceType === 'prometheus'
+                    ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-500'
+                "
               >
                 <Activity class="w-3.5 h-3.5" />
                 <span>Prometheus</span>
               </button>
               <button
                 type="button"
-                @click="itemForm.sourceType = 'grafana'; itemForm.sourceId = ''"
+                @click="
+                  itemForm.sourceType = 'grafana';
+                  itemForm.sourceId = '';
+                "
                 class="flex items-center gap-1.5 p-2 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
-                :class="itemForm.sourceType === 'grafana' ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300' : 'border-slate-200 dark:border-slate-800 text-slate-500'"
+                :class="
+                  itemForm.sourceType === 'grafana'
+                    ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-500'
+                "
               >
                 <BarChart2 class="w-3.5 h-3.5" />
                 <span>Grafana</span>
               </button>
               <button
                 type="button"
-                @click="itemForm.sourceType = 'remote_server'; itemForm.sourceId = ''"
+                @click="
+                  itemForm.sourceType = 'remote_server';
+                  itemForm.sourceId = '';
+                "
                 class="flex items-center gap-1.5 p-2 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
-                :class="itemForm.sourceType === 'remote_server' ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300' : 'border-slate-200 dark:border-slate-800 text-slate-500'"
+                :class="
+                  itemForm.sourceType === 'remote_server'
+                    ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-500'
+                "
               >
                 <Server class="w-3.5 h-3.5" />
                 <span>SSH Server</span>
@@ -1139,7 +1250,9 @@ onMounted(() => {
 
           <!-- Target Selector -->
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Target Device / Connection</label>
+            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+              >Target Device / Connection</label
+            >
             <select
               v-model="itemForm.sourceId"
               @change="onSourceSelect"
@@ -1154,7 +1267,9 @@ onMounted(() => {
 
           <!-- Display Name -->
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Display Name on Status Page</label>
+            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+              >Display Name on Status Page</label
+            >
             <input
               v-model="itemForm.name"
               type="text"
@@ -1166,7 +1281,9 @@ onMounted(() => {
 
           <!-- Description -->
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Short Description (Optional)</label>
+            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+              >Short Description (Optional)</label
+            >
             <input
               v-model="itemForm.description"
               type="text"
@@ -1201,7 +1318,9 @@ onMounted(() => {
       v-if="showIncidentModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-[#1b2234] pb-3">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Create Incident / Maintenance</h3>
           <button @click="showIncidentModal = false" class="text-slate-400 hover:text-white cursor-pointer">
@@ -1250,7 +1369,9 @@ onMounted(() => {
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Incident Details Message</label>
+            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+              >Incident Details Message</label
+            >
             <textarea
               v-model="incidentForm.message"
               rows="3"
@@ -1293,14 +1414,18 @@ onMounted(() => {
       v-if="showDeleteModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Status Page?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ pageToDelete?.title }}</strong>? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ pageToDelete?.title }}</strong>? This action cannot be
+            undone.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">

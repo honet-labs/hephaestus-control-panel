@@ -86,7 +86,7 @@ const fetchHistory = async () => {
   previewHistoryItem.value = null;
   try {
     const res = await axios.get(
-      `/api/v1/dataprepper/pipeline/history?instanceId=${selectedInstanceId.value}&file=${encodeURIComponent(selectedPipelineFile.value)}`
+      `/api/v1/dataprepper/pipeline/history?instanceId=${selectedInstanceId.value}&file=${encodeURIComponent(selectedPipelineFile.value)}`,
     );
     if (res.data?.success && Array.isArray(res.data.data)) {
       historyList.value = res.data.data;
@@ -282,7 +282,9 @@ const fetchPipelineFiles = async () => {
   if (!selectedInstanceId.value) return;
   loading.value = true;
   try {
-    const res = await axios.get(`/api/v1/dataprepper/pipelines?instanceId=${selectedInstanceId.value}`).catch(() => null);
+    const res = await axios
+      .get(`/api/v1/dataprepper/pipelines?instanceId=${selectedInstanceId.value}`)
+      .catch(() => null);
     if (res && res.data && res.data.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
       pipelineFiles.value = res.data.data;
       selectedPipelineFile.value = pipelineFiles.value[0];
@@ -304,7 +306,9 @@ const loadPipelineContent = async (fileName: string) => {
   loading.value = true;
   validationMessage.value = null;
   try {
-    const res = await axios.get(`/api/v1/dataprepper/pipeline?instanceId=${selectedInstanceId.value}&file=${encodeURIComponent(fileName)}`).catch(() => null);
+    const res = await axios
+      .get(`/api/v1/dataprepper/pipeline?instanceId=${selectedInstanceId.value}&file=${encodeURIComponent(fileName)}`)
+      .catch(() => null);
     if (res && res.data && res.data.success && res.data.data?.content) {
       yamlContent.value = res.data.data.content;
       initialLoadedContent.value = res.data.data.content;
@@ -371,9 +375,10 @@ const handleReset = () => {
 
 const handleCreateFile = () => {
   if (newFileName.value.trim()) {
-    const name = newFileName.value.trim().endsWith('.yaml') || newFileName.value.trim().endsWith('.yml')
-      ? newFileName.value.trim()
-      : `${newFileName.value.trim()}.yaml`;
+    const name =
+      newFileName.value.trim().endsWith('.yaml') || newFileName.value.trim().endsWith('.yml')
+        ? newFileName.value.trim()
+        : `${newFileName.value.trim()}.yaml`;
     pipelineFiles.value.push(name);
     selectedPipelineFile.value = name;
     loadPipelineContent(name);
@@ -404,14 +409,18 @@ const handleSave = async () => {
       if (data?.restart) {
         restartResult.value = data.restart;
         if (data.restart.success) {
-          validationMessage.value = data.message || `Pipeline "${selectedPipelineFile.value}" saved and Data Prepper restarted successfully.`;
+          validationMessage.value =
+            data.message || `Pipeline "${selectedPipelineFile.value}" saved and Data Prepper restarted successfully.`;
           isValidationSuccess.value = true;
         } else {
-          validationMessage.value = data.message || `Pipeline "${selectedPipelineFile.value}" saved, but service restart failed: ${data.restart.error}`;
+          validationMessage.value =
+            data.message ||
+            `Pipeline "${selectedPipelineFile.value}" saved, but service restart failed: ${data.restart.error}`;
           isValidationSuccess.value = false;
         }
       } else {
-        validationMessage.value = res.data?.message || `Pipeline "${selectedPipelineFile.value}" saved and Data Prepper service restarted.`;
+        validationMessage.value =
+          res.data?.message || `Pipeline "${selectedPipelineFile.value}" saved and Data Prepper service restarted.`;
         isValidationSuccess.value = true;
       }
     } else {
@@ -438,7 +447,9 @@ const confirmDelete = async () => {
   validationMessage.value = null;
   const fileToDelete = selectedPipelineFile.value;
   try {
-    const res = await axios.delete(`/api/v1/dataprepper/pipeline?instanceId=${selectedInstanceId.value}&file=${encodeURIComponent(fileToDelete)}`);
+    const res = await axios.delete(
+      `/api/v1/dataprepper/pipeline?instanceId=${selectedInstanceId.value}&file=${encodeURIComponent(fileToDelete)}`,
+    );
     if (res.data?.success) {
       showDeleteConfirm.value = false;
       validationMessage.value = `Pipeline "${fileToDelete}" deleted successfully from remote host.`;
@@ -497,18 +508,20 @@ onMounted(() => {
 <template>
   <div class="space-y-6 max-w-7xl mx-auto font-sans">
     <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
             title="Data Prepper Pipelines"
             description="Edit, validate, and manage Data Prepper pipeline YAML configurations."
-            />
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Data Prepper Pipelines
-          </h1>
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Data Prepper Pipelines</h1>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Edit, validate, and manage Data Prepper pipeline YAML configurations.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Edit, validate, and manage Data Prepper pipeline YAML configurations.
+        </p>
       </div>
 
       <!-- Header Action Buttons -->
@@ -534,7 +547,9 @@ onMounted(() => {
     </div>
 
     <!-- Top Controls: Instance & Pipeline File Management Card -->
-    <div class="bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl p-4 shadow-sm space-y-4">
+    <div
+      class="bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl p-4 shadow-sm space-y-4"
+    >
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <!-- Left: Instance & Pipeline Dropdowns -->
         <div class="flex flex-wrap items-center gap-3">
@@ -552,13 +567,20 @@ onMounted(() => {
               </option>
             </select>
             <span v-else class="text-xs text-slate-400 italic">No connection registered</span>
-            <span v-if="instances.length > 0" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#192233] text-slate-600 dark:text-slate-400 text-[10px] font-mono border border-slate-200 dark:border-[#222d42]">
+            <span
+              v-if="instances.length > 0"
+              class="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#192233] text-slate-600 dark:text-slate-400 text-[10px] font-mono border border-slate-200 dark:border-[#222d42]"
+            >
               SSH
             </span>
           </div>
 
           <!-- Divider dot -->
-          <span v-if="instances.length > 0 && pipelineFiles.length > 0" class="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
+          <span
+            v-if="instances.length > 0 && pipelineFiles.length > 0"
+            class="text-slate-300 dark:text-slate-700 hidden sm:inline"
+            >•</span
+          >
 
           <!-- Pipeline File Selector -->
           <div v-if="instances.length > 0" class="flex items-center gap-2">
@@ -627,28 +649,41 @@ onMounted(() => {
       </div>
 
       <!-- Inline New File Dialog -->
-      <div v-if="isCreatingNewFile" class="flex items-center gap-2 p-3 bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#222d42] rounded-xl max-w-md shadow-xs animate-in fade-in">
+      <div
+        v-if="isCreatingNewFile"
+        class="flex items-center gap-2 p-3 bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-[#222d42] rounded-xl max-w-md shadow-xs animate-in fade-in"
+      >
         <input
           v-model="newFileName"
           placeholder="e.g. metrics-pipeline.yaml"
           class="flex-1 bg-white dark:bg-[#0a0d15] border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-slate-900 dark:text-white placeholder-slate-400 text-xs font-mono focus:outline-none focus:border-blue-500"
           @keyup.enter="handleCreateFile"
         />
-        <button @click="handleCreateFile" class="px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold cursor-pointer">
+        <button
+          @click="handleCreateFile"
+          class="px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold cursor-pointer"
+        >
           Create
         </button>
-        <button @click="isCreatingNewFile = false" class="px-2 py-1 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs cursor-pointer">
+        <button
+          @click="isCreatingNewFile = false"
+          class="px-2 py-1 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs cursor-pointer"
+        >
           Cancel
         </button>
       </div>
     </div>
 
     <!-- Empty State: No Instances Found -->
-    <div v-if="instances.length === 0 && !loading" class="p-12 text-center bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl space-y-3 shadow-sm">
+    <div
+      v-if="instances.length === 0 && !loading"
+      class="p-12 text-center bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl space-y-3 shadow-sm"
+    >
       <Server class="w-8 h-8 text-slate-400 dark:text-slate-600 mx-auto mb-2" />
       <p class="text-xs font-bold text-slate-900 dark:text-slate-300">No Data Prepper Connection Found</p>
       <p class="text-[11px] text-slate-500 max-w-md mx-auto">
-        You have not registered any Data Prepper instance in Connections yet. Please add a Data Prepper connection first to manage pipelines.
+        You have not registered any Data Prepper instance in Connections yet. Please add a Data Prepper connection first
+        to manage pipelines.
       </p>
       <button
         @click="router.push('/connections')"
@@ -666,12 +701,15 @@ onMounted(() => {
         'p-3.5 rounded-xl border text-xs font-mono space-y-1 animate-in fade-in transition-all duration-200 shadow-xs',
         isValidationSuccess
           ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-          : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+          : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300',
       ]"
     >
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-2 font-semibold">
-          <span class="w-2 h-2 rounded-full shrink-0" :class="isValidationSuccess ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-rose-500 dark:bg-rose-400'"></span>
+          <span
+            class="w-2 h-2 rounded-full shrink-0"
+            :class="isValidationSuccess ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-rose-500 dark:bg-rose-400'"
+          ></span>
           <span class="break-all">{{ validationMessage }}</span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -685,7 +723,11 @@ onMounted(() => {
             <ArrowRight class="w-3.5 h-3.5" />
           </button>
           <button
-            @click="validationMessage = null; restartResult = null; validationErrorLine = null;"
+            @click="
+              validationMessage = null;
+              restartResult = null;
+              validationErrorLine = null;
+            "
             class="opacity-60 hover:opacity-100 p-0.5 cursor-pointer text-sm leading-none font-bold"
             title="Close notification"
           >
@@ -693,27 +735,44 @@ onMounted(() => {
           </button>
         </div>
       </div>
-      <div v-if="restartResult?.output" class="text-[11px] text-slate-700 dark:text-slate-300 pl-4 border-l border-slate-300 dark:border-slate-700/50 mt-1">
+      <div
+        v-if="restartResult?.output"
+        class="text-[11px] text-slate-700 dark:text-slate-300 pl-4 border-l border-slate-300 dark:border-slate-700/50 mt-1"
+      >
         Status: {{ restartResult.output }}
       </div>
-      <div v-if="restartResult && !restartResult.success && restartResult.error" class="text-[11px] text-rose-700 dark:text-rose-400 pl-4 border-l border-rose-300 dark:border-rose-700/50 mt-1">
+      <div
+        v-if="restartResult && !restartResult.success && restartResult.error"
+        class="text-[11px] text-rose-700 dark:text-rose-400 pl-4 border-l border-rose-300 dark:border-rose-700/50 mt-1"
+      >
         Error: {{ restartResult.error }}
       </div>
     </div>
 
     <!-- YAML Code Editor Card (Shown whenever an instance and pipeline file is selected, even if empty) -->
-    <div v-if="instances.length > 0 && selectedPipelineFile" class="bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl overflow-hidden shadow-sm flex flex-col">
+    <div
+      v-if="instances.length > 0 && selectedPipelineFile"
+      class="bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl overflow-hidden shadow-sm flex flex-col"
+    >
       <!-- Editor Top Sub-bar -->
-      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50 dark:bg-[#121826] text-xs">
+      <div
+        class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50 dark:bg-[#121826] text-xs"
+      >
         <div class="flex items-center gap-2">
           <FileCode class="w-4 h-4 text-slate-400 dark:text-slate-500" />
           <span class="font-mono font-bold text-slate-800 dark:text-slate-200 text-[11px]">
             {{ selectedPipelineFile || 'pipeline.yaml' }}
           </span>
-          <span v-if="hasUnsavedChanges" class="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+          <span
+            v-if="hasUnsavedChanges"
+            class="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+          >
             Unsaved Changes
           </span>
-          <span v-if="!canManage" class="text-[10px] font-mono font-bold px-2 py-0.2 rounded bg-slate-200 dark:bg-[#1c2436] text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-[#28354f]">
+          <span
+            v-if="!canManage"
+            class="text-[10px] font-mono font-bold px-2 py-0.2 rounded bg-slate-200 dark:bg-[#1c2436] text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-[#28354f]"
+          >
             READ ONLY
           </span>
         </div>
@@ -721,7 +780,10 @@ onMounted(() => {
         <!-- Status & Tool Actions -->
         <div class="flex items-center gap-3">
           <!-- YAML Validation Status Indicator -->
-          <div v-if="!validationErrorLine && isValidationSuccess && validationMessage" class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 text-[11px] font-medium font-mono">
+          <div
+            v-if="!validationErrorLine && isValidationSuccess && validationMessage"
+            class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 text-[11px] font-medium font-mono"
+          >
             <CheckCircle2 class="w-3.5 h-3.5" />
             <span>Valid YAML</span>
           </div>
@@ -773,7 +835,7 @@ onMounted(() => {
                 'leading-relaxed transition-colors px-1',
                 validationErrorLine === n
                   ? 'bg-rose-500/25 text-rose-600 dark:text-rose-400 font-bold border-r-2 border-rose-500 -mr-2.5 pr-2'
-                  : ''
+                  : '',
               ]"
             >
               {{ n }}
@@ -788,7 +850,7 @@ onMounted(() => {
             @scroll="syncScroll"
             @keydown="handleKeyDown"
             class="flex-1 p-3 bg-white dark:bg-transparent text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none resize-none font-mono text-[11px] leading-relaxed whitespace-pre overflow-y-auto selection:bg-blue-500/20 dark:selection:bg-blue-600/40 outline-none"
-            style="border: none !important; box-shadow: none !important;"
+            style="border: none !important; box-shadow: none !important"
             placeholder="# Paste or type Data Prepper pipeline YAML configuration..."
             spellcheck="false"
           ></textarea>
@@ -796,7 +858,9 @@ onMounted(() => {
       </div>
 
       <!-- Bottom Deployment Action Bar (Clean layout like OpenTelemetry) -->
-      <div class="p-3 bg-slate-50 dark:bg-[#121826] border-t border-slate-200 dark:border-[#1b2234] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div
+        class="p-3 bg-slate-50 dark:bg-[#121826] border-t border-slate-200 dark:border-[#1b2234] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
         <!-- Left: Optional Change Note Input -->
         <div class="flex-1 max-w-md">
           <input
@@ -838,14 +902,18 @@ onMounted(() => {
       v-if="showDeleteConfirm"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Pipeline File?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200 font-mono">{{ selectedPipelineFile }}</strong>? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200 font-mono">{{ selectedPipelineFile }}</strong>? This
+            action cannot be undone.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">
@@ -874,23 +942,37 @@ onMounted(() => {
       v-if="showHistoryModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-5xl h-[85vh] min-h-[580px] shadow-2xl overflow-hidden flex flex-col">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-5xl h-[85vh] min-h-[580px] shadow-2xl overflow-hidden flex flex-col"
+      >
         <!-- Modal Header -->
-        <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#161d2d]/50 shrink-0">
+        <div
+          class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#161d2d]/50 shrink-0"
+        >
           <div class="flex items-center gap-2">
             <History class="w-4 h-4 text-slate-400 dark:text-slate-500" />
             <h2 class="text-sm font-bold text-slate-900 dark:text-white">Pipeline History & Rollbacks</h2>
-            <span class="font-mono text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-900/50">{{ selectedPipelineFile }}</span>
-            <span v-if="historyList.length > 0" class="text-xs text-slate-400">({{ historyList.length }} snapshots)</span>
+            <span
+              class="font-mono text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-900/50"
+              >{{ selectedPipelineFile }}</span
+            >
+            <span v-if="historyList.length > 0" class="text-xs text-slate-400"
+              >({{ historyList.length }} snapshots)</span
+            >
           </div>
-          <button @click="showHistoryModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showHistoryModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 flex-1 min-h-0 overflow-hidden">
           <!-- Left history list -->
-          <div class="md:col-span-4 border-r border-slate-200 dark:border-[#1b2234] overflow-y-auto p-3 space-y-2 h-full bg-slate-50/30 dark:bg-[#0c1019]">
+          <div
+            class="md:col-span-4 border-r border-slate-200 dark:border-[#1b2234] overflow-y-auto p-3 space-y-2 h-full bg-slate-50/30 dark:bg-[#0c1019]"
+          >
             <div v-if="loadingHistory" class="p-8 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
               <Loader2 class="w-5 h-5 animate-spin text-slate-500" />
               <span>Loading version history...</span>
@@ -904,16 +986,20 @@ onMounted(() => {
               :key="item.id"
               @click="previewHistoryItem = item"
               :class="[
-                previewHistoryItem?.id === item.id 
-                  ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800 shadow-xs' 
+                previewHistoryItem?.id === item.id
+                  ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800 shadow-xs'
                   : 'bg-white dark:bg-[#121826] border-slate-200 dark:border-[#1b2234] hover:border-slate-300 dark:hover:border-slate-700',
-                'p-3 rounded-xl border transition cursor-pointer text-left space-y-1'
+                'p-3 rounded-xl border transition cursor-pointer text-left space-y-1',
               ]"
             >
               <div class="flex items-center justify-between text-[11px]">
-                <span class="font-bold text-slate-800 dark:text-slate-200 font-mono">{{ formatDate(item.createdAt) }}</span>
+                <span class="font-bold text-slate-800 dark:text-slate-200 font-mono">{{
+                  formatDate(item.createdAt)
+                }}</span>
               </div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 truncate">{{ item.changeSummary || 'Automatic backup before deploy' }}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400 truncate">
+                {{ item.changeSummary || 'Automatic backup before deploy' }}
+              </p>
               <div class="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
                 <span>By {{ item.createdBy || 'system' }}</span>
                 <span>{{ (item.content?.length || 0).toLocaleString() }} bytes</span>
@@ -922,15 +1008,24 @@ onMounted(() => {
           </div>
 
           <!-- Right preview container -->
-          <div class="md:col-span-8 p-4 flex flex-col bg-slate-50 dark:bg-[#0a0d15] text-slate-800 dark:text-slate-200 font-mono text-[11px] h-full min-h-0">
+          <div
+            class="md:col-span-8 p-4 flex flex-col bg-slate-50 dark:bg-[#0a0d15] text-slate-800 dark:text-slate-200 font-mono text-[11px] h-full min-h-0"
+          >
             <div v-if="previewHistoryItem" class="flex-1 min-h-0 flex flex-col space-y-3">
-              <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 shrink-0">
+              <div
+                class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 shrink-0"
+              >
                 <div class="space-y-0.5">
                   <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-800 dark:text-slate-200 font-sans">Snapshot Preview</span>
-                    <span class="text-[10px] text-slate-500 font-mono">{{ (previewHistoryItem.content?.length || 0).toLocaleString() }} bytes</span>
+                    <span class="text-[10px] text-slate-500 font-mono"
+                      >{{ (previewHistoryItem.content?.length || 0).toLocaleString() }} bytes</span
+                    >
                   </div>
-                  <p class="text-[11px] text-slate-400 font-sans">{{ formatDate(previewHistoryItem.createdAt) }} — {{ previewHistoryItem.changeSummary || 'Automatic backup' }}</p>
+                  <p class="text-[11px] text-slate-400 font-sans">
+                    {{ formatDate(previewHistoryItem.createdAt) }} —
+                    {{ previewHistoryItem.changeSummary || 'Automatic backup' }}
+                  </p>
                 </div>
                 <button
                   @click="restoreHistoryVersion(previewHistoryItem)"
@@ -958,13 +1053,18 @@ onMounted(() => {
       v-if="showRenameModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div class="flex items-center gap-2">
             <Edit3 class="w-4 h-4 text-slate-500 dark:text-slate-400" />
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Rename Pipeline File</h3>
           </div>
-          <button @click="showRenameModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showRenameModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -972,7 +1072,9 @@ onMounted(() => {
         <div class="space-y-3">
           <div class="space-y-1">
             <label class="text-xs text-slate-500 dark:text-slate-400">Current Filename</label>
-            <div class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-[#0f1219] px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 truncate">
+            <div
+              class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-[#0f1219] px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 truncate"
+            >
               {{ renameTargetOld }}
             </div>
           </div>
@@ -987,10 +1089,15 @@ onMounted(() => {
               class="w-full font-mono text-xs px-3 py-2 bg-white dark:bg-[#0a0d15] border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
               autofocus
             />
-            <p class="text-[11px] text-slate-400">Must end with .yaml or .yml. Data Prepper service will restart automatically.</p>
+            <p class="text-[11px] text-slate-400">
+              Must end with .yaml or .yml. Data Prepper service will restart automatically.
+            </p>
           </div>
 
-          <div v-if="renameError" class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-medium">
+          <div
+            v-if="renameError"
+            class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-medium"
+          >
             {{ renameError }}
           </div>
         </div>

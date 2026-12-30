@@ -27,7 +27,7 @@ import {
   Smartphone,
   Terminal,
   Cpu,
-  X
+  X,
 } from 'lucide-vue-next';
 
 const authStore = useAuthStore();
@@ -179,10 +179,7 @@ const showNotification = (type: 'success' | 'error' | 'warning', message: string
 const fetchSubnets = async () => {
   loading.value = true;
   try {
-    const [subRes, statsRes] = await Promise.all([
-      axios.get('/api/v1/ipam/subnets'),
-      axios.get('/api/v1/ipam/stats')
-    ]);
+    const [subRes, statsRes] = await Promise.all([axios.get('/api/v1/ipam/subnets'), axios.get('/api/v1/ipam/stats')]);
 
     if (subRes.data?.success && Array.isArray(subRes.data.data)) {
       subnets.value = subRes.data.data;
@@ -321,7 +318,10 @@ const runSubnetScan = async (subnetId: string) => {
     const res = await axios.post(`/api/v1/ipam/subnets/${subnetId}/scan`);
     if (res.data?.success) {
       const log: IpamScanLog = res.data.data;
-      showNotification('success', `Scan complete in ${log.durationMs}ms: ${log.foundActive} active host(s) discovered.`);
+      showNotification(
+        'success',
+        `Scan complete in ${log.durationMs}ms: ${log.foundActive} active host(s) discovered.`,
+      );
       await fetchSubnets();
       if (selectedSubnet.value?.id === subnetId) {
         await refreshCurrentSubnet();
@@ -341,7 +341,10 @@ const triggerScanAllSubnets = async () => {
     const res = await axios.post('/api/v1/ipam/subnets/scan-all');
     if (res.data?.success) {
       const d = res.data.data;
-      showNotification('success', `Scan complete across ${d.scannedCount} subnet(s): ${d.totalActive} active host(s) found.`);
+      showNotification(
+        'success',
+        `Scan complete across ${d.scannedCount} subnet(s): ${d.totalActive} active host(s) found.`,
+      );
       await fetchSubnets();
       if (selectedSubnet.value) {
         await refreshCurrentSubnet();
@@ -389,7 +392,7 @@ const openTableAddressDetail = (addr: IpamAddress) => {
   selectedDetailItem.value = {
     ip: addr.ipAddress,
     addr: addr,
-    status: addr.status === 'reserved' ? 'reserved' : (addr.isOnline ? 'active' : 'offline'),
+    status: addr.status === 'reserved' ? 'reserved' : addr.isOnline ? 'active' : 'offline',
   };
   showDetailModal.value = true;
 };
@@ -418,7 +421,8 @@ const testSingleIP = async (ip: string) => {
           const updated = subnetAddresses.value.find((a) => a.ipAddress === ip);
           if (updated) {
             selectedDetailItem.value.addr = updated;
-            selectedDetailItem.value.status = updated.status === 'reserved' ? 'reserved' : (updated.isOnline ? 'active' : 'offline');
+            selectedDetailItem.value.status =
+              updated.status === 'reserved' ? 'reserved' : updated.isOnline ? 'active' : 'offline';
           }
         }
       }
@@ -515,10 +519,27 @@ const getOSIcon = (os?: string) => {
   if (!os) return Monitor;
   const lower = os.toLowerCase();
   if (lower.includes('win')) return Monitor;
-  if (lower.includes('linux') || lower.includes('unix') || lower.includes('ubuntu') || lower.includes('debian') || lower.includes('centos') || lower.includes('alpine') || lower.includes('rhel')) return Terminal;
+  if (
+    lower.includes('linux') ||
+    lower.includes('unix') ||
+    lower.includes('ubuntu') ||
+    lower.includes('debian') ||
+    lower.includes('centos') ||
+    lower.includes('alpine') ||
+    lower.includes('rhel')
+  )
+    return Terminal;
   if (lower.includes('android')) return Smartphone;
   if (lower.includes('apple') || lower.includes('ios') || lower.includes('mac')) return Laptop;
-  if (lower.includes('router') || lower.includes('cisco') || lower.includes('network') || lower.includes('switch') || lower.includes('gateway') || lower.includes('mikrotik')) return Cpu;
+  if (
+    lower.includes('router') ||
+    lower.includes('cisco') ||
+    lower.includes('network') ||
+    lower.includes('switch') ||
+    lower.includes('gateway') ||
+    lower.includes('mikrotik')
+  )
+    return Cpu;
   return Monitor;
 };
 
@@ -615,18 +636,19 @@ const openScanLogsModal = async () => {
 const filteredSubnets = computed(() => {
   const q = searchSubnetQuery.value.trim().toLowerCase();
   if (!q) return subnets.value;
-  return subnets.value.filter(s =>
-    s.name.toLowerCase().includes(q) ||
-    s.cidr.toLowerCase().includes(q) ||
-    s.gateway?.toLowerCase().includes(q) ||
-    s.vrf?.toLowerCase().includes(q)
+  return subnets.value.filter(
+    (s) =>
+      s.name.toLowerCase().includes(q) ||
+      s.cidr.toLowerCase().includes(q) ||
+      s.gateway?.toLowerCase().includes(q) ||
+      s.vrf?.toLowerCase().includes(q),
   );
 });
 
 // Map of assigned addresses indexed by IP for quick lookup in grid
 const addressMap = computed(() => {
   const map = new Map<string, IpamAddress>();
-  subnetAddresses.value.forEach(a => {
+  subnetAddresses.value.forEach((a) => {
     map.set(a.ipAddress, a);
   });
   return map;
@@ -655,7 +677,7 @@ const allGridIPItems = computed<GridIPItem[]>(() => {
       ip: a.ipAddress,
       hostNum: idx + 1,
       addr: a,
-      status: a.status === 'reserved' ? 'reserved' : (a.isOnline ? 'active' : 'offline')
+      status: a.status === 'reserved' ? 'reserved' : a.isOnline ? 'active' : 'offline',
     }));
   }
 
@@ -663,7 +685,7 @@ const allGridIPItems = computed<GridIPItem[]>(() => {
   const octets = baseIP.split('.').map(Number);
   if (octets.length !== 4) return [];
   const baseInt = (octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3];
-  const maskInt = prefix === 0 ? 0 : (~0 << (32 - prefix));
+  const maskInt = prefix === 0 ? 0 : ~0 << (32 - prefix);
   const netInt = baseInt & maskInt;
   const bcastInt = netInt | (~maskInt >>> 0);
 
@@ -697,7 +719,7 @@ const allGridIPItems = computed<GridIPItem[]>(() => {
       ip: ipStr,
       hostNum: o4,
       addr: assigned,
-      status
+      status,
     });
   }
 
@@ -713,7 +735,7 @@ const gridIPList = computed<GridIPItem[]>(() => {
     return allGridIPItems.value;
   }
 
-  return allGridIPItems.value.filter(item => {
+  return allGridIPItems.value.filter((item) => {
     // 1. Status Filter
     if (st !== 'all') {
       if (st === 'active' && item.status !== 'active') return false;
@@ -748,8 +770,9 @@ const filteredTableAddresses = computed(() => {
   const st = filterStatus.value;
 
   // Filter existing assigned/recorded addresses
-  const matchingAssigned = subnetAddresses.value.filter(a => {
-    const matchQuery = !q ||
+  const matchingAssigned = subnetAddresses.value.filter((a) => {
+    const matchQuery =
+      !q ||
       a.ipAddress.toLowerCase().includes(q) ||
       a.hostname?.toLowerCase().includes(q) ||
       a.macAddress?.toLowerCase().includes(q) ||
@@ -758,7 +781,8 @@ const filteredTableAddresses = computed(() => {
       a.macVendor?.toLowerCase().includes(q) ||
       a.osFamily?.toLowerCase().includes(q);
 
-    const matchStatus = st === 'all' ||
+    const matchStatus =
+      st === 'all' ||
       (st === 'online' && a.isOnline) ||
       (st === 'offline' && (a.status === 'offline' || (!a.isOnline && a.status !== 'reserved'))) ||
       (st === 'active' && a.status !== 'reserved' && a.isOnline) ||
@@ -770,19 +794,22 @@ const filteredTableAddresses = computed(() => {
   // If status filter is 'available' or user searched for an IP not yet assigned in DB:
   if (st === 'available' || (q && matchingAssigned.length === 0)) {
     const availableFromGrid = allGridIPItems.value
-      .filter(item => item.status === 'available' && (!q || item.ip.toLowerCase().includes(q)))
-      .map(item => ({
-        id: `avail-${item.ip}`,
-        subnetId: selectedSubnet.value?.id || '',
-        ipAddress: item.ip,
-        ipVersion: (selectedSubnet.value?.ipVersion || 'ipv4') as any,
-        status: 'available' as any,
-        hostname: '',
-        macAddress: '',
-        isOnline: false,
-        deviceType: 'Unassigned (Free)',
-        lastSeenAt: null,
-      } as IpamAddress));
+      .filter((item) => item.status === 'available' && (!q || item.ip.toLowerCase().includes(q)))
+      .map(
+        (item) =>
+          ({
+            id: `avail-${item.ip}`,
+            subnetId: selectedSubnet.value?.id || '',
+            ipAddress: item.ip,
+            ipVersion: (selectedSubnet.value?.ipVersion || 'ipv4') as any,
+            status: 'available' as any,
+            hostname: '',
+            macAddress: '',
+            isOnline: false,
+            deviceType: 'Unassigned (Free)',
+            lastSeenAt: null,
+          }) as IpamAddress,
+      );
 
     if (st === 'available') {
       return availableFromGrid;
@@ -796,25 +823,39 @@ const filteredTableAddresses = computed(() => {
 const formatTimeAgo = (dateStr: string | null) => {
   if (!dateStr) return 'Never';
   const d = new Date(dateStr);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' +
-         d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return (
+    d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+    ' ' +
+    d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+  );
 };
 
 const getScanIntervalLabel = (val: string) => {
   switch (val) {
-    case '5m': return 'Every 5 Minutes';
-    case '15m': return 'Every 15 Minutes';
-    case '30m': return 'Every 30 Minutes';
-    case '1h': return 'Every 1 Hour';
-    case '2h': return 'Every 2 Hours';
-    case '6h': return 'Every 6 Hours';
-    case '12h': return 'Every 12 Hours';
+    case '5m':
+      return 'Every 5 Minutes';
+    case '15m':
+      return 'Every 15 Minutes';
+    case '30m':
+      return 'Every 30 Minutes';
+    case '1h':
+      return 'Every 1 Hour';
+    case '2h':
+      return 'Every 2 Hours';
+    case '6h':
+      return 'Every 6 Hours';
+    case '12h':
+      return 'Every 12 Hours';
     case '1d':
-    case '24h': return 'Every 1 Day';
+    case '24h':
+      return 'Every 1 Day';
     case '3d':
-    case '72h': return 'Every 3 Days';
-    case 'manual': return 'Manual Only';
-    default: return val || 'Manual';
+    case '72h':
+      return 'Every 3 Days';
+    case 'manual':
+      return 'Manual Only';
+    default:
+      return val || 'Manual';
   }
 };
 
@@ -823,9 +864,11 @@ const formatNextScan = (dateStr: string | null) => {
   const d = new Date(dateStr);
   const now = new Date();
   const diffMs = d.getTime() - now.getTime();
-  
-  const timeFormatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' +
-                        d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+  const timeFormatted =
+    d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) +
+    ' ' +
+    d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
   if (diffMs <= 0) {
     return `${timeFormatted} (Due now)`;
@@ -847,7 +890,9 @@ const formatNextScan = (dateStr: string | null) => {
 const calculatedTotalUsed = computed(() => {
   if (!selectedSubnet.value) return 0;
   if (subnetAddresses.value.length > 0) {
-    return subnetAddresses.value.filter(a => a.status === 'active' || a.status === 'reserved' || a.status === 'discovered' || a.isOnline).length;
+    return subnetAddresses.value.filter(
+      (a) => a.status === 'active' || a.status === 'reserved' || a.status === 'discovered' || a.isOnline,
+    ).length;
   }
   return selectedSubnet.value.totalUsedIps ?? (selectedSubnet.value as any).totalUsedIPs ?? 0;
 });
@@ -887,18 +932,20 @@ onMounted(() => {
 <template>
   <div class="space-y-6 max-w-[1600px] mx-auto font-sans">
     <!-- Header (Strictly adhering to AGENTS.md: pure text title, no icon, no emoji) -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
             title="IP Address Management (IPAM)"
             description="Manage subnets, track IP address allocations, and run periodic automated network scans."
-            />
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            IP Address Management (IPAM)
-          </h1>
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">IP Address Management (IPAM)</h1>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage subnets, track IP address allocations, and run periodic automated network scans.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Manage subnets, track IP address allocations, and run periodic automated network scans.
+        </p>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
@@ -947,9 +994,11 @@ onMounted(() => {
       v-if="notification"
       :class="[
         'p-3 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-all shadow-sm border',
-        notification.type === 'success' ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/30' :
-        notification.type === 'error' ? 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/30' :
-        'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/30'
+        notification.type === 'success'
+          ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/30'
+          : notification.type === 'error'
+            ? 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/30'
+            : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/30',
       ]"
     >
       <CheckCircle2 v-if="notification.type === 'success'" class="w-4 h-4 text-emerald-500 shrink-0" />
@@ -960,7 +1009,9 @@ onMounted(() => {
     <!-- ==================== VIEW 1: SUBNETS DASHBOARD ==================== -->
     <div v-if="!selectedSubnet" class="space-y-6">
       <!-- Subnet Filter & Search Bar -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm">
+      <div
+        class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm"
+      >
         <div class="relative w-full sm:w-80">
           <Search class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
@@ -993,20 +1044,29 @@ onMounted(() => {
                   <span class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400">
                     {{ sub.cidr }}
                   </span>
-                  <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+                  <span
+                    class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800"
+                  >
                     {{ sub.ipVersion || (sub.cidr.includes(':') ? 'ipv6' : 'ipv4') }}
                   </span>
-                  <span v-if="sub.vlanId > 0" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+                  <span
+                    v-if="sub.vlanId > 0"
+                    class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800"
+                  >
                     VLAN {{ sub.vlanId }}
                   </span>
-                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+                  <span
+                    class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800"
+                  >
                     {{ sub.vrf || 'Default' }}
                   </span>
                 </div>
               </div>
 
               <!-- Scan Interval Pill -->
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 shrink-0 flex items-center gap-1">
+              <span
+                class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 shrink-0 flex items-center gap-1"
+              >
                 <Clock class="w-2.5 h-2.5 text-slate-400" />
                 <span>{{ getScanIntervalLabel(sub.scanInterval) }}</span>
               </span>
@@ -1033,9 +1093,11 @@ onMounted(() => {
               <div
                 class="h-full rounded-full transition-all duration-300"
                 :class="[
-                  getUtilizationRate(sub) > 85 ? 'bg-rose-500' :
-                  getUtilizationRate(sub) > 70 ? 'bg-amber-500' :
-                  'bg-blue-500'
+                  getUtilizationRate(sub) > 85
+                    ? 'bg-rose-500'
+                    : getUtilizationRate(sub) > 70
+                      ? 'bg-amber-500'
+                      : 'bg-blue-500',
                 ]"
                 :style="{ width: `${getUtilizationRate(sub)}%` }"
               ></div>
@@ -1051,9 +1113,7 @@ onMounted(() => {
                 <span class="w-2 h-2 rounded-full bg-slate-400"></span>
                 <span>{{ getSubnetUnusedCount(sub) }} Unused</span>
               </div>
-              <div class="text-slate-400">
-                Total: {{ sub.totalIps }}
-              </div>
+              <div class="text-slate-400">Total: {{ sub.totalIps }}</div>
             </div>
           </div>
 
@@ -1112,11 +1172,10 @@ onMounted(() => {
         class="text-center py-16 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl p-8 space-y-3"
       >
         <Server class="w-10 h-10 text-slate-400 mx-auto" />
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-          No subnets registered yet
-        </h3>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">No subnets registered yet</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-          Add your first network subnet (e.g. 192.168.10.0/24) to start tracking IP allocations and running automated scans.
+          Add your first network subnet (e.g. 192.168.10.0/24) to start tracking IP allocations and running automated
+          scans.
         </p>
         <button
           v-if="canManage"
@@ -1131,27 +1190,55 @@ onMounted(() => {
     <!-- ==================== VIEW 2: SUBNET DETAIL & IP MATRIX ==================== -->
     <div v-else class="space-y-6">
       <!-- Subnet Detail Header Banner -->
-      <div class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+      <div
+        class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm space-y-4"
+      >
+        <div
+          class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+        >
           <div class="space-y-1">
             <div class="flex items-center gap-3">
               <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                 {{ selectedSubnet.name }}
               </h2>
-              <span class="font-mono text-sm font-semibold text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-500/10">
+              <span
+                class="font-mono text-sm font-semibold text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-500/10"
+              >
                 {{ selectedSubnet.cidr }}
               </span>
-              <span v-if="selectedSubnet.vlanId > 0" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-300">
+              <span
+                v-if="selectedSubnet.vlanId > 0"
+                class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-300"
+              >
                 VLAN {{ selectedSubnet.vlanId }}
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-              <span v-if="selectedSubnet.gateway">Gateway: <strong class="text-slate-700 dark:text-slate-300 font-mono">{{ selectedSubnet.gateway }}</strong></span>
-              <span>VRF: <strong class="text-slate-700 dark:text-slate-300">{{ selectedSubnet.vrf || 'Default' }}</strong></span>
-              <span>Scan Schedule: <strong class="text-slate-700 dark:text-slate-300">{{ getScanIntervalLabel(selectedSubnet.scanInterval) }}</strong></span>
-              <span>Last scanned: <strong class="text-slate-700 dark:text-slate-300">{{ formatTimeAgo(selectedSubnet.lastScannedAt) }}</strong></span>
+              <span v-if="selectedSubnet.gateway"
+                >Gateway:
+                <strong class="text-slate-700 dark:text-slate-300 font-mono">{{ selectedSubnet.gateway }}</strong></span
+              >
+              <span
+                >VRF:
+                <strong class="text-slate-700 dark:text-slate-300">{{ selectedSubnet.vrf || 'Default' }}</strong></span
+              >
+              <span
+                >Scan Schedule:
+                <strong class="text-slate-700 dark:text-slate-300">{{
+                  getScanIntervalLabel(selectedSubnet.scanInterval)
+                }}</strong></span
+              >
+              <span
+                >Last scanned:
+                <strong class="text-slate-700 dark:text-slate-300">{{
+                  formatTimeAgo(selectedSubnet.lastScannedAt)
+                }}</strong></span
+              >
               <span v-if="selectedSubnet.scanInterval !== 'manual'">
-                Next scan: <strong class="text-blue-600 dark:text-blue-400 font-semibold">{{ formatNextScan(selectedSubnet.nextScanAt) }}</strong>
+                Next scan:
+                <strong class="text-blue-600 dark:text-blue-400 font-semibold">{{
+                  formatNextScan(selectedSubnet.nextScanAt)
+                }}</strong>
               </span>
             </div>
           </div>
@@ -1209,12 +1296,18 @@ onMounted(() => {
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div class="p-3 bg-slate-50 dark:bg-[#121826] rounded-lg">
             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Host IPs</span>
-            <span class="text-xl font-bold text-slate-900 dark:text-white font-mono">{{ selectedSubnet.totalIps }}</span>
+            <span class="text-xl font-bold text-slate-900 dark:text-white font-mono">{{
+              selectedSubnet.totalIps
+            }}</span>
           </div>
 
           <div class="p-3 bg-slate-50 dark:bg-[#121826] rounded-lg">
-            <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">Total IP Used</span>
-            <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">{{ calculatedTotalUsed }}</span>
+            <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block"
+              >Total IP Used</span
+            >
+            <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">{{
+              calculatedTotalUsed
+            }}</span>
           </div>
 
           <div class="p-3 bg-slate-50 dark:bg-[#121826] rounded-lg">
@@ -1230,7 +1323,9 @@ onMounted(() => {
       </div>
 
       <!-- Controls: Search, View Switcher & Legend -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm">
+      <div
+        class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm"
+      >
         <!-- Search & Filter -->
         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <div class="relative w-full sm:w-64">
@@ -1264,14 +1359,16 @@ onMounted(() => {
 
         <!-- Right Side: View Mode Switcher -->
         <div class="flex items-center gap-2 shrink-0">
-          <div class="flex items-center bg-slate-100 dark:bg-[#121826] p-0.5 rounded-lg border border-slate-200 dark:border-[#1b2234]">
+          <div
+            class="flex items-center bg-slate-100 dark:bg-[#121826] p-0.5 rounded-lg border border-slate-200 dark:border-[#1b2234]"
+          >
             <button
               @click="ipViewMode = 'grid'"
               :class="[
                 'px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5',
                 ipViewMode === 'grid'
                   ? 'bg-white dark:bg-[#1a2233] text-blue-600 dark:text-blue-400 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
               ]"
             >
               <Grid class="w-3.5 h-3.5" />
@@ -1283,7 +1380,7 @@ onMounted(() => {
                 'px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5',
                 ipViewMode === 'table'
                   ? 'bg-white dark:bg-[#1a2233] text-blue-600 dark:text-blue-400 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
               ]"
             >
               <List class="w-3.5 h-3.5" />
@@ -1294,7 +1391,9 @@ onMounted(() => {
       </div>
 
       <!-- Color Legend -->
-      <div class="flex flex-wrap items-center gap-4 px-3 py-2 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl text-xs">
+      <div
+        class="flex flex-wrap items-center gap-4 px-3 py-2 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl text-xs"
+      >
         <span class="font-bold text-slate-700 dark:text-slate-300">Legend:</span>
         <div class="flex items-center gap-1.5">
           <span class="w-3 h-3 rounded bg-emerald-500"></span>
@@ -1315,17 +1414,25 @@ onMounted(() => {
       </div>
 
       <!-- MODE 1: VISUAL IP MATRIX GRID -->
-      <div v-if="ipViewMode === 'grid'" class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm">
+      <div
+        v-if="ipViewMode === 'grid'"
+        class="p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm"
+      >
         <!-- Empty State when filter has no matches -->
         <div v-if="gridIPList.length === 0" class="py-12 text-center space-y-3">
-          <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-[#1a2336] text-slate-400 flex items-center justify-center mx-auto">
+          <div
+            class="w-10 h-10 rounded-full bg-slate-100 dark:bg-[#1a2336] text-slate-400 flex items-center justify-center mx-auto"
+          >
             <Search class="w-5 h-5" />
           </div>
           <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">
             No IP addresses match "{{ searchIpQuery }}"
           </p>
           <button
-            @click="searchIpQuery = ''; filterStatus = 'all'"
+            @click="
+              searchIpQuery = '';
+              filterStatus = 'all';
+            "
             class="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer font-medium"
           >
             Clear Filters
@@ -1339,10 +1446,13 @@ onMounted(() => {
             @click="openGridItemDetail(item)"
             :class="[
               'group relative p-2.5 rounded-xl border text-center transition cursor-pointer select-none',
-              item.status === 'active' ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 hover:scale-105 shadow-xs' :
-              item.status === 'reserved' ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 hover:scale-105 shadow-xs' :
-              item.status === 'offline' ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/30 text-rose-800 dark:text-rose-300 hover:scale-105 shadow-xs' :
-              'bg-slate-50 dark:bg-[#121826] border-slate-200 dark:border-[#1b2234] text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1a2233]'
+              item.status === 'active'
+                ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 hover:scale-105 shadow-xs'
+                : item.status === 'reserved'
+                  ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 hover:scale-105 shadow-xs'
+                  : item.status === 'offline'
+                    ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/30 text-rose-800 dark:text-rose-300 hover:scale-105 shadow-xs'
+                    : 'bg-slate-50 dark:bg-[#121826] border-slate-200 dark:border-[#1b2234] text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1a2233]',
             ]"
           >
             <!-- Full IP Address in grid -->
@@ -1356,22 +1466,26 @@ onMounted(() => {
                 v-if="getCardOS(item)"
                 class="inline-flex items-center gap-1 text-[9px] font-semibold truncate max-w-full px-1.5 py-0.2 rounded-full"
                 :class="[
-                  item.status === 'active' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' :
-                  item.status === 'reserved' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' :
-                  item.status === 'offline' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' :
-                  'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                  item.status === 'active'
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : item.status === 'reserved'
+                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      : item.status === 'offline'
+                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                        : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400',
                 ]"
                 :title="getCardOSTitle(item)"
               >
                 <component :is="getOSIcon(getCardOS(item))" class="w-2.5 h-2.5 shrink-0" />
                 <span class="truncate">{{ getCardOS(item) }}</span>
               </span>
-              <span v-else-if="item.status === 'reserved'" class="text-[9px] text-amber-600 dark:text-amber-400 font-medium">
+              <span
+                v-else-if="item.status === 'reserved'"
+                class="text-[9px] text-amber-600 dark:text-amber-400 font-medium"
+              >
                 Reserved
               </span>
-              <span v-else class="text-[9px] text-slate-300 dark:text-slate-600">
-                —
-              </span>
+              <span v-else class="text-[9px] text-slate-300 dark:text-slate-600"> — </span>
             </div>
 
             <!-- Status Dot & Latency -->
@@ -1379,35 +1493,56 @@ onMounted(() => {
               <span
                 class="w-1.5 h-1.5 rounded-full"
                 :class="[
-                  item.status === 'active' ? 'bg-emerald-500' :
-                  item.status === 'reserved' ? 'bg-amber-500' :
-                  item.status === 'offline' ? 'bg-rose-500' :
-                  'bg-slate-300 dark:bg-slate-700'
+                  item.status === 'active'
+                    ? 'bg-emerald-500'
+                    : item.status === 'reserved'
+                      ? 'bg-amber-500'
+                      : item.status === 'offline'
+                        ? 'bg-rose-500'
+                        : 'bg-slate-300 dark:bg-slate-700',
                 ]"
               ></span>
-              <span v-if="item.status === 'active' && item.addr?.isOnline" class="font-mono text-[9px] text-slate-500 dark:text-slate-400">
+              <span
+                v-if="item.status === 'active' && item.addr?.isOnline"
+                class="font-mono text-[9px] text-slate-500 dark:text-slate-400"
+              >
                 {{ item.addr.responseTimeMs }}ms
               </span>
-              <span v-else-if="item.status === 'offline'" class="font-mono text-[9px] text-rose-600 dark:text-rose-400 font-medium">
+              <span
+                v-else-if="item.status === 'offline'"
+                class="font-mono text-[9px] text-rose-600 dark:text-rose-400 font-medium"
+              >
                 Offline
               </span>
-              <span v-else-if="item.status === 'reserved'" class="font-mono text-[9px] text-amber-600 dark:text-amber-400">
+              <span
+                v-else-if="item.status === 'reserved'"
+                class="font-mono text-[9px] text-amber-600 dark:text-amber-400"
+              >
                 Reserved
               </span>
-              <span v-else-if="item.status === 'active'" class="font-mono text-[9px] text-slate-400">
-                Allocated
-              </span>
-              <span v-else class="text-[9px] text-slate-300 dark:text-slate-600">
-                Free
-              </span>
+              <span v-else-if="item.status === 'active'" class="font-mono text-[9px] text-slate-400"> Allocated </span>
+              <span v-else class="text-[9px] text-slate-300 dark:text-slate-600"> Free </span>
             </div>
 
             <!-- Floating Tooltip on Hover -->
-            <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-slate-900 text-white dark:bg-black dark:text-slate-100 text-[11px] rounded-lg shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition duration-150 z-30 font-sans text-left space-y-1">
-              <div class="font-mono font-bold text-white border-b border-slate-800 pb-1 flex items-center justify-between">
+            <div
+              class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-slate-900 text-white dark:bg-black dark:text-slate-100 text-[11px] rounded-lg shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition duration-150 z-30 font-sans text-left space-y-1"
+            >
+              <div
+                class="font-mono font-bold text-white border-b border-slate-800 pb-1 flex items-center justify-between"
+              >
                 <span>{{ item.ip }}</span>
-                <span class="uppercase text-[9px] px-1.5 py-0.5 rounded font-bold"
-                  :class="item.status === 'active' ? 'bg-emerald-500/20 text-emerald-400' : item.status === 'available' ? 'bg-slate-700 text-slate-300' : item.status === 'reserved' ? 'bg-amber-500/20 text-amber-400' : 'bg-rose-500/20 text-rose-400'"
+                <span
+                  class="uppercase text-[9px] px-1.5 py-0.5 rounded font-bold"
+                  :class="
+                    item.status === 'active'
+                      ? 'bg-emerald-500/20 text-emerald-400'
+                      : item.status === 'available'
+                        ? 'bg-slate-700 text-slate-300'
+                        : item.status === 'reserved'
+                          ? 'bg-amber-500/20 text-amber-400'
+                          : 'bg-rose-500/20 text-rose-400'
+                  "
                 >
                   {{ item.status }}
                 </span>
@@ -1418,7 +1553,13 @@ onMounted(() => {
               <div v-if="item.addr" class="truncate">
                 <span class="text-slate-400">OS:</span>
                 <span class="text-slate-200 font-medium ml-1">
-                  {{ (item.addr.osFamily && item.addr.osFamily !== 'Unknown') ? item.addr.osFamily : (item.addr.isOnline ? 'Linux / Unix' : 'Unknown') }}
+                  {{
+                    item.addr.osFamily && item.addr.osFamily !== 'Unknown'
+                      ? item.addr.osFamily
+                      : item.addr.isOnline
+                        ? 'Linux / Unix'
+                        : 'Unknown'
+                  }}
                 </span>
               </div>
               <div v-if="item.addr?.deviceType" class="text-slate-400">
@@ -1426,28 +1567,31 @@ onMounted(() => {
               </div>
               <div v-if="item.addr?.macAddress" class="font-mono text-[10px] text-slate-300 truncate">
                 MAC: {{ item.addr.macAddress }}
-                <span v-if="item.addr?.macVendor" class="block font-sans text-slate-400">({{ item.addr.macVendor }})</span>
+                <span v-if="item.addr?.macVendor" class="block font-sans text-slate-400"
+                  >({{ item.addr.macVendor }})</span
+                >
               </div>
               <div v-if="item.addr?.isOnline" class="text-emerald-400 flex items-center gap-1">
                 <Activity class="w-3 h-3 text-emerald-400" />
                 <span>Online ({{ item.addr.responseTimeMs }}ms)</span>
               </div>
-              <div v-else-if="item.addr" class="text-rose-400">
-                Offline
-              </div>
-              <div v-else class="text-slate-400 italic">
-                Unallocated IP (Click to assign)
-              </div>
+              <div v-else-if="item.addr" class="text-rose-400">Offline</div>
+              <div v-else class="text-slate-400 italic">Unallocated IP (Click to assign)</div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- MODE 2: TABLE LIST VIEW -->
-      <div v-else class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm overflow-hidden">
+      <div
+        v-else
+        class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl shadow-sm overflow-hidden"
+      >
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+            <thead
+              class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]"
+            >
               <tr>
                 <th class="py-3 px-4">Status</th>
                 <th class="py-3 px-4">IP Address</th>
@@ -1473,20 +1617,24 @@ onMounted(() => {
                     <span
                       class="w-2 h-2 rounded-full"
                       :class="[
-                        addr.status === 'reserved' ? 'bg-amber-500' :
-                        addr.isOnline ? 'bg-emerald-500 animate-pulse' :
-                        'bg-rose-500'
+                        addr.status === 'reserved'
+                          ? 'bg-amber-500'
+                          : addr.isOnline
+                            ? 'bg-emerald-500 animate-pulse'
+                            : 'bg-rose-500',
                       ]"
                     ></span>
                     <span
                       class="text-[10px] font-bold px-1.5 py-0.5 rounded capitalize"
                       :class="[
-                        addr.status === 'reserved' ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30' :
-                        addr.isOnline ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30' :
-                        'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30'
+                        addr.status === 'reserved'
+                          ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
+                          : addr.isOnline
+                            ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
+                            : 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30',
                       ]"
                     >
-                      {{ addr.status === 'reserved' ? 'reserved' : (addr.isOnline ? 'active' : 'offline') }}
+                      {{ addr.status === 'reserved' ? 'reserved' : addr.isOnline ? 'active' : 'offline' }}
                     </span>
                   </div>
                 </td>
@@ -1494,7 +1642,10 @@ onMounted(() => {
                 <!-- IP Address -->
                 <td class="py-3 px-4 font-mono font-bold text-slate-900 dark:text-white">
                   <span>{{ addr.ipAddress }}</span>
-                  <span v-if="addr.ipVersion === 'ipv6'" class="ml-1.5 text-[9px] font-bold uppercase px-1 py-0.2 rounded bg-slate-100 dark:bg-[#1a2233] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800">
+                  <span
+                    v-if="addr.ipVersion === 'ipv6'"
+                    class="ml-1.5 text-[9px] font-bold uppercase px-1 py-0.2 rounded bg-slate-100 dark:bg-[#1a2233] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800"
+                  >
                     IPv6
                   </span>
                 </td>
@@ -1509,8 +1660,17 @@ onMounted(() => {
                   <span
                     class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-[#161d2d] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                   >
-                    <component :is="getOSIcon(addr.osFamily || (addr.isOnline ? 'Linux' : 'Unknown'))" class="w-3 h-3 text-slate-400 shrink-0" />
-                    <span>{{ (addr.osFamily && addr.osFamily !== 'Unknown') ? addr.osFamily : (addr.isOnline ? 'Linux / Unix' : 'Unknown') }}</span>
+                    <component
+                      :is="getOSIcon(addr.osFamily || (addr.isOnline ? 'Linux' : 'Unknown'))"
+                      class="w-3 h-3 text-slate-400 shrink-0"
+                    />
+                    <span>{{
+                      addr.osFamily && addr.osFamily !== 'Unknown'
+                        ? addr.osFamily
+                        : addr.isOnline
+                          ? 'Linux / Unix'
+                          : 'Unknown'
+                    }}</span>
                   </span>
                 </td>
 
@@ -1535,9 +1695,7 @@ onMounted(() => {
                   <span v-if="addr.isOnline" class="text-emerald-600 dark:text-emerald-400 font-semibold">
                     {{ addr.responseTimeMs }}ms
                   </span>
-                  <span v-else class="text-slate-400">
-                    —
-                  </span>
+                  <span v-else class="text-slate-400"> — </span>
                 </td>
 
                 <!-- Last Seen -->
@@ -1597,7 +1755,9 @@ onMounted(() => {
       v-if="showSubnetModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">
             {{ isEditingSubnet ? 'Edit Subnet Configuration' : 'Add New Network Subnet' }}
@@ -1616,7 +1776,11 @@ onMounted(() => {
                 type="button"
                 :disabled="isEditingSubnet"
                 @click="subnetForm.ipVersion = 'ipv4'"
-                :class="subnetForm.ipVersion === 'ipv4' ? 'bg-blue-600 text-white font-bold border-blue-600' : 'bg-slate-50 dark:bg-[#161d2d] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'"
+                :class="
+                  subnetForm.ipVersion === 'ipv4'
+                    ? 'bg-blue-600 text-white font-bold border-blue-600'
+                    : 'bg-slate-50 dark:bg-[#161d2d] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                "
                 class="px-3 py-2 rounded-lg border text-xs transition cursor-pointer text-center disabled:opacity-50"
               >
                 IPv4 Network
@@ -1625,7 +1789,11 @@ onMounted(() => {
                 type="button"
                 :disabled="isEditingSubnet"
                 @click="subnetForm.ipVersion = 'ipv6'"
-                :class="subnetForm.ipVersion === 'ipv6' ? 'bg-blue-600 text-white font-bold border-blue-600' : 'bg-slate-50 dark:bg-[#161d2d] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'"
+                :class="
+                  subnetForm.ipVersion === 'ipv6'
+                    ? 'bg-blue-600 text-white font-bold border-blue-600'
+                    : 'bg-slate-50 dark:bg-[#161d2d] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                "
                 class="px-3 py-2 rounded-lg border text-xs transition cursor-pointer text-center disabled:opacity-50"
               >
                 IPv6 Network
@@ -1647,7 +1815,9 @@ onMounted(() => {
             <input
               v-model="subnetForm.cidr"
               :disabled="isEditingSubnet"
-              :placeholder="subnetForm.ipVersion === 'ipv6' ? 'e.g. 2001:db8:10::/64' : 'e.g. 192.168.10.0/24, 10.0.0.0/22'"
+              :placeholder="
+                subnetForm.ipVersion === 'ipv6' ? 'e.g. 2001:db8:10::/64' : 'e.g. 192.168.10.0/24, 10.0.0.0/22'
+              "
               class="w-full bg-slate-50 dark:bg-[#161d2d] border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 disabled:opacity-50"
             />
             <span class="text-[10px] text-slate-400 mt-0.5 block">CIDR determines the total host capacity.</span>
@@ -1736,41 +1906,59 @@ onMounted(() => {
       v-if="showDetailModal && selectedDetailItem"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4"
+      >
         <!-- Modal Header -->
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3">
           <div>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-              IP Address Details
-            </h3>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">IP Address Details</h3>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               Network allocation specifications, telemetry, and system fingerprint
             </p>
           </div>
-          <button @click="showDetailModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showDetailModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
 
         <!-- Hero IP Banner -->
-        <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-             :class="[
-               selectedDetailItem.status === 'active' ? 'bg-emerald-50/60 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30' :
-               selectedDetailItem.status === 'reserved' ? 'bg-amber-50/60 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30' :
-               selectedDetailItem.status === 'offline' ? 'bg-rose-50/60 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30' :
-               'bg-slate-50 dark:bg-[#161d2d] border-slate-200 dark:border-slate-800'
-             ]"
+        <div
+          class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          :class="[
+            selectedDetailItem.status === 'active'
+              ? 'bg-emerald-50/60 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30'
+              : selectedDetailItem.status === 'reserved'
+                ? 'bg-amber-50/60 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30'
+                : selectedDetailItem.status === 'offline'
+                  ? 'bg-rose-50/60 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30'
+                  : 'bg-slate-50 dark:bg-[#161d2d] border-slate-200 dark:border-slate-800',
+          ]"
         >
           <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                 :class="[
-                   selectedDetailItem.status === 'active' ? 'bg-emerald-500 text-white' :
-                   selectedDetailItem.status === 'reserved' ? 'bg-amber-500 text-white' :
-                   selectedDetailItem.status === 'offline' ? 'bg-rose-500 text-white' :
-                   'bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
-                 ]"
+            <div
+              class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+              :class="[
+                selectedDetailItem.status === 'active'
+                  ? 'bg-emerald-500 text-white'
+                  : selectedDetailItem.status === 'reserved'
+                    ? 'bg-amber-500 text-white'
+                    : selectedDetailItem.status === 'offline'
+                      ? 'bg-rose-500 text-white'
+                      : 'bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200',
+              ]"
             >
-              <component :is="getOSIcon(selectedDetailItem.addr?.osFamily || (selectedDetailItem.addr?.isOnline ? 'Linux' : 'Unknown'))" class="w-5 h-5" />
+              <component
+                :is="
+                  getOSIcon(
+                    selectedDetailItem.addr?.osFamily || (selectedDetailItem.addr?.isOnline ? 'Linux' : 'Unknown'),
+                  )
+                "
+                class="w-5 h-5"
+              />
             </div>
             <div>
               <div class="flex items-center gap-2">
@@ -1796,26 +1984,35 @@ onMounted(() => {
             <span
               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold"
               :class="[
-                selectedDetailItem.status === 'active' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30' :
-                selectedDetailItem.status === 'reserved' ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30' :
-                selectedDetailItem.status === 'offline' ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30' :
-                'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                selectedDetailItem.status === 'active'
+                  ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30'
+                  : selectedDetailItem.status === 'reserved'
+                    ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30'
+                    : selectedDetailItem.status === 'offline'
+                      ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30'
+                      : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
               ]"
             >
               <span
                 class="w-2 h-2 rounded-full"
                 :class="[
-                  selectedDetailItem.status === 'active' ? 'bg-emerald-500 animate-pulse' :
-                  selectedDetailItem.status === 'reserved' ? 'bg-amber-500' :
-                  selectedDetailItem.status === 'offline' ? 'bg-rose-500' :
-                  'bg-slate-400'
+                  selectedDetailItem.status === 'active'
+                    ? 'bg-emerald-500 animate-pulse'
+                    : selectedDetailItem.status === 'reserved'
+                      ? 'bg-amber-500'
+                      : selectedDetailItem.status === 'offline'
+                        ? 'bg-rose-500'
+                        : 'bg-slate-400',
                 ]"
               ></span>
               {{
-                selectedDetailItem.status === 'active' ? 'Active (Online)' :
-                selectedDetailItem.status === 'reserved' ? 'Reserved (Gateway)' :
-                selectedDetailItem.status === 'offline' ? 'Offline (Unreachable)' :
-                'Available (Free)'
+                selectedDetailItem.status === 'active'
+                  ? 'Active (Online)'
+                  : selectedDetailItem.status === 'reserved'
+                    ? 'Reserved (Gateway)'
+                    : selectedDetailItem.status === 'offline'
+                      ? 'Offline (Unreachable)'
+                      : 'Available (Free)'
               }}
             </span>
 
@@ -1832,8 +2029,12 @@ onMounted(() => {
         <!-- Specifications & Telemetry Details (2-Column Grid) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <!-- Card Left: Network Specifications -->
-          <div class="p-3 bg-slate-50 dark:bg-[#161d2d] rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5">
-            <div class="font-bold text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-1 flex items-center justify-between">
+          <div
+            class="p-3 bg-slate-50 dark:bg-[#161d2d] rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5"
+          >
+            <div
+              class="font-bold text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-1 flex items-center justify-between"
+            >
               <span>Network Properties</span>
               <span class="font-mono lowercase">{{ selectedDetailItem.addr?.ipVersion || 'ipv4' }}</span>
             </div>
@@ -1841,29 +2042,45 @@ onMounted(() => {
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="text-slate-500 dark:text-slate-400">Subnet CIDR:</span>
-                <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">{{ selectedSubnet?.cidr }}</span>
+                <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">{{
+                  selectedSubnet?.cidr
+                }}</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-slate-500 dark:text-slate-400">Gateway:</span>
-                <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">{{ selectedSubnet?.gateway || '—' }}</span>
+                <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">{{
+                  selectedSubnet?.gateway || '—'
+                }}</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-slate-500 dark:text-slate-400">VLAN ID / VRF:</span>
                 <span class="font-semibold text-slate-800 dark:text-slate-200">
-                  {{ selectedSubnet?.vlanId ? `VLAN ${selectedSubnet.vlanId}` : 'None' }} ({{ selectedSubnet?.vrf || 'Default' }})
+                  {{ selectedSubnet?.vlanId ? `VLAN ${selectedSubnet.vlanId}` : 'None' }} ({{
+                    selectedSubnet?.vrf || 'Default'
+                  }})
                 </span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-slate-500 dark:text-slate-400">Status / Allocation:</span>
-                <span class="font-semibold capitalize"
+                <span
+                  class="font-semibold capitalize"
                   :class="[
-                    selectedDetailItem.status === 'active' ? 'text-emerald-600 dark:text-emerald-400' :
-                    selectedDetailItem.status === 'reserved' ? 'text-amber-600 dark:text-amber-400' :
-                    selectedDetailItem.status === 'offline' ? 'text-rose-600 dark:text-rose-400' :
-                    'text-slate-500 dark:text-slate-400'
+                    selectedDetailItem.status === 'active'
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : selectedDetailItem.status === 'reserved'
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : selectedDetailItem.status === 'offline'
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-slate-500 dark:text-slate-400',
                   ]"
                 >
-                  {{ selectedDetailItem.status === 'available' ? 'Unallocated (Free)' : (selectedDetailItem.status === 'active' ? 'Active (Allocated)' : selectedDetailItem.status) }}
+                  {{
+                    selectedDetailItem.status === 'available'
+                      ? 'Unallocated (Free)'
+                      : selectedDetailItem.status === 'active'
+                        ? 'Active (Allocated)'
+                        : selectedDetailItem.status
+                  }}
                 </span>
               </div>
               <div class="flex items-center justify-between">
@@ -1876,8 +2093,12 @@ onMounted(() => {
           </div>
 
           <!-- Card Right: System & Hardware Identification -->
-          <div class="p-3 bg-slate-50 dark:bg-[#161d2d] rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5">
-            <div class="font-bold text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-1">
+          <div
+            class="p-3 bg-slate-50 dark:bg-[#161d2d] rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5"
+          >
+            <div
+              class="font-bold text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-1"
+            >
               Host Fingerprint
             </div>
 
@@ -1885,8 +2106,21 @@ onMounted(() => {
               <div class="flex items-center justify-between">
                 <span class="text-slate-500 dark:text-slate-400">Operating System:</span>
                 <span class="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1">
-                  <component :is="getOSIcon(selectedDetailItem.addr?.osFamily || (selectedDetailItem.addr?.isOnline ? 'Linux' : 'Unknown'))" class="w-3 h-3 text-slate-400" />
-                  {{ (selectedDetailItem.addr?.osFamily && selectedDetailItem.addr.osFamily !== 'Unknown') ? selectedDetailItem.addr.osFamily : (selectedDetailItem.addr?.isOnline ? 'Linux / Unix' : 'Unknown') }}
+                  <component
+                    :is="
+                      getOSIcon(
+                        selectedDetailItem.addr?.osFamily || (selectedDetailItem.addr?.isOnline ? 'Linux' : 'Unknown'),
+                      )
+                    "
+                    class="w-3 h-3 text-slate-400"
+                  />
+                  {{
+                    selectedDetailItem.addr?.osFamily && selectedDetailItem.addr.osFamily !== 'Unknown'
+                      ? selectedDetailItem.addr.osFamily
+                      : selectedDetailItem.addr?.isOnline
+                        ? 'Linux / Unix'
+                        : 'Unknown'
+                  }}
                 </span>
               </div>
               <div class="flex items-center justify-between">
@@ -1918,7 +2152,10 @@ onMounted(() => {
         </div>
 
         <!-- Notes / Annotation -->
-        <div v-if="selectedDetailItem.addr?.notes" class="p-3 bg-slate-50 dark:bg-[#161d2d] rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+        <div
+          v-if="selectedDetailItem.addr?.notes"
+          class="p-3 bg-slate-50 dark:bg-[#161d2d] rounded-xl border border-slate-200 dark:border-slate-800 text-xs"
+        >
           <div class="font-bold text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
             Notes / Description
           </div>
@@ -1949,7 +2186,10 @@ onMounted(() => {
 
             <button
               v-if="canManage && selectedDetailItem.addr"
-              @click="showDetailModal = false; openEditAddressModal(selectedDetailItem.addr)"
+              @click="
+                showDetailModal = false;
+                openEditAddressModal(selectedDetailItem.addr);
+              "
               class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
             >
               <Edit2 class="w-3.5 h-3.5" />
@@ -1958,7 +2198,10 @@ onMounted(() => {
 
             <button
               v-if="canManage && !selectedDetailItem.addr"
-              @click="showDetailModal = false; openAddAddressModal(selectedDetailItem.ip)"
+              @click="
+                showDetailModal = false;
+                openAddAddressModal(selectedDetailItem.ip);
+              "
               class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
             >
               <Plus class="w-3.5 h-3.5" />
@@ -1974,7 +2217,9 @@ onMounted(() => {
       v-if="showAddressModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">
             {{ isEditingAddress ? 'Edit IP Allocation' : 'Assign IP Address' }}
@@ -2093,7 +2338,9 @@ onMounted(() => {
       v-if="showLogsModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl p-6 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl p-6 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1f283d] pb-3">
           <div class="flex items-center gap-2">
             <History class="w-4 h-4 text-slate-400" />
@@ -2125,13 +2372,16 @@ onMounted(() => {
                   ({{ log.scannedIps }} scanned in {{ log.durationMs }}ms)
                 </span>
               </div>
-              <div class="text-[11px] text-slate-400">
-                Started: {{ formatTimeAgo(log.startedAt) }}
-              </div>
+              <div class="text-[11px] text-slate-400">Started: {{ formatTimeAgo(log.startedAt) }}</div>
             </div>
 
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase"
-              :class="log.status === 'success' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400'"
+            <span
+              class="text-[10px] font-bold px-2 py-0.5 rounded uppercase"
+              :class="
+                log.status === 'success'
+                  ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400'
+              "
             >
               {{ log.status }}
             </span>
@@ -2158,7 +2408,9 @@ onMounted(() => {
       v-if="showDeleteSubnetModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <!-- Red circle trash icon -->
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
@@ -2167,7 +2419,10 @@ onMounted(() => {
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Subnet?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ subnetToDelete?.name }}</strong> ({{ subnetToDelete?.cidr }})? All IP records and scan history will be permanently deleted.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ subnetToDelete?.name }}</strong> ({{
+              subnetToDelete?.cidr
+            }})? All IP records and scan history will be permanently deleted.
           </p>
         </div>
 
@@ -2194,7 +2449,9 @@ onMounted(() => {
       v-if="showDeleteAddressModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
@@ -2202,7 +2459,9 @@ onMounted(() => {
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Release IP Address?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to release <strong class="text-slate-800 dark:text-slate-200 font-mono">{{ addressToDelete?.ipAddress }}</strong>? This IP address will be marked as available for allocation.
+            Are you sure you want to release
+            <strong class="text-slate-800 dark:text-slate-200 font-mono">{{ addressToDelete?.ipAddress }}</strong>? This
+            IP address will be marked as available for allocation.
           </p>
         </div>
 

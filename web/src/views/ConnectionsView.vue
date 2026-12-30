@@ -18,7 +18,7 @@ import {
   EyeOff,
   Users,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
 } from 'lucide-vue-next';
 
 const authStore = useAuthStore();
@@ -198,7 +198,7 @@ const handleRevokeConnectionShare = async (shareId: string) => {
     const res = await axios.delete(url);
     if (res.data?.success) {
       showToast('Access revoked successfully', 'success');
-      connectionShares.value = connectionShares.value.filter(s => s.id !== shareId);
+      connectionShares.value = connectionShares.value.filter((s) => s.id !== shareId);
       selectedItemForShare.value.sharesCount = connectionShares.value.length;
       selectedItemForShare.value.visibility = connectionShares.value.length > 0 ? 'shared' : 'private';
     } else {
@@ -263,7 +263,7 @@ const maskSensitiveUrl = (url?: string): string => {
   }
 
   // Case 3: http(s)://host:port/... (e.g. http://10.20.3.3:3030/)
-  const httpMatch = url.match(/^(https?:\/\/)([^\/:]+)(?::(\d+))?(.*)$/);
+  const httpMatch = url.match(/^(https?:\/\/)([^/:]+)(?::(\d+))?(.*)$/);
   if (httpMatch) {
     const proto = httpMatch[1];
     const port = httpMatch[3] ? `:${httpMatch[3]}` : '';
@@ -272,7 +272,7 @@ const maskSensitiveUrl = (url?: string): string => {
   }
 
   // Case 4: host:port (e.g. 103.171.31.56:9289)
-  const hostPortMatch = url.match(/^([^:\/]+):(\d+)$/);
+  const hostPortMatch = url.match(/^([^:/]+):(\d+)$/);
   if (hostPortMatch) {
     return `••••••••:${hostPortMatch[2]}`;
   }
@@ -298,7 +298,14 @@ const getDisplayUrl = (item: RegistryItem): string => {
 };
 
 const form = ref({
-  type: 'Grafana Core API' as 'Grafana Core API' | 'Zabbix Core API' | 'Prometheus Server (SSH / Local File)' | 'Data Prepper (SSH / Local Directory)' | 'OpenSearch Cluster' | 'Docker Engine (Socket / SSH / TCP)' | 'SSH Host (Remote Server)',
+  type: 'Grafana Core API' as
+    | 'Grafana Core API'
+    | 'Zabbix Core API'
+    | 'Prometheus Server (SSH / Local File)'
+    | 'Data Prepper (SSH / Local Directory)'
+    | 'OpenSearch Cluster'
+    | 'Docker Engine (Socket / SSH / TCP)'
+    | 'SSH Host (Remote Server)',
   name: '',
   // Grafana
   url: '',
@@ -347,7 +354,10 @@ const fetchConnections = async () => {
     const [grafanaRes, promRes, osRes, dockerRes, zabbixRes] = await Promise.all([
       axios.get('/api/v1/settings/grafana').catch(() => ({ data: { success: false } })),
       axios.get('/api/v1/settings/prometheus').catch(() => ({ data: { success: false } })),
-      axios.get('/api/v1/opensearch/configs').catch(() => axios.get('/api/v1/opensearch/config')).catch(() => ({ data: { success: false } })),
+      axios
+        .get('/api/v1/opensearch/configs')
+        .catch(() => axios.get('/api/v1/opensearch/config'))
+        .catch(() => ({ data: { success: false } })),
       axios.get('/api/v1/docker/connections').catch(() => ({ data: { success: false } })),
       axios.get('/api/v1/settings/zabbix').catch(() => ({ data: { success: false } })),
     ]);
@@ -365,7 +375,7 @@ const fetchConnections = async () => {
           rawType: 'grafana',
           rawItem: g,
           ownerUsername: g.ownerUsername || 'administrator',
-          isOwner: g.isOwner !== undefined ? g.isOwner : (authStore.user?.role === 'ADMIN'),
+          isOwner: g.isOwner !== undefined ? g.isOwner : authStore.user?.role === 'ADMIN',
           visibility: g.visibility || 'private',
           userPermission: g.userPermission || (authStore.user?.role === 'ADMIN' ? 'manage' : 'read'),
           sharesCount: g.sharesCount || 0,
@@ -386,7 +396,7 @@ const fetchConnections = async () => {
           rawType: 'zabbix',
           rawItem: z,
           ownerUsername: z.ownerUsername || 'administrator',
-          isOwner: z.isOwner !== undefined ? z.isOwner : (authStore.user?.role === 'ADMIN'),
+          isOwner: z.isOwner !== undefined ? z.isOwner : authStore.user?.role === 'ADMIN',
           visibility: z.visibility || 'private',
           userPermission: z.userPermission || (authStore.user?.role === 'ADMIN' ? 'manage' : 'read'),
           sharesCount: z.sharesCount || 0,
@@ -398,9 +408,10 @@ const fetchConnections = async () => {
     if (promRes.data?.success && Array.isArray(promRes.data.data)) {
       promRes.data.data.forEach((p: any) => {
         const isDataPrepper = p.name && p.name.toLowerCase().includes('data prepper');
-        const displayUrl = p.mode === 'ssh' || p.sshHost
-          ? `${p.path || '/etc/prometheus/prometheus.yml'} (${p.sshHost})`
-          : `${p.path || '/etc/prometheus/prometheus.yml'} (local)`;
+        const displayUrl =
+          p.mode === 'ssh' || p.sshHost
+            ? `${p.path || '/etc/prometheus/prometheus.yml'} (${p.sshHost})`
+            : `${p.path || '/etc/prometheus/prometheus.yml'} (local)`;
         items.push({
           id: p.id,
           name: p.name,
@@ -412,7 +423,7 @@ const fetchConnections = async () => {
           rawType: 'prometheus',
           rawItem: p,
           ownerUsername: p.ownerUsername || 'administrator',
-          isOwner: p.isOwner !== undefined ? p.isOwner : (authStore.user?.role === 'ADMIN'),
+          isOwner: p.isOwner !== undefined ? p.isOwner : authStore.user?.role === 'ADMIN',
           visibility: p.visibility || 'private',
           userPermission: p.userPermission || (authStore.user?.role === 'ADMIN' ? 'manage' : 'read'),
           sharesCount: p.sharesCount || 0,
@@ -421,7 +432,7 @@ const fetchConnections = async () => {
     }
 
     // 3. OpenSearch Configs (Single or List)
-    const osList = Array.isArray(osRes.data?.data) ? osRes.data.data : (osRes.data?.data?.host ? [osRes.data.data] : []);
+    const osList = Array.isArray(osRes.data?.data) ? osRes.data.data : osRes.data?.data?.host ? [osRes.data.data] : [];
     osList.forEach((os: any) => {
       items.push({
         id: os.id || 'opensearch-active',
@@ -433,7 +444,7 @@ const fetchConnections = async () => {
         rawType: 'opensearch',
         rawItem: os,
         ownerUsername: os.ownerUsername || 'administrator',
-        isOwner: os.isOwner !== undefined ? os.isOwner : (authStore.user?.role === 'ADMIN'),
+        isOwner: os.isOwner !== undefined ? os.isOwner : authStore.user?.role === 'ADMIN',
         visibility: os.visibility || 'private',
         userPermission: os.userPermission || (authStore.user?.role === 'ADMIN' ? 'manage' : 'read'),
         sharesCount: os.sharesCount || 0,
@@ -463,7 +474,7 @@ const fetchConnections = async () => {
           rawType: 'docker',
           rawItem: d,
           ownerUsername: d.ownerUsername || 'administrator',
-          isOwner: d.isOwner !== undefined ? d.isOwner : (authStore.user?.role === 'ADMIN'),
+          isOwner: d.isOwner !== undefined ? d.isOwner : authStore.user?.role === 'ADMIN',
           visibility: d.visibility || 'private',
           userPermission: d.userPermission || (authStore.user?.role === 'ADMIN' ? 'manage' : 'read'),
           sharesCount: d.sharesCount || 0,
@@ -471,7 +482,7 @@ const fetchConnections = async () => {
       });
     }
 
-    items.push(...await fetchSshHosts());
+    items.push(...(await fetchSshHosts()));
     registry.value = items;
   } catch (err) {
     console.error('Failed to load connections:', err);
@@ -535,7 +546,9 @@ const handleTestConnection = async () => {
       const res = await axios.post('/api/v1/opensearch/test', payload);
       testStatus.value = {
         success: res.data?.success || false,
-        message: res.data?.success ? (res.data?.message || 'Connection verified successfully!') : (res.data?.error || 'Test failed'),
+        message: res.data?.success
+          ? res.data?.message || 'Connection verified successfully!'
+          : res.data?.error || 'Test failed',
       };
     } else if (form.value.type === 'Prometheus Server (SSH / Local File)') {
       if (form.value.accessMode === 'ssh') {
@@ -576,8 +589,8 @@ const handleTestConnection = async () => {
       testStatus.value = {
         success: res.data?.success || false,
         message: res.data?.success
-          ? (res.data?.message || 'Prometheus connection verified successfully!')
-          : (res.data?.error || res.data?.message || 'Failed to connect to Prometheus server.'),
+          ? res.data?.message || 'Prometheus connection verified successfully!'
+          : res.data?.error || res.data?.message || 'Failed to connect to Prometheus server.',
       };
     } else if (form.value.type === 'Data Prepper (SSH / Local Directory)') {
       if (form.value.accessMode === 'ssh') {
@@ -606,8 +619,8 @@ const handleTestConnection = async () => {
         testStatus.value = {
           success: res.data?.success || false,
           message: res.data?.success
-            ? (res.data?.message || 'Data Prepper host connection verified!')
-            : (res.data?.error || res.data?.message || 'Failed to connect to Data Prepper host.'),
+            ? res.data?.message || 'Data Prepper host connection verified!'
+            : res.data?.error || res.data?.message || 'Failed to connect to Data Prepper host.',
         };
       } else {
         const pipelinesDir = (form.value.pipelinesDir || '').trim();
@@ -629,8 +642,8 @@ const handleTestConnection = async () => {
         testStatus.value = {
           success: res.data?.success || false,
           message: res.data?.success
-            ? (res.data?.message || 'Local pipelines directory verified!')
-            : (res.data?.error || res.data?.message || 'Local pipelines directory not found or inaccessible.'),
+            ? res.data?.message || 'Local pipelines directory verified!'
+            : res.data?.error || res.data?.message || 'Local pipelines directory not found or inaccessible.',
         };
       }
     } else if (form.value.type === 'Docker Engine (Socket / SSH / TCP)') {
@@ -672,8 +685,8 @@ const handleTestConnection = async () => {
       testStatus.value = {
         success: res.data?.success || false,
         message: res.data?.success
-          ? (res.data?.message || 'Docker connection verified successfully!')
-          : (res.data?.error || 'Failed to connect to Docker Engine.'),
+          ? res.data?.message || 'Docker connection verified successfully!'
+          : res.data?.error || 'Failed to connect to Docker Engine.',
       };
     } else if (form.value.type === 'SSH Host (Remote Server)') {
       const sshHost = (form.value.sshHost || '').trim();
@@ -695,7 +708,9 @@ const handleTestConnection = async () => {
       const res = await axios.post('/api/v1/ssh-connections/test', payload);
       testStatus.value = {
         success: !!res.data?.success,
-        message: res.data?.message || (res.data?.success ? 'SSH host connection verified!' : (res.data?.error || 'Failed to reach SSH host.')),
+        message:
+          res.data?.message ||
+          (res.data?.success ? 'SSH host connection verified!' : res.data?.error || 'Failed to reach SSH host.'),
       };
     } else if (form.value.type === 'Zabbix Core API') {
       const url = (form.value.url || '').trim();
@@ -717,8 +732,8 @@ const handleTestConnection = async () => {
       testStatus.value = {
         success: res.data?.success || false,
         message: res.data?.success
-          ? (res.data?.message || 'Zabbix connection verified successfully!')
-          : (res.data?.error || 'Failed to connect to Zabbix API.'),
+          ? res.data?.message || 'Zabbix connection verified successfully!'
+          : res.data?.error || 'Failed to connect to Zabbix API.',
       };
     } else if (form.value.type === 'Grafana Core API') {
       const url = (form.value.url || '').trim();
@@ -741,8 +756,8 @@ const handleTestConnection = async () => {
       testStatus.value = {
         success: res.data?.success || false,
         message: res.data?.success
-          ? (res.data?.message || 'Grafana connection verified successfully!')
-          : (res.data?.error || res.data?.message || 'Failed to connect to Grafana API.'),
+          ? res.data?.message || 'Grafana connection verified successfully!'
+          : res.data?.error || res.data?.message || 'Failed to connect to Grafana API.',
       };
     } else {
       testStatus.value = {
@@ -765,7 +780,7 @@ const handleEditConnection = (item: RegistryItem) => {
   editingRawType.value = item.rawType;
   testStatus.value = null;
 
-  const itemIndex = registry.value.findIndex(r => r.id === item.id);
+  const itemIndex = registry.value.findIndex((r) => r.id === item.id);
   if (itemIndex !== -1) {
     registryPage.value = Math.floor(itemIndex / REGISTRY_PAGE_SIZE) + 1;
   }
@@ -1047,7 +1062,7 @@ const handleRegisterEndpoint = async () => {
       const payload: any = {
         name: form.value.name.trim(),
         driver: form.value.dockerDriver || 'socket',
-        hostType: form.value.dockerDriver === 'socket' ? 'local' : (form.value.dockerDriver || 'local'),
+        hostType: form.value.dockerDriver === 'socket' ? 'local' : form.value.dockerDriver || 'local',
         socketPath: (form.value.dockerSocketPath || '/var/run/docker.sock').trim(),
         tcpHost: (form.value.dockerTcpHost || '').trim(),
         tcpPort: Number(form.value.dockerTcpPort) || 2375,
@@ -1182,16 +1197,20 @@ onMounted(() => {
 <template>
   <div class="space-y-6 max-w-7xl mx-auto font-sans">
     <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
             title="Add Connections"
             description="Manage API and service endpoint connections for Grafana, Prometheus, Data Prepper, and OpenSearch."
-            />
+          />
           <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Add Connections</h1>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage API and service endpoint connections for Grafana, Prometheus, Data Prepper, and OpenSearch.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Manage API and service endpoint connections for Grafana, Prometheus, Data Prepper, and OpenSearch.
+        </p>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
@@ -1199,7 +1218,9 @@ onMounted(() => {
           type="button"
           @click="toggleHideSensitive"
           class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#1b2234] bg-white dark:bg-[#141824] hover:bg-slate-50 dark:hover:bg-[#1a2336] text-xs font-semibold text-slate-700 dark:text-slate-300 transition cursor-pointer shadow-xs"
-          :title="hideSensitive ? 'Show URL, IP address and user details' : 'Hide / Mask URL, IP address and user details'"
+          :title="
+            hideSensitive ? 'Show URL, IP address and user details' : 'Hide / Mask URL, IP address and user details'
+          "
         >
           <EyeOff v-if="hideSensitive" class="w-3.5 h-3.5 text-slate-400" />
           <Eye v-else class="w-3.5 h-3.5 text-slate-400" />
@@ -1210,36 +1231,59 @@ onMounted(() => {
 
     <!-- Main 2-Column Grid (Form on Left, Registry on Right) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      
       <!-- ============================================================= -->
       <!-- LEFT COLUMN: REGISTER / EDIT SERVICE ENDPOINT FORM -->
       <!-- ============================================================= -->
-      <div class="lg:col-span-5 p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-4 shadow-sm">
+      <div
+        class="lg:col-span-5 p-5 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-4 shadow-sm"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
-          <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+          <h2
+            class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5"
+          >
             <Eye v-if="!canManage" class="w-3.5 h-3.5 text-slate-400" />
             <Pencil v-else-if="editingId" class="w-3.5 h-3.5 text-blue-600 dark:text-[#95CCDD]" />
             <Plus v-else class="w-3.5 h-3.5 text-blue-600 dark:text-[#95CCDD]" />
-            <span>{{ editingId ? (!canManage ? `Connection Details: ${form.name}` : `Edit Connection: ${form.name}`) : (!canManage ? 'Connection Inspector' : 'Register Service Endpoint') }}</span>
+            <span>{{
+              editingId
+                ? !canManage
+                  ? `Connection Details: ${form.name}`
+                  : `Edit Connection: ${form.name}`
+                : !canManage
+                  ? 'Connection Inspector'
+                  : 'Register Service Endpoint'
+            }}</span>
           </h2>
 
-          <span v-if="!canManage" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-[10px] font-mono font-bold uppercase">
+          <span
+            v-if="!canManage"
+            class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-[10px] font-mono font-bold uppercase"
+          >
             READ ONLY
           </span>
-          <span v-else-if="editingId" class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30 text-[10px] font-mono font-bold uppercase">
+          <span
+            v-else-if="editingId"
+            class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30 text-[10px] font-mono font-bold uppercase"
+          >
             EDIT MODE
           </span>
         </div>
 
         <!-- View Only Empty State when no server is selected -->
-        <div v-if="!canManage && !editingId" class="p-8 text-center bg-slate-50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-3">
-          <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mx-auto">
+        <div
+          v-if="!canManage && !editingId"
+          class="p-8 text-center bg-slate-50 dark:bg-[#141824] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-3"
+        >
+          <div
+            class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mx-auto"
+          >
             <Eye class="w-5 h-5 text-slate-400" />
           </div>
           <div class="space-y-1">
             <p class="text-xs font-bold text-slate-800 dark:text-slate-200">Read-Only Observation Mode</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
-              Your account has view-only access. Click any connection on the right to inspect its parameters. Modifying or deleting endpoints is disabled.
+              Your account has view-only access. Click any connection on the right to inspect its parameters. Modifying
+              or deleting endpoints is disabled.
             </p>
           </div>
         </div>
@@ -1247,7 +1291,9 @@ onMounted(() => {
         <form v-else @submit.prevent="handleRegisterEndpoint" class="space-y-3.5 text-xs">
           <!-- Connection Type Dropdown -->
           <div>
-            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Connection Type</label>
+            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1"
+              >Connection Type</label
+            >
             <select
               v-model="form.type"
               class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-[#4274D9] text-xs"
@@ -1264,7 +1310,9 @@ onMounted(() => {
 
           <!-- Connection Name -->
           <div>
-            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Connection Name</label>
+            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1"
+              >Connection Name</label
+            >
             <input
               v-model="form.name"
               required
@@ -1276,7 +1324,10 @@ onMounted(() => {
           <!-- ================= 1. GRAFANA FIELDS ================= -->
           <template v-if="form.type === 'Grafana Core API' || form.type === 'Zabbix Core API'">
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">API Endpoint URL</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >API Endpoint URL</label
+              >
               <input
                 v-model="form.url"
                 type="text"
@@ -1287,7 +1338,9 @@ onMounted(() => {
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Bearer Service Account Token</label>
+                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider"
+                  >Bearer Service Account Token</label
+                >
                 <button
                   type="button"
                   @click="togglePasswordVisibility('grafanaToken')"
@@ -1317,7 +1370,10 @@ onMounted(() => {
               </div>
             </div>
             <div v-if="form.type === 'Grafana Core API'">
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Prometheus Datasource UID (Optional)</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Prometheus Datasource UID (Optional)</label
+              >
               <input
                 v-model="form.datasourceUid"
                 placeholder="e.g. bfo80enbiimf4f"
@@ -1329,7 +1385,10 @@ onMounted(() => {
           <!-- ================= 2. PROMETHEUS FIELDS ================= -->
           <template v-if="form.type === 'Prometheus Server (SSH / Local File)'">
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">File Access Mode</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >File Access Mode</label
+              >
               <select
                 v-model="form.accessMode"
                 class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-[#4274D9] text-xs"
@@ -1340,10 +1399,15 @@ onMounted(() => {
             </div>
 
             <!-- If SSH Remote Host -->
-            <div v-if="form.accessMode === 'ssh'" class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg">
+            <div
+              v-if="form.accessMode === 'ssh'"
+              class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg"
+            >
               <div class="grid grid-cols-3 gap-2">
                 <div class="col-span-2">
-                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH Host IP</label>
+                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >SSH Host IP</label
+                  >
                   <input
                     v-model="form.sshHost"
                     type="text"
@@ -1352,13 +1416,21 @@ onMounted(() => {
                   />
                 </div>
                 <div>
-                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">Port</label>
-                  <input v-model.number="form.sshPort" type="number" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >Port</label
+                  >
+                  <input
+                    v-model.number="form.sshPort"
+                    type="number"
+                    class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                  />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH User</label>
+                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >SSH User</label
+                  >
                   <input
                     v-model="form.sshUser"
                     type="text"
@@ -1368,7 +1440,9 @@ onMounted(() => {
                 </div>
                 <div>
                   <div class="flex items-center justify-between mb-0.5">
-                    <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase">Password</label>
+                    <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase"
+                      >Password</label
+                    >
                   </div>
                   <div class="relative">
                     <input
@@ -1392,7 +1466,9 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Prometheus.yml File Path</label>
+              <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1"
+                >Prometheus.yml File Path</label
+              >
               <input
                 v-model="form.filePath"
                 required
@@ -1402,7 +1478,9 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Prometheus Reload URL</label>
+              <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1"
+                >Prometheus Reload URL</label
+              >
               <input
                 v-model="form.reloadUrl"
                 placeholder="http://localhost:9090/-/reload"
@@ -1414,7 +1492,9 @@ onMounted(() => {
           <!-- ================= 3. DATA PREPPER FIELDS ================= -->
           <template v-if="form.type === 'Data Prepper (SSH / Local Directory)'">
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">File Access Mode</label>
+              <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1"
+                >File Access Mode</label
+              >
               <select
                 v-model="form.accessMode"
                 class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-[#4274D9] text-xs"
@@ -1425,10 +1505,15 @@ onMounted(() => {
             </div>
 
             <!-- If SSH Remote Host -->
-            <div v-if="form.accessMode === 'ssh'" class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg">
+            <div
+              v-if="form.accessMode === 'ssh'"
+              class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg"
+            >
               <div class="grid grid-cols-3 gap-2">
                 <div class="col-span-2">
-                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH Host IP</label>
+                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >SSH Host IP</label
+                  >
                   <input
                     v-model="form.sshHost"
                     type="text"
@@ -1437,13 +1522,21 @@ onMounted(() => {
                   />
                 </div>
                 <div>
-                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">Port</label>
-                  <input v-model.number="form.sshPort" type="number" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >Port</label
+                  >
+                  <input
+                    v-model.number="form.sshPort"
+                    type="number"
+                    class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                  />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH User</label>
+                  <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >SSH User</label
+                  >
                   <input
                     v-model="form.sshUser"
                     type="text"
@@ -1453,7 +1546,9 @@ onMounted(() => {
                 </div>
                 <div>
                   <div class="flex items-center justify-between mb-0.5">
-                    <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase">Password</label>
+                    <label class="block text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase"
+                      >Password</label
+                    >
                   </div>
                   <div class="relative">
                     <input
@@ -1478,7 +1573,10 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Pipelines Directory Path</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Pipelines Directory Path</label
+              >
               <input
                 v-model="form.pipelinesDir"
                 required
@@ -1492,7 +1590,10 @@ onMounted(() => {
           <template v-if="form.type === 'OpenSearch Cluster'">
             <div class="grid grid-cols-3 gap-2">
               <div class="col-span-2">
-                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Cluster Host / IP</label>
+                <label
+                  class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                  >Cluster Host / IP</label
+                >
                 <input
                   v-model="form.osHost"
                   type="text"
@@ -1502,13 +1603,23 @@ onMounted(() => {
                 />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Port</label>
-                <input v-model.number="form.osPort" type="number" class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-[#4274D9]" />
+                <label
+                  class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                  >Port</label
+                >
+                <input
+                  v-model.number="form.osPort"
+                  type="number"
+                  class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-[#4274D9]"
+                />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Username</label>
+                <label
+                  class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                  >Username</label
+                >
                 <input
                   v-model="form.osUser"
                   type="text"
@@ -1518,9 +1629,14 @@ onMounted(() => {
               </div>
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">Password</label>
+                  <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider"
+                    >Password</label
+                  >
                   <div class="flex items-center gap-1.5">
-                    <span v-if="editingId && editingRawType === 'opensearch'" class="text-[9px] text-emerald-600 dark:text-emerald-400 font-normal">
+                    <span
+                      v-if="editingId && editingRawType === 'opensearch'"
+                      class="text-[9px] text-emerald-600 dark:text-emerald-400 font-normal"
+                    >
                       (saved)
                     </span>
                     <button
@@ -1540,7 +1656,9 @@ onMounted(() => {
                     v-model="form.osPassword"
                     :type="showPasswords.osPassword ? 'text' : 'password'"
                     autocomplete="new-password"
-                    :placeholder="editingId && editingRawType === 'opensearch' ? '•••••••• (leave blank to keep current)' : '••••••'"
+                    :placeholder="
+                      editingId && editingRawType === 'opensearch' ? '•••••••• (leave blank to keep current)' : '••••••'
+                    "
                     class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg pl-3 pr-8 py-2 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-[#4274D9]"
                   />
                   <button
@@ -1574,7 +1692,13 @@ onMounted(() => {
                   :disabled="!form.osUseSsl"
                   class="rounded bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-slate-700 text-[#4274D9] focus:ring-0 w-4 h-4 cursor-pointer disabled:opacity-40"
                 />
-                <span :class="{ 'text-slate-400 dark:text-slate-500': !form.osUseSsl, 'text-slate-700 dark:text-slate-300': form.osUseSsl }">Verify SSL Certificate</span>
+                <span
+                  :class="{
+                    'text-slate-400 dark:text-slate-500': !form.osUseSsl,
+                    'text-slate-700 dark:text-slate-300': form.osUseSsl,
+                  }"
+                  >Verify SSL Certificate</span
+                >
               </label>
             </div>
           </template>
@@ -1582,7 +1706,10 @@ onMounted(() => {
           <!-- ================= 5. DOCKER ENGINE FIELDS ================= -->
           <template v-if="form.type === 'Docker Engine (Socket / SSH / TCP)'">
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Docker Driver Mode</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Docker Driver Mode</label
+              >
               <div class="grid grid-cols-3 gap-2">
                 <button
                   type="button"
@@ -1591,7 +1718,7 @@ onMounted(() => {
                     'py-1.5 px-2 text-xs font-semibold rounded-lg border transition text-center cursor-pointer',
                     form.dockerDriver === 'socket'
                       ? 'bg-blue-500/10 border-blue-500 text-blue-600 dark:text-blue-400'
-                      : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                   ]"
                 >
                   Unix Socket
@@ -1603,7 +1730,7 @@ onMounted(() => {
                     'py-1.5 px-2 text-xs font-semibold rounded-lg border transition text-center cursor-pointer',
                     form.dockerDriver === 'ssh'
                       ? 'bg-blue-500/10 border-blue-500 text-blue-600 dark:text-blue-400'
-                      : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                   ]"
                 >
                   Remote SSH
@@ -1615,7 +1742,7 @@ onMounted(() => {
                     'py-1.5 px-2 text-xs font-semibold rounded-lg border transition text-center cursor-pointer',
                     form.dockerDriver === 'tcp'
                       ? 'bg-blue-500/10 border-blue-500 text-blue-600 dark:text-blue-400'
-                      : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      : 'bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-[#1b2234] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                   ]"
                 >
                   TCP Socket
@@ -1625,7 +1752,10 @@ onMounted(() => {
 
             <!-- Socket Fields -->
             <div v-if="form.dockerDriver === 'socket'">
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">Docker Socket Path</label>
+              <label
+                class="block text-[11px] font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1"
+                >Docker Socket Path</label
+              >
               <input
                 v-model="form.dockerSocketPath"
                 placeholder="/var/run/docker.sock"
@@ -1635,10 +1765,15 @@ onMounted(() => {
             </div>
 
             <!-- SSH Fields -->
-            <div v-if="form.dockerDriver === 'ssh'" class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg">
+            <div
+              v-if="form.dockerDriver === 'ssh'"
+              class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg"
+            >
               <div class="grid grid-cols-3 gap-2">
                 <div class="col-span-2">
-                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH Host IP / Domain</label>
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >SSH Host IP / Domain</label
+                  >
                   <input
                     v-model="form.dockerSshHost"
                     type="text"
@@ -1647,13 +1782,21 @@ onMounted(() => {
                   />
                 </div>
                 <div>
-                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">Port</label>
-                  <input v-model.number="form.dockerSshPort" type="number" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >Port</label
+                  >
+                  <input
+                    v-model.number="form.dockerSshPort"
+                    type="number"
+                    class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                  />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH Username</label>
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >SSH Username</label
+                  >
                   <input
                     v-model="form.dockerSshUser"
                     type="text"
@@ -1662,7 +1805,9 @@ onMounted(() => {
                   />
                 </div>
                 <div>
-                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">Password / Key</label>
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >Password / Key</label
+                  >
                   <div class="relative">
                     <input
                       v-model="form.dockerSshPassword"
@@ -1685,10 +1830,15 @@ onMounted(() => {
             </div>
 
             <!-- TCP Fields -->
-            <div v-if="form.dockerDriver === 'tcp'" class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg">
+            <div
+              v-if="form.dockerDriver === 'tcp'"
+              class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg"
+            >
               <div class="grid grid-cols-3 gap-2">
                 <div class="col-span-2">
-                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">TCP Host / IP</label>
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >TCP Host / IP</label
+                  >
                   <input
                     v-model="form.dockerTcpHost"
                     type="text"
@@ -1697,8 +1847,15 @@ onMounted(() => {
                   />
                 </div>
                 <div>
-                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">Port</label>
-                  <input v-model.number="form.dockerTcpPort" type="number" placeholder="2375" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >Port</label
+                  >
+                  <input
+                    v-model.number="form.dockerTcpPort"
+                    type="number"
+                    placeholder="2375"
+                    class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                  />
                 </div>
               </div>
             </div>
@@ -1711,17 +1868,23 @@ onMounted(() => {
                   v-model="form.dockerIsDefault"
                   class="rounded bg-slate-50 dark:bg-[#141824] border-slate-300 dark:border-slate-700 text-[#4274D9] focus:ring-0 w-4 h-4 cursor-pointer"
                 />
-                <span class="font-medium text-slate-800 dark:text-white">Default Environment for Container Management</span>
+                <span class="font-medium text-slate-800 dark:text-white"
+                  >Default Environment for Container Management</span
+                >
               </label>
             </div>
           </template>
 
           <!-- ================= 6. SSH HOST FIELDS ================= -->
           <template v-if="form.type === 'SSH Host (Remote Server)'">
-            <div class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg">
+            <div
+              class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg"
+            >
               <div class="grid grid-cols-3 gap-2">
                 <div class="col-span-2">
-                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH Host IP / Domain</label>
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >SSH Host IP / Domain</label
+                  >
                   <input
                     v-model="form.sshHost"
                     type="text"
@@ -1731,13 +1894,21 @@ onMounted(() => {
                   />
                 </div>
                 <div>
-                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">Port</label>
-                  <input v-model.number="form.sshPort" type="number" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >Port</label
+                  >
+                  <input
+                    v-model.number="form.sshPort"
+                    type="number"
+                    class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                  />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH Username</label>
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >SSH Username</label
+                  >
                   <input
                     v-model="form.sshUser"
                     type="text"
@@ -1746,15 +1917,22 @@ onMounted(() => {
                   />
                 </div>
                 <div>
-                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">Authentication</label>
-                  <select v-model="form.sshAuth" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white text-xs">
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                    >Authentication</label
+                  >
+                  <select
+                    v-model="form.sshAuth"
+                    class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white text-xs"
+                  >
                     <option value="password">Password</option>
                     <option value="key">Private Key</option>
                   </select>
                 </div>
               </div>
               <div v-if="form.sshAuth === 'key'">
-                <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">Private Key (PEM)</label>
+                <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                  >Private Key (PEM)</label
+                >
                 <textarea
                   v-model="form.sshKey"
                   :rows="3"
@@ -1763,7 +1941,9 @@ onMounted(() => {
                 ></textarea>
               </div>
               <div v-else>
-                <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH Password</label>
+                <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5"
+                  >SSH Password</label
+                >
                 <input
                   v-model="form.sshPassword"
                   type="password"
@@ -1771,7 +1951,9 @@ onMounted(() => {
                   class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
                 />
               </div>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">Hosts registered here are the targets offered by WireGuard VPN and HAProxy.</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                Hosts registered here are the targets offered by WireGuard VPN and HAProxy.
+              </p>
             </div>
           </template>
 
@@ -1787,7 +1969,22 @@ onMounted(() => {
             </button>
 
             <button
-              v-if="!editingId || canManageItem(registry.find(r => r.id === editingId) || { isOwner: true, rawType: '', id: '', name: '', type: 'GRAFANA API', url: '', isActive: true, status: 'connected', rawItem: null })"
+              v-if="
+                !editingId ||
+                canManageItem(
+                  registry.find((r) => r.id === editingId) || {
+                    isOwner: true,
+                    rawType: '',
+                    id: '',
+                    name: '',
+                    type: 'GRAFANA API',
+                    url: '',
+                    isActive: true,
+                    status: 'connected',
+                    rawItem: null,
+                  },
+                )
+              "
               type="submit"
               class="px-4 py-2.5 bg-[#4274D9] hover:bg-[#3461c2] text-white text-xs font-bold rounded-lg shadow-lg shadow-[#4274D9]/20 transition flex items-center justify-center gap-1.5 cursor-pointer"
             >
@@ -1816,7 +2013,9 @@ onMounted(() => {
             v-if="testStatus"
             :class="[
               'p-2.5 rounded-lg border text-xs font-mono mt-2',
-              testStatus.success ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+              testStatus.success
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-400',
             ]"
           >
             {{ testStatus.message }}
@@ -1826,7 +2025,8 @@ onMounted(() => {
           <div class="pt-3 border-t border-[#1b2234] text-[11px] text-slate-500 space-y-1">
             <p class="font-bold uppercase tracking-wider text-slate-400">Datasource Notes</p>
             <p class="leading-relaxed">
-              Registered endpoints are queried asynchronously for dashboard stats and report telemetry widgets. Ensure Network Security Groups allow ingress queries from the Hephaestus portal IP gateway.
+              Registered endpoints are queried asynchronously for dashboard stats and report telemetry widgets. Ensure
+              Network Security Groups allow ingress queries from the Hephaestus portal IP gateway.
             </p>
           </div>
         </form>
@@ -1855,7 +2055,10 @@ onMounted(() => {
           </div>
 
           <button
-            @click="cancelEdit(); form.type = 'SSH Host (Remote Server)'"
+            @click="
+              cancelEdit();
+              form.type = 'SSH Host (Remote Server)';
+            "
             class="flex items-center gap-1 text-xs text-blue-700 dark:text-[#95CCDD] hover:text-blue-900 dark:hover:text-white font-bold uppercase transition cursor-pointer"
           >
             <Plus class="w-3.5 h-3.5" />
@@ -1870,12 +2073,16 @@ onMounted(() => {
             :key="item.id"
             :class="[
               'p-4 bg-white dark:bg-[#0e121c] border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm transition group',
-              editingId === item.id ? 'border-blue-500 ring-1 ring-blue-500/40' : 'border-slate-200 dark:border-[#1b2234] hover:border-slate-400 dark:hover:border-slate-700'
+              editingId === item.id
+                ? 'border-blue-500 ring-1 ring-blue-500/40'
+                : 'border-slate-200 dark:border-[#1b2234] hover:border-slate-400 dark:hover:border-slate-700',
             ]"
           >
             <!-- Left Card Info -->
             <div class="flex items-center gap-3 overflow-hidden">
-              <div class="w-9 h-9 rounded-lg bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center text-slate-700 dark:text-slate-300 shrink-0">
+              <div
+                class="w-9 h-9 rounded-lg bg-blue-50 dark:bg-[#141b2d] border border-blue-200 dark:border-[#293681] flex items-center justify-center text-slate-700 dark:text-slate-300 shrink-0"
+              >
                 <Server class="w-4 h-4 text-blue-600 dark:text-[#95CCDD]" />
               </div>
 
@@ -1887,24 +2094,35 @@ onMounted(() => {
                   <span
                     :class="[
                       'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase',
-                      item.type === 'GRAFANA API' ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30' :
-                      item.type === 'ZABBIX API' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30' :
-                      item.type === 'PROMETHEUS' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30' :
-                      item.type === 'DATA PREPPER' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' :
-                      item.type === 'DOCKER ENGINE' ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30' :
-                      'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+                      item.type === 'GRAFANA API'
+                        ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30'
+                        : item.type === 'ZABBIX API'
+                          ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                          : item.type === 'PROMETHEUS'
+                            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                            : item.type === 'DATA PREPPER'
+                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                              : item.type === 'DOCKER ENGINE'
+                                ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30'
+                                : 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/30',
                     ]"
                   >
                     {{ item.type }}
                   </span>
 
                   <!-- Auth Type Badge -->
-                  <span v-if="item.authType" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-[9px] font-mono">
+                  <span
+                    v-if="item.authType"
+                    class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-[9px] font-mono"
+                  >
                     {{ item.authType }}
                   </span>
 
                   <!-- Active Status -->
-                  <span v-if="item.isActive" class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[9px] font-bold uppercase">
+                  <span
+                    v-if="item.isActive"
+                    class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[9px] font-bold uppercase"
+                  >
                     ACTIVE
                   </span>
 
@@ -1913,7 +2131,11 @@ onMounted(() => {
                     v-if="item.isOwner"
                     class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 dark:bg-[#141b2d] border border-slate-200 dark:border-[#1f2842] text-slate-600 dark:text-slate-400"
                   >
-                    {{ (item.visibility === 'shared' || (item.sharesCount && item.sharesCount > 0)) ? `Shared (${item.sharesCount || 0})` : 'Private' }}
+                    {{
+                      item.visibility === 'shared' || (item.sharesCount && item.sharesCount > 0)
+                        ? `Shared (${item.sharesCount || 0})`
+                        : 'Private'
+                    }}
                   </span>
                   <span
                     v-else-if="item.ownerUsername"
@@ -1941,18 +2163,24 @@ onMounted(() => {
             </div>
 
             <!-- Right Card Actions -->
-            <div class="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap justify-end sm:justify-start pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-[#1b2234]">
+            <div
+              class="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap justify-end sm:justify-start pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-[#1b2234]"
+            >
               <!-- Connected Pill -->
               <span
                 :class="[
                   'px-2.5 py-1 rounded-lg text-[10px] font-bold font-mono uppercase flex items-center gap-1',
-                  item.status === 'connected' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' :
-                  item.status === 'checking' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30' :
-                  'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                  item.status === 'connected'
+                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                    : item.status === 'checking'
+                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                      : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30',
                 ]"
               >
                 <CheckCircle2 v-if="item.status === 'connected'" class="w-3 h-3" />
-                <span>{{ item.status === 'checking' ? 'Testing...' : item.status === 'connected' ? 'CONNECTED' : 'OFFLINE' }}</span>
+                <span>{{
+                  item.status === 'checking' ? 'Testing...' : item.status === 'connected' ? 'CONNECTED' : 'OFFLINE'
+                }}</span>
               </span>
 
               <!-- Ping Test Button -->
@@ -2007,11 +2235,15 @@ onMounted(() => {
           </div>
 
           <!-- Empty State -->
-          <div v-if="registry.length === 0 && !loading" class="p-12 text-center bg-slate-50 dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-2">
+          <div
+            v-if="registry.length === 0 && !loading"
+            class="p-12 text-center bg-slate-50 dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-2"
+          >
             <Server class="w-8 h-8 text-slate-500 dark:text-slate-600 mx-auto mb-2" />
             <p class="text-xs font-bold text-slate-800 dark:text-slate-300">No Service Endpoints Registered</p>
             <p class="text-[11px] text-slate-500 max-w-sm mx-auto">
-              Fill out the form on the left to register your first Grafana, Prometheus, Data Prepper, or OpenSearch instance.
+              Fill out the form on the left to register your first Grafana, Prometheus, Data Prepper, or OpenSearch
+              instance.
             </p>
           </div>
         </div>
@@ -2022,9 +2254,15 @@ onMounted(() => {
           class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-[#1b2234] text-xs text-slate-500 dark:text-slate-400 select-none"
         >
           <div class="text-[11px] font-medium">
-            Showing <strong class="text-slate-800 dark:text-slate-200">{{ (registryPage - 1) * REGISTRY_PAGE_SIZE + 1 }}</strong> to
-            <strong class="text-slate-800 dark:text-slate-200">{{ Math.min(registryPage * REGISTRY_PAGE_SIZE, registry.length) }}</strong> of
-            <strong class="text-slate-800 dark:text-slate-200">{{ registry.length }}</strong> connections
+            Showing
+            <strong class="text-slate-800 dark:text-slate-200">{{
+              (registryPage - 1) * REGISTRY_PAGE_SIZE + 1
+            }}</strong>
+            to
+            <strong class="text-slate-800 dark:text-slate-200">{{
+              Math.min(registryPage * REGISTRY_PAGE_SIZE, registry.length)
+            }}</strong>
+            of <strong class="text-slate-800 dark:text-slate-200">{{ registry.length }}</strong> connections
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -2049,7 +2287,7 @@ onMounted(() => {
                     registryPage === p
                       ? 'bg-blue-600 text-white font-bold border-blue-600 shadow-xs'
                       : 'bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#1f283d]',
-                    'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium'
+                    'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium',
                   ]"
                 >
                   {{ p }}
@@ -2069,7 +2307,6 @@ onMounted(() => {
           </div>
         </div>
       </div>
-
     </div>
 
     <!-- Standard HCP Delete Confirmation Modal -->
@@ -2077,14 +2314,18 @@ onMounted(() => {
       v-if="showDeleteModal && itemToDelete"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Connection?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ itemToDelete.name }}</strong>? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ itemToDelete.name }}</strong>? This action cannot be
+            undone.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">
@@ -2113,13 +2354,16 @@ onMounted(() => {
         'fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-xs font-medium transition-all duration-300 animate-in slide-in-from-bottom-5',
         toast.type === 'success'
           ? 'bg-emerald-50 dark:bg-[#0e1f18] text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800/60'
-          : 'bg-rose-50 dark:bg-[#201015] text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-800/60'
+          : 'bg-rose-50 dark:bg-[#201015] text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-800/60',
       ]"
     >
       <CheckCircle2 v-if="toast.type === 'success'" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
       <AlertTriangle v-else class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
       <span>{{ toast.message }}</span>
-      <button @click="toast = null" class="ml-2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+      <button
+        @click="toast = null"
+        class="ml-2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+      >
         ✕
       </button>
     </div>
@@ -2129,11 +2373,15 @@ onMounted(() => {
       v-if="isShareModalOpen && selectedItemForShare"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4"
+      >
         <!-- Modal Header -->
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#1b2234] pb-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+            <div
+              class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center"
+            >
               <Users class="w-4 h-4" />
             </div>
             <div>
@@ -2153,16 +2401,24 @@ onMounted(() => {
 
         <div class="space-y-4">
           <!-- Connection Owner Banner -->
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs">
+          <div
+            class="p-3 rounded-xl bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs"
+          >
             <span class="text-slate-500 dark:text-slate-400 font-medium">Connection Owner</span>
-            <span class="text-slate-800 dark:text-slate-200 font-semibold font-mono bg-white dark:bg-[#141b2d] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#1f2842]">
+            <span
+              class="text-slate-800 dark:text-slate-200 font-semibold font-mono bg-white dark:bg-[#141b2d] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#1f2842]"
+            >
               @{{ selectedItemForShare.ownerUsername || 'You' }}
             </span>
           </div>
 
           <!-- Grant Access Form -->
-          <div class="p-4 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-3">
-            <h4 class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
+          <div
+            class="p-4 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-3"
+          >
+            <h4
+              class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2"
+            >
               <Users class="w-3.5 h-3.5 text-slate-400" />
               <span>Grant Access to User</span>
             </h4>
@@ -2176,7 +2432,7 @@ onMounted(() => {
                 >
                   <option value="" disabled>Choose user...</option>
                   <option
-                    v-for="u in availableUsers.filter(u => u.id !== authStore.user?.id)"
+                    v-for="u in availableUsers.filter((u) => u.id !== authStore.user?.id)"
                     :key="u.id"
                     :value="u.id"
                   >
@@ -2216,10 +2472,11 @@ onMounted(() => {
               Currently Shared Users ({{ connectionShares.length }})
             </h4>
 
-            <div v-if="isShareLoading" class="p-6 text-center text-xs text-slate-500">
-              Loading access list...
-            </div>
-            <div v-else-if="connectionShares.length === 0" class="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-[#0c101a] rounded-xl border border-slate-200 dark:border-[#1b2234]">
+            <div v-if="isShareLoading" class="p-6 text-center text-xs text-slate-500">Loading access list...</div>
+            <div
+              v-else-if="connectionShares.length === 0"
+              class="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-[#0c101a] rounded-xl border border-slate-200 dark:border-[#1b2234]"
+            >
               This connection is private. Only you can view and use it.
             </div>
             <div v-else class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -2229,14 +2486,14 @@ onMounted(() => {
                 class="p-3 bg-slate-50 dark:bg-[#0c101a] border border-slate-200 dark:border-[#1b2234] rounded-xl flex items-center justify-between gap-3 text-xs"
               >
                 <div class="flex items-center gap-2.5">
-                  <div class="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-white font-bold text-xs flex items-center justify-center shrink-0">
+                  <div
+                    class="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-white font-bold text-xs flex items-center justify-center shrink-0"
+                  >
                     {{ s.username.substring(0, 2).toUpperCase() }}
                   </div>
                   <div>
                     <p class="font-semibold text-slate-900 dark:text-white">@{{ s.username }}</p>
-                    <p class="text-[10px] text-slate-500 font-mono">
-                      Granted by @{{ s.sharedByUsername || 'Admin' }}
-                    </p>
+                    <p class="text-[10px] text-slate-500 font-mono">Granted by @{{ s.sharedByUsername || 'Admin' }}</p>
                   </div>
                 </div>
 
@@ -2244,7 +2501,9 @@ onMounted(() => {
                   <span
                     :class="[
                       'px-2 py-0.5 rounded text-[10px] font-bold uppercase',
-                      s.permission === 'manage' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30'
+                      s.permission === 'manage'
+                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                        : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30',
                     ]"
                   >
                     {{ s.permission === 'manage' ? 'Full Control' : 'Read Only' }}

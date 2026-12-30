@@ -7,13 +7,18 @@ const source = readFileSync(new URL('../src/lib/appServices.ts', import.meta.url
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } }).outputText;
 const { appServices, canReadAppServices, isAppServicesPath, getServicePage } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
 
-test('catalog keeps the four services and their existing routes and permissions', () => {
-  assert.deepEqual(appServices.map(({ name, feature, path }) => [name, feature, path]), [
-    ['OpenSearch', 'opensearch', '/opensearch-cluster'],
-    ['Data Prepper', 'dataprepper_config', '/dataprepper-config'],
-    ['Prometheus', 'prometheus_config', '/prometheus-config'],
-    ['OpenTelemetry', 'opentelemetry_config', '/opentelemetry-config'],
-  ]);
+test('catalog keeps every application service and its route and permission', () => {
+  assert.deepEqual(
+    appServices.map(({ name, feature, path }) => [name, feature, path]),
+    [
+      ['OpenSearch', 'opensearch', '/opensearch-cluster'],
+      ['Data Prepper', 'dataprepper_config', '/dataprepper-config'],
+      ['Prometheus', 'prometheus_config', '/prometheus-config'],
+      ['OpenTelemetry', 'opentelemetry_config', '/opentelemetry-config'],
+      ['HAProxy', 'haproxy_config', '/haproxy-config'],
+      ['WireGuard VPN', 'wireguard_vpn', '/wireguard-vpn'],
+    ],
+  );
   assert.equal(appServices.find(service => service.id === 'opentelemetry').visualPath, '/opentelemetry-visual');
   assert.equal(appServices.find(service => service.id === 'opensearch').newTab, true);
 });
@@ -38,12 +43,12 @@ test('application routes belong to App Services, while SSH and inventory do not'
 });
 
 test('catalog pagination slices pages with accurate totals and clamps page boundaries', () => {
-  const first = getServicePage(appServices, 1, 3);
-  assert.deepEqual(first.items, appServices.slice(0, 3));
-  assert.deepEqual([first.page, first.totalPages, first.start, first.end], [1, 2, 1, 3]);
-  const last = getServicePage(appServices, 99, 3);
-  assert.deepEqual(last.items, [appServices[3]]);
-  assert.deepEqual([last.page, last.totalPages, last.start, last.end], [2, 2, 4, 4]);
+  const first = getServicePage(appServices, 1, 4);
+  assert.deepEqual(first.items, appServices.slice(0, 4));
+  assert.deepEqual([first.page, first.totalPages, first.start, first.end], [1, 2, 1, 4]);
+  const last = getServicePage(appServices, 99, 4);
+  assert.deepEqual(last.items, appServices.slice(4));
+  assert.deepEqual([last.page, last.totalPages, last.start, last.end], [2, 2, 5, 6]);
   assert.equal(getServicePage(appServices, -1, 3).page, 1);
   assert.equal(getServicePage(appServices, 2, 6).page, 1);
 });
@@ -54,5 +59,5 @@ test('empty and permission-filtered catalogs have no misleading counts or hidden
   const result = getServicePage(visible, 2, 3);
   assert.deepEqual(result.items, visible);
   assert.deepEqual([result.page, result.totalPages, result.start, result.end], [1, 1, 1, 1]);
-  assert.equal(getServicePage(appServices, NaN, 0).items.length, 4);
+  assert.equal(getServicePage(appServices, NaN, 0).items.length, appServices.length);
 });

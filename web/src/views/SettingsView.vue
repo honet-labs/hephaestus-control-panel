@@ -108,7 +108,8 @@ const services = ref<ServiceItem[]>([
     status: 'running',
     type: 'Backup & Restore Engine (Databases & Docker Containers)',
     updated: '18 seconds ago',
-    description: 'Automated scheduled database dumps (PostgreSQL/MySQL), container volume snapshots, instant restore engine, and cloud/NAS archiving',
+    description:
+      'Automated scheduled database dumps (PostgreSQL/MySQL), container volume snapshots, instant restore engine, and cloud/NAS archiving',
     moduleKey: 'Backup',
     elapsedSec: 18,
     threads: 2,
@@ -180,7 +181,8 @@ const services = ref<ServiceItem[]>([
     status: 'running',
     type: 'SSH Telemetry Server (Agentless Poller)',
     updated: '5 seconds ago',
-    description: 'Direct agentless SSH resource metric ingestion (/proc/stat, RAM, Disk, Net I/O) and time-series table archiver',
+    description:
+      'Direct agentless SSH resource metric ingestion (/proc/stat, RAM, Disk, Net I/O) and time-series table archiver',
     moduleKey: 'SSH',
     elapsedSec: 5,
     threads: 10,
@@ -226,7 +228,8 @@ const serviceDocMap: Record<string, ServiceDocInfo> = {
   'srv-icmp': {
     title: 'Network Server (ICMP Ping Sweep)',
     category: 'Network Monitoring & Availability',
-    purpose: 'Periodic host availability and network latency scanning daemon querying all registered subnets using ICMP echo requests.',
+    purpose:
+      'Periodic host availability and network latency scanning daemon querying all registered subnets using ICMP echo requests.',
     features: [
       'Concurrent multi-threaded ping sweeps targeting hundreds of endpoints simultaneously',
       'Round-trip time (RTT latency) measurements and packet loss percentage calculation',
@@ -239,7 +242,8 @@ const serviceDocMap: Record<string, ServiceDocInfo> = {
   'srv-opensearch': {
     title: 'Data Server (OpenSearch Cluster Poller)',
     category: 'Log & Search Engine Telemetry',
-    purpose: 'Continuous health monitoring daemon tracking OpenSearch cluster status, node resource utilization, shard replication, and log index health.',
+    purpose:
+      'Continuous health monitoring daemon tracking OpenSearch cluster status, node resource utilization, shard replication, and log index health.',
     features: [
       'Automated cluster health telemetry polling (Green / Yellow / Red)',
       'Per-node JVM heap, CPU, and disk storage utilization statistics',
@@ -252,7 +256,8 @@ const serviceDocMap: Record<string, ServiceDocInfo> = {
   'srv-backup': {
     title: 'Backup & Restore Engine (Databases & Docker Containers)',
     category: 'Disaster Recovery & Data Protection',
-    purpose: 'Automated scheduled backup and instant restore engine supporting PostgreSQL and MySQL database dumps, Docker container volume snapshots, gzip compression, and multi-destination synchronization (Local Storage, AWS S3, Cloudflare R2, and NAS via SSH/SMB).',
+    purpose:
+      'Automated scheduled backup and instant restore engine supporting PostgreSQL and MySQL database dumps, Docker container volume snapshots, gzip compression, and multi-destination synchronization (Local Storage, AWS S3, Cloudflare R2, and NAS via SSH/SMB).',
     features: [
       'Automated scheduled database dumps (PostgreSQL pg_dump & MySQL mysqldump)',
       'Docker container & volume tar archive snapshots',
@@ -261,13 +266,15 @@ const serviceDocMap: Record<string, ServiceDocInfo> = {
       'Multi-storage destination support: Local Storage, AWS S3 / Cloudflare R2, and NAS (SSH/SMB)',
       'Retention lifecycle policy and automated cleanup of obsolete archives',
     ],
-    architecture: 'Background worker pool goroutines integrated with Cron Scheduler, Docker API socket, and streaming SSH execution.',
+    architecture:
+      'Background worker pool goroutines integrated with Cron Scheduler, Docker API socket, and streaming SSH execution.',
     connectedModules: ['Database & Container Backup Manager', 'Remote Hosts', 'Worker Pool'],
   },
   'srv-snmp': {
     title: 'SNMP Trap & Poller Server',
     category: 'Network Hardware Telemetry',
-    purpose: 'High-throughput SNMP trap receiver (UDP port 162) and real-time OID poller for network appliances (Switches, Routers, Access Points, Firewalls).',
+    purpose:
+      'High-throughput SNMP trap receiver (UDP port 162) and real-time OID poller for network appliances (Switches, Routers, Access Points, Firewalls).',
     features: [
       'Support for SNMP v1, v2c, and v3 protocols (USM authentication and privacy encryption)',
       'UDP socket daemon listener for trap and inform events',
@@ -280,7 +287,8 @@ const serviceDocMap: Record<string, ServiceDocInfo> = {
   'srv-discovery': {
     title: 'Network Topology & Device Discovery Server (ARP)',
     category: 'Network Topology & Asset Discovery',
-    purpose: 'Local network topology discovery daemon inspecting ARP tables, subnet neighbors, and detecting hardware vendors via the IEEE OUI MAC prefix database.',
+    purpose:
+      'Local network topology discovery daemon inspecting ARP tables, subnet neighbors, and detecting hardware vendors via the IEEE OUI MAC prefix database.',
     features: [
       'Automated ARP table inspection to discover active hosts across network segments',
       'Hardware vendor lookup based on IEEE OUI MAC address prefixes',
@@ -293,7 +301,8 @@ const serviceDocMap: Record<string, ServiceDocInfo> = {
   'srv-cron': {
     title: 'Event & Scheduler Server (Cron Engine)',
     category: 'Task Automation & Scheduling',
-    purpose: 'Centralized cron-based scheduling engine executing background maintenance routines, backup schedules, and batch jobs.',
+    purpose:
+      'Centralized cron-based scheduling engine executing background maintenance routines, backup schedules, and batch jobs.',
     features: [
       'Second-precision scheduled job execution using standard cron expressions',
       'Automated triggers for database dumps and container snapshots',
@@ -306,7 +315,8 @@ const serviceDocMap: Record<string, ServiceDocInfo> = {
   'srv-alert': {
     title: 'Alert & Notification Dispatcher',
     category: 'Incident Management & Alerting',
-    purpose: 'Metric threshold evaluation engine handling incident escalation and automated multi-channel notification dispatching.',
+    purpose:
+      'Metric threshold evaluation engine handling incident escalation and automated multi-channel notification dispatching.',
     features: [
       'Continuous evaluation of CPU, Memory, Disk, and Host Availability metric thresholds',
       'Incident severity escalation (Info, Warning, Critical)',
@@ -319,7 +329,8 @@ const serviceDocMap: Record<string, ServiceDocInfo> = {
   'srv-prometheus': {
     title: 'Prometheus & PromQL Telemetry Collector',
     category: 'High-Frequency Metrics Ingestion',
-    purpose: 'High-frequency metrics bridge scraping Prometheus node_exporter endpoints and evaluating PromQL aggregation queries.',
+    purpose:
+      'High-frequency metrics bridge scraping Prometheus node_exporter endpoints and evaluating PromQL aggregation queries.',
     features: [
       'Periodic scraping of Prometheus node_exporter endpoints',
       'PromQL query execution for resource utilization aggregation',
@@ -332,7 +343,8 @@ const serviceDocMap: Record<string, ServiceDocInfo> = {
   'srv-ssh-telemetry': {
     title: 'SSH Telemetry Server (Agentless Poller)',
     category: 'Agentless Infrastructure Monitoring',
-    purpose: 'Agentless Linux server telemetry daemon polling host metrics directly over secure SSH sessions without requiring client agent software.',
+    purpose:
+      'Agentless Linux server telemetry daemon polling host metrics directly over secure SSH sessions without requiring client agent software.',
     features: [
       'Real-time telemetry ingestion: CPU (/proc/stat), RAM (/proc/meminfo), Disk (df), and Network I/O',
       '100% agentless operation without installing agents on remote servers',
@@ -345,7 +357,8 @@ const serviceDocMap: Record<string, ServiceDocInfo> = {
   'srv-worker': {
     title: 'Heavy Background Worker Pool',
     category: 'Async Job Processing',
-    purpose: 'Concurrent goroutine-based worker pool processing heavy asynchronous tasks without blocking HTTP server responses.',
+    purpose:
+      'Concurrent goroutine-based worker pool processing heavy asynchronous tasks without blocking HTTP server responses.',
     features: [
       'Dynamic thread concurrency tuning from System Settings UI',
       'Processing archive compression, report generation, and bulk subnet sweeps',
@@ -358,7 +371,8 @@ const serviceDocMap: Record<string, ServiceDocInfo> = {
   'srv-ipam': {
     title: 'IPAM Network Scanner (Subnet Sweeper)',
     category: 'IP Address Management',
-    purpose: 'Automated IP address allocation scanner and subnet utilization tracker across the enterprise network infrastructure.',
+    purpose:
+      'Automated IP address allocation scanner and subnet utilization tracker across the enterprise network infrastructure.',
     features: [
       'Automated CIDR subnet range scanning (e.g., /24, /16)',
       'IP allocation tracking (Active, Reserved, Available, Inactive)',
@@ -377,12 +391,17 @@ const selectedServiceDoc = ref<ServiceDocInfo | null>(null);
 const openServiceInfoModal = (service: ServiceItem) => {
   selectedServiceItem.value = service;
   // Match key by prefix or id
-  const key = Object.keys(serviceDocMap).find(k => service.id.startsWith(k) || k.startsWith(service.id)) || 'srv-icmp';
+  const key =
+    Object.keys(serviceDocMap).find((k) => service.id.startsWith(k) || k.startsWith(service.id)) || 'srv-icmp';
   selectedServiceDoc.value = serviceDocMap[key] || {
     title: service.name,
     category: service.moduleKey || 'System Daemon',
     purpose: service.description,
-    features: ['Real-time background polling', 'Thread tuning concurrency control', 'Automated health status reporting'],
+    features: [
+      'Real-time background polling',
+      'Thread tuning concurrency control',
+      'Automated health status reporting',
+    ],
     architecture: 'Go Goroutine Worker daemon integrated with HCP Engine.',
     connectedModules: [service.moduleKey || 'System Settings'],
   };
@@ -459,7 +478,10 @@ const saveThreadConfig = async () => {
   try {
     const res = await axios.post('/api/v1/settings/threads', serviceThreads.value);
     if (res.data.success) {
-      threadNotification.value = { success: true, message: 'Service thread configurations saved & applied successfully!' };
+      threadNotification.value = {
+        success: true,
+        message: 'Service thread configurations saved & applied successfully!',
+      };
       await fetchServices(true);
       setTimeout(() => {
         showThreadModal.value = false;
@@ -492,7 +514,10 @@ const filteredServices = computed(() => {
   if (!servicesSearch.value) return services.value;
   const q = servicesSearch.value.toLowerCase();
   return services.value.filter(
-    (s) => s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q) || s.moduleKey.toLowerCase().includes(q)
+    (s) =>
+      s.name.toLowerCase().includes(q) ||
+      s.description.toLowerCase().includes(q) ||
+      s.moduleKey.toLowerCase().includes(q),
   );
 });
 
@@ -643,7 +668,7 @@ const testDbConnection = async () => {
       database: dbConfig.value.database,
       ssl: dbConfig.value.ssl,
       maxConns: Number(dbConfig.value.maxConns) || 25,
-      minConns: Number(dbConfig.value.minConns) ?? 5,
+      minConns: Number(dbConfig.value.minConns) || 5,
       maxConnIdleTime: Number(dbConfig.value.maxConnIdleTime) || 600,
       maxConnLifetime: Number(dbConfig.value.maxConnLifetime) || 3600,
     });
@@ -674,7 +699,7 @@ const saveDbConfig = async () => {
       database: dbConfig.value.database,
       ssl: dbConfig.value.ssl,
       maxConns: Number(dbConfig.value.maxConns) || 25,
-      minConns: Number(dbConfig.value.minConns) ?? 5,
+      minConns: Number(dbConfig.value.minConns) || 5,
       maxConnIdleTime: Number(dbConfig.value.maxConnIdleTime) || 600,
       maxConnLifetime: Number(dbConfig.value.maxConnLifetime) || 3600,
     });
@@ -795,9 +820,10 @@ const toggleExpandLog = (idx: number) => {
 
 const copyLogContent = (log: any, idx: number) => {
   try {
-    const text = log.fields && Object.keys(log.fields).length > 0
-      ? JSON.stringify(log, null, 2)
-      : `[${log.timestamp}] [${log.level}] [${log.module}]: ${log.message}`;
+    const text =
+      log.fields && Object.keys(log.fields).length > 0
+        ? JSON.stringify(log, null, 2)
+        : `[${log.timestamp}] [${log.level}] [${log.module}]: ${log.message}`;
     navigator.clipboard.writeText(text);
     copiedLogIndex.value = idx;
     setTimeout(() => {
@@ -813,7 +839,10 @@ const exportSystemLogs = () => {
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(systemLogs.value, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
-    downloadAnchor.setAttribute('download', `hephaestus-system-logs-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`);
+    downloadAnchor.setAttribute(
+      'download',
+      `hephaestus-system-logs-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`,
+    );
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
@@ -857,29 +886,144 @@ interface UserItem {
 }
 
 const SYSTEM_FEATURES = [
-  { key: 'dashboard', label: 'Dashboard & Overview', desc: 'Main telemetry, resource gauges, and system status widgets', icon: Activity },
-  { key: 'remote_servers', label: 'Remote Servers & SSH', desc: 'SSH Web Terminal, SFTP explorer, processes, and service manager', icon: Terminal },
-  { key: 'server_inventory', label: 'Server & Hardware Inventory', desc: 'Hardware specs, CPU, RAM, GPU, storage dimension, and server asset tracking', icon: Server },
-  { key: 'infrastructure', label: 'Management Containers', desc: 'Docker Hosts, Containers, Images, Networks, and Deploy Wizard', icon: Boxes },
-  { key: 'network_topology', label: 'Network Topology', desc: 'Interactive topology canvas, device nodes, links, and subnet discovery', icon: Network },
-  { key: 'ipam', label: 'IP Address Management (IPAM)', desc: 'Subnets, IP allocations, ICMP ping sweeps, ARP discovery, and scan history', icon: Network },
-  { key: 'backup', label: 'Database Backups', desc: 'Automated database dumps (MySQL, PG, Mongo, ES) and S3 destinations', icon: HardDrive },
-  { key: 'connections', label: 'Monitoring Profiles', desc: 'Grafana, Prometheus, OpenSearch, Uptime Kuma connection credentials', icon: Link2 },
-  { key: 'security', label: 'Vaultwarden Credentials', desc: 'E2EE Secrets Vault, Passwords, API tokens, and secure notes', icon: Shield },
-  { key: 'status_pages', label: 'Status Pages & Incidents', desc: 'Public & internal status pages, SLA monitors, incident announcements', icon: Activity },
-  { key: 'reports', label: 'Telemetry Reports', desc: 'Visual Report Builder, raw data exports, and PDF/PNG reports', icon: FileText },
-  { key: 'snmp', label: 'SNMP Browser & MIBs', desc: 'SNMP OID query, walk engine, and enterprise MIB definition importer', icon: Cpu },
-  { key: 'opensearch', label: 'OpenSearch Cluster', desc: 'Elasticsearch/OpenSearch indices, shards, health, and node stats', icon: Search },
-  { key: 'grok_debugger', label: 'Grok Log Parser', desc: 'Regex pattern tester and log pipeline rule development environment', icon: Code2 },
-  { key: 'dataprepper_config', label: 'Data Prepper Pipelines', desc: 'Log routing, pipeline buffer configuration, and sink YAML validator', icon: Layers },
-  { key: 'prometheus_config', label: 'Prometheus & PromQL', desc: 'Prometheus query console and scrape target endpoint configurations', icon: BarChart2 },
-  { key: 'opentelemetry_config', label: 'OpenTelemetry Remote Config', desc: 'Multi-host OpenTelemetry Collector agent management, YAML configuration & systemd service control', icon: Radio },
-  { key: 'haproxy_config', label: 'HAProxy Configuration', desc: 'Frontend/backend management, config validation, and service reload on remote servers', icon: Layers },
-  { key: 'wireguard_vpn', label: 'WireGuard VPN', desc: 'VPN server settings, peer management, client configs, and QR codes', icon: Shield },
-  { key: 'monitoring_instances', label: 'Monitoring Instances', desc: 'Real-time CPU, Memory, Disk, and Network telemetry via OpenTelemetry & Prometheus', icon: Server },
-  { key: 'slideshow', label: 'Slideshow & Kiosk', desc: 'Rotating NOC presentation views and full-screen telemetry monitoring', icon: Monitor },
-  { key: 'events', label: 'Operational Events & Alerts', desc: 'Operational event feed, alert rules, and acknowledgement workflow', icon: Activity },
-  { key: 'settings', label: 'System & Audit Logs', desc: 'Background queue daemons, console logs, and security audit trail', icon: Settings },
+  {
+    key: 'dashboard',
+    label: 'Dashboard & Overview',
+    desc: 'Main telemetry, resource gauges, and system status widgets',
+    icon: Activity,
+  },
+  {
+    key: 'remote_servers',
+    label: 'Remote Servers & SSH',
+    desc: 'SSH Web Terminal, SFTP explorer, processes, and service manager',
+    icon: Terminal,
+  },
+  {
+    key: 'server_inventory',
+    label: 'Server & Hardware Inventory',
+    desc: 'Hardware specs, CPU, RAM, GPU, storage dimension, and server asset tracking',
+    icon: Server,
+  },
+  {
+    key: 'infrastructure',
+    label: 'Management Containers',
+    desc: 'Docker Hosts, Containers, Images, Networks, and Deploy Wizard',
+    icon: Boxes,
+  },
+  {
+    key: 'network_topology',
+    label: 'Network Topology',
+    desc: 'Interactive topology canvas, device nodes, links, and subnet discovery',
+    icon: Network,
+  },
+  {
+    key: 'ipam',
+    label: 'IP Address Management (IPAM)',
+    desc: 'Subnets, IP allocations, ICMP ping sweeps, ARP discovery, and scan history',
+    icon: Network,
+  },
+  {
+    key: 'backup',
+    label: 'Database Backups',
+    desc: 'Automated database dumps (MySQL, PG, Mongo, ES) and S3 destinations',
+    icon: HardDrive,
+  },
+  {
+    key: 'connections',
+    label: 'Monitoring Profiles',
+    desc: 'Grafana, Prometheus, OpenSearch, Uptime Kuma connection credentials',
+    icon: Link2,
+  },
+  {
+    key: 'security',
+    label: 'Vaultwarden Credentials',
+    desc: 'E2EE Secrets Vault, Passwords, API tokens, and secure notes',
+    icon: Shield,
+  },
+  {
+    key: 'status_pages',
+    label: 'Status Pages & Incidents',
+    desc: 'Public & internal status pages, SLA monitors, incident announcements',
+    icon: Activity,
+  },
+  {
+    key: 'reports',
+    label: 'Telemetry Reports',
+    desc: 'Visual Report Builder, raw data exports, and PDF/PNG reports',
+    icon: FileText,
+  },
+  {
+    key: 'snmp',
+    label: 'SNMP Browser & MIBs',
+    desc: 'SNMP OID query, walk engine, and enterprise MIB definition importer',
+    icon: Cpu,
+  },
+  {
+    key: 'opensearch',
+    label: 'OpenSearch Cluster',
+    desc: 'Elasticsearch/OpenSearch indices, shards, health, and node stats',
+    icon: Search,
+  },
+  {
+    key: 'grok_debugger',
+    label: 'Grok Log Parser',
+    desc: 'Regex pattern tester and log pipeline rule development environment',
+    icon: Code2,
+  },
+  {
+    key: 'dataprepper_config',
+    label: 'Data Prepper Pipelines',
+    desc: 'Log routing, pipeline buffer configuration, and sink YAML validator',
+    icon: Layers,
+  },
+  {
+    key: 'prometheus_config',
+    label: 'Prometheus & PromQL',
+    desc: 'Prometheus query console and scrape target endpoint configurations',
+    icon: BarChart2,
+  },
+  {
+    key: 'opentelemetry_config',
+    label: 'OpenTelemetry Remote Config',
+    desc: 'Multi-host OpenTelemetry Collector agent management, YAML configuration & systemd service control',
+    icon: Radio,
+  },
+  {
+    key: 'haproxy_config',
+    label: 'HAProxy Configuration',
+    desc: 'Frontend/backend management, config validation, and service reload on remote servers',
+    icon: Layers,
+  },
+  {
+    key: 'wireguard_vpn',
+    label: 'WireGuard VPN',
+    desc: 'VPN server settings, peer management, client configs, and QR codes',
+    icon: Shield,
+  },
+  {
+    key: 'monitoring_instances',
+    label: 'Monitoring Instances',
+    desc: 'Real-time CPU, Memory, Disk, and Network telemetry via OpenTelemetry & Prometheus',
+    icon: Server,
+  },
+  {
+    key: 'slideshow',
+    label: 'Slideshow & Kiosk',
+    desc: 'Rotating NOC presentation views and full-screen telemetry monitoring',
+    icon: Monitor,
+  },
+  {
+    key: 'events',
+    label: 'Operational Events & Alerts',
+    desc: 'Operational event feed, alert rules, and acknowledgement workflow',
+    icon: Activity,
+  },
+  {
+    key: 'settings',
+    label: 'System & Audit Logs',
+    desc: 'Background queue daemons, console logs, and security audit trail',
+    icon: Settings,
+  },
 ];
 
 const users = ref<UserItem[]>([]);
@@ -887,7 +1031,16 @@ const roles = ref<SystemRole[]>([]);
 const loadingUsers = ref(false);
 const loadingRoles = ref(false);
 
-const smtpConfig = ref({ enabled: false, host: '', port: 587, username: '', password: '', hasPassword: false, from: '', tlsMode: 'starttls' });
+const smtpConfig = ref({
+  enabled: false,
+  host: '',
+  port: 587,
+  username: '',
+  password: '',
+  hasPassword: false,
+  from: '',
+  tlsMode: 'starttls',
+});
 const smtpTestTo = ref('');
 const smtpLoading = ref(false);
 const smtpNotify = ref<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -1080,8 +1233,17 @@ const createUser = async () => {
     const res = await axios.post('/api/v1/settings/users', newUserForm.value);
     if (res.data && res.data.success) {
       isUserModalOpen.value = false;
-      newUserForm.value = { username: '', password: '', email: '', role: roles.value[0]?.name || 'OPERATOR', forcePasswordChange: false };
-      showUserNotification(res.data.warning ? `User created, but email not sent: ${res.data.warning}` : 'User created successfully.', res.data.warning ? 'error' : 'success');
+      newUserForm.value = {
+        username: '',
+        password: '',
+        email: '',
+        role: roles.value[0]?.name || 'OPERATOR',
+        forcePasswordChange: false,
+      };
+      showUserNotification(
+        res.data.warning ? `User created, but email not sent: ${res.data.warning}` : 'User created successfully.',
+        res.data.warning ? 'error' : 'success',
+      );
       fetchUsers();
     } else {
       userErrorMsg.value = res.data?.error || 'Failed to create user.';
@@ -1140,7 +1302,12 @@ const saveEditUser = async () => {
     const res = await axios.put(`/api/v1/settings/users/${editUserForm.value.id}`, payload);
     if (res.data && res.data.success) {
       isEditUserModalOpen.value = false;
-      showUserNotification(res.data.warning ? `User updated, but email not sent: ${res.data.warning}` : 'User account updated successfully.', res.data.warning ? 'error' : 'success');
+      showUserNotification(
+        res.data.warning
+          ? `User updated, but email not sent: ${res.data.warning}`
+          : 'User account updated successfully.',
+        res.data.warning ? 'error' : 'success',
+      );
       await fetchUsers();
       if (editUserForm.value.id === authStore.user?.id) {
         await authStore.fetchUser();
@@ -1225,7 +1392,7 @@ const updateUserRole = async (user: UserItem, newRole: string) => {
 const openCreateRoleModal = () => {
   editingRole.value = null;
   const initialPerms: Record<string, string> = {};
-  SYSTEM_FEATURES.forEach(f => {
+  SYSTEM_FEATURES.forEach((f) => {
     initialPerms[f.key] = 'read';
   });
   roleForm.value = {
@@ -1241,7 +1408,7 @@ const openCreateRoleModal = () => {
 const openEditRoleModal = (role: SystemRole) => {
   editingRole.value = role;
   const perms = { ...(role.permissions || {}) };
-  SYSTEM_FEATURES.forEach(f => {
+  SYSTEM_FEATURES.forEach((f) => {
     if (!perms[f.key]) {
       perms[f.key] = role.name.toUpperCase() === 'ADMIN' ? 'manage' : 'none';
     }
@@ -1257,7 +1424,7 @@ const openEditRoleModal = (role: SystemRole) => {
 };
 
 const setAllPermissions = (tier: 'none' | 'read' | 'manage') => {
-  SYSTEM_FEATURES.forEach(f => {
+  SYSTEM_FEATURES.forEach((f) => {
     roleForm.value.permissions[f.key] = tier;
   });
 };
@@ -1316,7 +1483,7 @@ const getRoleStats = (role: SystemRole) => {
   let manageCount = 0;
   let readCount = 0;
   let noneCount = 0;
-  SYSTEM_FEATURES.forEach(f => {
+  SYSTEM_FEATURES.forEach((f) => {
     const p = role.permissions?.[f.key] || 'none';
     if (p === 'manage') manageCount++;
     else if (p === 'read') readCount++;
@@ -1332,7 +1499,11 @@ const ipAccess = ref({ allowlist: '', blocklist: '', currentIp: '' });
 const ipAccessSaving = ref(false);
 const ipAccessNotice = ref<{ message: string; type: 'success' | 'error' } | null>(null);
 
-const linesToList = (value: string) => value.split('\n').map(v => v.trim()).filter(Boolean);
+const linesToList = (value: string) =>
+  value
+    .split('\n')
+    .map((v) => v.trim())
+    .filter(Boolean);
 
 const fetchIPAccess = async () => {
   try {
@@ -1414,7 +1585,7 @@ const fetchServices = async (isManual = false) => {
   try {
     const res = await axios.get('/api/v1/services').catch(() => null);
     if (res && res.data && res.data.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
-      const existingMap = new Map(services.value.map(s => [s.id, s]));
+      const existingMap = new Map(services.value.map((s) => [s.id, s]));
 
       services.value = res.data.data.map((s: any) => {
         const parts = (s.tq || '4:0').split(':');
@@ -1434,7 +1605,11 @@ const fetchServices = async (isManual = false) => {
           name: s.type || s.name,
           status: (s.status || 'running') as 'running' | 'warning' | 'stopped',
           type: s.type || s.name,
-          updated: s.updated ? (s.updated.includes('ago') ? s.updated : `${s.updated} ago`) : (existing?.updated || '4 seconds ago'),
+          updated: s.updated
+            ? s.updated.includes('ago')
+              ? s.updated
+              : `${s.updated} ago`
+            : existing?.updated || '4 seconds ago',
           description: s.description,
           moduleKey: s.moduleKey,
           elapsedSec: elapsed,
@@ -1461,27 +1636,32 @@ onUnmounted(() => {
 <template>
   <div class="space-y-6 w-full font-sans">
     <!-- Header -->
-    <div class="border-b border-slate-200 dark:border-slate-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div
+      class="border-b border-slate-200 dark:border-slate-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
             title="System Settings & Services"
             description="Manage HCP system parameters, background service daemons, user access control, database connection, and audit trail."
-            />
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            System Settings & Services
-          </h1>
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">System Settings & Services</h1>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage system parameters, background services, users, database connection, and audit trail.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Manage system parameters, background services, users, database connection, and audit trail.
+        </p>
       </div>
 
       <div>
-        <ThemeToggle variant="button" :showLabel="true" />
+        <ThemeToggle variant="button" :show-label="true" />
       </div>
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="flex flex-wrap items-center gap-2 border-b border-slate-300 dark:border-slate-800 pb-2 text-xs" role="tablist">
+    <div
+      class="flex flex-wrap items-center gap-2 border-b border-slate-300 dark:border-slate-800 pb-2 text-xs"
+      role="tablist"
+    >
       <button
         role="tab"
         :aria-selected="activeTab === 'services'"
@@ -1490,7 +1670,7 @@ onUnmounted(() => {
           'px-4 py-2 rounded-xl font-semibold transition flex items-center gap-2 cursor-pointer',
           activeTab === 'services'
             ? 'bg-[#4274D9] text-white border border-[#4274D9] shadow-sm font-bold'
-            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent'
+            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent',
         ]"
       >
         <Activity class="w-3.5 h-3.5" />
@@ -1505,7 +1685,7 @@ onUnmounted(() => {
           'px-4 py-2 rounded-xl font-semibold transition flex items-center gap-2 cursor-pointer',
           activeTab === 'users'
             ? 'bg-[#4274D9] text-white border border-[#4274D9] shadow-sm font-bold'
-            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent'
+            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent',
         ]"
       >
         <Users class="w-3.5 h-3.5" />
@@ -1520,7 +1700,7 @@ onUnmounted(() => {
           'px-4 py-2 rounded-xl font-semibold transition flex items-center gap-2 cursor-pointer',
           activeTab === 'smtp'
             ? 'bg-[#4274D9] text-white border border-[#4274D9] shadow-sm font-bold'
-            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent'
+            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent',
         ]"
       >
         <Mail class="w-3.5 h-3.5" />
@@ -1535,7 +1715,7 @@ onUnmounted(() => {
           'px-4 py-2 rounded-xl font-semibold transition flex items-center gap-2 cursor-pointer',
           activeTab === 'database'
             ? 'bg-[#4274D9] text-white border border-[#4274D9] shadow-sm font-bold'
-            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent'
+            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent',
         ]"
       >
         <Database class="w-3.5 h-3.5" />
@@ -1551,7 +1731,7 @@ onUnmounted(() => {
           'px-4 py-2 rounded-xl font-semibold transition flex items-center gap-2 cursor-pointer',
           activeTab === 'telemetry'
             ? 'bg-[#4274D9] text-white border border-[#4274D9] shadow-sm font-bold'
-            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent'
+            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent',
         ]"
       >
         <Radio class="w-3.5 h-3.5" />
@@ -1566,7 +1746,7 @@ onUnmounted(() => {
           'px-4 py-2 rounded-xl font-semibold transition flex items-center gap-2 cursor-pointer',
           activeTab === 'security'
             ? 'bg-[#4274D9] text-white border border-[#4274D9] shadow-sm font-bold'
-            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent'
+            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent',
         ]"
       >
         <Shield class="w-3.5 h-3.5" />
@@ -1581,7 +1761,7 @@ onUnmounted(() => {
           'px-4 py-2 rounded-xl font-semibold transition flex items-center gap-2 cursor-pointer',
           activeTab === 'audit'
             ? 'bg-[#4274D9] text-white border border-[#4274D9] shadow-sm font-bold'
-            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent'
+            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent',
         ]"
       >
         <FileText class="w-3.5 h-3.5" />
@@ -1596,7 +1776,9 @@ onUnmounted(() => {
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <div class="w-2.5 h-2.5 rounded-[2px] bg-emerald-500"></div>
-          <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Active Service Daemons</h3>
+          <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+            Active Service Daemons
+          </h3>
         </div>
 
         <div class="flex items-center gap-2">
@@ -1617,7 +1799,10 @@ onUnmounted(() => {
             class="p-1.5 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#1b1e26] hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition shadow-sm cursor-pointer disabled:opacity-50"
             title="Refresh services"
           >
-            <RotateCw class="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" :class="{ 'animate-spin': loadingServices }" />
+            <RotateCw
+              class="w-3.5 h-3.5 text-slate-600 dark:text-slate-400"
+              :class="{ 'animate-spin': loadingServices }"
+            />
           </button>
 
           <!-- Search input daemon -->
@@ -1633,14 +1818,21 @@ onUnmounted(() => {
       </div>
 
       <!-- 5 Core Columns Table (including T/Q) -->
-      <div class="bg-white dark:bg-[#1b1e26] border border-slate-300 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+      <div
+        class="bg-white dark:bg-[#1b1e26] border border-slate-300 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm"
+      >
         <table class="w-full text-left text-xs border-collapse">
-          <thead class="bg-slate-100 dark:bg-[#20242e] text-slate-700 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-300 dark:border-slate-800 select-none">
+          <thead
+            class="bg-slate-100 dark:bg-[#20242e] text-slate-700 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-300 dark:border-slate-800 select-none"
+          >
             <tr>
               <th class="py-3 px-4 w-36">Service Status</th>
               <th class="py-3 px-4">Service Name</th>
               <th class="py-3 px-4 w-28 text-center">
-                <div class="inline-flex items-center justify-center gap-1 cursor-help" title="Current threads / Queued tasks (Threads : Queued)">
+                <div
+                  class="inline-flex items-center justify-center gap-1 cursor-help"
+                  title="Current threads / Queued tasks (Threads : Queued)"
+                >
                   <span>T/Q</span>
                   <Info class="w-3 h-3 text-slate-400" />
                 </div>
@@ -1657,7 +1849,9 @@ onUnmounted(() => {
             >
               <!-- 1. Service Status -->
               <td class="py-3 px-4 whitespace-nowrap">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-400 text-[11px] font-bold">
+                <div
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-400 text-[11px] font-bold"
+                >
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                   <span class="uppercase">RUNNING</span>
                 </div>
@@ -1667,7 +1861,11 @@ onUnmounted(() => {
               <td class="py-3 px-4">
                 <div>
                   <div class="flex items-center gap-1.5">
-                    <p class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-emerald-400 transition">{{ srv.name }}</p>
+                    <p
+                      class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-emerald-400 transition"
+                    >
+                      {{ srv.name }}
+                    </p>
                     <button
                       type="button"
                       @click="openServiceInfoModal(srv)"
@@ -1685,14 +1883,23 @@ onUnmounted(() => {
               <td class="py-3 px-4 whitespace-nowrap text-center">
                 <div
                   class="inline-flex items-center justify-center gap-1 px-2.5 py-0.5 rounded font-mono text-xs font-semibold border transition"
-                  :class="srv.queued > 0
-                    ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold'
-                    : 'bg-slate-100 dark:bg-[#141824] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'"
+                  :class="
+                    srv.queued > 0
+                      ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold'
+                      : 'bg-slate-100 dark:bg-[#141824] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                  "
                   :title="`${srv.threads} Threads Concurrency / ${srv.queued} Queued Tasks`"
                 >
                   <span>{{ srv.threads }}</span>
                   <span class="text-slate-400 dark:text-slate-500 font-normal">:</span>
-                  <span :class="srv.queued > 0 ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400'">{{ srv.queued }}</span>
+                  <span
+                    :class="
+                      srv.queued > 0
+                        ? 'text-amber-600 dark:text-amber-400 font-bold'
+                        : 'text-slate-500 dark:text-slate-400'
+                    "
+                    >{{ srv.queued }}</span
+                  >
                 </div>
               </td>
 
@@ -1725,7 +1932,9 @@ onUnmounted(() => {
       <div class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <h3
+              class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2"
+            >
               <Users class="w-4 h-4 text-blue-500" />
               <span>User Accounts ({{ users.length }})</span>
             </h3>
@@ -1734,7 +1943,10 @@ onUnmounted(() => {
             </p>
           </div>
           <button
-            @click="isUserModalOpen = true; userErrorMsg = '';"
+            @click="
+              isUserModalOpen = true;
+              userErrorMsg = '';
+            "
             class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition shadow-sm self-start sm:self-auto"
           >
             <UserPlus class="w-3.5 h-3.5" />
@@ -1749,7 +1961,7 @@ onUnmounted(() => {
             'p-3 rounded-xl text-xs flex items-center justify-between gap-2 border animate-in fade-in transition',
             userNotification.type === 'success'
               ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
-              : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30'
+              : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30',
           ]"
         >
           <div class="flex items-center gap-2">
@@ -1757,18 +1969,25 @@ onUnmounted(() => {
             <AlertTriangle v-else class="w-4 h-4 shrink-0" />
             <span>{{ userNotification.message }}</span>
           </div>
-          <button @click="userNotification = null" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+          <button
+            @click="userNotification = null"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+          >
             <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+        <div
+          class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm"
+        >
           <div v-if="loadingUsers" class="p-8 text-center text-xs text-slate-400">
             <RotateCw class="w-5 h-5 animate-spin mx-auto mb-2 text-blue-500" />
             Loading user accounts...
           </div>
           <table v-else class="w-full text-left text-xs">
-            <thead class="bg-slate-50 dark:bg-[#20242e] text-slate-600 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800">
+            <thead
+              class="bg-slate-50 dark:bg-[#20242e] text-slate-600 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
+            >
               <tr>
                 <th class="p-3">User</th>
                 <th class="p-3">Assigned Role</th>
@@ -1781,33 +2000,51 @@ onUnmounted(() => {
               <tr v-for="u in users" :key="u.id" class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition">
                 <td class="p-3">
                   <div class="flex items-center gap-2.5">
-                    <div class="w-7 h-7 rounded-full bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 flex items-center justify-center font-bold text-xs">
+                    <div
+                      class="w-7 h-7 rounded-full bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 flex items-center justify-center font-bold text-xs"
+                    >
                       {{ u.username.substring(0, 2).toUpperCase() }}
                     </div>
                     <div>
                       <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                         <span>{{ u.username }}</span>
-                        <span v-if="u.id === authStore.user?.id" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
+                        <span
+                          v-if="u.id === authStore.user?.id"
+                          class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300"
+                        >
                           YOU
                         </span>
-                        <span v-if="u.forcePasswordChange" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">
+                        <span
+                          v-if="u.forcePasswordChange"
+                          class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400"
+                        >
                           RESET PENDING
                         </span>
                         <span
                           class="px-1.5 py-0.2 rounded text-[9px] font-bold"
-                          :class="u.mfaEnabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'"
+                          :class="
+                            u.mfaEnabled
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400'
+                              : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                          "
                         >
                           {{ u.mfaEnabled ? 'MFA ON' : 'MFA OFF' }}
                         </span>
                         <span
                           v-if="u.email"
                           class="px-1.5 py-0.2 rounded text-[9px] font-bold"
-                          :class="u.emailVerified ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'"
+                          :class="
+                            u.emailVerified
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400'
+                              : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
+                          "
                         >
                           {{ u.emailVerified ? 'EMAIL VERIFIED' : 'EMAIL UNVERIFIED' }}
                         </span>
                       </div>
-                      <span class="text-[10px] text-slate-400 font-mono">UID: #{{ u.id }}<template v-if="u.email"> · {{ u.email }}</template></span>
+                      <span class="text-[10px] text-slate-400 font-mono"
+                        >UID: #{{ u.id }}<template v-if="u.email"> · {{ u.email }}</template></span
+                      >
                     </div>
                   </div>
                 </td>
@@ -1827,15 +2064,22 @@ onUnmounted(() => {
                 </td>
                 <td class="p-3">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span v-if="u.role === 'ADMIN'" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
+                    <span
+                      v-if="u.role === 'ADMIN'"
+                      class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700"
+                    >
                       Full Unrestricted Access (All Features)
                     </span>
                     <template v-else>
-                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30">
-                        {{ Object.values(u.permissions || {}).filter(p => p === 'manage').length }} Manage
+                      <span
+                        class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30"
+                      >
+                        {{ Object.values(u.permissions || {}).filter((p) => p === 'manage').length }} Manage
                       </span>
-                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-500/30">
-                        {{ Object.values(u.permissions || {}).filter(p => p === 'read').length }} Read Only
+                      <span
+                        class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-500/30"
+                      >
+                        {{ Object.values(u.permissions || {}).filter((p) => p === 'read').length }} Read Only
                       </span>
                     </template>
                   </div>
@@ -1876,7 +2120,9 @@ onUnmounted(() => {
                     >
                       <Trash2 class="w-4 h-4" />
                     </button>
-                    <span v-else class="text-[10px] text-slate-400 dark:text-slate-500 italic px-1 select-none">Self</span>
+                    <span v-else class="text-[10px] text-slate-400 dark:text-slate-500 italic px-1 select-none"
+                      >Self</span
+                    >
                   </div>
                 </td>
               </tr>
@@ -1889,7 +2135,9 @@ onUnmounted(() => {
       <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <h3
+              class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2"
+            >
               <Lock class="w-4 h-4 text-slate-500" />
               <span>My Account - Two-Factor Authentication (TOTP)</span>
             </h3>
@@ -1900,7 +2148,11 @@ onUnmounted(() => {
           <div class="flex items-center gap-2">
             <span
               class="text-[10px] font-bold px-2 py-0.5 rounded"
-              :class="selfMfaEnabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'"
+              :class="
+                selfMfaEnabled
+                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400'
+                  : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+              "
             >
               {{ selfMfaEnabled ? 'ENABLED' : 'DISABLED' }}
             </span>
@@ -1913,7 +2165,11 @@ onUnmounted(() => {
             </button>
             <button
               v-else
-              @click="mfaDisableOpen = true; mfaCodeInput = ''; mfaError = ''"
+              @click="
+                mfaDisableOpen = true;
+                mfaCodeInput = '';
+                mfaError = '';
+              "
               class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold cursor-pointer"
             >
               Disable MFA
@@ -1921,16 +2177,27 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div v-if="mfaSetupData" class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#141824] space-y-3">
+        <div
+          v-if="mfaSetupData"
+          class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#141824] space-y-3"
+        >
           <p class="text-xs text-slate-600 dark:text-slate-300">
             1. Scan this QR code or add the secret manually in your authenticator app.
           </p>
           <div class="flex flex-col sm:flex-row items-start gap-4">
-            <img v-if="mfaQrUrl" :src="mfaQrUrl" alt="MFA QR" class="w-40 h-40 rounded-lg bg-white p-1 border border-slate-200 dark:border-slate-700" />
+            <img
+              v-if="mfaQrUrl"
+              :src="mfaQrUrl"
+              alt="MFA QR"
+              class="w-40 h-40 rounded-lg bg-white p-1 border border-slate-200 dark:border-slate-700"
+            />
             <div class="space-y-2 text-xs">
               <div>
                 <span class="text-slate-400">Secret:</span>
-                <code class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-800 dark:text-slate-200">{{ mfaSetupData.secret }}</code>
+                <code
+                  class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-800 dark:text-slate-200"
+                  >{{ mfaSetupData.secret }}</code
+                >
               </div>
               <p class="text-slate-500 dark:text-slate-400">2. Enter the 6-digit code from the app to confirm.</p>
               <div class="flex items-center gap-2">
@@ -1941,15 +2208,33 @@ onUnmounted(() => {
                   placeholder="123456"
                   class="w-28 bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 font-mono text-sm text-slate-900 dark:text-white focus:outline-none focus:border-slate-500"
                 />
-                <button @click="confirmMFAEnable" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition cursor-pointer">Confirm</button>
-                <button @click="mfaSetupData = null; mfaError = ''" class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">Cancel</button>
+                <button
+                  @click="confirmMFAEnable"
+                  class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition cursor-pointer"
+                >
+                  Confirm
+                </button>
+                <button
+                  @click="
+                    mfaSetupData = null;
+                    mfaError = '';
+                  "
+                  class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                >
+                  Cancel
+                </button>
               </div>
             </div>
           </div>
         </div>
 
-        <div v-if="mfaDisableOpen" class="p-4 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/5 space-y-2">
-          <p class="text-xs text-slate-700 dark:text-slate-300">Enter your current authenticator code to disable MFA.</p>
+        <div
+          v-if="mfaDisableOpen"
+          class="p-4 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/5 space-y-2"
+        >
+          <p class="text-xs text-slate-700 dark:text-slate-300">
+            Enter your current authenticator code to disable MFA.
+          </p>
           <div class="flex items-center gap-2">
             <input
               v-model="mfaCodeInput"
@@ -1958,8 +2243,21 @@ onUnmounted(() => {
               placeholder="123456"
               class="w-28 bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 font-mono text-sm text-slate-900 dark:text-white focus:outline-none focus:border-rose-500"
             />
-            <button @click="confirmMFADisable" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold cursor-pointer">Disable</button>
-            <button @click="mfaDisableOpen = false; mfaError = ''" class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">Cancel</button>
+            <button
+              @click="confirmMFADisable"
+              class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold cursor-pointer"
+            >
+              Disable
+            </button>
+            <button
+              @click="
+                mfaDisableOpen = false;
+                mfaError = '';
+              "
+              class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+            >
+              Cancel
+            </button>
           </div>
         </div>
 
@@ -1970,12 +2268,15 @@ onUnmounted(() => {
       <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <h3
+              class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2"
+            >
               <ShieldCheck class="w-4 h-4 text-purple-500" />
               <span>Roles & Granular Permissions Matrix</span>
             </h3>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">
-              Configure feature access tiers: <strong>No Access</strong>, <strong>Read-Only</strong>, or <strong>Edit/Manage & Read</strong> for each system capability.
+              Configure feature access tiers: <strong>No Access</strong>, <strong>Read-Only</strong>, or
+              <strong>Edit/Manage & Read</strong> for each system capability.
             </p>
           </div>
           <button
@@ -2019,13 +2320,19 @@ onUnmounted(() => {
 
               <!-- Stats Pill Bar -->
               <div class="flex items-center gap-1.5 pt-1 text-[10px] font-mono">
-                <span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 font-bold">
+                <span
+                  class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 font-bold"
+                >
                   {{ getRoleStats(r).manageCount }} Manage
                 </span>
-                <span class="px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-500/20 font-bold">
+                <span
+                  class="px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-500/20 font-bold"
+                >
                   {{ getRoleStats(r).readCount }} Read
                 </span>
-                <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                <span
+                  class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700"
+                >
                   {{ getRoleStats(r).noneCount }} Hidden
                 </span>
               </div>
@@ -2060,49 +2367,90 @@ onUnmounted(() => {
     <!-- TAB: Email Delivery (SMTP) -->
     <div v-if="activeTab === 'smtp'" class="space-y-4 animate-in fade-in duration-150">
       <!-- Section: Email delivery / SMTP -->
-      <div class="p-4 bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-xl space-y-3 max-w-5xl">
+      <div
+        class="p-4 bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-xl space-y-3 max-w-5xl"
+      >
         <div>
           <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
             <Mail class="w-4 h-4 text-slate-500" />
             <span>Email Delivery (SMTP) &amp; Verification</span>
           </h3>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">
-            Configure the SMTP server used for account email verification. When enabled, users with an unverified email cannot sign in.
+            Configure the SMTP server used for account email verification. When enabled, users with an unverified email
+            cannot sign in.
           </p>
         </div>
 
-        <div v-if="smtpNotify" class="p-2.5 rounded-lg text-xs border" :class="smtpNotify.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'">
+        <div
+          v-if="smtpNotify"
+          class="p-2.5 rounded-lg text-xs border"
+          :class="
+            smtpNotify.type === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'
+          "
+        >
           {{ smtpNotify.message }}
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-white dark:bg-[#14161b] border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs">
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-white dark:bg-[#14161b] border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs"
+        >
           <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" v-model="smtpConfig.enabled" class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0 cursor-pointer" />
+            <input
+              type="checkbox"
+              v-model="smtpConfig.enabled"
+              class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0 cursor-pointer"
+            />
             <span class="font-semibold text-slate-700 dark:text-slate-300">Enable outgoing email</span>
           </label>
           <div>
             <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">SMTP Host</label>
-            <input v-model="smtpConfig.host" placeholder="smtp.example.com" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+            <input
+              v-model="smtpConfig.host"
+              placeholder="smtp.example.com"
+              class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500"
+            />
           </div>
           <div>
             <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Port</label>
-            <input v-model.number="smtpConfig.port" type="number" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+            <input
+              v-model.number="smtpConfig.port"
+              type="number"
+              class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500"
+            />
           </div>
           <div>
             <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Username</label>
-            <input v-model="smtpConfig.username" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+            <input
+              v-model="smtpConfig.username"
+              class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500"
+            />
           </div>
           <div>
             <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Password</label>
-            <input v-model="smtpConfig.password" type="password" :placeholder="smtpConfig.hasPassword ? '•••••••• (unchanged)' : ''" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+            <input
+              v-model="smtpConfig.password"
+              type="password"
+              :placeholder="smtpConfig.hasPassword ? '•••••••• (unchanged)' : ''"
+              class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500"
+            />
           </div>
           <div>
             <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Sender (From)</label>
-            <input v-model="smtpConfig.from" type="email" placeholder="HCP <no-reply@example.com>" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+            <input
+              v-model="smtpConfig.from"
+              type="email"
+              placeholder="HCP <no-reply@example.com>"
+              class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500"
+            />
           </div>
           <div>
             <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Encryption</label>
-            <select v-model="smtpConfig.tlsMode" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-blue-500">
+            <select
+              v-model="smtpConfig.tlsMode"
+              class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-blue-500"
+            >
               <option value="starttls">STARTTLS (587)</option>
               <option value="tls">TLS (465)</option>
               <option value="none">None (insecure)</option>
@@ -2110,49 +2458,91 @@ onUnmounted(() => {
           </div>
           <div class="sm:col-span-2 lg:col-span-1">
             <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold">Test recipient</label>
-            <input v-model="smtpTestTo" type="email" placeholder="you@example.com" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500" />
+            <input
+              v-model="smtpTestTo"
+              type="email"
+              placeholder="you@example.com"
+              class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500"
+            />
           </div>
-          <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-            <button @click="testSMTP" :disabled="smtpLoading" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer disabled:opacity-50">
+          <div
+            class="sm:col-span-2 lg:col-span-3 flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800"
+          >
+            <button
+              @click="testSMTP"
+              :disabled="smtpLoading"
+              class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer disabled:opacity-50"
+            >
               Send Test Email
             </button>
-            <button @click="saveSMTP" :disabled="smtpLoading" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer disabled:opacity-50">
+            <button
+              @click="saveSMTP"
+              :disabled="smtpLoading"
+              class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer disabled:opacity-50"
+            >
               {{ smtpLoading ? 'Saving...' : 'Save SMTP' }}
             </button>
           </div>
         </div>
       </div>
-
     </div>
 
-    <div v-if="activeTab === 'database'" class="p-6 bg-[#171a23] border border-slate-800 rounded-xl space-y-4 max-w-5xl animate-in fade-in duration-150">
+    <div
+      v-if="activeTab === 'database'"
+      class="p-6 bg-[#171a23] border border-slate-800 rounded-xl space-y-4 max-w-5xl animate-in fade-in duration-150"
+    >
       <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
         <div>
           <h3 class="text-xs font-bold text-white uppercase tracking-wider">PostgreSQL Connection Settings</h3>
-          <p class="text-[11px] text-slate-400">Configure PostgreSQL database credentials, host endpoint, port, and TLS encryption</p>
+          <p class="text-[11px] text-slate-400">
+            Configure PostgreSQL database credentials, host endpoint, port, and TLS encryption
+          </p>
         </div>
-        <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold">
+        <span
+          class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold"
+        >
           ACTIVE POOL
         </span>
       </div>
-      
+
       <form @submit.prevent="saveDbConfig" class="space-y-4 text-xs">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-slate-400 mb-1 font-bold">Host</label>
-            <input v-model="dbConfig.host" required placeholder="localhost" class="w-full bg-[#0f1219] border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono" />
+            <input
+              v-model="dbConfig.host"
+              required
+              placeholder="localhost"
+              class="w-full bg-[#0f1219] border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono"
+            />
           </div>
           <div>
             <label class="block text-slate-400 mb-1 font-bold">Port</label>
-            <input v-model.number="dbConfig.port" type="number" required placeholder="5432" class="w-full bg-[#0f1219] border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono" />
+            <input
+              v-model.number="dbConfig.port"
+              type="number"
+              required
+              placeholder="5432"
+              class="w-full bg-[#0f1219] border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono"
+            />
           </div>
           <div>
             <label class="block text-slate-400 mb-1 font-bold">Database Name</label>
-            <input v-model="dbConfig.database" required placeholder="hephaestus_db" class="w-full bg-[#0f1219] border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono" />
+            <input
+              v-model="dbConfig.database"
+              required
+              placeholder="hephaestus_db"
+              class="w-full bg-[#0f1219] border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono"
+            />
           </div>
           <div>
             <label class="block text-slate-400 mb-1 font-bold">User</label>
-            <input v-model="dbConfig.user" required placeholder="hephaestus" class="w-full bg-[#0f1219] border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono" />
+            <input
+              v-model="dbConfig.user"
+              required
+              placeholder="hephaestus"
+              class="w-full bg-[#0f1219] border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono"
+            />
           </div>
         </div>
 
@@ -2185,7 +2575,8 @@ onUnmounted(() => {
               <span>Connection Pool & Resource Tuning</span>
             </h4>
             <p class="text-[10px] text-slate-400">
-              Tune connection pool boundaries to optimize RAM and CPU overhead. Smaller pools (e.g. 5–10) are recommended for 1GB/2GB VPS.
+              Tune connection pool boundaries to optimize RAM and CPU overhead. Smaller pools (e.g. 5–10) are
+              recommended for 1GB/2GB VPS.
             </p>
           </div>
 
@@ -2200,7 +2591,9 @@ onUnmounted(() => {
                 placeholder="25"
                 class="w-full bg-[#0f1219] border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono text-xs"
               />
-              <p class="text-[9px] text-slate-500 mt-0.5">Maximum concurrent connections in pool (Default: 25, Max: 1000)</p>
+              <p class="text-[9px] text-slate-500 mt-0.5">
+                Maximum concurrent connections in pool (Default: 25, Max: 1000)
+              </p>
             </div>
             <div>
               <label class="block text-slate-400 mb-1 font-bold">Min Idle Connections</label>
@@ -2223,7 +2616,9 @@ onUnmounted(() => {
                 placeholder="600"
                 class="w-full bg-[#0f1219] border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono text-xs"
               />
-              <p class="text-[9px] text-slate-500 mt-0.5">Timeout before closing inactive connections (Default: 600s)</p>
+              <p class="text-[9px] text-slate-500 mt-0.5">
+                Timeout before closing inactive connections (Default: 600s)
+              </p>
             </div>
             <div>
               <label class="block text-slate-400 mb-1 font-bold">Max Lifetime (Seconds)</label>
@@ -2239,7 +2634,15 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div v-if="dbStatus" :class="['p-3 rounded-lg border text-xs font-mono', dbStatus.success ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400']">
+        <div
+          v-if="dbStatus"
+          :class="[
+            'p-3 rounded-lg border text-xs font-mono',
+            dbStatus.success
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-400',
+          ]"
+        >
           {{ dbStatus.message }}
         </div>
 
@@ -2278,47 +2681,88 @@ onUnmounted(() => {
     </div>
 
     <div v-if="activeTab === 'security'" class="space-y-4 animate-in fade-in duration-150">
-      <div class="p-4 bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-xl space-y-3 max-w-5xl">
+      <div
+        class="p-4 bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-xl space-y-3 max-w-5xl"
+      >
         <div>
           <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
             <Shield class="w-4 h-4 text-slate-500" />
             <span>Login IP Allowlist &amp; Blocklist</span>
           </h3>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">
-            The blocklist always wins. When the allowlist has entries, only those addresses may sign in or call the API, even if the panel URL is public.
-            One IP or CIDR per line (IPv4 or IPv6). Applies to the panel API and login only, not to public status pages.
+            The blocklist always wins. When the allowlist has entries, only those addresses may sign in or call the API,
+            even if the panel URL is public. One IP or CIDR per line (IPv4 or IPv6). Applies to the panel API and login
+            only, not to public status pages.
           </p>
         </div>
 
-        <div v-if="ipAccessNotice" class="p-2.5 rounded-lg text-xs border" :class="ipAccessNotice.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'">
+        <div
+          v-if="ipAccessNotice"
+          class="p-2.5 rounded-lg text-xs border"
+          :class="
+            ipAccessNotice.type === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'
+          "
+        >
           {{ ipAccessNotice.message }}
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span class="font-semibold text-slate-700 dark:text-slate-300">Your current IP</span>
-          <code class="font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">{{ ipAccess.currentIp || 'unknown' }}</code>
-          <button @click="allowCurrentIP" :disabled="!ipAccess.currentIp" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+          <code
+            class="font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+            >{{ ipAccess.currentIp || 'unknown' }}</code
+          >
+          <button
+            @click="allowCurrentIP"
+            :disabled="!ipAccess.currentIp"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          >
             Add my IP to allowlist
           </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold text-xs">Allowlist <span class="font-normal text-slate-500 dark:text-slate-400">(empty = everyone not blocked)</span></label>
-            <textarea v-model="ipAccess.allowlist" rows="6" spellcheck="false" placeholder="103.42.245.10&#10;10.20.3.0/24" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-blue-500"></textarea>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold text-xs"
+              >Allowlist
+              <span class="font-normal text-slate-500 dark:text-slate-400">(empty = everyone not blocked)</span></label
+            >
+            <textarea
+              v-model="ipAccess.allowlist"
+              rows="6"
+              spellcheck="false"
+              placeholder="103.42.245.10&#10;10.20.3.0/24"
+              class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-blue-500"
+            ></textarea>
           </div>
           <div>
-            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold text-xs">Blocklist <span class="font-normal text-slate-500 dark:text-slate-400">(always denied)</span></label>
-            <textarea v-model="ipAccess.blocklist" rows="6" spellcheck="false" placeholder="203.0.113.9&#10;198.51.100.0/24" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-blue-500"></textarea>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold text-xs"
+              >Blocklist <span class="font-normal text-slate-500 dark:text-slate-400">(always denied)</span></label
+            >
+            <textarea
+              v-model="ipAccess.blocklist"
+              rows="6"
+              spellcheck="false"
+              placeholder="203.0.113.9&#10;198.51.100.0/24"
+              class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-blue-500"
+            ></textarea>
           </div>
         </div>
 
         <p class="text-[11px] text-amber-600 dark:text-amber-400">
-          Saving is refused if your current IP would be blocked. If you still lock yourself out, clear <code class="font-mono">security_ip_allowlist</code> and <code class="font-mono">security_ip_blocklist</code> in the <code class="font-mono">app_config</code> table.
+          Saving is refused if your current IP would be blocked. If you still lock yourself out, clear
+          <code class="font-mono">security_ip_allowlist</code> and
+          <code class="font-mono">security_ip_blocklist</code> in the <code class="font-mono">app_config</code> table.
         </p>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-          <button @click="saveIPAccess" :disabled="ipAccessSaving" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+          <button
+            @click="saveIPAccess"
+            :disabled="ipAccessSaving"
+            class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          >
             {{ ipAccessSaving ? 'Saving...' : 'Save IP rules' }}
           </button>
         </div>
@@ -2326,28 +2770,38 @@ onUnmounted(() => {
     </div>
 
     <div v-if="activeTab === 'audit'" class="space-y-4 animate-in fade-in duration-150">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#141824] p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm"
+      >
         <div class="flex items-center gap-3">
-          <div class="flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg border border-slate-200 dark:border-slate-700/60 text-xs">
+          <div
+            class="flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg border border-slate-200 dark:border-slate-700/60 text-xs"
+          >
             <button
-              @click="logViewMode = 'audit'; fetchAuditLogs()"
+              @click="
+                logViewMode = 'audit';
+                fetchAuditLogs();
+              "
               :class="[
                 'px-3 py-1.5 rounded-md font-semibold transition flex items-center gap-1.5',
                 logViewMode === 'audit'
                   ? 'bg-[#4274D9] text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
               ]"
             >
               <ShieldCheck class="w-3.5 h-3.5" />
               <span>Activity Audit Trail ({{ auditLogs.length }})</span>
             </button>
             <button
-              @click="logViewMode = 'system'; fetchSystemLogs()"
+              @click="
+                logViewMode = 'system';
+                fetchSystemLogs();
+              "
               :class="[
                 'px-3 py-1.5 rounded-md font-semibold transition flex items-center gap-1.5',
                 logViewMode === 'system'
                   ? 'bg-[#4274D9] text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
               ]"
             >
               <Terminal class="w-3.5 h-3.5" />
@@ -2366,9 +2820,14 @@ onUnmounted(() => {
       </div>
 
       <!-- Table 1: Security & User Audit Logs (Database) -->
-      <div v-if="logViewMode === 'audit'" class="bg-white dark:bg-[#141824] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+      <div
+        v-if="logViewMode === 'audit'"
+        class="bg-white dark:bg-[#141824] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm"
+      >
         <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800">
+          <thead
+            class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
+          >
             <tr>
               <th class="p-3 w-44">Timestamp</th>
               <th class="p-3 w-32">Actor / User</th>
@@ -2380,26 +2839,36 @@ onUnmounted(() => {
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200">
-            <tr v-for="log in auditLogs" :key="log.id" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition">
+            <tr
+              v-for="log in auditLogs"
+              :key="log.id"
+              class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition"
+            >
               <td class="p-3 text-slate-500 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap">
                 {{ new Date(log.timestamp).toLocaleString() }}
               </td>
               <td class="p-3 font-semibold text-slate-900 dark:text-white">
-                <span v-if="log.username" class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-mono text-[11px]">
+                <span
+                  v-if="log.username"
+                  class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-mono text-[11px]"
+                >
                   {{ log.username }}
                 </span>
-                <span v-else class="text-slate-400 dark:text-slate-500 italic text-[11px]">
-                  Anonymous
-                </span>
+                <span v-else class="text-slate-400 dark:text-slate-500 italic text-[11px]"> Anonymous </span>
               </td>
               <td class="p-3 font-mono text-slate-600 dark:text-slate-300 text-[11px] whitespace-nowrap">
-                <span v-if="log.ipAddress" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px]">
+                <span
+                  v-if="log.ipAddress"
+                  class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px]"
+                >
                   {{ log.ipAddress }}
                 </span>
                 <span v-else class="text-slate-400 dark:text-slate-500 italic text-[11px]">-</span>
               </td>
               <td class="p-3">
-                <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px]">
+                <span
+                  class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px]"
+                >
                   {{ log.module }}
                 </span>
               </td>
@@ -2412,7 +2881,11 @@ onUnmounted(() => {
               <td class="p-3 text-right">
                 <span
                   class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"
-                  :class="log.status === 'SUCCESS' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' : 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400'"
+                  :class="
+                    log.status === 'SUCCESS'
+                      ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400'
+                  "
                 >
                   {{ log.status }}
                 </span>
@@ -2430,7 +2903,9 @@ onUnmounted(() => {
       <!-- Table 2: System Console Logs -->
       <div v-else class="space-y-3">
         <!-- System Logs Toolbar -->
-        <div class="bg-white dark:bg-[#141824] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+        <div
+          class="bg-white dark:bg-[#141824] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
+        >
           <!-- Left: Search & Filters -->
           <div class="flex flex-wrap items-center gap-2 flex-1">
             <!-- Search Input -->
@@ -2445,7 +2920,10 @@ onUnmounted(() => {
               />
               <button
                 v-if="systemLogSearch"
-                @click="systemLogSearch = ''; fetchSystemLogs()"
+                @click="
+                  systemLogSearch = '';
+                  fetchSystemLogs();
+                "
                 class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X class="w-3.5 h-3.5" />
@@ -2465,16 +2943,21 @@ onUnmounted(() => {
             </div>
 
             <!-- Level Pills -->
-            <div class="flex items-center bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700/60 font-medium">
+            <div
+              class="flex items-center bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700/60 font-medium"
+            >
               <button
                 v-for="lvl in ['ALL', 'ERROR', 'WARN', 'INFO', 'DEBUG']"
                 :key="lvl"
-                @click="systemLogLevel = lvl; fetchSystemLogs()"
+                @click="
+                  systemLogLevel = lvl;
+                  fetchSystemLogs();
+                "
                 :class="[
                   'px-2 py-1 rounded text-[10px] font-bold transition',
                   systemLogLevel === lvl
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
                 ]"
               >
                 {{ lvl }}
@@ -2506,7 +2989,7 @@ onUnmounted(() => {
                 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition',
                 autoRefreshSystemLogs
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700',
               ]"
               title="Toggle Live Auto-refresh every 4s"
             >
@@ -2531,9 +3014,13 @@ onUnmounted(() => {
         </div>
 
         <!-- Logs Table -->
-        <div class="bg-white dark:bg-[#141824] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+        <div
+          class="bg-white dark:bg-[#141824] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm"
+        >
           <table class="w-full text-left text-xs font-mono">
-            <thead class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800">
+            <thead
+              class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
+            >
               <tr>
                 <th class="p-3 w-8"></th>
                 <th class="p-3 w-44">Timestamp</th>
@@ -2566,10 +3053,13 @@ onUnmounted(() => {
                     <span
                       class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
                       :class="[
-                        log.level === 'ERROR' ? 'bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400' :
-                        log.level === 'WARN' ? 'bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400' :
-                        log.level === 'DEBUG' ? 'bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400' :
-                        'bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                        log.level === 'ERROR'
+                          ? 'bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400'
+                          : log.level === 'WARN'
+                            ? 'bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400'
+                            : log.level === 'DEBUG'
+                              ? 'bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                              : 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400',
                       ]"
                     >
                       {{ log.level }}
@@ -2578,23 +3068,31 @@ onUnmounted(() => {
 
                   <!-- Module -->
                   <td class="p-3">
-                    <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px]">
+                    <span
+                      class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px]"
+                    >
                       {{ log.module }}
                     </span>
                   </td>
 
                   <!-- Message with contextual pills -->
                   <td class="p-3 text-slate-800 dark:text-slate-200 break-all leading-relaxed">
-                    <div class="flex flex-wrap items-center gap-1.5 mb-1" v-if="log.fields && (log.fields.method || log.fields.status || log.fields.client_ip)">
+                    <div
+                      class="flex flex-wrap items-center gap-1.5 mb-1"
+                      v-if="log.fields && (log.fields.method || log.fields.status || log.fields.client_ip)"
+                    >
                       <!-- HTTP Method -->
                       <span
                         v-if="log.fields.method"
                         class="px-1.5 py-0.2 rounded text-[10px] font-bold"
                         :class="[
-                          log.fields.method === 'GET' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20' :
-                          log.fields.method === 'POST' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' :
-                          log.fields.method === 'DELETE' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20' :
-                          'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                          log.fields.method === 'GET'
+                            ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
+                            : log.fields.method === 'POST'
+                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                              : log.fields.method === 'DELETE'
+                                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+                                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20',
                         ]"
                       >
                         {{ log.fields.method }}
@@ -2605,9 +3103,11 @@ onUnmounted(() => {
                         v-if="log.fields.status"
                         class="px-1.5 py-0.2 rounded text-[10px] font-bold"
                         :class="[
-                          log.fields.status >= 500 ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20' :
-                          log.fields.status >= 400 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' :
-                          'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                          log.fields.status >= 500
+                            ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+                            : log.fields.status >= 400
+                              ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                              : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
                         ]"
                       >
                         {{ log.fields.status }}
@@ -2647,29 +3147,59 @@ onUnmounted(() => {
                 </tr>
 
                 <!-- Expanded Details Row -->
-                <tr v-if="expandedLogIndex === idx" class="bg-slate-50/90 dark:bg-[#0c0f17] border-y border-slate-200 dark:border-slate-800/80">
+                <tr
+                  v-if="expandedLogIndex === idx"
+                  class="bg-slate-50/90 dark:bg-[#0c0f17] border-y border-slate-200 dark:border-slate-800/80"
+                >
                   <td colspan="6" class="p-4 space-y-3">
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-sans">
-                      <div class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
-                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">Timestamp (ISO)</span>
+                      <div
+                        class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
+                      >
+                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
+                          >Timestamp (ISO)</span
+                        >
                         <span class="font-mono text-slate-800 dark:text-slate-200 text-xs">{{ log.timestamp }}</span>
                       </div>
-                      <div class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
-                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">Module / Level</span>
-                        <span class="font-mono text-slate-800 dark:text-slate-200 text-xs">{{ log.module }} • {{ log.level }}</span>
+                      <div
+                        class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
+                      >
+                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
+                          >Module / Level</span
+                        >
+                        <span class="font-mono text-slate-800 dark:text-slate-200 text-xs"
+                          >{{ log.module }} • {{ log.level }}</span
+                        >
                       </div>
-                      <div v-if="log.fields?.client_ip" class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
-                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">Client IP / Origin</span>
-                        <span class="font-mono text-slate-800 dark:text-slate-200 text-xs">{{ log.fields.client_ip }}</span>
+                      <div
+                        v-if="log.fields?.client_ip"
+                        class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
+                      >
+                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
+                          >Client IP / Origin</span
+                        >
+                        <span class="font-mono text-slate-800 dark:text-slate-200 text-xs">{{
+                          log.fields.client_ip
+                        }}</span>
                       </div>
-                      <div v-if="log.fields?.latency_ms !== undefined" class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
-                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">Latency / Execution</span>
-                        <span class="font-mono text-slate-800 dark:text-slate-200 text-xs">{{ log.fields.latency_ms }} ms</span>
+                      <div
+                        v-if="log.fields?.latency_ms !== undefined"
+                        class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
+                      >
+                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
+                          >Latency / Execution</span
+                        >
+                        <span class="font-mono text-slate-800 dark:text-slate-200 text-xs"
+                          >{{ log.fields.latency_ms }} ms</span
+                        >
                       </div>
                     </div>
 
                     <!-- User Agent / Path / Query if available -->
-                    <div v-if="log.fields?.user_agent || log.fields?.path || log.fields?.query" class="bg-white dark:bg-[#141824] p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs font-sans">
+                    <div
+                      v-if="log.fields?.user_agent || log.fields?.path || log.fields?.query"
+                      class="bg-white dark:bg-[#141824] p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs font-sans"
+                    >
                       <div v-if="log.fields?.path" class="flex items-center gap-2">
                         <span class="text-[10px] text-slate-400 uppercase font-bold w-24 shrink-0">Path:</span>
                         <span class="font-mono text-slate-800 dark:text-slate-200">{{ log.fields.path }}</span>
@@ -2679,19 +3209,31 @@ onUnmounted(() => {
                         <span class="font-mono text-slate-800 dark:text-slate-200">{{ log.fields.query }}</span>
                       </div>
                       <div v-if="log.fields?.user_agent" class="flex items-start gap-2">
-                        <span class="text-[10px] text-slate-400 uppercase font-bold w-24 shrink-0 mt-0.5">User-Agent:</span>
-                        <span class="font-mono text-slate-600 dark:text-slate-400 text-[11px] break-all">{{ log.fields.user_agent }}</span>
+                        <span class="text-[10px] text-slate-400 uppercase font-bold w-24 shrink-0 mt-0.5"
+                          >User-Agent:</span
+                        >
+                        <span class="font-mono text-slate-600 dark:text-slate-400 text-[11px] break-all">{{
+                          log.fields.user_agent
+                        }}</span>
                       </div>
-                      <div v-if="log.fields?.error" class="flex items-start gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                      <div
+                        v-if="log.fields?.error"
+                        class="flex items-start gap-2 pt-1 border-t border-slate-100 dark:border-slate-800"
+                      >
                         <span class="text-[10px] text-rose-500 uppercase font-bold w-24 shrink-0 mt-0.5">Error:</span>
-                        <span class="font-mono text-rose-600 dark:text-rose-400 text-[11px] break-all">{{ log.fields.error }}</span>
+                        <span class="font-mono text-rose-600 dark:text-rose-400 text-[11px] break-all">{{
+                          log.fields.error
+                        }}</span>
                       </div>
                     </div>
 
                     <!-- Raw JSON Payload View -->
                     <div class="space-y-1">
                       <div class="flex items-center justify-between">
-                        <span class="text-[10px] text-slate-500 dark:text-slate-400 font-sans uppercase font-bold tracking-wider">Raw Entry Payload</span>
+                        <span
+                          class="text-[10px] text-slate-500 dark:text-slate-400 font-sans uppercase font-bold tracking-wider"
+                          >Raw Entry Payload</span
+                        >
                         <button
                           @click="copyLogContent(log, idx)"
                           class="text-[10px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-sans inline-flex items-center gap-1"
@@ -2700,7 +3242,9 @@ onUnmounted(() => {
                           <span>Copy Raw JSON</span>
                         </button>
                       </div>
-                      <pre class="bg-white dark:bg-[#080b11] p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px] text-slate-800 dark:text-slate-300 font-mono overflow-x-auto max-h-48 leading-relaxed">{{ JSON.stringify(log, null, 2) }}</pre>
+                      <pre
+                        class="bg-white dark:bg-[#080b11] p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px] text-slate-800 dark:text-slate-300 font-mono overflow-x-auto max-h-48 leading-relaxed"
+                        >{{ JSON.stringify(log, null, 2) }}</pre>
                     </div>
                   </td>
                 </tr>
@@ -2716,7 +3260,9 @@ onUnmounted(() => {
           </table>
 
           <!-- Footer Count -->
-          <div class="px-4 py-2.5 bg-slate-50 dark:bg-[#1a202c]/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-sans">
+          <div
+            class="px-4 py-2.5 bg-slate-50 dark:bg-[#1a202c]/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-sans"
+          >
             <span>Showing {{ systemLogs.length }} log entries</span>
             <span>Buffer limit: {{ systemLogLimit }} (Total captured: {{ systemLogTotal }})</span>
           </div>
@@ -2731,12 +3277,16 @@ onUnmounted(() => {
       v-if="showLogModal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150"
     >
-      <div class="bg-[#11141c] border border-slate-700 rounded-2xl w-full max-w-4xl h-[75vh] flex flex-col shadow-2xl overflow-hidden font-mono">
+      <div
+        class="bg-[#11141c] border border-slate-700 rounded-2xl w-full max-w-4xl h-[75vh] flex flex-col shadow-2xl overflow-hidden font-mono"
+      >
         <div class="p-3.5 bg-[#171a23] border-b border-slate-800 flex items-center justify-between text-xs font-sans">
           <div class="flex items-center gap-2.5">
             <Terminal class="w-4 h-4 text-brand-400" />
             <h3 class="font-bold text-white">{{ activeLogService?.name }}</h3>
-            <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono">
+            <span
+              class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono"
+            >
               LIVE WS STREAM
             </span>
           </div>
@@ -2745,7 +3295,10 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <div id="service-log-viewport" class="flex-1 p-4 overflow-y-auto bg-[#090d16] text-xs space-y-1 select-text leading-relaxed">
+        <div
+          id="service-log-viewport"
+          class="flex-1 p-4 overflow-y-auto bg-[#090d16] text-xs space-y-1 select-text leading-relaxed"
+        >
           <div
             v-for="(l, idx) in filteredServiceLogs"
             :key="idx"
@@ -2757,7 +3310,11 @@ onUnmounted(() => {
             <span
               :class="[
                 'px-1.5 py-0.2 rounded text-[9px] font-bold shrink-0 uppercase',
-                l.level === 'ERROR' ? 'bg-red-500/20 text-red-400' : l.level === 'WARN' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'
+                l.level === 'ERROR'
+                  ? 'bg-red-500/20 text-red-400'
+                  : l.level === 'WARN'
+                    ? 'bg-amber-500/20 text-amber-400'
+                    : 'bg-emerald-500/20 text-emerald-400',
               ]"
             >
               {{ l.level }}
@@ -2769,9 +3326,16 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div class="p-2.5 px-4 bg-[#141720] border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 font-sans">
+        <div
+          class="p-2.5 px-4 bg-[#141720] border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 font-sans"
+        >
           <span>Module: {{ activeLogService?.moduleKey }}</span>
-          <button @click="closeViewLogModal" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 hover:text-slate-900 dark:text-white rounded-lg border border-slate-300 dark:border-transparent font-medium transition cursor-pointer">Close</button>
+          <button
+            @click="closeViewLogModal"
+            class="px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 hover:text-slate-900 dark:text-white rounded-lg border border-slate-300 dark:border-transparent font-medium transition cursor-pointer"
+          >
+            Close
+          </button>
         </div>
       </div>
     </div>
@@ -2783,7 +3347,9 @@ onUnmounted(() => {
       v-if="isUserModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-150"
     >
-      <div class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div
+        class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div class="flex items-center gap-2">
             <UserPlus class="w-4 h-4 text-blue-500" />
@@ -2794,7 +3360,10 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <div v-if="userErrorMsg" class="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+        <div
+          v-if="userErrorMsg"
+          class="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-center gap-2"
+        >
           <AlertTriangle class="w-4 h-4 shrink-0" />
           <span>{{ userErrorMsg }}</span>
         </div>
@@ -2811,7 +3380,9 @@ onUnmounted(() => {
           </div>
 
           <div>
-            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold flex items-center justify-between">
+            <label
+              class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold flex items-center justify-between"
+            >
               <span>Email</span>
               <span class="text-[10px] text-slate-400 font-normal">Optional · needed for verification</span>
             </label>
@@ -2840,9 +3411,7 @@ onUnmounted(() => {
               v-model="newUserForm.role"
               class="w-full bg-slate-50 dark:bg-[#14161b] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-blue-500"
             >
-              <option v-for="r in roles" :key="r.id" :value="r.name">
-                {{ r.name }} - {{ r.description }}
-              </option>
+              <option v-for="r in roles" :key="r.id" :value="r.name">{{ r.name }} - {{ r.description }}</option>
             </select>
           </div>
 
@@ -2887,7 +3456,9 @@ onUnmounted(() => {
       v-if="isEditUserModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-150"
     >
-      <div class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div
+        class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl"
+      >
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div class="flex items-center gap-2">
             <Edit3 class="w-4 h-4 text-blue-500" />
@@ -2898,7 +3469,10 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <div v-if="editUserErrorMsg" class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+        <div
+          v-if="editUserErrorMsg"
+          class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+        >
           <AlertTriangle class="w-4 h-4 shrink-0" />
           <span>{{ editUserErrorMsg }}</span>
         </div>
@@ -2915,9 +3489,15 @@ onUnmounted(() => {
           </div>
 
           <div>
-            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold flex items-center justify-between">
+            <label
+              class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold flex items-center justify-between"
+            >
               <span>Email</span>
-              <span v-if="editingUser?.emailVerified && editingUser?.email === editUserForm.email" class="text-[10px] text-emerald-600 dark:text-emerald-400 font-normal">Verified</span>
+              <span
+                v-if="editingUser?.emailVerified && editingUser?.email === editUserForm.email"
+                class="text-[10px] text-emerald-600 dark:text-emerald-400 font-normal"
+                >Verified</span
+              >
             </label>
             <input
               v-model="editUserForm.email"
@@ -2934,18 +3514,21 @@ onUnmounted(() => {
               :disabled="editingUser?.id === authStore.user?.id && editingUser?.role === 'ADMIN'"
               class="w-full bg-slate-50 dark:bg-[#14161b] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-blue-500 disabled:opacity-50 cursor-pointer"
             >
-              <option v-for="r in roles" :key="r.id" :value="r.name">
-                {{ r.name }} - {{ r.description }}
-              </option>
+              <option v-for="r in roles" :key="r.id" :value="r.name">{{ r.name }} - {{ r.description }}</option>
             </select>
-            <p v-if="editingUser?.id === authStore.user?.id && editingUser?.role === 'ADMIN'" class="text-[10px] text-slate-400 mt-1 italic">
+            <p
+              v-if="editingUser?.id === authStore.user?.id && editingUser?.role === 'ADMIN'"
+              class="text-[10px] text-slate-400 mt-1 italic"
+            >
               You cannot remove ADMIN privileges from your own account.
             </p>
           </div>
 
           <div class="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-3">
             <div>
-              <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold flex items-center justify-between">
+              <label
+                class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold flex items-center justify-between"
+              >
                 <span>Reset Password</span>
                 <span class="text-[10px] text-slate-400 font-normal">Leave blank to keep existing</span>
               </label>
@@ -3011,14 +3594,18 @@ onUnmounted(() => {
       v-if="userToDelete"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete User Account?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ userToDelete.username }}</strong>? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ userToDelete.username }}</strong>? This action cannot
+            be undone.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">
@@ -3046,7 +3633,9 @@ onUnmounted(() => {
       v-if="isRoleModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-150"
     >
-      <div class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl my-8 p-6 space-y-5 shadow-2xl flex flex-col max-h-[90vh]">
+      <div
+        class="bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl my-8 p-6 space-y-5 shadow-2xl flex flex-col max-h-[90vh]"
+      >
         <!-- Modal Header -->
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 shrink-0">
           <div class="flex items-center gap-2.5">
@@ -3067,7 +3656,10 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <div v-if="roleErrorMsg" class="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-center gap-2 shrink-0">
+        <div
+          v-if="roleErrorMsg"
+          class="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-center gap-2 shrink-0"
+        >
           <AlertTriangle class="w-4 h-4 shrink-0" />
           <span>{{ roleErrorMsg }}</span>
         </div>
@@ -3095,17 +3687,24 @@ onUnmounted(() => {
         </div>
 
         <!-- Superadmin Notice or Quick Presets -->
-        <div v-if="editingRole?.name.toUpperCase() === 'ADMIN'" class="p-3 bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/30 rounded-xl text-xs text-purple-800 dark:text-purple-300 shrink-0">
+        <div
+          v-if="editingRole?.name.toUpperCase() === 'ADMIN'"
+          class="p-3 bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/30 rounded-xl text-xs text-purple-800 dark:text-purple-300 shrink-0"
+        >
           <div class="flex items-center gap-2 font-bold mb-1">
             <Lock class="w-4 h-4 text-purple-500" />
             <span>Built-in Superadmin Profile</span>
           </div>
           <p class="text-[11px] leading-relaxed">
-            The <strong>ADMIN</strong> role is the root system administrator and inherently holds unrestricted <strong>Edit / Manage</strong> permissions across all current and future features.
+            The <strong>ADMIN</strong> role is the root system administrator and inherently holds unrestricted
+            <strong>Edit / Manage</strong> permissions across all current and future features.
           </p>
         </div>
 
-        <div v-else class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-100 dark:bg-[#14161b] rounded-xl border border-slate-200 dark:border-slate-800 shrink-0">
+        <div
+          v-else
+          class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-100 dark:bg-[#14161b] rounded-xl border border-slate-200 dark:border-slate-800 shrink-0"
+        >
           <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Quick Batch Presets:</span>
           <div class="flex items-center gap-1.5">
             <button
@@ -3140,7 +3739,9 @@ onUnmounted(() => {
             class="p-3 rounded-xl border transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-[#151821] border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700"
           >
             <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-lg bg-white dark:bg-[#1f232d] border border-slate-200 dark:border-slate-700 text-slate-400 flex items-center justify-center shrink-0 mt-0.5">
+              <div
+                class="w-8 h-8 rounded-lg bg-white dark:bg-[#1f232d] border border-slate-200 dark:border-slate-700 text-slate-400 flex items-center justify-center shrink-0 mt-0.5"
+              >
                 <component :is="f.icon" class="w-4 h-4" />
               </div>
               <div>
@@ -3150,7 +3751,9 @@ onUnmounted(() => {
             </div>
 
             <!-- 3-Segment Toggle Pill for Feature -->
-            <div class="flex items-center rounded-lg p-0.5 bg-slate-200 dark:bg-[#0e1017] border border-slate-300 dark:border-slate-800 shrink-0 self-end sm:self-auto">
+            <div
+              class="flex items-center rounded-lg p-0.5 bg-slate-200 dark:bg-[#0e1017] border border-slate-300 dark:border-slate-800 shrink-0 self-end sm:self-auto"
+            >
               <!-- Tier 1: None -->
               <button
                 type="button"
@@ -3160,7 +3763,7 @@ onUnmounted(() => {
                   'px-2.5 py-1 rounded-md text-[10px] font-bold transition flex items-center gap-1',
                   (roleForm.permissions[f.key] || 'none') === 'none'
                     ? 'bg-slate-600 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300',
                 ]"
               >
                 <X class="w-3 h-3" />
@@ -3176,7 +3779,7 @@ onUnmounted(() => {
                   'px-2.5 py-1 rounded-md text-[10px] font-bold transition flex items-center gap-1',
                   roleForm.permissions[f.key] === 'read'
                     ? 'bg-sky-600 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300',
                 ]"
               >
                 <Eye class="w-3 h-3" />
@@ -3192,7 +3795,7 @@ onUnmounted(() => {
                   'px-2.5 py-1 rounded-md text-[10px] font-bold transition flex items-center gap-1',
                   roleForm.permissions[f.key] === 'manage'
                     ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300',
                 ]"
               >
                 <Check class="w-3 h-3" />
@@ -3204,9 +3807,7 @@ onUnmounted(() => {
 
         <!-- Modal Footer -->
         <div class="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-800 shrink-0">
-          <div class="text-[11px] text-slate-500 font-mono">
-            Permissions active immediately on save
-          </div>
+          <div class="text-[11px] text-slate-500 font-mono">Permissions active immediately on save</div>
           <div class="flex items-center gap-2">
             <button
               type="button"
@@ -3264,7 +3865,7 @@ onUnmounted(() => {
             'p-3 rounded-lg text-xs font-mono border',
             threadNotification.success
               ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400',
           ]"
         >
           {{ threadNotification.message }}
@@ -3273,10 +3874,14 @@ onUnmounted(() => {
         <!-- Service Threads Form Grid (Scrollable) -->
         <div class="overflow-y-auto space-y-3 pr-1 flex-1">
           <!-- Item 1: ICMP Ping Sweep -->
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]">
+          <div
+            class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]"
+          >
             <div>
               <p class="text-xs font-bold text-slate-900 dark:text-white">Network Server (ICMP Ping Sweep)</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Parallel ping workers across subnets & hosts (Recommended: 20, Range: 5–100)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Parallel ping workers across subnets & hosts (Recommended: 20, Range: 5–100)
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -3291,10 +3896,14 @@ onUnmounted(() => {
           </div>
 
           <!-- Item 2: SSH Telemetry Server -->
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]">
+          <div
+            class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]"
+          >
             <div>
               <p class="text-xs font-bold text-slate-900 dark:text-white">SSH Telemetry Server (Agentless Poller)</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Concurrent SSH metrics handshakes per polling cycle (Recommended: 10, Range: 2–50)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Concurrent SSH metrics handshakes per polling cycle (Recommended: 10, Range: 2–50)
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -3309,10 +3918,14 @@ onUnmounted(() => {
           </div>
 
           <!-- Item 3: Prometheus & PromQL Collector -->
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]">
+          <div
+            class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]"
+          >
             <div>
               <p class="text-xs font-bold text-slate-900 dark:text-white">Prometheus & PromQL Collector</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Parallel HTTP metric scrapers for node exporters (Recommended: 8, Range: 2–30)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Parallel HTTP metric scrapers for node exporters (Recommended: 8, Range: 2–30)
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -3327,10 +3940,14 @@ onUnmounted(() => {
           </div>
 
           <!-- Item 4: Heavy Background Worker Pool -->
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]">
+          <div
+            class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]"
+          >
             <div>
               <p class="text-xs font-bold text-slate-900 dark:text-white">Heavy Background Worker Pool</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Goroutine workers for async batch tasks, imports, & reports (Recommended: 10, Range: 2–50)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Goroutine workers for async batch tasks, imports, & reports (Recommended: 10, Range: 2–50)
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -3345,10 +3962,16 @@ onUnmounted(() => {
           </div>
 
           <!-- Item 5: IPAM Network Scanner -->
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]">
+          <div
+            class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]"
+          >
             <div>
-              <p class="text-xs font-bold text-slate-900 dark:text-white">IPAM Network Scanner (IP Allocation & Discovery)</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Parallel subnet IP allocation & ping scanner (Recommended: 30, Range: 5–100)</p>
+              <p class="text-xs font-bold text-slate-900 dark:text-white">
+                IPAM Network Scanner (IP Allocation & Discovery)
+              </p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Parallel subnet IP allocation & ping scanner (Recommended: 30, Range: 5–100)
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -3363,10 +3986,16 @@ onUnmounted(() => {
           </div>
 
           <!-- Item 6: Discovery Server -->
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]">
+          <div
+            class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]"
+          >
             <div>
-              <p class="text-xs font-bold text-slate-900 dark:text-white">Network Topology & Device Discovery Server (ARP)</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Topology discovery and ARP scanner (Recommended: 5, Range: 2–20)</p>
+              <p class="text-xs font-bold text-slate-900 dark:text-white">
+                Network Topology & Device Discovery Server (ARP)
+              </p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Topology discovery and ARP scanner (Recommended: 5, Range: 2–20)
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -3381,10 +4010,14 @@ onUnmounted(() => {
           </div>
 
           <!-- Item 7: Alert & Notification Server -->
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]">
+          <div
+            class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]"
+          >
             <div>
               <p class="text-xs font-bold text-slate-900 dark:text-white">Alert & Notification Server</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Concurrent webhook notification dispatchers (Recommended: 4, Range: 1–20)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Concurrent webhook notification dispatchers (Recommended: 4, Range: 1–20)
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -3399,10 +4032,14 @@ onUnmounted(() => {
           </div>
 
           <!-- Item 8: SNMP Trap & Poller Server -->
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]">
+          <div
+            class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]"
+          >
             <div>
               <p class="text-xs font-bold text-slate-900 dark:text-white">SNMP Trap & Poller Server</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">SNMP OID bulk queries & trap processor (Recommended: 4, Range: 1–20)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                SNMP OID bulk queries & trap processor (Recommended: 4, Range: 1–20)
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -3417,10 +4054,14 @@ onUnmounted(() => {
           </div>
 
           <!-- Item 9: Event & Scheduler Server (Cron) -->
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]">
+          <div
+            class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]"
+          >
             <div>
               <p class="text-xs font-bold text-slate-900 dark:text-white">Event & Scheduler Server (Cron)</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Scheduled task dispatcher concurrency (Recommended: 4, Range: 1–10)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Scheduled task dispatcher concurrency (Recommended: 4, Range: 1–10)
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -3435,10 +4076,14 @@ onUnmounted(() => {
           </div>
 
           <!-- Item 10: Data Server (OpenSearch Poller) -->
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]">
+          <div
+            class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]"
+          >
             <div>
               <p class="text-xs font-bold text-slate-900 dark:text-white">Data Server (OpenSearch Poller)</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">OpenSearch cluster health & node metric pollers (Recommended: 5, Range: 1–20)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                OpenSearch cluster health & node metric pollers (Recommended: 5, Range: 1–20)
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -3453,10 +4098,16 @@ onUnmounted(() => {
           </div>
 
           <!-- Item 11: Backup & Restore Engine -->
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]">
+          <div
+            class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#151926]"
+          >
             <div>
-              <p class="text-xs font-bold text-slate-900 dark:text-white">Backup & Restore Engine (Databases & Docker Containers)</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Concurrent dump & snapshot executions (Recommended: 2, Range: 1–5)</p>
+              <p class="text-xs font-bold text-slate-900 dark:text-white">
+                Backup & Restore Engine (Databases & Docker Containers)
+              </p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Concurrent dump & snapshot executions (Recommended: 2, Range: 1–5)
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <input
@@ -3515,10 +4166,14 @@ onUnmounted(() => {
         <div class="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3 shrink-0">
           <div>
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30">
+              <span
+                class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30"
+              >
                 {{ selectedServiceDoc.category }}
               </span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+              <span
+                class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30"
+              >
                 Active Daemon
               </span>
             </div>
@@ -3541,7 +4196,9 @@ onUnmounted(() => {
             <h4 class="font-bold text-slate-800 dark:text-slate-200 uppercase text-[11px] tracking-wider">
               Service Purpose & Role
             </h4>
-            <p class="text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-[#151926] p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+            <p
+              class="text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-[#151926] p-3 rounded-xl border border-slate-200/80 dark:border-slate-800"
+            >
               {{ selectedServiceDoc.purpose }}
             </p>
           </div>
@@ -3568,20 +4225,26 @@ onUnmounted(() => {
             <h4 class="font-bold text-slate-800 dark:text-slate-200 uppercase text-[11px] tracking-wider">
               Technical Architecture
             </h4>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#151926] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[11px]">
+            <div
+              class="p-3 rounded-xl bg-slate-50 dark:bg-[#151926] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[11px]"
+            >
               {{ selectedServiceDoc.architecture }}
             </div>
           </div>
 
           <!-- 4. Connected HCP Modules & Concurrency Thread -->
           <div class="grid grid-cols-2 gap-3 pt-1">
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#151926] border border-slate-200/80 dark:border-slate-800 space-y-1">
+            <div
+              class="p-3 rounded-xl bg-slate-50 dark:bg-[#151926] border border-slate-200/80 dark:border-slate-800 space-y-1"
+            >
               <p class="text-[10px] font-semibold text-slate-400 uppercase">Concurrency / Threads</p>
               <p class="text-xs font-bold font-mono text-slate-900 dark:text-white">
                 {{ selectedServiceItem.threads }} Threads ({{ selectedServiceItem.queued }} queued)
               </p>
             </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#151926] border border-slate-200/80 dark:border-slate-800 space-y-1">
+            <div
+              class="p-3 rounded-xl bg-slate-50 dark:bg-[#151926] border border-slate-200/80 dark:border-slate-800 space-y-1"
+            >
               <p class="text-[10px] font-semibold text-slate-400 uppercase">Connected HCP Modules</p>
               <div class="flex flex-wrap gap-1">
                 <span

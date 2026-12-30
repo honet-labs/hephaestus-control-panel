@@ -301,6 +301,11 @@ const getECharts = async () => {
   }
 };
 
+// Tooltip for a usable-vs-nominal size cell. Kept in the script because nested
+// template literals inside an attribute break the template parser.
+const usableSizeTitle = (bytes: number, spec: string): string =>
+  `Usable: ${(bytes / 1073741824).toFixed(1)} GB${spec ? ` | Spec: ${spec}` : ''}`;
+
 // -----------------------------------------------------------------------------
 // Fetch Data
 // -----------------------------------------------------------------------------
@@ -432,10 +437,7 @@ const saveSettings = async () => {
   warningThreshold.value = w;
   criticalThreshold.value = c;
   try {
-    localStorage.setItem(
-      'hcp_monitoring_thresholds',
-      JSON.stringify({ warning: w, critical: c })
-    );
+    localStorage.setItem('hcp_monitoring_thresholds', JSON.stringify({ warning: w, critical: c }));
   } catch {
     // ignore
   }
@@ -449,7 +451,9 @@ const saveSettings = async () => {
     // ignore
   }
 
-  showNotice(`Settings saved: Auto Refresh ${sec === 0 ? 'Paused' : sec < 60 ? `${sec}s` : `${sec / 60}m`}, Thresholds ${w}% / ${c}%`);
+  showNotice(
+    `Settings saved: Auto Refresh ${sec === 0 ? 'Paused' : sec < 60 ? `${sec}s` : `${sec / 60}m`}, Thresholds ${w}% / ${c}%`,
+  );
   showSettingsModal.value = false;
 };
 
@@ -486,21 +490,49 @@ const isIgnoredMount = (mount?: string, device?: string, fsType?: string): boole
   if (d.startsWith('/dev/loop') || d.startsWith('loop')) return true;
 
   // 2. Read-only / Virtual / Ephemeral Filesystems
-  if (t === 'squashfs' || t === 'tmpfs' || t === 'devtmpfs' || t === 'overlay' || t === 'iso9660' || t === 'udf' || t === 'autofs' || t === 'fuse.lxcfs') return true;
+  if (
+    t === 'squashfs' ||
+    t === 'tmpfs' ||
+    t === 'devtmpfs' ||
+    t === 'overlay' ||
+    t === 'iso9660' ||
+    t === 'udf' ||
+    t === 'autofs' ||
+    t === 'fuse.lxcfs'
+  )
+    return true;
   if (d === 'tmpfs' || d === 'devtmpfs' || d === 'udev' || d === 'none' || d === 'shm' || d === 'overlay') return true;
 
   // 3. Boot & EFI partitions (standard Linux kernel rotation leaves /boot at 80-90% without risking system capacity)
   if (m === '/boot' || m.startsWith('/boot/') || m === '/efi' || m.startsWith('/efi/')) return true;
 
   // 4. System / Virtual tree mounts & Config/Secret file binds (Docker / LXC / Kubelet)
-  if (m === '/dev' || m.startsWith('/dev/') || m === '/run' || m.startsWith('/run/') || m === '/sys' || m.startsWith('/sys/') || m === '/proc' || m.startsWith('/proc/')) return true;
+  if (
+    m === '/dev' ||
+    m.startsWith('/dev/') ||
+    m === '/run' ||
+    m.startsWith('/run/') ||
+    m === '/sys' ||
+    m.startsWith('/sys/') ||
+    m === '/proc' ||
+    m.startsWith('/proc/')
+  )
+    return true;
   if (m === '/etc' || m.startsWith('/etc/')) return true;
 
   // 5. Optical drives / CD-ROM / Media mounts
-  if (d.startsWith('/dev/sr') || d.startsWith('/dev/cdrom') || m.startsWith('/media') || m.startsWith('/mnt/cdrom')) return true;
+  if (d.startsWith('/dev/sr') || d.startsWith('/dev/cdrom') || m.startsWith('/media') || m.startsWith('/mnt/cdrom'))
+    return true;
 
   // 6. Docker / Container internal storage layers and container volumes
-  if (m.includes('/docker/overlay2') || m.includes('/docker/containers') || m.includes('/var/lib/docker') || m.includes('/containerd/') || m.includes('/kubelet/')) return true;
+  if (
+    m.includes('/docker/overlay2') ||
+    m.includes('/docker/containers') ||
+    m.includes('/var/lib/docker') ||
+    m.includes('/containerd/') ||
+    m.includes('/kubelet/')
+  )
+    return true;
 
   return false;
 };
@@ -528,7 +560,9 @@ const getOverallDisk = (inst: MonitoringInstance): OverallDiskInfo => {
       };
     }
     // Fallback: if all disks were ignored, use root "/" or first available disk with positive capacity
-    const rootDisk = inst.liveMetrics.disks.find(d => d.mountpoint === '/' && (d.totalBytes || 0) > 0) || inst.liveMetrics.disks.find(d => (d.totalBytes || 0) > 0);
+    const rootDisk =
+      inst.liveMetrics.disks.find((d) => d.mountpoint === '/' && (d.totalBytes || 0) > 0) ||
+      inst.liveMetrics.disks.find((d) => (d.totalBytes || 0) > 0);
     if (rootDisk && (rootDisk.totalBytes || 0) > 0) {
       const pct = Math.round(((rootDisk.usedBytes || 0) / rootDisk.totalBytes) * 1000) / 10;
       return {
@@ -543,9 +577,7 @@ const getOverallDisk = (inst: MonitoringInstance): OverallDiskInfo => {
   const used = inst.liveMetrics?.diskUsedBytes || 0;
   const total = inst.liveMetrics?.diskTotalBytes || 0;
   const pct =
-    inst.liveMetrics?.diskPct !== null && inst.liveMetrics?.diskPct !== undefined
-      ? inst.liveMetrics.diskPct
-      : null;
+    inst.liveMetrics?.diskPct !== null && inst.liveMetrics?.diskPct !== undefined ? inst.liveMetrics.diskPct : null;
 
   return {
     pct,
@@ -584,7 +616,12 @@ const getInstanceStatus = (inst: MonitoringInstance): InstanceStatus => {
   const cpu = typeof inst.liveMetrics.cpuPct === 'number' ? inst.liveMetrics.cpuPct : 0;
   const memory = typeof inst.liveMetrics.memPct === 'number' ? inst.liveMetrics.memPct : 0;
   const overallDisk = getOverallDisk(inst);
-  const disk = typeof overallDisk.pct === 'number' ? overallDisk.pct : (typeof inst.liveMetrics.diskPct === 'number' ? inst.liveMetrics.diskPct : 0);
+  const disk =
+    typeof overallDisk.pct === 'number'
+      ? overallDisk.pct
+      : typeof inst.liveMetrics.diskPct === 'number'
+        ? inst.liveMetrics.diskPct
+        : 0;
 
   let maxUsage = cpu;
   let criticalResource: 'cpu' | 'memory' | 'disk' = 'cpu';
@@ -681,7 +718,12 @@ const previewModalCounts = computed(() => {
     const cpu = typeof inst.liveMetrics.cpuPct === 'number' ? inst.liveMetrics.cpuPct : 0;
     const mem = typeof inst.liveMetrics.memPct === 'number' ? inst.liveMetrics.memPct : 0;
     const overallDisk = getOverallDisk(inst);
-    const disk = typeof overallDisk.pct === 'number' ? overallDisk.pct : (typeof inst.liveMetrics.diskPct === 'number' ? inst.liveMetrics.diskPct : 0);
+    const disk =
+      typeof overallDisk.pct === 'number'
+        ? overallDisk.pct
+        : typeof inst.liveMetrics.diskPct === 'number'
+          ? inst.liveMetrics.diskPct
+          : 0;
     const maxVal = Math.max(cpu, mem, disk);
     if (maxVal >= c) serverCritical++;
     else if (maxVal >= w) serverWarning++;
@@ -804,7 +846,7 @@ const openHistoryModal = async (inst: MonitoringInstance) => {
     ? `ssh://${inst.ipAddress || inst.host}:${inst.port || 22}`
     : inst.metricSource === 'zabbix'
       ? `Zabbix API: ${inst.ipAddress || inst.host}`
-      : (inst.prometheusTarget || `${inst.ipAddress || inst.host}:${inst.port || 8889}`);
+      : inst.prometheusTarget || `${inst.ipAddress || inst.host}:${inst.port || 8889}`;
 
   historyTarget.value = {
     type: 'server',
@@ -1023,7 +1065,10 @@ const renderHistoryChart = async () => {
         const isContainer = historyTarget.value?.type === 'container';
         params.forEach((item: any) => {
           const val = item.value[1];
-          const unit = historyActiveMetric.value === 'network' || (historyActiveMetric.value === 'disk' && isContainer) ? ' MB/s' : '%';
+          const unit =
+            historyActiveMetric.value === 'network' || (historyActiveMetric.value === 'disk' && isContainer)
+              ? ' MB/s'
+              : '%';
           html += `<div class="flex items-center gap-2 text-xs">
             <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};"></span>
             <span>${item.seriesName}: <strong>${val !== undefined ? val + unit : 'N/A'}</strong></span>
@@ -1195,7 +1240,7 @@ const filteredShareServers = computed(() => {
       i.name.toLowerCase().includes(q) ||
       i.host.toLowerCase().includes(q) ||
       (i.ipAddress && i.ipAddress.toLowerCase().includes(q)) ||
-      (i.groupName && i.groupName.toLowerCase().includes(q))
+      (i.groupName && i.groupName.toLowerCase().includes(q)),
   );
 });
 
@@ -1207,7 +1252,7 @@ const filteredShareContainers = computed(() => {
       c.containerName.toLowerCase().includes(q) ||
       c.imageName.toLowerCase().includes(q) ||
       c.hostname.toLowerCase().includes(q) ||
-      c.ipAddress.toLowerCase().includes(q)
+      c.ipAddress.toLowerCase().includes(q),
   );
 });
 
@@ -1231,7 +1276,8 @@ const openEmbedPreview = () => {
 const addEmbedToSlideShow = async () => {
   addingToSlideShow.value = true;
   try {
-    const slideName = shareTitle.value.trim() || (shareType.value === 'servers' ? 'Server Telemetry' : 'Container Telemetry');
+    const slideName =
+      shareTitle.value.trim() || (shareType.value === 'servers' ? 'Server Telemetry' : 'Container Telemetry');
     const payload = {
       id: `embed-mon-${Date.now()}`,
       name: slideName,
@@ -1327,7 +1373,12 @@ const isSshInstance = (inst: any): boolean => {
   if (!inst) return false;
   if (inst.metricSource === 'prometheus' || inst.metricSource === 'zabbix') return false;
   if (inst.metricSource === 'ssh') return true;
-  if (inst.port === 8889 || inst.port === 9100 || (inst.prometheusTarget && String(inst.prometheusTarget).trim() !== '')) return false;
+  if (
+    inst.port === 8889 ||
+    inst.port === 9100 ||
+    (inst.prometheusTarget && String(inst.prometheusTarget).trim() !== '')
+  )
+    return false;
   if (inst.port === 22) return true;
   return !!inst.remoteHostId;
 };
@@ -1396,11 +1447,14 @@ const instanceForm = ref({
   sshKey: '',
 });
 
-watch(() => instanceForm.value.metricSource, (source) => {
-  if (source === 'zabbix' && zabbixHostsList.value.length === 0) {
-    fetchZabbixHostsList();
-  }
-});
+watch(
+  () => instanceForm.value.metricSource,
+  (source) => {
+    if (source === 'zabbix' && zabbixHostsList.value.length === 0) {
+      fetchZabbixHostsList();
+    }
+  },
+);
 
 const openCreateModal = async () => {
   isEditing.value = false;
@@ -1464,17 +1518,17 @@ const openEditModal = async (inst: MonitoringInstance) => {
     host: inst.host,
     ipAddress: inst.ipAddress || inst.host,
     hostname: inst.hostname || inst.liveMetrics?.detectedHostname || '',
-    port: isSsh ? (inst.port || existingPort || 22) : source === 'zabbix' ? (inst.port || 10050) : (inst.port || 8889),
+    port: isSsh ? inst.port || existingPort || 22 : source === 'zabbix' ? inst.port || 10050 : inst.port || 8889,
     instanceType: normalizeInstanceType(inst.instanceType),
     groupName: inst.groupName || 'Default',
     tags: inst.tags ? inst.tags.join(', ') : '',
-    prometheusTarget: source === 'prometheus' ? (inst.prometheusTarget || '') : '',
-    remoteHostId: isSsh ? (inst.remoteHostId || '') : '',
+    prometheusTarget: source === 'prometheus' ? inst.prometheusTarget || '' : '',
+    remoteHostId: isSsh ? inst.remoteHostId || '' : '',
     metricSource: source,
     visibility: inst.visibility || 'private',
     alertEnabled: inst.alertEnabled ?? true,
     notes: inst.notes || '',
-    sshPort: isSsh ? (inst.port || existingPort || 22) : existingPort,
+    sshPort: isSsh ? inst.port || existingPort || 22 : existingPort,
     sshUser: existingUser,
     sshAuthType: existingAuthType,
     sshPassword: '',
@@ -1485,7 +1539,9 @@ const openEditModal = async (inst: MonitoringInstance) => {
     if (zabbixHostsList.value.length === 0) {
       await fetchZabbixHostsList();
     }
-    const match = zabbixHostsList.value.find((x) => [x.ip, x.host, x.name].some((v) => v && [inst.ipAddress, inst.host, inst.name].includes(v)));
+    const match = zabbixHostsList.value.find((x) =>
+      [x.ip, x.host, x.name].some((v) => v && [inst.ipAddress, inst.host, inst.name].includes(v)),
+    );
     if (match) selectedZabbixHostId.value = match.hostId;
   }
   showInstanceModal.value = true;
@@ -1512,18 +1568,25 @@ const saveInstance = async () => {
       ipAddress: instanceForm.value.ipAddress.trim() || instanceForm.value.host.trim(),
       hostname: instanceForm.value.hostname.trim(),
       port: isSsh
-        ? (Number(instanceForm.value.sshPort) || Number(instanceForm.value.port) || 22)
-        : source === 'zabbix' ? 10050 : (Number(instanceForm.value.port) || 8889),
+        ? Number(instanceForm.value.sshPort) || Number(instanceForm.value.port) || 22
+        : source === 'zabbix'
+          ? 10050
+          : Number(instanceForm.value.port) || 8889,
       instanceType: instanceForm.value.instanceType,
       groupName: instanceForm.value.groupName.trim() || 'Default',
       tags: instanceForm.value.tags
-        ? instanceForm.value.tags.split(',').map((t) => t.trim()).filter(Boolean)
+        ? instanceForm.value.tags
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean)
         : [],
       prometheusTarget: source === 'prometheus' ? instanceForm.value.prometheusTarget.trim() : '',
-      remoteHostId: isSsh ? (instanceForm.value.remoteHostId || undefined) : undefined,
+      remoteHostId: isSsh ? instanceForm.value.remoteHostId || undefined : undefined,
       metricSource: source,
-      sshPort: isSsh ? (Number(instanceForm.value.sshPort) || Number(instanceForm.value.port) || 22) : Number(instanceForm.value.sshPort) || 22,
-      sshUsername: isSsh ? (instanceForm.value.sshUser?.trim() || '') : '',
+      sshPort: isSsh
+        ? Number(instanceForm.value.sshPort) || Number(instanceForm.value.port) || 22
+        : Number(instanceForm.value.sshPort) || 22,
+      sshUsername: isSsh ? instanceForm.value.sshUser?.trim() || '' : '',
       sshAuthType: instanceForm.value.sshAuthType || 'password',
       sshPassword: instanceForm.value.sshPassword || '',
       sshKey: instanceForm.value.sshKey || '',
@@ -1737,7 +1800,9 @@ const formatHardwareRam = (bytes: number | null | undefined): string => {
 const formatHardwareDisk = (bytes: number | null | undefined): string => {
   if (!bytes || bytes <= 0) return '';
   const gb = bytes / (1024 * 1024 * 1024);
-  const standardDisks = [20, 25, 30, 40, 50, 60, 80, 100, 120, 128, 160, 240, 250, 256, 480, 500, 512, 960, 1000, 1024, 2000, 2048];
+  const standardDisks = [
+    20, 25, 30, 40, 50, 60, 80, 100, 120, 128, 160, 240, 250, 256, 480, 500, 512, 960, 1000, 1024, 2000, 2048,
+  ];
   for (const size of standardDisks) {
     const expectedGiB = (size * 1000 * 1000 * 1000) / (1024 * 1024 * 1024);
     if (gb >= expectedGiB * 0.88 && gb <= expectedGiB * 1.08) {
@@ -1776,11 +1841,7 @@ const filteredContainers = computed(() => {
   let list = dockerContainers.value;
 
   if (containerHostFilter.value !== 'ALL') {
-    list = list.filter(
-      (c) =>
-        c.hostname === containerHostFilter.value ||
-        c.ipAddress === containerHostFilter.value
-    );
+    list = list.filter((c) => c.hostname === containerHostFilter.value || c.ipAddress === containerHostFilter.value);
   }
 
   const q = containerSearch.value.trim().toLowerCase();
@@ -1792,7 +1853,7 @@ const filteredContainers = computed(() => {
         c.hostname.toLowerCase().includes(q) ||
         c.ipAddress.toLowerCase().includes(q) ||
         c.containerId.toLowerCase().includes(q) ||
-        (c.containerHostname && c.containerHostname.toLowerCase().includes(q))
+        (c.containerHostname && c.containerHostname.toLowerCase().includes(q)),
     );
   }
 
@@ -1847,7 +1908,7 @@ const containerStats = computed(() => {
 const CONTAINER_GRID_PAGE_SIZE = 9;
 const containerGridPage = ref(1);
 const containerGridTotalPages = computed(() =>
-  Math.max(1, Math.ceil(filteredContainers.value.length / CONTAINER_GRID_PAGE_SIZE))
+  Math.max(1, Math.ceil(filteredContainers.value.length / CONTAINER_GRID_PAGE_SIZE)),
 );
 const paginatedGridContainers = computed(() => {
   const start = (containerGridPage.value - 1) * CONTAINER_GRID_PAGE_SIZE;
@@ -1857,7 +1918,7 @@ const paginatedGridContainers = computed(() => {
 const CONTAINER_TABLE_PAGE_SIZE = 12;
 const containerTablePage = ref(1);
 const containerTableTotalPages = computed(() =>
-  Math.max(1, Math.ceil(filteredContainers.value.length / CONTAINER_TABLE_PAGE_SIZE))
+  Math.max(1, Math.ceil(filteredContainers.value.length / CONTAINER_TABLE_PAGE_SIZE)),
 );
 const paginatedTableContainers = computed(() => {
   const start = (containerTablePage.value - 1) * CONTAINER_TABLE_PAGE_SIZE;
@@ -1938,12 +1999,7 @@ watch(activeTab, (newTab) => {
 onMounted(async () => {
   document.addEventListener('click', handleClickOutside);
   document.addEventListener('visibilitychange', handleVisibilityChange);
-  await Promise.all([
-    fetchInstances(),
-    fetchDockerContainers(true),
-    fetchGroups(),
-    fetchEngineStatus(),
-  ]);
+  await Promise.all([fetchInstances(), fetchDockerContainers(true), fetchGroups(), fetchEngineStatus()]);
   setAutoRefresh(autoRefreshInterval.value);
 });
 
@@ -1976,7 +2032,10 @@ onUnmounted(() => {
               : 'bg-rose-50 dark:bg-[#250d12] border-rose-500/40 text-rose-800 dark:text-rose-300 shadow-rose-950/10'
           "
         >
-          <Check v-if="notification.type === 'success'" class="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <Check
+            v-if="notification.type === 'success'"
+            class="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+          />
           <AlertCircle v-else class="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
           <span>{{ notification.text }}</span>
         </div>
@@ -1984,18 +2043,20 @@ onUnmounted(() => {
     </Teleport>
 
     <!-- Header (AGENTS.md compliant: No Icon on Title, Clean Pure Text) -->
-    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
             title="Monitoring Instances"
             description="Real-time resource metrics from OpenTelemetry & Prometheus for hosts and containers."
-            />
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Monitoring Instances
-          </h1>
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Monitoring Instances</h1>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Real-time resource metrics from OpenTelemetry &amp; Prometheus for hosts and containers.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Real-time resource metrics from OpenTelemetry &amp; Prometheus for hosts and containers.
+        </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -2053,7 +2114,10 @@ onUnmounted(() => {
     </div>
 
     <!-- Navigation Tabs: Server vs Container Docker -->
-    <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-200 dark:border-[#1b2234] pb-3 text-xs" role="tablist">
+    <div
+      class="flex flex-wrap items-center gap-2.5 border-b border-slate-200 dark:border-[#1b2234] pb-3 text-xs"
+      role="tablist"
+    >
       <button
         role="tab"
         :aria-selected="activeTab === 'servers'"
@@ -2062,7 +2126,7 @@ onUnmounted(() => {
           'px-4 py-2 rounded-xl font-semibold transition flex items-center gap-2 cursor-pointer',
           activeTab === 'servers'
             ? 'bg-[#4274D9] text-white border border-[#4274D9] shadow-sm font-bold'
-            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-[#1b2234] bg-white dark:bg-[#111624]'
+            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-[#1b2234] bg-white dark:bg-[#111624]',
         ]"
       >
         <Server class="w-3.5 h-3.5" />
@@ -2077,7 +2141,7 @@ onUnmounted(() => {
           'px-4 py-2 rounded-xl font-semibold transition flex items-center gap-2 cursor-pointer',
           activeTab === 'containers'
             ? 'bg-[#4274D9] text-white border border-[#4274D9] shadow-sm font-bold'
-            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-[#1b2234] bg-white dark:bg-[#111624]'
+            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-[#1b2234] bg-white dark:bg-[#111624]',
         ]"
       >
         <Layers class="w-3.5 h-3.5" />
@@ -2090,1213 +2154,1464 @@ onUnmounted(() => {
     <!-- ===================================================================== -->
     <div v-if="activeTab === 'servers'" class="space-y-6 mt-6 animate-in fade-in duration-150">
       <!-- Toolbar: Queue engine status, Instant Search, Filters & View Switcher -->
-      <div class="flex flex-col 2xl:flex-row items-stretch 2xl:items-center justify-between gap-3 bg-slate-50/80 dark:bg-[#0d121f] p-3 rounded-xl border border-slate-200/80 dark:border-[#1b2234]">
-      <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
-        <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Queue Engine: <strong>{{ autoRefreshInterval === 0 ? 'Paused' : autoRefreshInterval < 60 ? `${autoRefreshInterval}s` : `${autoRefreshInterval / 60}m` }}</strong></span>
-        </div>
-        <span class="text-slate-300 dark:text-slate-600">•</span>
-        <span>Cached: <strong>{{ instances.length }} devices</strong></span>
-        <template v-if="lastPolledHuman">
+      <div
+        class="flex flex-col 2xl:flex-row items-stretch 2xl:items-center justify-between gap-3 bg-slate-50/80 dark:bg-[#0d121f] p-3 rounded-xl border border-slate-200/80 dark:border-[#1b2234]"
+      >
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span
+              >Queue Engine:
+              <strong>{{
+                autoRefreshInterval === 0
+                  ? 'Paused'
+                  : autoRefreshInterval < 60
+                    ? `${autoRefreshInterval}s`
+                    : `${autoRefreshInterval / 60}m`
+              }}</strong></span
+            >
+          </div>
           <span class="text-slate-300 dark:text-slate-600">•</span>
-          <span>Last polled: <strong>{{ lastPolledHuman }}</strong></span>
-        </template>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Search filter -->
-        <div class="relative min-w-0 w-full sm:w-48">
-          <Search class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Filter..."
-            class="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition"
-          />
+          <span
+            >Cached: <strong>{{ instances.length }} devices</strong></span
+          >
+          <template v-if="lastPolledHuman">
+            <span class="text-slate-300 dark:text-slate-600">•</span>
+            <span
+              >Last polled: <strong>{{ lastPolledHuman }}</strong></span
+            >
+          </template>
         </div>
 
-        <!-- Group Filter -->
-        <select
-          v-model="selectedGroup"
-          @change="fetchInstances(false)"
-          class="px-2.5 py-1.5 text-xs bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-700 dark:text-slate-300 focus:outline-none focus:border-blue-500 transition cursor-pointer"
-        >
-          <option value="all">All Groups</option>
-          <option v-for="g in groups" :key="g" :value="g">{{ g }}</option>
-        </select>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Search filter -->
+          <div class="relative min-w-0 w-full sm:w-48">
+            <Search class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              v-model="searchQuery"
+              type="text"
+              placeholder="Filter..."
+              class="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition"
+            />
+          </div>
 
-        <!-- Tag Filter -->
-        <select
-          v-if="availableTags.length > 0"
-          v-model="selectedTag"
-          @change="fetchInstances(false)"
-          class="px-2.5 py-1.5 text-xs bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-700 dark:text-slate-300 focus:outline-none focus:border-blue-500 transition cursor-pointer"
-        >
-          <option value="all">All Tags</option>
-          <option v-for="t in availableTags" :key="t" :value="t">{{ t }}</option>
-        </select>
-
-        <!-- Grid vs List View Toggle -->
-        <div class="flex items-center bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg p-0.5">
-          <button
-            @click="viewMode = 'grid'"
-            :class="viewMode === 'grid' ? 'bg-slate-100 dark:bg-[#1c2438] text-slate-900 dark:text-white font-semibold' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'"
-            class="p-1 rounded cursor-pointer transition"
-            title="Grid View"
+          <!-- Group Filter -->
+          <select
+            v-model="selectedGroup"
+            @change="fetchInstances(false)"
+            class="px-2.5 py-1.5 text-xs bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-700 dark:text-slate-300 focus:outline-none focus:border-blue-500 transition cursor-pointer"
           >
-            <LayoutGrid class="w-3.5 h-3.5" />
+            <option value="all">All Groups</option>
+            <option v-for="g in groups" :key="g" :value="g">{{ g }}</option>
+          </select>
+
+          <!-- Tag Filter -->
+          <select
+            v-if="availableTags.length > 0"
+            v-model="selectedTag"
+            @change="fetchInstances(false)"
+            class="px-2.5 py-1.5 text-xs bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-700 dark:text-slate-300 focus:outline-none focus:border-blue-500 transition cursor-pointer"
+          >
+            <option value="all">All Tags</option>
+            <option v-for="t in availableTags" :key="t" :value="t">{{ t }}</option>
+          </select>
+
+          <!-- Grid vs List View Toggle -->
+          <div
+            class="flex items-center bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg p-0.5"
+          >
+            <button
+              @click="viewMode = 'grid'"
+              :class="
+                viewMode === 'grid'
+                  ? 'bg-slate-100 dark:bg-[#1c2438] text-slate-900 dark:text-white font-semibold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+              "
+              class="p-1 rounded cursor-pointer transition"
+              title="Grid View"
+            >
+              <LayoutGrid class="w-3.5 h-3.5" />
+            </button>
+            <button
+              @click="viewMode = 'list'"
+              :class="
+                viewMode === 'list'
+                  ? 'bg-slate-100 dark:bg-[#1c2438] text-slate-900 dark:text-white font-semibold'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+              "
+              class="p-1 rounded cursor-pointer transition"
+              title="List View"
+            >
+              <List class="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div
+        v-if="!loading && filteredInstances.length === 0"
+        class="text-center py-16 bg-white dark:bg-[#111624] border border-dashed border-slate-200 dark:border-[#1f283d] rounded-2xl"
+      >
+        <Server class="w-10 h-10 text-slate-400 mx-auto mb-3 opacity-60" />
+        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">No Monitored Instances Found</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+          Add devices manually or synchronize existing hosts from the Remote Server / Remote Host configs.
+        </p>
+        <div class="flex items-center justify-center gap-2 mt-4">
+          <button
+            v-if="authStore.can('monitoring_instances', 'manage')"
+            @click="openSyncModal"
+            class="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-[#161c2d] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+          >
+            Sync Remote Hosts
           </button>
           <button
-            @click="viewMode = 'list'"
-            :class="viewMode === 'list' ? 'bg-slate-100 dark:bg-[#1c2438] text-slate-900 dark:text-white font-semibold' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'"
-            class="p-1 rounded cursor-pointer transition"
-            title="List View"
+            v-if="authStore.can('monitoring_instances', 'manage')"
+            @click="openCreateModal"
+            class="px-3.5 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-lg cursor-pointer"
           >
-            <List class="w-3.5 h-3.5" />
+            Add Host
           </button>
         </div>
       </div>
-    </div>
 
-    <!-- Empty State -->
-    <div
-      v-if="!loading && filteredInstances.length === 0"
-      class="text-center py-16 bg-white dark:bg-[#111624] border border-dashed border-slate-200 dark:border-[#1f283d] rounded-2xl"
-    >
-      <Server class="w-10 h-10 text-slate-400 mx-auto mb-3 opacity-60" />
-      <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">No Monitored Instances Found</h3>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-        Add devices manually or synchronize existing hosts from the Remote Server / Remote Host configs.
-      </p>
-      <div class="flex items-center justify-center gap-2 mt-4">
-        <button
-          v-if="authStore.can('monitoring_instances', 'manage')"
-          @click="openSyncModal"
-          class="px-3 py-1.5 text-xs font-semibold bg-white dark:bg-[#161c2d] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
-        >
-          Sync Remote Hosts
-        </button>
-        <button
-          v-if="authStore.can('monitoring_instances', 'manage')"
-          @click="openCreateModal"
-          class="px-3.5 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-lg cursor-pointer"
-        >
-          Add Host
-        </button>
-      </div>
-    </div>
+      <!-- ===================================================================== -->
+      <!-- VIEW 1: GRID / CARD VIEW (Replicating User Screenshot 1)               -->
+      <!-- ===================================================================== -->
+      <div v-else-if="viewMode === 'grid'" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div
+            v-for="inst in paginatedGridInstances"
+            :key="inst.id"
+            class="bg-white dark:bg-[#111624] border rounded-xl p-4 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition space-y-3.5 relative"
+            :class="
+              getInstanceStatus(inst).severity === 'critical'
+                ? 'border-rose-400 dark:border-rose-700/80 ring-1 ring-rose-500/20 shadow-rose-500/5'
+                : getInstanceStatus(inst).severity === 'warning'
+                  ? 'border-amber-400 dark:border-amber-700/80 ring-1 ring-amber-500/20 shadow-amber-500/5'
+                  : 'border-slate-200 dark:border-[#1f283d]'
+            "
+          >
+            <!-- Card Header -->
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-[#1b2234] pb-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <!-- Status Dot (Green for online with OTel, Amber if up without OTel, Slate/Red if offline) -->
+                <span
+                  class="w-2.5 h-2.5 rounded-full shrink-0"
+                  :class="
+                    inst.liveMetrics?.isOnline
+                      ? 'bg-emerald-500 shadow-xs shadow-emerald-500/50'
+                      : inst.liveMetrics?.hasOtel
+                        ? 'bg-rose-500'
+                        : 'bg-slate-400'
+                  "
+                  :title="inst.liveMetrics?.isOnline ? 'Online (OpenTelemetry Reporting)' : 'Offline / No Telemetry'"
+                ></span>
 
-    <!-- ===================================================================== -->
-    <!-- VIEW 1: GRID / CARD VIEW (Replicating User Screenshot 1)               -->
-    <!-- ===================================================================== -->
-    <div v-else-if="viewMode === 'grid'" class="space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div
-          v-for="inst in paginatedGridInstances"
-          :key="inst.id"
-          class="bg-white dark:bg-[#111624] border rounded-xl p-4 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition space-y-3.5 relative"
-          :class="
-            getInstanceStatus(inst).severity === 'critical'
-              ? 'border-rose-400 dark:border-rose-700/80 ring-1 ring-rose-500/20 shadow-rose-500/5'
-              : getInstanceStatus(inst).severity === 'warning'
-              ? 'border-amber-400 dark:border-amber-700/80 ring-1 ring-amber-500/20 shadow-amber-500/5'
-              : 'border-slate-200 dark:border-[#1f283d]'
-          "
-        >
-          <!-- Card Header -->
-          <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-[#1b2234] pb-2.5">
-            <div class="flex items-center gap-2 min-w-0">
-              <!-- Status Dot (Green for online with OTel, Amber if up without OTel, Slate/Red if offline) -->
-              <span
-                class="w-2.5 h-2.5 rounded-full shrink-0"
-                :class="
-                  inst.liveMetrics?.isOnline
-                    ? 'bg-emerald-500 shadow-xs shadow-emerald-500/50'
-                    : inst.liveMetrics?.hasOtel
-                    ? 'bg-rose-500'
-                    : 'bg-slate-400'
-                "
-                :title="inst.liveMetrics?.isOnline ? 'Online (OpenTelemetry Reporting)' : 'Offline / No Telemetry'"
-              ></span>
+                <span class="text-sm font-bold text-slate-900 dark:text-white truncate" :title="inst.name">
+                  {{ inst.name }}
+                </span>
 
-              <span class="text-sm font-bold text-slate-900 dark:text-white truncate" :title="inst.name">
-                {{ inst.name }}
-              </span>
+                <!-- SSH vs Prometheus Badge -->
+                <span
+                  v-if="isSshInstance(inst)"
+                  class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800/40 shrink-0"
+                  title="Telemetry collected via SSH connection"
+                >
+                  SSH
+                </span>
+                <span
+                  v-else-if="inst.metricSource === 'zabbix'"
+                  class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-800/40 shrink-0"
+                  title="Telemetry collected via Zabbix API"
+                >
+                  Zabbix
+                </span>
+                <span
+                  v-else
+                  class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40 shrink-0"
+                  title="Telemetry collected via Prometheus"
+                >
+                  Prometheus
+                </span>
 
-              <!-- SSH vs Prometheus Badge -->
-              <span
-                v-if="isSshInstance(inst)"
-                class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800/40 shrink-0"
-                title="Telemetry collected via SSH connection"
-              >
-                SSH
-              </span>
-              <span
-                v-else-if="inst.metricSource === 'zabbix'"
-                class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-800/40 shrink-0"
-                title="Telemetry collected via Zabbix API"
-              >
-                Zabbix
-              </span>
-              <span
-                v-else
-                class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40 shrink-0"
-                title="Telemetry collected via Prometheus"
-              >
-                Prometheus
-              </span>
+                <!-- Priority Severity Status Badge -->
+                <span
+                  v-if="getInstanceStatus(inst).severity === 'critical'"
+                  class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-300/50 dark:border-rose-800/50 shrink-0"
+                  :title="`Critical threshold exceeded on ${getInstanceStatus(inst).criticalResource?.toUpperCase()}${getInstanceStatus(inst).criticalMount ? ` [${getInstanceStatus(inst).criticalMount}]` : ''} (${getInstanceStatus(inst).maxUsage.toFixed(1)}%)`"
+                >
+                  CRITICAL
+                </span>
+                <span
+                  v-else-if="getInstanceStatus(inst).severity === 'warning'"
+                  class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-300/50 dark:border-amber-800/50 shrink-0"
+                  :title="`Warning threshold exceeded on ${getInstanceStatus(inst).criticalResource?.toUpperCase()}${getInstanceStatus(inst).criticalMount ? ` [${getInstanceStatus(inst).criticalMount}]` : ''} (${getInstanceStatus(inst).maxUsage.toFixed(1)}%)`"
+                >
+                  WARNING
+                </span>
 
-              <!-- Priority Severity Status Badge -->
-              <span
-                v-if="getInstanceStatus(inst).severity === 'critical'"
-                class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-300/50 dark:border-rose-800/50 shrink-0"
-                :title="`Critical threshold exceeded on ${getInstanceStatus(inst).criticalResource?.toUpperCase()}${getInstanceStatus(inst).criticalMount ? ` [${getInstanceStatus(inst).criticalMount}]` : ''} (${getInstanceStatus(inst).maxUsage.toFixed(1)}%)`"
-              >
-                CRITICAL
-              </span>
-              <span
-                v-else-if="getInstanceStatus(inst).severity === 'warning'"
-                class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-300/50 dark:border-amber-800/50 shrink-0"
-                :title="`Warning threshold exceeded on ${getInstanceStatus(inst).criticalResource?.toUpperCase()}${getInstanceStatus(inst).criticalMount ? ` [${getInstanceStatus(inst).criticalMount}]` : ''} (${getInstanceStatus(inst).maxUsage.toFixed(1)}%)`"
-              >
-                WARNING
-              </span>
+                <span
+                  v-if="inst.groupName"
+                  class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#192236] text-slate-600 dark:text-slate-400 shrink-0"
+                >
+                  {{ inst.groupName }}
+                </span>
+              </div>
 
-              <span
-                v-if="inst.groupName"
-                class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#192236] text-slate-600 dark:text-slate-400 shrink-0"
-              >
-                {{ inst.groupName }}
-              </span>
+              <!-- Top Right Action Icons -->
+              <div class="flex items-center gap-1 shrink-0 dropdown-container">
+                <!-- Bell alert notification toggle -->
+                <button
+                  @click="toggleAlert(inst)"
+                  class="p-1 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] transition cursor-pointer"
+                  :title="inst.alertEnabled ? 'Alerts active (click to mute)' : 'Alerts muted (click to enable)'"
+                >
+                  <Bell
+                    v-if="inst.alertEnabled"
+                    class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white"
+                  />
+                  <BellOff v-else class="w-3.5 h-3.5 text-slate-400 dark:text-slate-600 line-through" />
+                </button>
+
+                <!-- Three-dot Menu -->
+                <div class="relative">
+                  <button
+                    @click="activeDropdownId = activeDropdownId === inst.id ? null : inst.id"
+                    class="p-1 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] transition cursor-pointer"
+                    title="Options"
+                  >
+                    <MoreHorizontal class="w-4 h-4 text-slate-400 hover:text-slate-700 dark:hover:text-white" />
+                  </button>
+
+                  <!-- Dropdown Menu -->
+                  <div
+                    v-if="activeDropdownId === inst.id"
+                    class="absolute right-0 top-6 z-30 w-44 bg-white dark:bg-[#161c2d] border border-slate-200 dark:border-[#222c42] rounded-xl shadow-xl py-1 text-xs text-slate-700 dark:text-slate-300 animate-in fade-in"
+                  >
+                    <!-- View History -->
+                    <button
+                      @click="openHistoryModal(inst)"
+                      class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] text-left cursor-pointer"
+                    >
+                      <History class="w-3.5 h-3.5 text-slate-400" />
+                      <span>View History</span>
+                    </button>
+
+                    <!-- Fetch via SSH (if linked to Remote Host) -->
+                    <button
+                      v-if="inst.remoteHostId"
+                      @click="fetchSSHMetrics(inst)"
+                      :disabled="fetchingSshId === inst.id"
+                      class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] text-left cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        class="w-3.5 h-3.5 text-slate-400"
+                        :class="{ 'animate-spin': fetchingSshId === inst.id }"
+                      />
+                      <span>{{ fetchingSshId === inst.id ? 'Fetching SSH...' : 'Fetch via SSH' }}</span>
+                    </button>
+
+                    <!-- Manage Shares (Owner/Manager only) -->
+                    <button
+                      v-if="
+                        inst.isOwner ||
+                        inst.userPermission === 'manage' ||
+                        authStore.user?.role?.toUpperCase() === 'ADMIN'
+                      "
+                      @click="openShareModal(inst)"
+                      class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] text-left cursor-pointer"
+                    >
+                      <Share2 class="w-3.5 h-3.5 text-slate-400" />
+                      <span>Manage Shares ({{ inst.sharesCount }})</span>
+                    </button>
+
+                    <!-- Edit -->
+                    <button
+                      v-if="
+                        inst.isOwner ||
+                        inst.userPermission === 'manage' ||
+                        authStore.user?.role?.toUpperCase() === 'ADMIN'
+                      "
+                      @click="openEditModal(inst)"
+                      class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] text-left cursor-pointer"
+                    >
+                      <Edit2 class="w-3.5 h-3.5 text-slate-400" />
+                      <span>Edit Instance</span>
+                    </button>
+
+                    <!-- Delete -->
+                    <button
+                      v-if="
+                        inst.isOwner ||
+                        inst.userPermission === 'manage' ||
+                        authStore.user?.role?.toUpperCase() === 'ADMIN'
+                      "
+                      @click="confirmDelete(inst)"
+                      class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-left cursor-pointer"
+                    >
+                      <Trash2 class="w-3.5 h-3.5 text-rose-500" />
+                      <span>Delete Instance</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
 
-          <!-- Top Right Action Icons -->
-          <div class="flex items-center gap-1 shrink-0 dropdown-container">
-            <!-- Bell alert notification toggle -->
-            <button
-              @click="toggleAlert(inst)"
-              class="p-1 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] transition cursor-pointer"
-              :title="inst.alertEnabled ? 'Alerts active (click to mute)' : 'Alerts muted (click to enable)'"
+            <!-- Hostname & IP Info Subheader (Separated) -->
+            <div
+              class="flex flex-wrap items-center gap-2 text-[11px] pb-1 border-b border-slate-100 dark:border-[#161d2d]"
             >
-              <Bell
-                v-if="inst.alertEnabled"
-                class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white"
-              />
-              <BellOff
-                v-else
-                class="w-3.5 h-3.5 text-slate-400 dark:text-slate-600 line-through"
-              />
-            </button>
+              <div class="flex items-center gap-1 font-mono">
+                <span class="text-[10px] text-slate-400 uppercase tracking-wider">Host:</span>
+                <span
+                  class="text-slate-800 dark:text-slate-200 font-semibold truncate max-w-[120px]"
+                  :title="inst.liveMetrics?.detectedHostname || inst.hostname || inst.host"
+                >
+                  {{
+                    inst.liveMetrics?.detectedHostname ||
+                    inst.hostname ||
+                    (inst.host !== inst.ipAddress ? inst.host : 'N/A')
+                  }}
+                </span>
+              </div>
+              <span class="text-slate-300 dark:text-slate-700">•</span>
+              <div class="flex items-center gap-1 font-mono">
+                <span class="text-[10px] text-slate-400 uppercase tracking-wider">IP:</span>
+                <span class="text-slate-600 dark:text-slate-300">
+                  {{ inst.ipAddress || inst.host }}
+                </span>
+              </div>
+            </div>
 
-            <!-- Three-dot Menu -->
-            <div class="relative">
-              <button
-                @click="activeDropdownId = activeDropdownId === inst.id ? null : inst.id"
-                class="p-1 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] transition cursor-pointer"
-                title="Options"
-              >
-                <MoreHorizontal class="w-4 h-4 text-slate-400 hover:text-slate-700 dark:hover:text-white" />
-              </button>
-
-              <!-- Dropdown Menu -->
+            <!-- Metrics Rows (Replicating exact card rows from Screenshot 1) -->
+            <div class="space-y-2 text-xs">
+              <!-- CPU Row -->
               <div
-                v-if="activeDropdownId === inst.id"
-                class="absolute right-0 top-6 z-30 w-44 bg-white dark:bg-[#161c2d] border border-slate-200 dark:border-[#222c42] rounded-xl shadow-xl py-1 text-xs text-slate-700 dark:text-slate-300 animate-in fade-in"
+                class="flex items-center gap-2"
+                :title="inst.liveMetrics?.cpuCount ? `${inst.liveMetrics.cpuCount} Logical vCPU Cores` : undefined"
               >
-                <!-- View History -->
-                <button
-                  @click="openHistoryModal(inst)"
-                  class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] text-left cursor-pointer"
-                >
-                  <History class="w-3.5 h-3.5 text-slate-400" />
-                  <span>View History</span>
-                </button>
+                <div class="flex items-center gap-1.5 w-20 shrink-0 text-slate-500 dark:text-slate-400">
+                  <Cpu class="w-3.5 h-3.5 text-slate-400" />
+                  <span>CPU:</span>
+                </div>
+                <div class="w-20 font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1">
+                  <span>{{
+                    inst.liveMetrics?.cpuPct !== null && inst.liveMetrics?.cpuPct !== undefined
+                      ? `${inst.liveMetrics.cpuPct}%`
+                      : 'N/A'
+                  }}</span>
+                  <span
+                    v-if="inst.liveMetrics?.cpuCount"
+                    class="text-[10px] text-slate-400 dark:text-slate-500 font-normal font-mono"
+                    >({{ inst.liveMetrics.cpuCount }}c)</span
+                  >
+                </div>
+                <!-- Progress Bar -->
+                <div class="flex-1 bg-slate-100 dark:bg-[#1a2133] h-2 rounded-full overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all duration-500"
+                    :class="getBarColor(inst.liveMetrics?.cpuPct)"
+                    :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.cpuPct || 0))}%` }"
+                  ></div>
+                </div>
+              </div>
 
-                <!-- Fetch via SSH (if linked to Remote Host) -->
-                <button
-                  v-if="inst.remoteHostId"
-                  @click="fetchSSHMetrics(inst)"
-                  :disabled="fetchingSshId === inst.id"
-                  class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] text-left cursor-pointer disabled:opacity-50"
-                >
-                  <RefreshCw class="w-3.5 h-3.5 text-slate-400" :class="{ 'animate-spin': fetchingSshId === inst.id }" />
-                  <span>{{ fetchingSshId === inst.id ? 'Fetching SSH...' : 'Fetch via SSH' }}</span>
-                </button>
+              <!-- Memory Row -->
+              <div
+                class="flex items-center gap-2"
+                :title="
+                  inst.liveMetrics?.memTotalBytes
+                    ? `Memory: ${(inst.liveMetrics.memUsedBytes / 1073741824).toFixed(1)} GB used of ${(inst.liveMetrics.memTotalBytes / 1073741824).toFixed(1)} GB usable${formatHardwareRam(inst.liveMetrics.memTotalBytes) ? ` (${formatHardwareRam(inst.liveMetrics.memTotalBytes)} spec)` : ''}`
+                    : undefined
+                "
+              >
+                <div class="flex items-center gap-1.5 w-20 shrink-0 text-slate-500 dark:text-slate-400">
+                  <Layers class="w-3.5 h-3.5 text-slate-400" />
+                  <span>Memory:</span>
+                </div>
+                <div class="w-20 font-semibold text-slate-800 dark:text-slate-200">
+                  {{
+                    inst.liveMetrics?.memPct !== null && inst.liveMetrics?.memPct !== undefined
+                      ? `${inst.liveMetrics.memPct}%`
+                      : 'N/A'
+                  }}
+                </div>
+                <!-- Progress Bar -->
+                <div class="flex-1 bg-slate-100 dark:bg-[#1a2133] h-2 rounded-full overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all duration-500"
+                    :class="getBarColor(inst.liveMetrics?.memPct)"
+                    :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.memPct || 0))}%` }"
+                  ></div>
+                </div>
+              </div>
 
-                <!-- Manage Shares (Owner/Manager only) -->
-                <button
-                  v-if="inst.isOwner || inst.userPermission === 'manage' || authStore.user?.role?.toUpperCase() === 'ADMIN'"
-                  @click="openShareModal(inst)"
-                  class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] text-left cursor-pointer"
-                >
-                  <Share2 class="w-3.5 h-3.5 text-slate-400" />
-                  <span>Manage Shares ({{ inst.sharesCount }})</span>
-                </button>
+              <!-- Disk Row (Overall Storage) -->
+              <div
+                class="flex items-center gap-2"
+                :title="
+                  getOverallDisk(inst).totalBytes > 0
+                    ? `Storage: ${(getOverallDisk(inst).usedBytes / 1073741824).toFixed(1)} GB used of ${(getOverallDisk(inst).totalBytes / 1073741824).toFixed(1)} GB usable${formatHardwareDisk(getOverallDisk(inst).totalBytes) ? ` (${formatHardwareDisk(getOverallDisk(inst).totalBytes)} spec)` : ''}`
+                    : undefined
+                "
+              >
+                <div class="flex items-center gap-1.5 w-20 shrink-0 text-slate-500 dark:text-slate-400">
+                  <HardDrive class="w-3.5 h-3.5 text-slate-400" />
+                  <span>Disk:</span>
+                </div>
+                <div class="w-20 font-semibold text-slate-800 dark:text-slate-200">
+                  {{ getOverallDisk(inst).pct !== null ? `${getOverallDisk(inst).pct}%` : 'N/A' }}
+                </div>
+                <!-- Progress Bar -->
+                <div class="flex-1 bg-slate-100 dark:bg-[#1a2133] h-2 rounded-full overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all duration-500"
+                    :class="getBarColor(getOverallDisk(inst).pct)"
+                    :style="{ width: `${Math.min(100, Math.max(0, getOverallDisk(inst).pct || 0))}%` }"
+                  ></div>
+                </div>
+              </div>
 
-                <!-- Edit -->
-                <button
-                  v-if="inst.isOwner || inst.userPermission === 'manage' || authStore.user?.role?.toUpperCase() === 'ADMIN'"
-                  @click="openEditModal(inst)"
-                  class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] text-left cursor-pointer"
-                >
-                  <Edit2 class="w-3.5 h-3.5 text-slate-400" />
-                  <span>Edit Instance</span>
-                </button>
+              <!-- GPU Row -->
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 w-20 shrink-0 text-slate-500 dark:text-slate-400">
+                  <Monitor class="w-3.5 h-3.5 text-slate-400" />
+                  <span>GPU:</span>
+                </div>
+                <div class="w-16 font-semibold text-slate-800 dark:text-slate-200">
+                  {{
+                    inst.liveMetrics?.gpuUsagePct !== null && inst.liveMetrics?.gpuUsagePct !== undefined
+                      ? `${inst.liveMetrics.gpuUsagePct}%`
+                      : '0.0%'
+                  }}
+                </div>
+                <!-- Progress Bar -->
+                <div class="flex-1 bg-slate-100 dark:bg-[#1a2133] h-2 rounded-full overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all duration-500"
+                    :class="getBarColor(inst.liveMetrics?.gpuUsagePct || 0)"
+                    :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.gpuUsagePct || 0))}%` }"
+                  ></div>
+                </div>
+              </div>
 
-                <!-- Delete -->
-                <button
-                  v-if="inst.isOwner || inst.userPermission === 'manage' || authStore.user?.role?.toUpperCase() === 'ADMIN'"
-                  @click="confirmDelete(inst)"
-                  class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-left cursor-pointer"
-                >
-                  <Trash2 class="w-3.5 h-3.5 text-rose-500" />
-                  <span>Delete Instance</span>
-                </button>
+              <!-- Net RX Row -->
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 w-14 shrink-0 text-slate-500 dark:text-slate-400">
+                  <ArrowDown class="w-3.5 h-3.5 text-slate-400" />
+                  <span>RX:</span>
+                </div>
+                <div class="font-semibold font-mono text-xs text-slate-800 dark:text-slate-200">
+                  {{ formatRateMB(inst.liveMetrics?.netDownloadMb) }}
+                </div>
+              </div>
+
+              <!-- Net TX Row -->
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 w-14 shrink-0 text-slate-500 dark:text-slate-400">
+                  <ArrowUp class="w-3.5 h-3.5 text-slate-400" />
+                  <span>TX:</span>
+                </div>
+                <div class="font-semibold font-mono text-xs text-slate-800 dark:text-slate-200">
+                  {{ formatRateMB(inst.liveMetrics?.netUploadMb) }}
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Hostname & IP Info Subheader (Separated) -->
-        <div class="flex flex-wrap items-center gap-2 text-[11px] pb-1 border-b border-slate-100 dark:border-[#161d2d]">
-          <div class="flex items-center gap-1 font-mono">
-            <span class="text-[10px] text-slate-400 uppercase tracking-wider">Host:</span>
-            <span class="text-slate-800 dark:text-slate-200 font-semibold truncate max-w-[120px]" :title="inst.liveMetrics?.detectedHostname || inst.hostname || inst.host">
-              {{ inst.liveMetrics?.detectedHostname || inst.hostname || (inst.host !== inst.ipAddress ? inst.host : 'N/A') }}
+        <!-- Grid View Pagination Bar (Only when instances exceed 9) -->
+        <div
+          v-if="sortedInstances.length > GRID_PAGE_SIZE"
+          class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl shadow-xs text-xs text-slate-500 dark:text-slate-400"
+        >
+          <div class="flex flex-wrap items-center gap-2">
+            <span>
+              Showing
+              <strong class="text-slate-800 dark:text-slate-200">{{ (gridPage - 1) * GRID_PAGE_SIZE + 1 }}</strong>
+              to
+              <strong class="text-slate-800 dark:text-slate-200">{{
+                Math.min(gridPage * GRID_PAGE_SIZE, sortedInstances.length)
+              }}</strong>
+              of
+              <strong class="text-slate-800 dark:text-slate-200">{{ sortedInstances.length }}</strong>
+              instances
             </span>
-          </div>
-          <span class="text-slate-300 dark:text-slate-700">•</span>
-          <div class="flex items-center gap-1 font-mono">
-            <span class="text-[10px] text-slate-400 uppercase tracking-wider">IP:</span>
-            <span class="text-slate-600 dark:text-slate-300">
-              {{ inst.ipAddress || inst.host }}
-            </span>
-          </div>
-        </div>
 
-        <!-- Metrics Rows (Replicating exact card rows from Screenshot 1) -->
-        <div class="space-y-2 text-xs">
-          <!-- CPU Row -->
-          <div class="flex items-center gap-2" :title="inst.liveMetrics?.cpuCount ? `${inst.liveMetrics.cpuCount} Logical vCPU Cores` : undefined">
-            <div class="flex items-center gap-1.5 w-20 shrink-0 text-slate-500 dark:text-slate-400">
-              <Cpu class="w-3.5 h-3.5 text-slate-400" />
-              <span>CPU:</span>
-            </div>
-            <div class="w-20 font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1">
-              <span>{{ inst.liveMetrics?.cpuPct !== null && inst.liveMetrics?.cpuPct !== undefined ? `${inst.liveMetrics.cpuPct}%` : 'N/A' }}</span>
-              <span v-if="inst.liveMetrics?.cpuCount" class="text-[10px] text-slate-400 dark:text-slate-500 font-normal font-mono">({{ inst.liveMetrics.cpuCount }}c)</span>
-            </div>
-            <!-- Progress Bar -->
-            <div class="flex-1 bg-slate-100 dark:bg-[#1a2133] h-2 rounded-full overflow-hidden">
-              <div
-                class="h-full rounded-full transition-all duration-500"
-                :class="getBarColor(inst.liveMetrics?.cpuPct)"
-                :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.cpuPct || 0))}%` }"
-              ></div>
-            </div>
-          </div>
-
-          <!-- Memory Row -->
-          <div
-            class="flex items-center gap-2"
-            :title="inst.liveMetrics?.memTotalBytes ? `Memory: ${(inst.liveMetrics.memUsedBytes / 1073741824).toFixed(1)} GB used of ${(inst.liveMetrics.memTotalBytes / 1073741824).toFixed(1)} GB usable${formatHardwareRam(inst.liveMetrics.memTotalBytes) ? ` (${formatHardwareRam(inst.liveMetrics.memTotalBytes)} spec)` : ''}` : undefined"
-          >
-            <div class="flex items-center gap-1.5 w-20 shrink-0 text-slate-500 dark:text-slate-400">
-              <Layers class="w-3.5 h-3.5 text-slate-400" />
-              <span>Memory:</span>
-            </div>
-            <div class="w-20 font-semibold text-slate-800 dark:text-slate-200">
-              {{ inst.liveMetrics?.memPct !== null && inst.liveMetrics?.memPct !== undefined ? `${inst.liveMetrics.memPct}%` : 'N/A' }}
-            </div>
-            <!-- Progress Bar -->
-            <div class="flex-1 bg-slate-100 dark:bg-[#1a2133] h-2 rounded-full overflow-hidden">
-              <div
-                class="h-full rounded-full transition-all duration-500"
-                :class="getBarColor(inst.liveMetrics?.memPct)"
-                :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.memPct || 0))}%` }"
-              ></div>
-            </div>
-          </div>
-
-          <!-- Disk Row (Overall Storage) -->
-          <div
-            class="flex items-center gap-2"
-            :title="getOverallDisk(inst).totalBytes > 0 ? `Storage: ${(getOverallDisk(inst).usedBytes / 1073741824).toFixed(1)} GB used of ${(getOverallDisk(inst).totalBytes / 1073741824).toFixed(1)} GB usable${formatHardwareDisk(getOverallDisk(inst).totalBytes) ? ` (${formatHardwareDisk(getOverallDisk(inst).totalBytes)} spec)` : ''}` : undefined"
-          >
-            <div class="flex items-center gap-1.5 w-20 shrink-0 text-slate-500 dark:text-slate-400">
-              <HardDrive class="w-3.5 h-3.5 text-slate-400" />
-              <span>Disk:</span>
-            </div>
-            <div class="w-20 font-semibold text-slate-800 dark:text-slate-200">
-              {{ getOverallDisk(inst).pct !== null ? `${getOverallDisk(inst).pct}%` : 'N/A' }}
-            </div>
-            <!-- Progress Bar -->
-            <div class="flex-1 bg-slate-100 dark:bg-[#1a2133] h-2 rounded-full overflow-hidden">
-              <div
-                class="h-full rounded-full transition-all duration-500"
-                :class="getBarColor(getOverallDisk(inst).pct)"
-                :style="{ width: `${Math.min(100, Math.max(0, getOverallDisk(inst).pct || 0))}%` }"
-              ></div>
-            </div>
-          </div>
-
-          <!-- GPU Row -->
-          <div class="flex items-center gap-2">
-            <div class="flex items-center gap-1.5 w-20 shrink-0 text-slate-500 dark:text-slate-400">
-              <Monitor class="w-3.5 h-3.5 text-slate-400" />
-              <span>GPU:</span>
-            </div>
-            <div class="w-16 font-semibold text-slate-800 dark:text-slate-200">
-              {{ inst.liveMetrics?.gpuUsagePct !== null && inst.liveMetrics?.gpuUsagePct !== undefined ? `${inst.liveMetrics.gpuUsagePct}%` : '0.0%' }}
-            </div>
-            <!-- Progress Bar -->
-            <div class="flex-1 bg-slate-100 dark:bg-[#1a2133] h-2 rounded-full overflow-hidden">
-              <div
-                class="h-full rounded-full transition-all duration-500"
-                :class="getBarColor(inst.liveMetrics?.gpuUsagePct || 0)"
-                :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.gpuUsagePct || 0))}%` }"
-              ></div>
-            </div>
-          </div>
-
-          <!-- Net RX Row -->
-          <div class="flex items-center gap-2">
-            <div class="flex items-center gap-1.5 w-14 shrink-0 text-slate-500 dark:text-slate-400">
-              <ArrowDown class="w-3.5 h-3.5 text-slate-400" />
-              <span>RX:</span>
-            </div>
-            <div class="font-semibold font-mono text-xs text-slate-800 dark:text-slate-200">
-              {{ formatRateMB(inst.liveMetrics?.netDownloadMb) }}
-            </div>
-          </div>
-
-          <!-- Net TX Row -->
-          <div class="flex items-center gap-2">
-            <div class="flex items-center gap-1.5 w-14 shrink-0 text-slate-500 dark:text-slate-400">
-              <ArrowUp class="w-3.5 h-3.5 text-slate-400" />
-              <span>TX:</span>
-            </div>
-            <div class="font-semibold font-mono text-xs text-slate-800 dark:text-slate-200">
-              {{ formatRateMB(inst.liveMetrics?.netUploadMb) }}
-            </div>
-          </div>
-        </div>
-      </div>
-      </div>
-
-      <!-- Grid View Pagination Bar (Only when instances exceed 9) -->
-      <div
-        v-if="sortedInstances.length > GRID_PAGE_SIZE"
-        class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl shadow-xs text-xs text-slate-500 dark:text-slate-400"
-      >
-        <div class="flex flex-wrap items-center gap-2">
-          <span>
-            Showing
-            <strong class="text-slate-800 dark:text-slate-200">{{ (gridPage - 1) * GRID_PAGE_SIZE + 1 }}</strong>
-            to
-            <strong class="text-slate-800 dark:text-slate-200">{{ Math.min(gridPage * GRID_PAGE_SIZE, sortedInstances.length) }}</strong>
-            of
-            <strong class="text-slate-800 dark:text-slate-200">{{ sortedInstances.length }}</strong>
-            instances
-          </span>
-
-          <span
-            v-if="inventoryStatusSummary.criticalCount > 0"
-            class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
-          >
-            {{ inventoryStatusSummary.criticalCount }} Critical
-          </span>
-          <span
-            v-if="inventoryStatusSummary.warningCount > 0"
-            class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
-          >
-            {{ inventoryStatusSummary.warningCount }} Warning
-          </span>
-        </div>
-
-        <!-- Pagination Controls -->
-        <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            @click="gridPage--"
-            :disabled="gridPage <= 1"
-            class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-[#1f283d] transition cursor-pointer flex items-center gap-1 text-xs font-medium"
-          >
-            <ChevronLeft class="w-3.5 h-3.5 text-slate-400" />
-            <span>Prev</span>
-          </button>
-
-          <div class="flex items-center gap-1">
-            <template v-for="(p, idx) in getVisiblePages(gridPage, gridTotalPages)" :key="idx">
-              <span v-if="p < 0" class="px-1 text-slate-400 select-none">...</span>
-              <button
-                v-else
-                type="button"
-                @click="gridPage = p"
-                :class="[
-                  gridPage === p
-                    ? 'bg-blue-600 text-white font-bold border-blue-600 shadow-xs'
-                    : 'bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#1f283d]',
-                  'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium'
-                ]"
-              >
-                {{ p }}
-              </button>
-            </template>
-          </div>
-
-          <button
-            type="button"
-            @click="gridPage++"
-            :disabled="gridPage >= gridTotalPages"
-            class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-[#1f283d] transition cursor-pointer flex items-center gap-1 text-xs font-medium"
-          >
-            <span>Next</span>
-            <ChevronRight class="w-3.5 h-3.5 text-slate-400" />
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <div v-else class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl shadow-sm">
-      <div class="overflow-x-auto min-h-[340px]" role="region" aria-label="Server metrics table, scroll horizontally for more metrics" tabindex="0">
-        <table class="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-          <thead class="bg-slate-50/80 dark:bg-[#0e1422] border-b border-slate-200 dark:border-[#1f283d] text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-            <tr>
-              <th class="py-3 px-2.5 2xl:px-3.5 min-w-[160px]">
-                <div class="flex items-center gap-1.5">
-                  <button
-                    @click="toggleExpandAll"
-                    class="p-0.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
-                    :title="isAllExpanded ? 'Collapse all rows' : 'Expand all rows'"
-                  >
-                    <ChevronRight
-                      class="w-3.5 h-3.5 transition-transform duration-200"
-                      :class="{ 'rotate-90': isAllExpanded }"
-                    />
-                  </button>
-                  <span>System Name</span>
-                </div>
-              </th>
-              <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">Type Instances</th>
-              <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">Group / Tags</th>
-              <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">Hostname</th>
-              <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">IP Address</th>
-              <th class="py-3 px-2.5 2xl:px-3.5 min-w-[105px]">CPU</th>
-              <th class="py-3 px-2.5 2xl:px-3.5 min-w-[115px]">Memory</th>
-              <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">Disk</th>
-              <th class="py-3 px-2.5 2xl:px-3.5 min-w-[105px]">RX</th>
-              <th class="py-3 px-2.5 2xl:px-3.5 min-w-[105px]">TX</th>
-              <th class="py-3 px-2.5 2xl:px-3.5 text-right min-w-[65px]">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100 dark:divide-[#1a2236]">
-            <template
-              v-for="(inst, index) in paginatedTableInstances"
-              :key="inst.id"
+            <span
+              v-if="inventoryStatusSummary.criticalCount > 0"
+              class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
             >
-              <tr
-                class="hover:bg-slate-50/60 dark:hover:bg-[#141b2c] transition"
-                :class="[
-                  expandedRows[inst.id] ? 'bg-slate-50/50 dark:bg-[#131929]' : '',
-                  getInstanceStatus(inst).severity === 'critical' ? 'bg-rose-50/20 dark:bg-rose-950/10' : '',
-                  getInstanceStatus(inst).severity === 'warning' ? 'bg-amber-50/20 dark:bg-amber-950/10' : '',
-                ]"
-              >
-                <!-- System Name Column -->
-                <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
+              {{ inventoryStatusSummary.criticalCount }} Critical
+            </span>
+            <span
+              v-if="inventoryStatusSummary.warningCount > 0"
+              class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
+            >
+              {{ inventoryStatusSummary.warningCount }} Warning
+            </span>
+          </div>
+
+          <!-- Pagination Controls -->
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              @click="gridPage--"
+              :disabled="gridPage <= 1"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-[#1f283d] transition cursor-pointer flex items-center gap-1 text-xs font-medium"
+            >
+              <ChevronLeft class="w-3.5 h-3.5 text-slate-400" />
+              <span>Prev</span>
+            </button>
+
+            <div class="flex items-center gap-1">
+              <template v-for="(p, idx) in getVisiblePages(gridPage, gridTotalPages)" :key="idx">
+                <span v-if="p < 0" class="px-1 text-slate-400 select-none">...</span>
+                <button
+                  v-else
+                  type="button"
+                  @click="gridPage = p"
+                  :class="[
+                    gridPage === p
+                      ? 'bg-blue-600 text-white font-bold border-blue-600 shadow-xs'
+                      : 'bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#1f283d]',
+                    'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium',
+                  ]"
+                >
+                  {{ p }}
+                </button>
+              </template>
+            </div>
+
+            <button
+              type="button"
+              @click="gridPage++"
+              :disabled="gridPage >= gridTotalPages"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-[#1f283d] transition cursor-pointer flex items-center gap-1 text-xs font-medium"
+            >
+              <span>Next</span>
+              <ChevronRight class="w-3.5 h-3.5 text-slate-400" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <div v-else class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl shadow-sm">
+        <div
+          class="overflow-x-auto min-h-[340px]"
+          role="region"
+          aria-label="Server metrics table, scroll horizontally for more metrics"
+          tabindex="0"
+        >
+          <table class="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+            <thead
+              class="bg-slate-50/80 dark:bg-[#0e1422] border-b border-slate-200 dark:border-[#1f283d] text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap"
+            >
+              <tr>
+                <th class="py-3 px-2.5 2xl:px-3.5 min-w-[160px]">
                   <div class="flex items-center gap-1.5">
                     <button
-                      @click="toggleRowExpand(inst.id)"
+                      @click="toggleExpandAll"
                       class="p-0.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
-                      :title="expandedRows[inst.id] ? 'Collapse row details' : 'Expand row details'"
+                      :title="isAllExpanded ? 'Collapse all rows' : 'Expand all rows'"
                     >
                       <ChevronRight
                         class="w-3.5 h-3.5 transition-transform duration-200"
-                        :class="{ 'rotate-90': expandedRows[inst.id] }"
+                        :class="{ 'rotate-90': isAllExpanded }"
                       />
                     </button>
-                    <span
-                      class="w-2 h-2 rounded-full shrink-0"
-                      :class="inst.liveMetrics?.isOnline ? 'bg-emerald-500 shadow-xs shadow-emerald-500/50' : 'bg-slate-400'"
-                      :title="inst.liveMetrics?.isOnline ? 'Online (Telemetry Active)' : 'Offline / Telemetry Inactive'"
-                    ></span>
-                    <span
-                      class="font-bold text-slate-900 dark:text-white cursor-pointer select-none"
-                      @click="toggleRowExpand(inst.id)"
-                    >
-                      {{ inst.name }}
-                    </span>
-
-                    <!-- Telemetry Source Badge -->
-                    <span
-                      v-if="isSshInstance(inst)"
-                      class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800/40 shrink-0"
-                      title="Telemetry collected via SSH connection"
-                    >
-                      SSH
-                    </span>
-                    <span
-                      v-else-if="inst.metricSource === 'zabbix'"
-                      class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-800/40 shrink-0"
-                      title="Telemetry collected via Zabbix API"
-                    >
-                      Zabbix
-                    </span>
-                    <span
-                      v-else
-                      class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40 shrink-0"
-                      title="Telemetry collected via Prometheus"
-                    >
-                      Prometheus
-                    </span>
-
-                    <!-- Semantic Priority Badge -->
-                    <span
-                      v-if="getInstanceStatus(inst).severity === 'critical'"
-                      class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-300/50 dark:border-rose-800/50 shrink-0"
-                      :title="`Critical threshold exceeded on ${getInstanceStatus(inst).criticalResource?.toUpperCase()}${getInstanceStatus(inst).criticalMount ? ` [${getInstanceStatus(inst).criticalMount}]` : ''} (${getInstanceStatus(inst).maxUsage.toFixed(1)}%)`"
-                    >
-                      CRITICAL
-                    </span>
-                    <span
-                      v-else-if="getInstanceStatus(inst).severity === 'warning'"
-                      class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-300/50 dark:border-amber-800/50 shrink-0"
-                      :title="`Warning threshold exceeded on ${getInstanceStatus(inst).criticalResource?.toUpperCase()}${getInstanceStatus(inst).criticalMount ? ` [${getInstanceStatus(inst).criticalMount}]` : ''} (${getInstanceStatus(inst).maxUsage.toFixed(1)}%)`"
-                    >
-                      WARNING
-                    </span>
+                    <span>System Name</span>
                   </div>
-                </td>
-
-                <!-- Type Column -->
-                <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50">
-                    {{ instanceTypeLabel(inst.instanceType) }}
-                  </span>
-                </td>
-
-                <!-- Group / Tags Column -->
-                <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span
-                      v-if="inst.groupName"
-                      class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#192236] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#222c42]"
-                    >
-                      {{ inst.groupName }}
-                    </span>
-                    <span
-                      v-for="t in (inst.tags || [])"
-                      :key="t"
-                      class="px-1.5 py-0.5 rounded text-[9px] font-normal bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
-                    >
-                      {{ t }}
-                    </span>
-                    <span
-                      v-if="!inst.groupName && (!inst.tags || inst.tags.length === 0)"
-                      class="text-xs text-slate-400 font-mono"
-                    >
-                      N/A
-                    </span>
-                  </div>
-                </td>
-
-                <!-- Hostname Column -->
-                <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
-                  <span
-                    class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-200"
-                    :title="inst.liveMetrics?.detectedHostname || inst.hostname || inst.host"
-                  >
-                    {{ inst.liveMetrics?.detectedHostname || inst.hostname || (inst.host !== inst.ipAddress ? inst.host : 'N/A') }}
-                  </span>
-                </td>
-
-                <!-- IP Address Column -->
-                <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
-                  <span class="font-mono text-xs text-slate-600 dark:text-slate-300">
-                    {{ inst.ipAddress || inst.host }}
-                  </span>
-                </td>
-
-                <!-- CPU Column -->
-                <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
-                  <div class="flex items-center gap-1.5">
-                    <span class="w-9 font-semibold">
-                      {{ inst.liveMetrics?.cpuPct !== null && inst.liveMetrics?.cpuPct !== undefined ? `${inst.liveMetrics.cpuPct}%` : 'N/A' }}
-                    </span>
-                    <div class="w-14 bg-slate-100 dark:bg-[#1a2133] h-1.5 rounded-full overflow-hidden">
-                      <div
-                        class="h-full rounded-full transition-all duration-500"
-                        :class="getBarColor(inst.liveMetrics?.cpuPct)"
-                        :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.cpuPct || 0))}%` }"
-                      ></div>
-                    </div>
-                    <span
-                      v-if="inst.liveMetrics?.cpuCount"
-                      class="text-[10px] text-slate-400 dark:text-slate-500 font-mono"
-                      title="Logical vCPU Cores"
-                    >
-                      {{ inst.liveMetrics.cpuCount }}c
-                    </span>
-                  </div>
-                </td>
-
-                <!-- Memory Column -->
-                <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
-                  <div class="flex items-center gap-1.5">
-                    <span class="w-9 font-semibold">
-                      {{ inst.liveMetrics?.memPct !== null && inst.liveMetrics?.memPct !== undefined ? `${inst.liveMetrics.memPct}%` : 'N/A' }}
-                    </span>
-                    <div class="w-14 bg-slate-100 dark:bg-[#1a2133] h-1.5 rounded-full overflow-hidden">
-                      <div
-                        class="h-full rounded-full transition-all duration-500"
-                        :class="getBarColor(inst.liveMetrics?.memPct)"
-                        :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.memPct || 0))}%` }"
-                      ></div>
-                    </div>
-                  </div>
-                  <div
-                    v-if="inst.liveMetrics?.memTotalBytes"
-                    class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 font-mono"
-                    :title="`Usable: ${(inst.liveMetrics.memTotalBytes / 1073741824).toFixed(1)} GB${formatHardwareRam(inst.liveMetrics.memTotalBytes) ? ` | Spec: ${formatHardwareRam(inst.liveMetrics.memTotalBytes)}` : ''}`"
-                  >
-                    {{ (inst.liveMetrics.memUsedBytes / 1073741824).toFixed(1) }} / {{ (inst.liveMetrics.memTotalBytes / 1073741824).toFixed(1) }} GB
-                    <span v-if="formatHardwareRam(inst.liveMetrics.memTotalBytes)" class="text-slate-400/80">({{ formatHardwareRam(inst.liveMetrics.memTotalBytes) }})</span>
-                  </div>
-                </td>
-
-                <!-- Disk Column (Overall Storage) -->
-                <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
-                  <div class="flex items-center gap-1.5">
-                    <span class="w-9 font-semibold">
-                      {{ getOverallDisk(inst).pct !== null ? `${getOverallDisk(inst).pct}%` : 'N/A' }}
-                    </span>
-                    <div class="w-14 bg-slate-100 dark:bg-[#1a2133] h-1.5 rounded-full overflow-hidden">
-                      <div
-                        class="h-full rounded-full transition-all duration-500"
-                        :class="getBarColor(getOverallDisk(inst).pct)"
-                        :style="{ width: `${Math.min(100, Math.max(0, getOverallDisk(inst).pct || 0))}%` }"
-                      ></div>
-                    </div>
-                  </div>
-                  <div
-                    v-if="getOverallDisk(inst).totalBytes > 0"
-                    class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 font-mono"
-                    :title="`Usable: ${(getOverallDisk(inst).totalBytes / 1073741824).toFixed(1)} GB${formatHardwareDisk(getOverallDisk(inst).totalBytes) ? ` | Spec: ${formatHardwareDisk(getOverallDisk(inst).totalBytes)}` : ''}`"
-                  >
-                    {{ (getOverallDisk(inst).usedBytes / 1073741824).toFixed(1) }} / {{ (getOverallDisk(inst).totalBytes / 1073741824).toFixed(1) }} GB
-                    <span v-if="formatHardwareDisk(getOverallDisk(inst).totalBytes)" class="text-slate-400/80">({{ formatHardwareDisk(getOverallDisk(inst).totalBytes) }})</span>
-                  </div>
-                </td>
-
-                <!-- RX Column -->
-                <td class="py-3 px-2.5 2xl:px-3.5 font-semibold whitespace-nowrap">
-                  <div class="flex items-center gap-1 font-mono text-slate-800 dark:text-slate-200">
-                    <ArrowDown class="w-3 h-3 text-slate-400 shrink-0" />
-                    <span>{{ formatRateMB(inst.liveMetrics?.netDownloadMb) }}</span>
-                  </div>
-                </td>
-
-                <!-- TX Column -->
-                <td class="py-3 px-2.5 2xl:px-3.5 font-semibold whitespace-nowrap">
-                  <div class="flex items-center gap-1 font-mono text-slate-800 dark:text-slate-200">
-                    <ArrowUp class="w-3 h-3 text-slate-400 shrink-0" />
-                    <span>{{ formatRateMB(inst.liveMetrics?.netUploadMb) }}</span>
-                  </div>
-                </td>
-
-                <!-- Actions Column -->
-                <td class="py-3 px-2.5 2xl:px-3.5 text-right whitespace-nowrap">
-                  <div class="flex items-center justify-end gap-1 dropdown-container">
-                    <button
-                      @click="toggleAlert(inst)"
-                      class="p-1 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] cursor-pointer"
-                      :title="inst.alertEnabled ? 'Alerts active' : 'Alerts muted'"
-                    >
-                      <Bell
-                        v-if="inst.alertEnabled"
-                        class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white"
-                      />
-                      <BellOff
-                        v-else
-                        class="w-3.5 h-3.5 text-slate-400 dark:text-slate-600"
-                      />
-                    </button>
-
-                    <div class="relative" :class="{ 'z-40': activeDropdownId === inst.id }">
-                      <button
-                        @click="activeDropdownId = activeDropdownId === inst.id ? null : inst.id"
-                        class="p-1 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] cursor-pointer"
-                      >
-                        <MoreHorizontal class="w-4 h-4 text-slate-400 hover:text-slate-700 dark:hover:text-white" />
-                      </button>
-
-                      <div
-                        v-if="activeDropdownId === inst.id"
-                        class="absolute right-0 z-50 w-44 bg-white dark:bg-[#161c2d] border border-slate-200 dark:border-[#222c42] rounded-xl shadow-2xl py-1 text-xs text-left animate-in fade-in"
-                        :class="(paginatedTableInstances.length >= 4 && index >= Math.floor(paginatedTableInstances.length / 2)) ? 'bottom-full mb-1.5' : 'top-6'"
-                      >
-                        <button
-                          @click="openHistoryModal(inst)"
-                          class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] cursor-pointer"
-                        >
-                          <History class="w-3.5 h-3.5 text-slate-400" />
-                          <span>View History</span>
-                        </button>
-                        <!-- Fetch via SSH (if linked to Remote Host) -->
-                        <button
-                          v-if="inst.remoteHostId"
-                          @click="fetchSSHMetrics(inst)"
-                          :disabled="fetchingSshId === inst.id"
-                          class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] cursor-pointer disabled:opacity-50"
-                        >
-                          <RefreshCw class="w-3.5 h-3.5 text-slate-400" :class="{ 'animate-spin': fetchingSshId === inst.id }" />
-                          <span>{{ fetchingSshId === inst.id ? 'Fetching SSH...' : 'Fetch via SSH' }}</span>
-                        </button>
-                        <button
-                          v-if="inst.isOwner || inst.userPermission === 'manage' || authStore.user?.role?.toUpperCase() === 'ADMIN'"
-                          @click="openShareModal(inst)"
-                          class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] cursor-pointer"
-                        >
-                          <Share2 class="w-3.5 h-3.5 text-slate-400" />
-                          <span>Manage Shares ({{ inst.sharesCount }})</span>
-                        </button>
-                        <button
-                          v-if="inst.isOwner || inst.userPermission === 'manage' || authStore.user?.role?.toUpperCase() === 'ADMIN'"
-                          @click="openEditModal(inst)"
-                          class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] cursor-pointer"
-                        >
-                          <Edit2 class="w-3.5 h-3.5 text-slate-400" />
-                          <span>Edit Instance</span>
-                        </button>
-                        <button
-                          v-if="inst.isOwner || inst.userPermission === 'manage' || authStore.user?.role?.toUpperCase() === 'ADMIN'"
-                          @click="confirmDelete(inst)"
-                          class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 cursor-pointer"
-                        >
-                          <Trash2 class="w-3.5 h-3.5 text-rose-500" />
-                          <span>Delete Instance</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </td>
+                </th>
+                <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">Type Instances</th>
+                <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">Group / Tags</th>
+                <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">Hostname</th>
+                <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">IP Address</th>
+                <th class="py-3 px-2.5 2xl:px-3.5 min-w-[105px]">CPU</th>
+                <th class="py-3 px-2.5 2xl:px-3.5 min-w-[115px]">Memory</th>
+                <th class="py-3 px-2.5 2xl:px-3.5 min-w-[95px]">Disk</th>
+                <th class="py-3 px-2.5 2xl:px-3.5 min-w-[105px]">RX</th>
+                <th class="py-3 px-2.5 2xl:px-3.5 min-w-[105px]">TX</th>
+                <th class="py-3 px-2.5 2xl:px-3.5 text-right min-w-[65px]">Actions</th>
               </tr>
-
-              <!-- ============================================================= -->
-              <!-- EXPANDED DETAIL SUB-ROW                                        -->
-              <!-- ============================================================= -->
-              <tr
-                v-if="expandedRows[inst.id]"
-                class="bg-slate-50/80 dark:bg-[#0c101b] border-y border-slate-200/80 dark:border-[#1e273d]"
-              >
-                <td colspan="11" class="p-4 sm:p-5 space-y-4">
-                  <!-- 1. Metadata Strip -->
-                  <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#1b2336] text-xs">
-                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                      <!-- Hostname Badge -->
-                      <div class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]">
-                        <span class="text-slate-400 font-mono text-[11px]">Hostname:</span>
-                        <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                          {{ inst.liveMetrics?.detectedHostname || inst.hostname || inst.host }}
-                        </span>
-                      </div>
-
-                      <!-- IP Address Badge -->
-                      <div class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]">
-                        <span class="text-slate-400 font-mono text-[11px]">IP:</span>
-                        <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                          {{ inst.ipAddress || inst.host }}
-                        </span>
-                      </div>
-
-                      <!-- OS Version -->
-                      <div class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]">
-                        <span class="text-slate-400 font-mono text-[11px]">OS:</span>
-                        <span class="font-semibold text-slate-800 dark:text-slate-200">
-                          {{ inst.liveMetrics?.osVersion || 'Linux' }}
-                        </span>
-                      </div>
-
-                      <!-- Uptime -->
-                      <div class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]">
-                        <span class="text-slate-400 font-mono text-[11px]">Uptime:</span>
-                        <span class="font-semibold font-mono text-slate-800 dark:text-slate-200">
-                          {{ inst.liveMetrics?.uptimeHuman || 'N/A' }}
-                        </span>
-                      </div>
-
-                      <!-- Target Exporter Port / SSH Endpoint -->
-                      <div class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]">
-                        <span class="text-slate-400 font-mono text-[11px]">Target:</span>
-                        <span class="font-mono text-slate-700 dark:text-slate-300">
-                          {{ isSshInstance(inst) ? `ssh://${inst.ipAddress || inst.host}:${inst.port || 22}` : inst.metricSource === 'zabbix' ? `Zabbix API (${inst.ipAddress || inst.host})` : (inst.prometheusTarget || `${inst.ipAddress || inst.host}:${inst.port || 8889}`) }}
-                        </span>
-                      </div>
-
-                      <!-- Metric Source -->
-                      <div class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]">
-                        <span class="text-slate-400 font-mono text-[11px]">Source:</span>
-                        <span class="font-semibold text-slate-800 dark:text-slate-200">
-                          {{ inst.metricSource === 'zabbix' ? 'Zabbix API' : isSshInstance(inst) ? 'SSH Connections' : 'Prometheus' }}
-                        </span>
-                      </div>
-
-                      <!-- Owner -->
-                      <div class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]">
-                        <span class="text-slate-400 font-mono text-[11px]">Owner:</span>
-                        <span class="font-semibold text-slate-800 dark:text-slate-200">
-                          {{ inst.ownerUsername || 'Admin' }}
-                        </span>
-                      </div>
-
-                      <!-- Visibility -->
-                      <div class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]">
-                        <span class="text-slate-400 font-mono text-[11px]">Visibility:</span>
-                        <span class="font-semibold" :class="inst.visibility === 'public' ? 'text-amber-500' : 'text-slate-600 dark:text-slate-400'">
-                          {{ inst.visibility === 'public' ? 'Public' : 'Private' }}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div class="flex items-center gap-2">
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-[#1a2236]">
+              <template v-for="(inst, index) in paginatedTableInstances" :key="inst.id">
+                <tr
+                  class="hover:bg-slate-50/60 dark:hover:bg-[#141b2c] transition"
+                  :class="[
+                    expandedRows[inst.id] ? 'bg-slate-50/50 dark:bg-[#131929]' : '',
+                    getInstanceStatus(inst).severity === 'critical' ? 'bg-rose-50/20 dark:bg-rose-950/10' : '',
+                    getInstanceStatus(inst).severity === 'warning' ? 'bg-amber-50/20 dark:bg-amber-950/10' : '',
+                  ]"
+                >
+                  <!-- System Name Column -->
+                  <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
+                    <div class="flex items-center gap-1.5">
                       <button
-                        @click="openHistoryModal(inst)"
-                        class="flex items-center gap-1 px-2.5 py-1 bg-white dark:bg-[#141b2a] hover:bg-slate-100 dark:hover:bg-[#1d273d] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#222c42] rounded-lg font-medium text-xs transition cursor-pointer"
+                        @click="toggleRowExpand(inst.id)"
+                        class="p-0.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
+                        :title="expandedRows[inst.id] ? 'Collapse row details' : 'Expand row details'"
                       >
-                        <History class="w-3.5 h-3.5 text-slate-400" />
-                        <span>View History</span>
+                        <ChevronRight
+                          class="w-3.5 h-3.5 transition-transform duration-200"
+                          :class="{ 'rotate-90': expandedRows[inst.id] }"
+                        />
                       </button>
+                      <span
+                        class="w-2 h-2 rounded-full shrink-0"
+                        :class="
+                          inst.liveMetrics?.isOnline ? 'bg-emerald-500 shadow-xs shadow-emerald-500/50' : 'bg-slate-400'
+                        "
+                        :title="
+                          inst.liveMetrics?.isOnline ? 'Online (Telemetry Active)' : 'Offline / Telemetry Inactive'
+                        "
+                      ></span>
+                      <span
+                        class="font-bold text-slate-900 dark:text-white cursor-pointer select-none"
+                        @click="toggleRowExpand(inst.id)"
+                      >
+                        {{ inst.name }}
+                      </span>
+
+                      <!-- Telemetry Source Badge -->
+                      <span
+                        v-if="isSshInstance(inst)"
+                        class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800/40 shrink-0"
+                        title="Telemetry collected via SSH connection"
+                      >
+                        SSH
+                      </span>
+                      <span
+                        v-else-if="inst.metricSource === 'zabbix'"
+                        class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-800/40 shrink-0"
+                        title="Telemetry collected via Zabbix API"
+                      >
+                        Zabbix
+                      </span>
+                      <span
+                        v-else
+                        class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40 shrink-0"
+                        title="Telemetry collected via Prometheus"
+                      >
+                        Prometheus
+                      </span>
+
+                      <!-- Semantic Priority Badge -->
+                      <span
+                        v-if="getInstanceStatus(inst).severity === 'critical'"
+                        class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-300/50 dark:border-rose-800/50 shrink-0"
+                        :title="`Critical threshold exceeded on ${getInstanceStatus(inst).criticalResource?.toUpperCase()}${getInstanceStatus(inst).criticalMount ? ` [${getInstanceStatus(inst).criticalMount}]` : ''} (${getInstanceStatus(inst).maxUsage.toFixed(1)}%)`"
+                      >
+                        CRITICAL
+                      </span>
+                      <span
+                        v-else-if="getInstanceStatus(inst).severity === 'warning'"
+                        class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-300/50 dark:border-amber-800/50 shrink-0"
+                        :title="`Warning threshold exceeded on ${getInstanceStatus(inst).criticalResource?.toUpperCase()}${getInstanceStatus(inst).criticalMount ? ` [${getInstanceStatus(inst).criticalMount}]` : ''} (${getInstanceStatus(inst).maxUsage.toFixed(1)}%)`"
+                      >
+                        WARNING
+                      </span>
                     </div>
-                  </div>
+                  </td>
 
-                  <!-- 2. Metric Summary Cards (3 Columns) -->
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                    <!-- Card 1: CPU & Load Averages -->
-                    <div class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl p-3.5 space-y-2.5 shadow-2xs">
-                      <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-bold text-xs">
-                          <Cpu class="w-4 h-4 text-slate-400" />
-                          <span>CPU & System Load</span>
-                        </div>
-                        <span class="text-xs font-mono font-bold" :class="inst.liveMetrics?.cpuPct && inst.liveMetrics.cpuPct >= 80 ? 'text-rose-500' : 'text-slate-800 dark:text-slate-200'">
-                          {{ inst.liveMetrics?.cpuPct !== null && inst.liveMetrics?.cpuPct !== undefined ? `${inst.liveMetrics.cpuPct}%` : 'N/A' }}
-                        </span>
-                      </div>
+                  <!-- Type Column -->
+                  <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
+                    <span
+                      class="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50"
+                    >
+                      {{ instanceTypeLabel(inst.instanceType) }}
+                    </span>
+                  </td>
 
-                      <!-- CPU Progress Bar -->
-                      <div class="w-full bg-slate-100 dark:bg-[#192236] h-2 rounded-full overflow-hidden">
+                  <!-- Group / Tags Column -->
+                  <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span
+                        v-if="inst.groupName"
+                        class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#192236] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#222c42]"
+                      >
+                        {{ inst.groupName }}
+                      </span>
+                      <span
+                        v-for="t in inst.tags || []"
+                        :key="t"
+                        class="px-1.5 py-0.5 rounded text-[9px] font-normal bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+                      >
+                        {{ t }}
+                      </span>
+                      <span
+                        v-if="!inst.groupName && (!inst.tags || inst.tags.length === 0)"
+                        class="text-xs text-slate-400 font-mono"
+                      >
+                        N/A
+                      </span>
+                    </div>
+                  </td>
+
+                  <!-- Hostname Column -->
+                  <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
+                    <span
+                      class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-200"
+                      :title="inst.liveMetrics?.detectedHostname || inst.hostname || inst.host"
+                    >
+                      {{
+                        inst.liveMetrics?.detectedHostname ||
+                        inst.hostname ||
+                        (inst.host !== inst.ipAddress ? inst.host : 'N/A')
+                      }}
+                    </span>
+                  </td>
+
+                  <!-- IP Address Column -->
+                  <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
+                    <span class="font-mono text-xs text-slate-600 dark:text-slate-300">
+                      {{ inst.ipAddress || inst.host }}
+                    </span>
+                  </td>
+
+                  <!-- CPU Column -->
+                  <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-9 font-semibold">
+                        {{
+                          inst.liveMetrics?.cpuPct !== null && inst.liveMetrics?.cpuPct !== undefined
+                            ? `${inst.liveMetrics.cpuPct}%`
+                            : 'N/A'
+                        }}
+                      </span>
+                      <div class="w-14 bg-slate-100 dark:bg-[#1a2133] h-1.5 rounded-full overflow-hidden">
                         <div
                           class="h-full rounded-full transition-all duration-500"
                           :class="getBarColor(inst.liveMetrics?.cpuPct)"
                           :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.cpuPct || 0))}%` }"
                         ></div>
                       </div>
-
-                      <div class="space-y-1.5 pt-1 text-xs">
-                        <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
-                          <span>CPU Cores:</span>
-                          <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                            {{ inst.liveMetrics?.cpuCount || 'N/A' }} Logical vCPU
-                            <template v-if="inst.liveMetrics?.cpuPhysicalCount && inst.liveMetrics.cpuPhysicalCount !== inst.liveMetrics.cpuCount">
-                              ({{ inst.liveMetrics.cpuPhysicalCount }} Physical)
-                            </template>
-                          </span>
-                        </div>
-
-                        <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
-                          <span>Load Avg (1m, 5m, 15m):</span>
-                          <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                            <template v-if="inst.liveMetrics?.cpuLoad1m !== undefined && inst.liveMetrics?.cpuLoad1m !== null">
-                              {{ inst.liveMetrics.cpuLoad1m }} / {{ inst.liveMetrics.cpuLoad5m ?? '-' }} / {{ inst.liveMetrics.cpuLoad15m ?? '-' }}
-                            </template>
-                            <template v-else>
-                              N/A
-                            </template>
-                          </span>
-                        </div>
-                      </div>
+                      <span
+                        v-if="inst.liveMetrics?.cpuCount"
+                        class="text-[10px] text-slate-400 dark:text-slate-500 font-mono"
+                        title="Logical vCPU Cores"
+                      >
+                        {{ inst.liveMetrics.cpuCount }}c
+                      </span>
                     </div>
+                  </td>
 
-                    <!-- Card 2: Memory Breakdown (GB and %) -->
-                    <div class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl p-3.5 space-y-2.5 shadow-2xs">
-                      <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-bold text-xs">
-                          <Layers class="w-4 h-4 text-slate-400" />
-                          <span>Memory Breakdown</span>
-                        </div>
-                        <span class="text-xs font-mono font-bold" :class="inst.liveMetrics?.memPct && inst.liveMetrics.memPct >= 85 ? 'text-rose-500' : 'text-slate-800 dark:text-slate-200'">
-                          {{ inst.liveMetrics?.memPct !== null && inst.liveMetrics?.memPct !== undefined ? `${inst.liveMetrics.memPct}%` : 'N/A' }}
-                        </span>
-                      </div>
-
-                      <!-- Mem Progress Bar -->
-                      <div class="w-full bg-slate-100 dark:bg-[#192236] h-2 rounded-full overflow-hidden">
+                  <!-- Memory Column -->
+                  <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-9 font-semibold">
+                        {{
+                          inst.liveMetrics?.memPct !== null && inst.liveMetrics?.memPct !== undefined
+                            ? `${inst.liveMetrics.memPct}%`
+                            : 'N/A'
+                        }}
+                      </span>
+                      <div class="w-14 bg-slate-100 dark:bg-[#1a2133] h-1.5 rounded-full overflow-hidden">
                         <div
                           class="h-full rounded-full transition-all duration-500"
                           :class="getBarColor(inst.liveMetrics?.memPct)"
                           :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.memPct || 0))}%` }"
                         ></div>
                       </div>
-
-                      <div class="space-y-1.5 pt-1 text-xs">
-                        <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
-                          <span>Total Memory:</span>
-                          <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                            {{ formatBytesGB(inst.liveMetrics?.memTotalBytes) }} (100%)
-                            <span v-if="formatHardwareRam(inst.liveMetrics?.memTotalBytes)" class="text-slate-400 font-normal text-[11px] ml-1">[{{ formatHardwareRam(inst.liveMetrics?.memTotalBytes) }} Spec]</span>
-                          </span>
-                        </div>
-
-                        <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
-                          <span>Used Memory:</span>
-                          <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                            {{ formatBytesGB(inst.liveMetrics?.memUsedBytes) }} ({{ inst.liveMetrics?.memPct !== null && inst.liveMetrics?.memPct !== undefined ? `${inst.liveMetrics.memPct}%` : 'N/A' }})
-                          </span>
-                        </div>
-
-                        <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
-                          <span>Free Memory:</span>
-                          <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                            {{ formatBytesGB(inst.liveMetrics?.memFreeBytes) }} ({{ getMemFreePct(inst.liveMetrics?.memPct) }})
-                          </span>
-                        </div>
-                      </div>
                     </div>
-
-                    <!-- Card 3: Network Throughput -->
-                    <div class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl p-3.5 space-y-2.5 shadow-2xs">
-                      <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-bold text-xs">
-                          <Network class="w-4 h-4 text-slate-400" />
-                          <span>Network Activity</span>
-                        </div>
-                        <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
-                          {{ formatRateMB((inst.liveMetrics?.netDownloadMb || 0) + (inst.liveMetrics?.netUploadMb || 0)) }}
-                        </span>
-                      </div>
-
-                      <div class="space-y-2 pt-1 text-xs">
-                        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-[#141b2a] border border-slate-100 dark:border-[#1e273d]">
-                          <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                            <ArrowDown class="w-3.5 h-3.5 text-slate-400" />
-                            <span>RX:</span>
-                          </div>
-                          <div class="text-right">
-                            <div class="font-mono font-semibold text-slate-900 dark:text-white">
-                              {{ formatRateMB(inst.liveMetrics?.netDownloadMb) }}
-                            </div>
-                            <div class="text-[10px] font-mono text-slate-400">
-                              {{ formatRateBits(inst.liveMetrics?.netDownloadMb) }}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-[#141b2a] border border-slate-100 dark:border-[#1e273d]">
-                          <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                            <ArrowUp class="w-3.5 h-3.5 text-slate-400" />
-                            <span>TX:</span>
-                          </div>
-                          <div class="text-right">
-                            <div class="font-mono font-semibold text-slate-900 dark:text-white">
-                              {{ formatRateMB(inst.liveMetrics?.netUploadMb) }}
-                            </div>
-                            <div class="text-[10px] font-mono text-slate-400">
-                              {{ formatRateBits(inst.liveMetrics?.netUploadMb) }}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                    <div
+                      v-if="inst.liveMetrics?.memTotalBytes"
+                      class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 font-mono"
+                      :title="
+                        usableSizeTitle(
+                          inst.liveMetrics.memTotalBytes,
+                          formatHardwareRam(inst.liveMetrics.memTotalBytes),
+                        )
+                      "
+                    >
+                      {{ (inst.liveMetrics.memUsedBytes / 1073741824).toFixed(1) }} /
+                      {{ (inst.liveMetrics.memTotalBytes / 1073741824).toFixed(1) }} GB
+                      <span v-if="formatHardwareRam(inst.liveMetrics.memTotalBytes)" class="text-slate-400/80"
+                        >({{ formatHardwareRam(inst.liveMetrics.memTotalBytes) }})</span
+                      >
                     </div>
-                  </div>
+                  </td>
 
-                  <!-- 3. All Disk Mountpoints Table -->
-                  <div class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl overflow-hidden shadow-2xs">
-                    <div class="flex items-center justify-between px-4 py-2.5 bg-slate-50/80 dark:bg-[#0e1422] border-b border-slate-200 dark:border-[#1f283d]">
-                      <div class="flex items-center gap-2 font-bold text-xs text-slate-800 dark:text-slate-200">
-                        <HardDrive class="w-4 h-4 text-slate-400" />
-                        <span>All Mounted Disks & Partitions ({{ inst.liveMetrics?.disks?.length || 0 }})</span>
-                      </div>
-                      <span class="text-[11px] text-slate-400 font-mono">
-                        Root & Storage Mountpoints
+                  <!-- Disk Column (Overall Storage) -->
+                  <td class="py-3 px-2.5 2xl:px-3.5 whitespace-nowrap">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-9 font-semibold">
+                        {{ getOverallDisk(inst).pct !== null ? `${getOverallDisk(inst).pct}%` : 'N/A' }}
                       </span>
+                      <div class="w-14 bg-slate-100 dark:bg-[#1a2133] h-1.5 rounded-full overflow-hidden">
+                        <div
+                          class="h-full rounded-full transition-all duration-500"
+                          :class="getBarColor(getOverallDisk(inst).pct)"
+                          :style="{ width: `${Math.min(100, Math.max(0, getOverallDisk(inst).pct || 0))}%` }"
+                        ></div>
+                      </div>
+                    </div>
+                    <div
+                      v-if="getOverallDisk(inst).totalBytes > 0"
+                      class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 font-mono"
+                      :title="
+                        usableSizeTitle(
+                          getOverallDisk(inst).totalBytes,
+                          formatHardwareDisk(getOverallDisk(inst).totalBytes),
+                        )
+                      "
+                    >
+                      {{ (getOverallDisk(inst).usedBytes / 1073741824).toFixed(1) }} /
+                      {{ (getOverallDisk(inst).totalBytes / 1073741824).toFixed(1) }} GB
+                      <span v-if="formatHardwareDisk(getOverallDisk(inst).totalBytes)" class="text-slate-400/80"
+                        >({{ formatHardwareDisk(getOverallDisk(inst).totalBytes) }})</span
+                      >
+                    </div>
+                  </td>
+
+                  <!-- RX Column -->
+                  <td class="py-3 px-2.5 2xl:px-3.5 font-semibold whitespace-nowrap">
+                    <div class="flex items-center gap-1 font-mono text-slate-800 dark:text-slate-200">
+                      <ArrowDown class="w-3 h-3 text-slate-400 shrink-0" />
+                      <span>{{ formatRateMB(inst.liveMetrics?.netDownloadMb) }}</span>
+                    </div>
+                  </td>
+
+                  <!-- TX Column -->
+                  <td class="py-3 px-2.5 2xl:px-3.5 font-semibold whitespace-nowrap">
+                    <div class="flex items-center gap-1 font-mono text-slate-800 dark:text-slate-200">
+                      <ArrowUp class="w-3 h-3 text-slate-400 shrink-0" />
+                      <span>{{ formatRateMB(inst.liveMetrics?.netUploadMb) }}</span>
+                    </div>
+                  </td>
+
+                  <!-- Actions Column -->
+                  <td class="py-3 px-2.5 2xl:px-3.5 text-right whitespace-nowrap">
+                    <div class="flex items-center justify-end gap-1 dropdown-container">
+                      <button
+                        @click="toggleAlert(inst)"
+                        class="p-1 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] cursor-pointer"
+                        :title="inst.alertEnabled ? 'Alerts active' : 'Alerts muted'"
+                      >
+                        <Bell
+                          v-if="inst.alertEnabled"
+                          class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white"
+                        />
+                        <BellOff v-else class="w-3.5 h-3.5 text-slate-400 dark:text-slate-600" />
+                      </button>
+
+                      <div class="relative" :class="{ 'z-40': activeDropdownId === inst.id }">
+                        <button
+                          @click="activeDropdownId = activeDropdownId === inst.id ? null : inst.id"
+                          class="p-1 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] cursor-pointer"
+                        >
+                          <MoreHorizontal class="w-4 h-4 text-slate-400 hover:text-slate-700 dark:hover:text-white" />
+                        </button>
+
+                        <div
+                          v-if="activeDropdownId === inst.id"
+                          class="absolute right-0 z-50 w-44 bg-white dark:bg-[#161c2d] border border-slate-200 dark:border-[#222c42] rounded-xl shadow-2xl py-1 text-xs text-left animate-in fade-in"
+                          :class="
+                            paginatedTableInstances.length >= 4 &&
+                            index >= Math.floor(paginatedTableInstances.length / 2)
+                              ? 'bottom-full mb-1.5'
+                              : 'top-6'
+                          "
+                        >
+                          <button
+                            @click="openHistoryModal(inst)"
+                            class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] cursor-pointer"
+                          >
+                            <History class="w-3.5 h-3.5 text-slate-400" />
+                            <span>View History</span>
+                          </button>
+                          <!-- Fetch via SSH (if linked to Remote Host) -->
+                          <button
+                            v-if="inst.remoteHostId"
+                            @click="fetchSSHMetrics(inst)"
+                            :disabled="fetchingSshId === inst.id"
+                            class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw
+                              class="w-3.5 h-3.5 text-slate-400"
+                              :class="{ 'animate-spin': fetchingSshId === inst.id }"
+                            />
+                            <span>{{ fetchingSshId === inst.id ? 'Fetching SSH...' : 'Fetch via SSH' }}</span>
+                          </button>
+                          <button
+                            v-if="
+                              inst.isOwner ||
+                              inst.userPermission === 'manage' ||
+                              authStore.user?.role?.toUpperCase() === 'ADMIN'
+                            "
+                            @click="openShareModal(inst)"
+                            class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] cursor-pointer"
+                          >
+                            <Share2 class="w-3.5 h-3.5 text-slate-400" />
+                            <span>Manage Shares ({{ inst.sharesCount }})</span>
+                          </button>
+                          <button
+                            v-if="
+                              inst.isOwner ||
+                              inst.userPermission === 'manage' ||
+                              authStore.user?.role?.toUpperCase() === 'ADMIN'
+                            "
+                            @click="openEditModal(inst)"
+                            class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-[#1f283d] cursor-pointer"
+                          >
+                            <Edit2 class="w-3.5 h-3.5 text-slate-400" />
+                            <span>Edit Instance</span>
+                          </button>
+                          <button
+                            v-if="
+                              inst.isOwner ||
+                              inst.userPermission === 'manage' ||
+                              authStore.user?.role?.toUpperCase() === 'ADMIN'
+                            "
+                            @click="confirmDelete(inst)"
+                            class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 cursor-pointer"
+                          >
+                            <Trash2 class="w-3.5 h-3.5 text-rose-500" />
+                            <span>Delete Instance</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- ============================================================= -->
+                <!-- EXPANDED DETAIL SUB-ROW                                        -->
+                <!-- ============================================================= -->
+                <tr
+                  v-if="expandedRows[inst.id]"
+                  class="bg-slate-50/80 dark:bg-[#0c101b] border-y border-slate-200/80 dark:border-[#1e273d]"
+                >
+                  <td colspan="11" class="p-4 sm:p-5 space-y-4">
+                    <!-- 1. Metadata Strip -->
+                    <div
+                      class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#1b2336] text-xs"
+                    >
+                      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <!-- Hostname Badge -->
+                        <div
+                          class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]"
+                        >
+                          <span class="text-slate-400 font-mono text-[11px]">Hostname:</span>
+                          <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                            {{ inst.liveMetrics?.detectedHostname || inst.hostname || inst.host }}
+                          </span>
+                        </div>
+
+                        <!-- IP Address Badge -->
+                        <div
+                          class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]"
+                        >
+                          <span class="text-slate-400 font-mono text-[11px]">IP:</span>
+                          <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                            {{ inst.ipAddress || inst.host }}
+                          </span>
+                        </div>
+
+                        <!-- OS Version -->
+                        <div
+                          class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]"
+                        >
+                          <span class="text-slate-400 font-mono text-[11px]">OS:</span>
+                          <span class="font-semibold text-slate-800 dark:text-slate-200">
+                            {{ inst.liveMetrics?.osVersion || 'Linux' }}
+                          </span>
+                        </div>
+
+                        <!-- Uptime -->
+                        <div
+                          class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]"
+                        >
+                          <span class="text-slate-400 font-mono text-[11px]">Uptime:</span>
+                          <span class="font-semibold font-mono text-slate-800 dark:text-slate-200">
+                            {{ inst.liveMetrics?.uptimeHuman || 'N/A' }}
+                          </span>
+                        </div>
+
+                        <!-- Target Exporter Port / SSH Endpoint -->
+                        <div
+                          class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]"
+                        >
+                          <span class="text-slate-400 font-mono text-[11px]">Target:</span>
+                          <span class="font-mono text-slate-700 dark:text-slate-300">
+                            {{
+                              isSshInstance(inst)
+                                ? `ssh://${inst.ipAddress || inst.host}:${inst.port || 22}`
+                                : inst.metricSource === 'zabbix'
+                                  ? `Zabbix API (${inst.ipAddress || inst.host})`
+                                  : inst.prometheusTarget || `${inst.ipAddress || inst.host}:${inst.port || 8889}`
+                            }}
+                          </span>
+                        </div>
+
+                        <!-- Metric Source -->
+                        <div
+                          class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]"
+                        >
+                          <span class="text-slate-400 font-mono text-[11px]">Source:</span>
+                          <span class="font-semibold text-slate-800 dark:text-slate-200">
+                            {{
+                              inst.metricSource === 'zabbix'
+                                ? 'Zabbix API'
+                                : isSshInstance(inst)
+                                  ? 'SSH Connections'
+                                  : 'Prometheus'
+                            }}
+                          </span>
+                        </div>
+
+                        <!-- Owner -->
+                        <div
+                          class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]"
+                        >
+                          <span class="text-slate-400 font-mono text-[11px]">Owner:</span>
+                          <span class="font-semibold text-slate-800 dark:text-slate-200">
+                            {{ inst.ownerUsername || 'Admin' }}
+                          </span>
+                        </div>
+
+                        <!-- Visibility -->
+                        <div
+                          class="flex items-center gap-1.5 bg-white dark:bg-[#141b2a] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#222c42]"
+                        >
+                          <span class="text-slate-400 font-mono text-[11px]">Visibility:</span>
+                          <span
+                            class="font-semibold"
+                            :class="
+                              inst.visibility === 'public' ? 'text-amber-500' : 'text-slate-600 dark:text-slate-400'
+                            "
+                          >
+                            {{ inst.visibility === 'public' ? 'Public' : 'Private' }}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-2">
+                        <button
+                          @click="openHistoryModal(inst)"
+                          class="flex items-center gap-1 px-2.5 py-1 bg-white dark:bg-[#141b2a] hover:bg-slate-100 dark:hover:bg-[#1d273d] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#222c42] rounded-lg font-medium text-xs transition cursor-pointer"
+                        >
+                          <History class="w-3.5 h-3.5 text-slate-400" />
+                          <span>View History</span>
+                        </button>
+                      </div>
                     </div>
 
-                    <div class="overflow-x-auto">
-                      <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-50/40 dark:bg-[#131928] text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-[#1a2336]">
-                          <tr>
-                            <th class="py-2.5 px-3.5">Mountpoint</th>
-                            <th class="py-2.5 px-3.5">Device</th>
-                            <th class="py-2.5 px-3.5">Filesystem</th>
-                            <th class="py-2.5 px-3.5">Total</th>
-                            <th class="py-2.5 px-3.5">Used</th>
-                            <th class="py-2.5 px-3.5">Free</th>
-                            <th class="py-2.5 px-3.5 min-w-[130px]">Usage (%)</th>
-                          </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 dark:divide-[#182133]">
-                          <tr
-                            v-for="d in (inst.liveMetrics?.disks || []).filter(d => !isIgnoredMount(d.mountpoint, d.device, d.fsType))"
-                            :key="d.mountpoint"
-                            class="hover:bg-slate-50/50 dark:hover:bg-[#141c2e] transition"
+                    <!-- 2. Metric Summary Cards (3 Columns) -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                      <!-- Card 1: CPU & Load Averages -->
+                      <div
+                        class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl p-3.5 space-y-2.5 shadow-2xs"
+                      >
+                        <div class="flex items-center justify-between">
+                          <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-bold text-xs">
+                            <Cpu class="w-4 h-4 text-slate-400" />
+                            <span>CPU & System Load</span>
+                          </div>
+                          <span
+                            class="text-xs font-mono font-bold"
+                            :class="
+                              inst.liveMetrics?.cpuPct && inst.liveMetrics.cpuPct >= 80
+                                ? 'text-rose-500'
+                                : 'text-slate-800 dark:text-slate-200'
+                            "
                           >
-                            <td class="py-2 px-3.5 font-mono font-bold text-slate-900 dark:text-white">
-                              {{ d.mountpoint }}
-                            </td>
-                            <td class="py-2 px-3.5 font-mono text-slate-600 dark:text-slate-300">
-                              {{ d.device || 'N/A' }}
-                            </td>
-                            <td class="py-2 px-3.5 font-mono text-slate-600 dark:text-slate-300">
-                              <span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-[#192236] border border-slate-200 dark:border-[#222c42]">
-                                {{ d.fsType || 'auto' }}
-                              </span>
-                            </td>
-                            <td class="py-2 px-3.5 font-mono text-slate-700 dark:text-slate-300">
-                              {{ formatBytesGB(d.totalBytes) }}
-                            </td>
-                            <td class="py-2 px-3.5 font-mono font-semibold text-slate-800 dark:text-slate-200">
-                              {{ formatBytesGB(d.usedBytes) }}
-                            </td>
-                            <td class="py-2 px-3.5 font-mono text-slate-700 dark:text-slate-300">
-                              {{ formatBytesGB(d.freeBytes) }}
-                            </td>
-                            <td class="py-2 px-3.5 whitespace-nowrap">
-                              <div class="flex items-center gap-2">
-                                <span class="w-10 font-mono font-semibold text-slate-800 dark:text-slate-200">
-                                  {{ d.usagePct }}%
-                                </span>
-                                <div class="w-20 bg-slate-100 dark:bg-[#1a2133] h-2 rounded-full overflow-hidden">
-                                  <div
-                                    class="h-full rounded-full transition-all duration-500"
-                                    :class="getBarColor(d.usagePct)"
-                                    :style="{ width: `${Math.min(100, Math.max(0, d.usagePct || 0))}%` }"
-                                  ></div>
-                                </div>
+                            {{
+                              inst.liveMetrics?.cpuPct !== null && inst.liveMetrics?.cpuPct !== undefined
+                                ? `${inst.liveMetrics.cpuPct}%`
+                                : 'N/A'
+                            }}
+                          </span>
+                        </div>
+
+                        <!-- CPU Progress Bar -->
+                        <div class="w-full bg-slate-100 dark:bg-[#192236] h-2 rounded-full overflow-hidden">
+                          <div
+                            class="h-full rounded-full transition-all duration-500"
+                            :class="getBarColor(inst.liveMetrics?.cpuPct)"
+                            :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.cpuPct || 0))}%` }"
+                          ></div>
+                        </div>
+
+                        <div class="space-y-1.5 pt-1 text-xs">
+                          <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
+                            <span>CPU Cores:</span>
+                            <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                              {{ inst.liveMetrics?.cpuCount || 'N/A' }} Logical vCPU
+                              <template
+                                v-if="
+                                  inst.liveMetrics?.cpuPhysicalCount &&
+                                  inst.liveMetrics.cpuPhysicalCount !== inst.liveMetrics.cpuCount
+                                "
+                              >
+                                ({{ inst.liveMetrics.cpuPhysicalCount }} Physical)
+                              </template>
+                            </span>
+                          </div>
+
+                          <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
+                            <span>Load Avg (1m, 5m, 15m):</span>
+                            <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                              <template
+                                v-if="inst.liveMetrics?.cpuLoad1m !== undefined && inst.liveMetrics?.cpuLoad1m !== null"
+                              >
+                                {{ inst.liveMetrics.cpuLoad1m }} / {{ inst.liveMetrics.cpuLoad5m ?? '-' }} /
+                                {{ inst.liveMetrics.cpuLoad15m ?? '-' }}
+                              </template>
+                              <template v-else> N/A </template>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Card 2: Memory Breakdown (GB and %) -->
+                      <div
+                        class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl p-3.5 space-y-2.5 shadow-2xs"
+                      >
+                        <div class="flex items-center justify-between">
+                          <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-bold text-xs">
+                            <Layers class="w-4 h-4 text-slate-400" />
+                            <span>Memory Breakdown</span>
+                          </div>
+                          <span
+                            class="text-xs font-mono font-bold"
+                            :class="
+                              inst.liveMetrics?.memPct && inst.liveMetrics.memPct >= 85
+                                ? 'text-rose-500'
+                                : 'text-slate-800 dark:text-slate-200'
+                            "
+                          >
+                            {{
+                              inst.liveMetrics?.memPct !== null && inst.liveMetrics?.memPct !== undefined
+                                ? `${inst.liveMetrics.memPct}%`
+                                : 'N/A'
+                            }}
+                          </span>
+                        </div>
+
+                        <!-- Mem Progress Bar -->
+                        <div class="w-full bg-slate-100 dark:bg-[#192236] h-2 rounded-full overflow-hidden">
+                          <div
+                            class="h-full rounded-full transition-all duration-500"
+                            :class="getBarColor(inst.liveMetrics?.memPct)"
+                            :style="{ width: `${Math.min(100, Math.max(0, inst.liveMetrics?.memPct || 0))}%` }"
+                          ></div>
+                        </div>
+
+                        <div class="space-y-1.5 pt-1 text-xs">
+                          <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
+                            <span>Total Memory:</span>
+                            <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                              {{ formatBytesGB(inst.liveMetrics?.memTotalBytes) }} (100%)
+                              <span
+                                v-if="formatHardwareRam(inst.liveMetrics?.memTotalBytes)"
+                                class="text-slate-400 font-normal text-[11px] ml-1"
+                                >[{{ formatHardwareRam(inst.liveMetrics?.memTotalBytes) }} Spec]</span
+                              >
+                            </span>
+                          </div>
+
+                          <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
+                            <span>Used Memory:</span>
+                            <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                              {{ formatBytesGB(inst.liveMetrics?.memUsedBytes) }} ({{
+                                inst.liveMetrics?.memPct !== null && inst.liveMetrics?.memPct !== undefined
+                                  ? `${inst.liveMetrics.memPct}%`
+                                  : 'N/A'
+                              }})
+                            </span>
+                          </div>
+
+                          <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
+                            <span>Free Memory:</span>
+                            <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                              {{ formatBytesGB(inst.liveMetrics?.memFreeBytes) }} ({{
+                                getMemFreePct(inst.liveMetrics?.memPct)
+                              }})
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Card 3: Network Throughput -->
+                      <div
+                        class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl p-3.5 space-y-2.5 shadow-2xs"
+                      >
+                        <div class="flex items-center justify-between">
+                          <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-bold text-xs">
+                            <Network class="w-4 h-4 text-slate-400" />
+                            <span>Network Activity</span>
+                          </div>
+                          <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
+                            {{
+                              formatRateMB(
+                                (inst.liveMetrics?.netDownloadMb || 0) + (inst.liveMetrics?.netUploadMb || 0),
+                              )
+                            }}
+                          </span>
+                        </div>
+
+                        <div class="space-y-2 pt-1 text-xs">
+                          <div
+                            class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-[#141b2a] border border-slate-100 dark:border-[#1e273d]"
+                          >
+                            <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                              <ArrowDown class="w-3.5 h-3.5 text-slate-400" />
+                              <span>RX:</span>
+                            </div>
+                            <div class="text-right">
+                              <div class="font-mono font-semibold text-slate-900 dark:text-white">
+                                {{ formatRateMB(inst.liveMetrics?.netDownloadMb) }}
                               </div>
-                            </td>
-                          </tr>
-                          <tr v-if="!inst.liveMetrics?.disks || (inst.liveMetrics.disks || []).filter(d => !isIgnoredMount(d.mountpoint, d.device, d.fsType)).length === 0">
-                            <td colspan="7" class="py-4 text-center text-xs text-slate-400 font-sans">
-                              No mounted filesystem metrics available for this instance.
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
+                              <div class="text-[10px] font-mono text-slate-400">
+                                {{ formatRateBits(inst.liveMetrics?.netDownloadMb) }}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div
+                            class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-[#141b2a] border border-slate-100 dark:border-[#1e273d]"
+                          >
+                            <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                              <ArrowUp class="w-3.5 h-3.5 text-slate-400" />
+                              <span>TX:</span>
+                            </div>
+                            <div class="text-right">
+                              <div class="font-mono font-semibold text-slate-900 dark:text-white">
+                                {{ formatRateMB(inst.liveMetrics?.netUploadMb) }}
+                              </div>
+                              <div class="text-[10px] font-mono text-slate-400">
+                                {{ formatRateBits(inst.liveMetrics?.netUploadMb) }}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+
+                    <!-- 3. All Disk Mountpoints Table -->
+                    <div
+                      class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl overflow-hidden shadow-2xs"
+                    >
+                      <div
+                        class="flex items-center justify-between px-4 py-2.5 bg-slate-50/80 dark:bg-[#0e1422] border-b border-slate-200 dark:border-[#1f283d]"
+                      >
+                        <div class="flex items-center gap-2 font-bold text-xs text-slate-800 dark:text-slate-200">
+                          <HardDrive class="w-4 h-4 text-slate-400" />
+                          <span>All Mounted Disks & Partitions ({{ inst.liveMetrics?.disks?.length || 0 }})</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400 font-mono"> Root & Storage Mountpoints </span>
+                      </div>
+
+                      <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                          <thead
+                            class="bg-slate-50/40 dark:bg-[#131928] text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-[#1a2336]"
+                          >
+                            <tr>
+                              <th class="py-2.5 px-3.5">Mountpoint</th>
+                              <th class="py-2.5 px-3.5">Device</th>
+                              <th class="py-2.5 px-3.5">Filesystem</th>
+                              <th class="py-2.5 px-3.5">Total</th>
+                              <th class="py-2.5 px-3.5">Used</th>
+                              <th class="py-2.5 px-3.5">Free</th>
+                              <th class="py-2.5 px-3.5 min-w-[130px]">Usage (%)</th>
+                            </tr>
+                          </thead>
+                          <tbody class="divide-y divide-slate-100 dark:divide-[#182133]">
+                            <tr
+                              v-for="d in (inst.liveMetrics?.disks || []).filter(
+                                (d) => !isIgnoredMount(d.mountpoint, d.device, d.fsType),
+                              )"
+                              :key="d.mountpoint"
+                              class="hover:bg-slate-50/50 dark:hover:bg-[#141c2e] transition"
+                            >
+                              <td class="py-2 px-3.5 font-mono font-bold text-slate-900 dark:text-white">
+                                {{ d.mountpoint }}
+                              </td>
+                              <td class="py-2 px-3.5 font-mono text-slate-600 dark:text-slate-300">
+                                {{ d.device || 'N/A' }}
+                              </td>
+                              <td class="py-2 px-3.5 font-mono text-slate-600 dark:text-slate-300">
+                                <span
+                                  class="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-[#192236] border border-slate-200 dark:border-[#222c42]"
+                                >
+                                  {{ d.fsType || 'auto' }}
+                                </span>
+                              </td>
+                              <td class="py-2 px-3.5 font-mono text-slate-700 dark:text-slate-300">
+                                {{ formatBytesGB(d.totalBytes) }}
+                              </td>
+                              <td class="py-2 px-3.5 font-mono font-semibold text-slate-800 dark:text-slate-200">
+                                {{ formatBytesGB(d.usedBytes) }}
+                              </td>
+                              <td class="py-2 px-3.5 font-mono text-slate-700 dark:text-slate-300">
+                                {{ formatBytesGB(d.freeBytes) }}
+                              </td>
+                              <td class="py-2 px-3.5 whitespace-nowrap">
+                                <div class="flex items-center gap-2">
+                                  <span class="w-10 font-mono font-semibold text-slate-800 dark:text-slate-200">
+                                    {{ d.usagePct }}%
+                                  </span>
+                                  <div class="w-20 bg-slate-100 dark:bg-[#1a2133] h-2 rounded-full overflow-hidden">
+                                    <div
+                                      class="h-full rounded-full transition-all duration-500"
+                                      :class="getBarColor(d.usagePct)"
+                                      :style="{ width: `${Math.min(100, Math.max(0, d.usagePct || 0))}%` }"
+                                    ></div>
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr
+                              v-if="
+                                !inst.liveMetrics?.disks ||
+                                (inst.liveMetrics.disks || []).filter(
+                                  (d) => !isIgnoredMount(d.mountpoint, d.device, d.fsType),
+                                ).length === 0
+                              "
+                            >
+                              <td colspan="7" class="py-4 text-center text-xs text-slate-400 font-sans">
+                                No mounted filesystem metrics available for this instance.
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </template>
+
+              <!-- Empty State -->
+              <tr v-if="filteredInstances.length === 0">
+                <td colspan="11" class="py-12 text-center text-slate-400 dark:text-slate-500">
+                  <Server class="w-8 h-8 mx-auto mb-2 opacity-30" />
+                  <p class="font-semibold text-xs text-slate-600 dark:text-slate-300">No monitoring instances found</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Try adjusting your search or group filter.</p>
                 </td>
               </tr>
-            </template>
-
-            <!-- Empty State -->
-            <tr v-if="filteredInstances.length === 0">
-              <td colspan="11" class="py-12 text-center text-slate-400 dark:text-slate-500">
-                <Server class="w-8 h-8 mx-auto mb-2 opacity-30" />
-                <p class="font-semibold text-xs text-slate-600 dark:text-slate-300">No monitoring instances found</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">Try adjusting your search or group filter.</p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Table View Pagination Bar (Only when instances exceed 12) -->
-      <div
-        v-if="sortedInstances.length > TABLE_PAGE_SIZE"
-        class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 dark:border-[#1f283d] bg-slate-50/50 dark:bg-[#0c101b] rounded-b-xl text-xs text-slate-500 dark:text-slate-400"
-      >
-        <div class="flex flex-wrap items-center gap-2">
-          <span>
-            Showing
-            <strong class="text-slate-800 dark:text-slate-200">{{ (tablePage - 1) * TABLE_PAGE_SIZE + 1 }}</strong>
-            to
-            <strong class="text-slate-800 dark:text-slate-200">{{ Math.min(tablePage * TABLE_PAGE_SIZE, sortedInstances.length) }}</strong>
-            of
-            <strong class="text-slate-800 dark:text-slate-200">{{ sortedInstances.length }}</strong>
-            instances
-          </span>
-
-          <span
-            v-if="inventoryStatusSummary.criticalCount > 0"
-            class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
-          >
-            {{ inventoryStatusSummary.criticalCount }} Critical
-          </span>
-          <span
-            v-if="inventoryStatusSummary.warningCount > 0"
-            class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
-          >
-            {{ inventoryStatusSummary.warningCount }} Warning
-          </span>
+            </tbody>
+          </table>
         </div>
 
-        <!-- Pagination Controls -->
-        <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            @click="tablePage--"
-            :disabled="tablePage <= 1"
-            class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-[#1f283d] transition cursor-pointer flex items-center gap-1 text-xs font-medium"
-          >
-            <ChevronLeft class="w-3.5 h-3.5 text-slate-400" />
-            <span>Prev</span>
-          </button>
+        <!-- Table View Pagination Bar (Only when instances exceed 12) -->
+        <div
+          v-if="sortedInstances.length > TABLE_PAGE_SIZE"
+          class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 dark:border-[#1f283d] bg-slate-50/50 dark:bg-[#0c101b] rounded-b-xl text-xs text-slate-500 dark:text-slate-400"
+        >
+          <div class="flex flex-wrap items-center gap-2">
+            <span>
+              Showing
+              <strong class="text-slate-800 dark:text-slate-200">{{ (tablePage - 1) * TABLE_PAGE_SIZE + 1 }}</strong>
+              to
+              <strong class="text-slate-800 dark:text-slate-200">{{
+                Math.min(tablePage * TABLE_PAGE_SIZE, sortedInstances.length)
+              }}</strong>
+              of
+              <strong class="text-slate-800 dark:text-slate-200">{{ sortedInstances.length }}</strong>
+              instances
+            </span>
 
-          <div class="flex items-center gap-1">
-            <template v-for="(p, idx) in getVisiblePages(tablePage, tableTotalPages)" :key="idx">
-              <span v-if="p < 0" class="px-1 text-slate-400 select-none">...</span>
-              <button
-                v-else
-                type="button"
-                @click="tablePage = p"
-                :class="[
-                  tablePage === p
-                    ? 'bg-blue-600 text-white font-bold border-blue-600 shadow-xs'
-                    : 'bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#1f283d]',
-                  'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium'
-                ]"
-              >
-                {{ p }}
-              </button>
-            </template>
+            <span
+              v-if="inventoryStatusSummary.criticalCount > 0"
+              class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
+            >
+              {{ inventoryStatusSummary.criticalCount }} Critical
+            </span>
+            <span
+              v-if="inventoryStatusSummary.warningCount > 0"
+              class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
+            >
+              {{ inventoryStatusSummary.warningCount }} Warning
+            </span>
           </div>
 
-          <button
-            type="button"
-            @click="tablePage++"
-            :disabled="tablePage >= tableTotalPages"
-            class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-[#1f283d] transition cursor-pointer flex items-center gap-1 text-xs font-medium"
-          >
-            <span>Next</span>
-            <ChevronRight class="w-3.5 h-3.5 text-slate-400" />
-          </button>
+          <!-- Pagination Controls -->
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              @click="tablePage--"
+              :disabled="tablePage <= 1"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-[#1f283d] transition cursor-pointer flex items-center gap-1 text-xs font-medium"
+            >
+              <ChevronLeft class="w-3.5 h-3.5 text-slate-400" />
+              <span>Prev</span>
+            </button>
+
+            <div class="flex items-center gap-1">
+              <template v-for="(p, idx) in getVisiblePages(tablePage, tableTotalPages)" :key="idx">
+                <span v-if="p < 0" class="px-1 text-slate-400 select-none">...</span>
+                <button
+                  v-else
+                  type="button"
+                  @click="tablePage = p"
+                  :class="[
+                    tablePage === p
+                      ? 'bg-blue-600 text-white font-bold border-blue-600 shadow-xs'
+                      : 'bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#1f283d]',
+                    'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium',
+                  ]"
+                >
+                  {{ p }}
+                </button>
+              </template>
+            </div>
+
+            <button
+              type="button"
+              @click="tablePage++"
+              :disabled="tablePage >= tableTotalPages"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-[#1f283d] transition cursor-pointer flex items-center gap-1 text-xs font-medium"
+            >
+              <span>Next</span>
+              <ChevronRight class="w-3.5 h-3.5 text-slate-400" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
-
-    </div> <!-- Close Tab 1: Server Monitoring -->
+    <!-- Close Tab 1: Server Monitoring -->
 
     <!-- ===================================================================== -->
     <!-- TAB 2: CONTAINER DOCKER MONITORING                                   -->
     <!-- ===================================================================== -->
     <div v-if="activeTab === 'containers'" class="space-y-6 mt-6 animate-in fade-in duration-150">
       <!-- Container Toolbar: Queue engine status, Instant Search, Host Filter, Sort, View Switcher -->
-      <div class="flex flex-col 2xl:flex-row items-stretch 2xl:items-center justify-between gap-3 bg-slate-50/80 dark:bg-[#0d121f] p-3 rounded-xl border border-slate-200/80 dark:border-[#1b2234]">
+      <div
+        class="flex flex-col 2xl:flex-row items-stretch 2xl:items-center justify-between gap-3 bg-slate-50/80 dark:bg-[#0d121f] p-3 rounded-xl border border-slate-200/80 dark:border-[#1b2234]"
+      >
         <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
           <div class="flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Queue Engine: <strong>{{ autoRefreshInterval === 0 ? 'Paused' : autoRefreshInterval < 60 ? `${autoRefreshInterval}s` : `${autoRefreshInterval / 60}m` }}</strong></span>
+            <span
+              >Queue Engine:
+              <strong>{{
+                autoRefreshInterval === 0
+                  ? 'Paused'
+                  : autoRefreshInterval < 60
+                    ? `${autoRefreshInterval}s`
+                    : `${autoRefreshInterval / 60}m`
+              }}</strong></span
+            >
           </div>
           <span class="text-slate-300 dark:text-slate-600">•</span>
-          <span>Containers: <strong>{{ dockerContainers.length }}</strong></span>
+          <span
+            >Containers: <strong>{{ dockerContainers.length }}</strong></span
+          >
           <span class="text-slate-300 dark:text-slate-600">•</span>
-          <span>Active Nodes: <strong>{{ containerStats.hostsCount }}</strong></span>
+          <span
+            >Active Nodes: <strong>{{ containerStats.hostsCount }}</strong></span
+          >
           <template v-if="lastPolledHuman">
             <span class="text-slate-300 dark:text-slate-600">•</span>
-            <span>Last polled: <strong>{{ lastPolledHuman }}</strong></span>
+            <span
+              >Last polled: <strong>{{ lastPolledHuman }}</strong></span
+            >
           </template>
         </div>
 
@@ -3319,7 +3634,7 @@ onUnmounted(() => {
           >
             <option value="ALL">All Nodes ({{ dockerContainers.length }})</option>
             <option v-for="h in containerHosts" :key="h" :value="h">
-              Node: {{ h }} ({{ dockerContainers.filter(c => c.hostname === h).length }})
+              Node: {{ h }} ({{ dockerContainers.filter((c) => c.hostname === h).length }})
             </option>
           </select>
 
@@ -3346,10 +3661,16 @@ onUnmounted(() => {
           </button>
 
           <!-- View Mode Switcher -->
-          <div class="flex items-center bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg p-0.5">
+          <div
+            class="flex items-center bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-lg p-0.5"
+          >
             <button
               @click="containerViewMode = 'grid'"
-              :class="containerViewMode === 'grid' ? 'bg-slate-100 dark:bg-[#1e273c] text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'"
+              :class="
+                containerViewMode === 'grid'
+                  ? 'bg-slate-100 dark:bg-[#1e273c] text-blue-600 dark:text-blue-400 shadow-xs'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              "
               class="p-1 rounded-md transition cursor-pointer"
               title="Grid Card View"
             >
@@ -3357,7 +3678,11 @@ onUnmounted(() => {
             </button>
             <button
               @click="containerViewMode = 'table'"
-              :class="containerViewMode === 'table' ? 'bg-slate-100 dark:bg-[#1e273c] text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'"
+              :class="
+                containerViewMode === 'table'
+                  ? 'bg-slate-100 dark:bg-[#1e273c] text-blue-600 dark:text-blue-400 shadow-xs'
+                  : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+              "
               class="p-1 rounded-md transition cursor-pointer"
               title="Table Details View"
             >
@@ -3367,30 +3692,36 @@ onUnmounted(() => {
         </div>
       </div>
 
-
       <!-- Loading State -->
-      <div v-if="loadingContainers" class="p-12 text-center bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] rounded-2xl">
+      <div
+        v-if="loadingContainers"
+        class="p-12 text-center bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] rounded-2xl"
+      >
         <RefreshCw class="w-6 h-6 animate-spin mx-auto text-blue-500" />
         <p class="text-xs text-slate-400 mt-2 font-medium">Fetching Docker container metrics from Prometheus...</p>
       </div>
 
       <!-- Empty State -->
-      <div v-else-if="filteredContainers.length === 0" class="p-12 text-center bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] rounded-2xl space-y-2">
+      <div
+        v-else-if="filteredContainers.length === 0"
+        class="p-12 text-center bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] rounded-2xl space-y-2"
+      >
         <Layers class="w-8 h-8 mx-auto text-slate-400" />
         <div class="text-sm font-bold text-slate-900 dark:text-white">No Docker Containers Found</div>
         <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-          No active Docker containers match the filter criteria or telemetry has not reported yet from OpenTelemetry collector.
+          No active Docker containers match the filter criteria or telemetry has not reported yet from OpenTelemetry
+          collector.
         </p>
       </div>
 
       <!-- Container Grid View (Cards) -->
       <div v-else-if="containerViewMode === 'grid'" class="space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" style="gap: 1.25rem;">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" style="gap: 1.25rem">
           <div
             v-for="c in paginatedGridContainers"
             :key="c.id"
             class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl p-5 space-y-4 shadow-sm hover:border-slate-300 dark:hover:border-[#2a3652] transition flex flex-col justify-between"
-            style="padding: 1.25rem;"
+            style="padding: 1.25rem"
           >
             <!-- Card Header -->
             <div class="space-y-2 pb-3 border-b border-slate-100 dark:border-[#161c2d]">
@@ -3403,14 +3734,18 @@ onUnmounted(() => {
                     </h3>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-[#182032] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#1f283d] shrink-0 font-mono">
+                <span
+                  class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-[#182032] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#1f283d] shrink-0 font-mono"
+                >
                   {{ c.hostname }}
                 </span>
               </div>
 
               <!-- Image name badge -->
               <div class="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
-                <span class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#0c101a] border border-slate-200/60 dark:border-[#1b2234] truncate max-w-full text-slate-600 dark:text-slate-400">
+                <span
+                  class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#0c101a] border border-slate-200/60 dark:border-[#1b2234] truncate max-w-full text-slate-600 dark:text-slate-400"
+                >
                   {{ c.imageName }}
                 </span>
               </div>
@@ -3466,7 +3801,9 @@ onUnmounted(() => {
             <!-- Network & Block I/O Stats (2 columns) -->
             <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 dark:border-[#161c2d] text-[11px]">
               <!-- Network Column -->
-              <div class="bg-slate-50/70 dark:bg-[#0c101a] p-3 rounded-xl border border-slate-200/60 dark:border-[#1b2234] space-y-1">
+              <div
+                class="bg-slate-50/70 dark:bg-[#0c101a] p-3 rounded-xl border border-slate-200/60 dark:border-[#1b2234] space-y-1"
+              >
                 <div class="text-[10px] font-semibold text-slate-400 flex items-center gap-1.5">
                   <Network class="w-3.5 h-3.5 text-slate-400" />
                   <span>Network</span>
@@ -3480,7 +3817,9 @@ onUnmounted(() => {
               </div>
 
               <!-- Block I/O Column -->
-              <div class="bg-slate-50/70 dark:bg-[#0c101a] p-3 rounded-xl border border-slate-200/60 dark:border-[#1b2234] space-y-1">
+              <div
+                class="bg-slate-50/70 dark:bg-[#0c101a] p-3 rounded-xl border border-slate-200/60 dark:border-[#1b2234] space-y-1"
+              >
                 <div class="text-[10px] font-semibold text-slate-400 flex items-center gap-1.5">
                   <HardDrive class="w-3.5 h-3.5 text-slate-400" />
                   <span>Disk I/O</span>
@@ -3495,8 +3834,12 @@ onUnmounted(() => {
             </div>
 
             <!-- Card Footer -->
-            <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[#161c2d] text-[11px] text-slate-400">
-              <span class="font-mono truncate max-w-[140px]">ID: {{ c.containerHostname || (c.containerId ? c.containerId.substring(0, 12) : 'N/A') }}</span>
+            <div
+              class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[#161c2d] text-[11px] text-slate-400"
+            >
+              <span class="font-mono truncate max-w-[140px]"
+                >ID: {{ c.containerHostname || (c.containerId ? c.containerId.substring(0, 12) : 'N/A') }}</span
+              >
               <div class="flex items-center gap-2">
                 <span class="font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">{{ c.ipAddress }}</span>
                 <button
@@ -3513,11 +3856,19 @@ onUnmounted(() => {
         </div>
 
         <!-- Container Grid Pagination -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] rounded-xl text-xs">
+        <div
+          class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] rounded-xl text-xs"
+        >
           <div class="text-slate-500 dark:text-slate-400">
-            Showing <strong class="text-slate-800 dark:text-slate-200">{{ (containerGridPage - 1) * CONTAINER_GRID_PAGE_SIZE + 1 }}</strong> to
-            <strong class="text-slate-800 dark:text-slate-200">{{ Math.min(containerGridPage * CONTAINER_GRID_PAGE_SIZE, filteredContainers.length) }}</strong> of
-            <strong class="text-slate-800 dark:text-slate-200">{{ filteredContainers.length }}</strong> containers
+            Showing
+            <strong class="text-slate-800 dark:text-slate-200">{{
+              (containerGridPage - 1) * CONTAINER_GRID_PAGE_SIZE + 1
+            }}</strong>
+            to
+            <strong class="text-slate-800 dark:text-slate-200">{{
+              Math.min(containerGridPage * CONTAINER_GRID_PAGE_SIZE, filteredContainers.length)
+            }}</strong>
+            of <strong class="text-slate-800 dark:text-slate-200">{{ filteredContainers.length }}</strong> containers
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -3542,7 +3893,7 @@ onUnmounted(() => {
                     containerGridPage === p
                       ? 'bg-blue-600 text-white font-bold border-blue-600 shadow-xs'
                       : 'bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#1f283d]',
-                    'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium'
+                    'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium',
                   ]"
                 >
                   {{ p }}
@@ -3565,9 +3916,16 @@ onUnmounted(() => {
 
       <!-- Container Table View (Details) -->
       <div v-else class="space-y-4">
-        <div class="overflow-x-auto bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] rounded-2xl shadow-sm" role="region" aria-label="Container metrics table, scroll horizontally for more metrics" tabindex="0">
+        <div
+          class="overflow-x-auto bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] rounded-2xl shadow-sm"
+          role="region"
+          aria-label="Container metrics table, scroll horizontally for more metrics"
+          tabindex="0"
+        >
           <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50/80 dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] text-slate-500 dark:text-slate-400">
+            <thead
+              class="bg-slate-50/80 dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] text-slate-500 dark:text-slate-400"
+            >
               <tr>
                 <th class="py-3 px-4 font-semibold">Container</th>
                 <th class="py-3 px-3 font-semibold">Node & IP</th>
@@ -3587,8 +3945,13 @@ onUnmounted(() => {
                 :key="c.id"
                 class="hover:bg-slate-50/60 dark:hover:bg-[#161c2d]/40 transition"
                 :class="[
-                  Math.max(c.cpuPct ?? 0, c.memPct ?? 0) >= criticalThreshold ? 'bg-rose-50/20 dark:bg-rose-950/10' : '',
-                  Math.max(c.cpuPct ?? 0, c.memPct ?? 0) >= warningThreshold && Math.max(c.cpuPct ?? 0, c.memPct ?? 0) < criticalThreshold ? 'bg-amber-50/20 dark:bg-amber-950/10' : ''
+                  Math.max(c.cpuPct ?? 0, c.memPct ?? 0) >= criticalThreshold
+                    ? 'bg-rose-50/20 dark:bg-rose-950/10'
+                    : '',
+                  Math.max(c.cpuPct ?? 0, c.memPct ?? 0) >= warningThreshold &&
+                  Math.max(c.cpuPct ?? 0, c.memPct ?? 0) < criticalThreshold
+                    ? 'bg-amber-50/20 dark:bg-amber-950/10'
+                    : '',
                 ]"
               >
                 <!-- Container Name & Image -->
@@ -3609,7 +3972,9 @@ onUnmounted(() => {
 
                 <!-- Status -->
                 <td class="py-3 px-3">
-                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                  <span
+                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
+                  >
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                     <span>Online</span>
                   </span>
@@ -3618,7 +3983,9 @@ onUnmounted(() => {
                 <!-- CPU % -->
                 <td class="py-3 px-3 min-w-[120px]">
                   <div class="flex items-center justify-between text-[11px] mb-1">
-                    <span class="font-bold text-slate-900 dark:text-white">{{ c.cpuPct != null ? `${c.cpuPct.toFixed(1)}%` : '0%' }}</span>
+                    <span class="font-bold text-slate-900 dark:text-white">{{
+                      c.cpuPct != null ? `${c.cpuPct.toFixed(1)}%` : '0%'
+                    }}</span>
                   </div>
                   <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                     <div
@@ -3632,7 +3999,9 @@ onUnmounted(() => {
                 <!-- Memory Usage -->
                 <td class="py-3 px-3 min-w-[140px]">
                   <div class="flex items-center justify-between text-[11px] mb-1">
-                    <span class="font-bold text-slate-900 dark:text-white">{{ c.memPct != null ? `${c.memPct.toFixed(1)}%` : '0%' }}</span>
+                    <span class="font-bold text-slate-900 dark:text-white">{{
+                      c.memPct != null ? `${c.memPct.toFixed(1)}%` : '0%'
+                    }}</span>
                     <span class="text-[10px] text-slate-400">{{ formatBytesHuman(c.memUsageBytes) }}</span>
                   </div>
                   <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -3692,11 +4061,19 @@ onUnmounted(() => {
         </div>
 
         <!-- Container Table Pagination -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] rounded-xl text-xs">
+        <div
+          class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1b2234] rounded-xl text-xs"
+        >
           <div class="text-slate-500 dark:text-slate-400">
-            Showing <strong class="text-slate-800 dark:text-slate-200">{{ (containerTablePage - 1) * CONTAINER_TABLE_PAGE_SIZE + 1 }}</strong> to
-            <strong class="text-slate-800 dark:text-slate-200">{{ Math.min(containerTablePage * CONTAINER_TABLE_PAGE_SIZE, filteredContainers.length) }}</strong> of
-            <strong class="text-slate-800 dark:text-slate-200">{{ filteredContainers.length }}</strong> containers
+            Showing
+            <strong class="text-slate-800 dark:text-slate-200">{{
+              (containerTablePage - 1) * CONTAINER_TABLE_PAGE_SIZE + 1
+            }}</strong>
+            to
+            <strong class="text-slate-800 dark:text-slate-200">{{
+              Math.min(containerTablePage * CONTAINER_TABLE_PAGE_SIZE, filteredContainers.length)
+            }}</strong>
+            of <strong class="text-slate-800 dark:text-slate-200">{{ filteredContainers.length }}</strong> containers
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -3721,7 +4098,7 @@ onUnmounted(() => {
                     containerTablePage === p
                       ? 'bg-blue-600 text-white font-bold border-blue-600 shadow-xs'
                       : 'bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#1f283d]',
-                    'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium'
+                    'min-w-7 h-7 px-2 rounded-lg text-xs flex items-center justify-center transition cursor-pointer font-medium',
                   ]"
                 >
                   {{ p }}
@@ -3750,7 +4127,9 @@ onUnmounted(() => {
       v-if="showHistoryModal && historyTarget"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-4xl shadow-2xl p-6 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-4xl shadow-2xl p-6 space-y-4"
+      >
         <!-- Modal Header -->
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-[#1b2234] pb-3">
           <div>
@@ -3775,28 +4154,44 @@ onUnmounted(() => {
           <div class="flex items-center gap-1 bg-slate-100 dark:bg-[#161c2d] p-1 rounded-lg">
             <button
               @click="historyActiveMetric = 'cpu'"
-              :class="historyActiveMetric === 'cpu' ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'"
+              :class="
+                historyActiveMetric === 'cpu'
+                  ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold'
+                  : 'text-slate-500 dark:text-slate-400'
+              "
               class="px-3 py-1 text-xs rounded-md transition cursor-pointer"
             >
               CPU Usage
             </button>
             <button
               @click="historyActiveMetric = 'memory'"
-              :class="historyActiveMetric === 'memory' ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'"
+              :class="
+                historyActiveMetric === 'memory'
+                  ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold'
+                  : 'text-slate-500 dark:text-slate-400'
+              "
               class="px-3 py-1 text-xs rounded-md transition cursor-pointer"
             >
               Memory Usage
             </button>
             <button
               @click="historyActiveMetric = 'disk'"
-              :class="historyActiveMetric === 'disk' ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'"
+              :class="
+                historyActiveMetric === 'disk'
+                  ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold'
+                  : 'text-slate-500 dark:text-slate-400'
+              "
               class="px-3 py-1 text-xs rounded-md transition cursor-pointer"
             >
               {{ historyTarget?.type === 'container' ? 'Block I/O' : 'Disk Usage' }}
             </button>
             <button
               @click="historyActiveMetric = 'network'"
-              :class="historyActiveMetric === 'network' ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'"
+              :class="
+                historyActiveMetric === 'network'
+                  ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold'
+                  : 'text-slate-500 dark:text-slate-400'
+              "
               class="px-3 py-1 text-xs rounded-md transition cursor-pointer"
             >
               Network (MB/s)
@@ -3806,10 +4201,14 @@ onUnmounted(() => {
           <!-- Time Range Selector -->
           <div class="flex items-center gap-1 bg-slate-100 dark:bg-[#161c2d] p-1 rounded-lg self-end sm:self-auto">
             <button
-              v-for="r in (['1h', '6h', '24h', '7d'] as const)"
+              v-for="r in ['1h', '6h', '24h', '7d'] as const"
               :key="r"
               @click="historyTimeRange = r"
-              :class="historyTimeRange === r ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold' : 'text-slate-500 dark:text-slate-400'"
+              :class="
+                historyTimeRange === r
+                  ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold'
+                  : 'text-slate-500 dark:text-slate-400'
+              "
               class="px-2.5 py-1 text-xs rounded-md transition cursor-pointer"
             >
               {{ r }}
@@ -3818,15 +4217,22 @@ onUnmounted(() => {
         </div>
 
         <!-- ECharts Canvas Container -->
-        <div class="relative bg-slate-50 dark:bg-[#0a0f1d] border border-slate-200 dark:border-[#1b2234] rounded-xl p-3 min-h-[340px] flex items-center justify-center">
-          <div v-show="loadingHistory" class="absolute inset-0 flex items-center justify-center bg-white/60 dark:bg-black/60 z-10 rounded-xl">
+        <div
+          class="relative bg-slate-50 dark:bg-[#0a0f1d] border border-slate-200 dark:border-[#1b2234] rounded-xl p-3 min-h-[340px] flex items-center justify-center"
+        >
+          <div
+            v-show="loadingHistory"
+            class="absolute inset-0 flex items-center justify-center bg-white/60 dark:bg-black/60 z-10 rounded-xl"
+          >
             <RefreshCw class="w-6 h-6 animate-spin text-blue-500" />
           </div>
           <div ref="chartDomRef" class="w-full h-[320px]"></div>
         </div>
 
         <div class="flex items-center justify-between text-[11px] text-slate-400">
-          <span>Target: <code>{{ historyTarget?.targetInfo }}</code></span>
+          <span
+            >Target: <code>{{ historyTarget?.targetInfo }}</code></span
+          >
           <button
             @click="closeHistoryModal"
             class="px-4 py-1.5 bg-slate-200 dark:bg-[#1a2337] hover:bg-slate-300 dark:hover:bg-[#222d46] text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold transition cursor-pointer"
@@ -3844,12 +4250,15 @@ onUnmounted(() => {
       v-if="showSyncModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-[#1b2234] pb-3">
           <div>
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sync Remote Hosts</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Import configured servers from Remote Host into Monitoring Instances with automatic SSH telemetry collection.
+              Import configured servers from Remote Host into Monitoring Instances with automatic SSH telemetry
+              collection.
             </p>
           </div>
           <button @click="showSyncModal = false" class="text-slate-400 hover:text-slate-200 cursor-pointer">
@@ -3870,7 +4279,10 @@ onUnmounted(() => {
           <div class="flex items-center justify-between text-xs text-slate-500 pb-1">
             <span>Select Hosts to Sync:</span>
             <button
-              @click="selectedSyncHosts = selectedSyncHosts.length === remoteHostsList.length ? [] : remoteHostsList.map(h => h.id)"
+              @click="
+                selectedSyncHosts =
+                  selectedSyncHosts.length === remoteHostsList.length ? [] : remoteHostsList.map((h) => h.id)
+              "
               class="text-blue-600 dark:text-[#95CCDD] hover:underline cursor-pointer"
             >
               {{ selectedSyncHosts.length === remoteHostsList.length ? 'Deselect All' : 'Select All' }}
@@ -3892,7 +4304,10 @@ onUnmounted(() => {
               <div class="font-bold text-slate-900 dark:text-white truncate">{{ h.name }}</div>
               <div class="text-[11px] text-slate-400 font-mono">{{ h.host }}:{{ h.port }}</div>
             </div>
-            <span v-if="h.groupName" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#192236] text-slate-500">
+            <span
+              v-if="h.groupName"
+              class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#192236] text-slate-500"
+            >
               {{ h.groupName }}
             </span>
           </label>
@@ -3923,7 +4338,9 @@ onUnmounted(() => {
       v-if="showInstanceModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-[#1b2234] pb-3">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">
             {{ isEditing ? 'Edit Monitoring Instance' : 'Add New Host' }}
@@ -3934,31 +4351,32 @@ onUnmounted(() => {
         </div>
 
         <!-- Telemetry Method Selector at Top (SSH, Prometheus or Zabbix) -->
-        <div class="bg-slate-50 dark:bg-[#0c101c] p-3 rounded-xl border border-slate-200 dark:border-[#1f283d] space-y-2">
+        <div
+          class="bg-slate-50 dark:bg-[#0c101c] p-3 rounded-xl border border-slate-200 dark:border-[#1f283d] space-y-2"
+        >
           <label class="block text-slate-800 dark:text-slate-200 font-bold text-xs">
             Telemetry Collection Method
           </label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <label
               class="flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer transition text-xs"
-              :class="instanceForm.metricSource === 'ssh' 
-                ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-400 dark:border-blue-700 text-blue-700 dark:text-blue-300 font-semibold' 
-                : 'border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-[#141b2a]'"
+              :class="
+                instanceForm.metricSource === 'ssh'
+                  ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-400 dark:border-blue-700 text-blue-700 dark:text-blue-300 font-semibold'
+                  : 'border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-[#141b2a]'
+              "
             >
-              <input
-                type="radio"
-                value="ssh"
-                v-model="instanceForm.metricSource"
-                class="text-blue-600 focus:ring-0"
-              />
+              <input type="radio" value="ssh" v-model="instanceForm.metricSource" class="text-blue-600 focus:ring-0" />
               <span>SSH Connections</span>
             </label>
 
             <label
               class="flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer transition text-xs"
-              :class="instanceForm.metricSource === 'prometheus' 
-                ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-400 dark:border-blue-700 text-blue-700 dark:text-blue-300 font-semibold' 
-                : 'border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-[#141b2a]'"
+              :class="
+                instanceForm.metricSource === 'prometheus'
+                  ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-400 dark:border-blue-700 text-blue-700 dark:text-blue-300 font-semibold'
+                  : 'border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-[#141b2a]'
+              "
             >
               <input
                 type="radio"
@@ -3971,9 +4389,11 @@ onUnmounted(() => {
 
             <label
               class="flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer transition text-xs"
-              :class="instanceForm.metricSource === 'zabbix'
-                ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-400 dark:border-blue-700 text-blue-700 dark:text-blue-300 font-semibold'
-                : 'border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-[#141b2a]'"
+              :class="
+                instanceForm.metricSource === 'zabbix'
+                  ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-400 dark:border-blue-700 text-blue-700 dark:text-blue-300 font-semibold'
+                  : 'border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-[#141b2a]'
+              "
             >
               <input
                 type="radio"
@@ -3989,15 +4409,17 @@ onUnmounted(() => {
               Collects CPU, RAM, Disk, and Load averages directly via SSH commands. No Prometheus agent needed.
             </span>
             <span v-else-if="instanceForm.metricSource === 'zabbix'">
-              Reads monitored items from the active Zabbix server using the host's linked templates (Linux/Windows agent and SNMP/ICMP network). Match by IP address, technical hostname, or visible name.
+              Reads monitored items from the active Zabbix server using the host's linked templates (Linux/Windows agent
+              and SNMP/ICMP network). Match by IP address, technical hostname, or visible name.
             </span>
-            <span v-else>
-              Scrapes metrics from OpenTelemetry Collector or Prometheus Node Exporter endpoints.
-            </span>
+            <span v-else> Scrapes metrics from OpenTelemetry Collector or Prometheus Node Exporter endpoints. </span>
           </p>
         </div>
 
-        <div v-if="instanceForm.metricSource === 'zabbix'" class="bg-slate-50/50 dark:bg-[#0c101c]/50 p-2.5 rounded-xl border border-slate-200/80 dark:border-[#1f283d] text-xs space-y-1.5">
+        <div
+          v-if="instanceForm.metricSource === 'zabbix'"
+          class="bg-slate-50/50 dark:bg-[#0c101c]/50 p-2.5 rounded-xl border border-slate-200/80 dark:border-[#1f283d] text-xs space-y-1.5"
+        >
           <div class="flex items-center justify-between">
             <label class="block text-slate-700 dark:text-slate-300 font-semibold">Zabbix Host</label>
             <button
@@ -4017,7 +4439,13 @@ onUnmounted(() => {
             class="w-full px-3 py-2 bg-white dark:bg-[#0c101c] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 text-xs disabled:opacity-50"
           >
             <option value="">
-              {{ loadingZabbixHosts ? 'Loading Zabbix hosts...' : zabbixHostsList.length ? '-- Select Zabbix host --' : 'No Zabbix hosts available' }}
+              {{
+                loadingZabbixHosts
+                  ? 'Loading Zabbix hosts...'
+                  : zabbixHostsList.length
+                    ? '-- Select Zabbix host --'
+                    : 'No Zabbix hosts available'
+              }}
             </option>
             <option v-for="h in zabbixHostsList" :key="h.hostId" :value="h.hostId">
               {{ h.name }} — {{ h.host }}{{ h.ip ? ` (${h.ip})` : '' }}
@@ -4025,13 +4453,17 @@ onUnmounted(() => {
           </select>
           <span v-if="zabbixHostsError" class="text-[10px] text-rose-500 block">{{ zabbixHostsError }}</span>
           <span v-else class="text-[10px] text-slate-400 block">
-            Picking a host fills IP address, technical hostname and name. Standard Linux/Windows agent items and SNMP interface/ICMP items are mapped automatically; anything the template does not provide shows as N/A.
+            Picking a host fills IP address, technical hostname and name. Standard Linux/Windows agent items and SNMP
+            interface/ICMP items are mapped automatically; anything the template does not provide shows as N/A.
           </span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <!-- Linked Remote Host (SSH) - Optional Link to Remote Server -->
-          <div v-if="instanceForm.metricSource === 'ssh'" class="sm:col-span-2 bg-slate-50/50 dark:bg-[#0c101c]/50 p-2.5 rounded-xl border border-slate-200/80 dark:border-[#1f283d]">
+          <div
+            v-if="instanceForm.metricSource === 'ssh'"
+            class="sm:col-span-2 bg-slate-50/50 dark:bg-[#0c101c]/50 p-2.5 rounded-xl border border-slate-200/80 dark:border-[#1f283d]"
+          >
             <label class="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
               Linked Remote Host (Optional)
             </label>
@@ -4046,7 +4478,8 @@ onUnmounted(() => {
               </option>
             </select>
             <span class="text-[10px] text-slate-400 mt-1 block">
-              Optional: Select an existing server from Remote Server to auto-fill details, or enter SSH credentials manually below.
+              Optional: Select an existing server from Remote Server to auto-fill details, or enter SSH credentials
+              manually below.
             </span>
           </div>
 
@@ -4097,7 +4530,10 @@ onUnmounted(() => {
           </div>
 
           <!-- SSH Connection Credentials (Port, Username, Auth Type, Password/Key) -->
-          <div v-if="instanceForm.metricSource === 'ssh'" class="sm:col-span-2 space-y-3 bg-slate-50/50 dark:bg-[#0c101c]/50 p-3 rounded-xl border border-slate-200/80 dark:border-[#1f283d]">
+          <div
+            v-if="instanceForm.metricSource === 'ssh'"
+            class="sm:col-span-2 space-y-3 bg-slate-50/50 dark:bg-[#0c101c]/50 p-3 rounded-xl border border-slate-200/80 dark:border-[#1f283d]"
+          >
             <div class="flex items-center justify-between">
               <span class="font-bold text-slate-800 dark:text-slate-200 text-xs">SSH Connection Credentials</span>
               <span class="text-[10px] text-slate-400">Agentless SSH telemetry collection</span>
@@ -4146,7 +4582,11 @@ onUnmounted(() => {
                 <input
                   v-model="instanceForm.sshPassword"
                   :type="showSshPassword ? 'text' : 'password'"
-                  :placeholder="instanceForm.remoteHostId ? 'Leave blank to use saved credentials, or enter new password' : 'Enter SSH password'"
+                  :placeholder="
+                    instanceForm.remoteHostId
+                      ? 'Leave blank to use saved credentials, or enter new password'
+                      : 'Enter SSH password'
+                  "
                   class="w-full pl-3 pr-9 py-2 bg-white dark:bg-[#0c101c] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 font-mono text-xs"
                 />
                 <button
@@ -4166,7 +4606,11 @@ onUnmounted(() => {
               <textarea
                 v-model="instanceForm.sshKey"
                 rows="3"
-                :placeholder="instanceForm.remoteHostId ? 'Leave blank to use saved key, or paste new key' : '-----BEGIN OPENSSH PRIVATE KEY-----\n...\n-----END OPENSSH PRIVATE KEY-----'"
+                :placeholder="
+                  instanceForm.remoteHostId
+                    ? 'Leave blank to use saved key, or paste new key'
+                    : '-----BEGIN OPENSSH PRIVATE KEY-----\n...\n-----END OPENSSH PRIVATE KEY-----'
+                "
                 class="w-full px-3 py-2 bg-white dark:bg-[#0c101c] border border-slate-200 dark:border-[#1f283d] rounded-lg text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 font-mono text-xs resize-none"
               ></textarea>
             </div>
@@ -4224,12 +4668,7 @@ onUnmounted(() => {
           <!-- Visibility & Alert -->
           <div class="flex items-center gap-4 sm:col-span-2 pt-1">
             <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                value="public"
-                v-model="instanceForm.visibility"
-                class="text-blue-600 focus:ring-0"
-              />
+              <input type="radio" value="public" v-model="instanceForm.visibility" class="text-blue-600 focus:ring-0" />
               <span class="text-slate-800 dark:text-slate-200">Public (All Users)</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
@@ -4269,12 +4708,12 @@ onUnmounted(() => {
       v-if="showShareModal && sharingInstance"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-[#1b2234] pb-3">
           <div>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-              Share Instance: {{ sharingInstance.name }}
-            </h3>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Share Instance: {{ sharingInstance.name }}</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Granular access control (Owner: {{ sharingInstance.ownerUsername || 'Admin' }})
             </p>
@@ -4285,7 +4724,9 @@ onUnmounted(() => {
         </div>
 
         <!-- Add Share Row -->
-        <div class="p-3 bg-slate-50 dark:bg-[#0c101c] rounded-xl border border-slate-200/80 dark:border-[#1b2234] space-y-2">
+        <div
+          class="p-3 bg-slate-50 dark:bg-[#0c101c] rounded-xl border border-slate-200/80 dark:border-[#1b2234] space-y-2"
+        >
           <div class="text-xs font-semibold text-slate-800 dark:text-slate-200">Share with User</div>
           <div class="flex items-center gap-2">
             <select
@@ -4297,7 +4738,7 @@ onUnmounted(() => {
                 v-for="u in availableUsers"
                 :key="u.id"
                 :value="u.id"
-                :disabled="instanceShares.some(s => s.userId === u.id)"
+                :disabled="instanceShares.some((s) => s.userId === u.id)"
               >
                 {{ u.username }} ({{ u.role }})
               </option>
@@ -4334,7 +4775,9 @@ onUnmounted(() => {
           >
             <div>
               <div class="font-bold text-slate-900 dark:text-white">{{ s.username }}</div>
-              <div class="text-[10px] text-slate-400">Permission: <strong class="text-slate-600 dark:text-slate-300 uppercase">{{ s.permission }}</strong></div>
+              <div class="text-[10px] text-slate-400">
+                Permission: <strong class="text-slate-600 dark:text-slate-300 uppercase">{{ s.permission }}</strong>
+              </div>
             </div>
             <button
               @click="executeRevokeShare(s.userId)"
@@ -4364,7 +4807,9 @@ onUnmounted(() => {
       v-if="showDeleteModal && instanceToDelete"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <!-- Red circle trash icon -->
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
@@ -4373,7 +4818,9 @@ onUnmounted(() => {
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Monitoring Instance?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ instanceToDelete.name }}</strong>? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ instanceToDelete.name }}</strong>? This action cannot
+            be undone.
           </p>
         </div>
 
@@ -4402,13 +4849,13 @@ onUnmounted(() => {
       v-if="showSettingsModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4 font-sans">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4 font-sans"
+      >
         <!-- Header -->
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-[#1b2234] pb-3">
           <div>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-              Monitoring Settings
-            </h3>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Monitoring Settings</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Applies globally to both Server and Docker Container monitoring.
             </p>
@@ -4424,14 +4871,22 @@ onUnmounted(() => {
         <!-- Settings Content -->
         <div class="space-y-4 text-xs">
           <!-- 1. Auto Refresh Interval Selector -->
-          <div class="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#0c101c] border border-slate-200 dark:border-[#1b2234] space-y-2.5">
+          <div
+            class="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#0c101c] border border-slate-200 dark:border-[#1b2234] space-y-2.5"
+          >
             <div class="flex items-center justify-between">
               <label class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <RefreshCw class="w-3.5 h-3.5 text-slate-400" />
                 <span>Auto Refresh Rate (Polling Engine)</span>
               </label>
               <span class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400">
-                {{ pendingAutoRefresh === 0 ? 'Paused (Manual)' : pendingAutoRefresh < 60 ? `${pendingAutoRefresh}s` : `${pendingAutoRefresh / 60}m` }}
+                {{
+                  pendingAutoRefresh === 0
+                    ? 'Paused (Manual)'
+                    : pendingAutoRefresh < 60
+                      ? `${pendingAutoRefresh}s`
+                      : `${pendingAutoRefresh / 60}m`
+                }}
               </span>
             </div>
 
@@ -4452,7 +4907,7 @@ onUnmounted(() => {
                   pendingAutoRefresh === opt.sec
                     ? 'bg-blue-600 text-white font-bold border-blue-600 shadow-xs'
                     : 'bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#1f283d]',
-                  'py-2 px-1 text-center rounded-lg border text-xs transition cursor-pointer flex flex-col items-center justify-center'
+                  'py-2 px-1 text-center rounded-lg border text-xs transition cursor-pointer flex flex-col items-center justify-center',
                 ]"
               >
                 <span class="text-xs">{{ opt.label }}</span>
@@ -4460,18 +4915,19 @@ onUnmounted(() => {
               </button>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-              Synchronizes browser metric updates and background Prometheus queue engine polling for both Servers & Containers.
+              Synchronizes browser metric updates and background Prometheus queue engine polling for both Servers &
+              Containers.
             </p>
           </div>
 
           <!-- 2. Warning Threshold Input -->
-          <div class="p-3.5 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 space-y-2.5">
+          <div
+            class="p-3.5 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 space-y-2.5"
+          >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                <label class="font-bold text-slate-800 dark:text-slate-200">
-                  Warning Threshold
-                </label>
+                <label class="font-bold text-slate-800 dark:text-slate-200"> Warning Threshold </label>
               </div>
               <div class="flex items-center gap-1">
                 <input
@@ -4498,13 +4954,13 @@ onUnmounted(() => {
           </div>
 
           <!-- 3. Critical Threshold Input -->
-          <div class="p-3.5 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 space-y-2.5">
+          <div
+            class="p-3.5 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 space-y-2.5"
+          >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                <label class="font-bold text-slate-800 dark:text-slate-200">
-                  Critical Threshold
-                </label>
+                <label class="font-bold text-slate-800 dark:text-slate-200"> Critical Threshold </label>
               </div>
               <div class="flex items-center gap-1">
                 <input
@@ -4526,7 +4982,8 @@ onUnmounted(() => {
               class="w-full accent-rose-500 cursor-pointer"
             />
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-              Default 90%. When CPU, Memory, or Disk exceeds this level, resources get highest priority and are pinned to the top.
+              Default 90%. When CPU, Memory, or Disk exceeds this level, resources get highest priority and are pinned
+              to the top.
             </p>
           </div>
 
@@ -4559,7 +5016,9 @@ onUnmounted(() => {
           </div>
 
           <!-- Live Threshold Impact Preview -->
-          <div class="p-3.5 bg-slate-50 dark:bg-[#0d121f] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-2.5">
+          <div
+            class="p-3.5 bg-slate-50 dark:bg-[#0d121f] rounded-xl border border-slate-200 dark:border-[#1b2234] space-y-2.5"
+          >
             <div class="font-medium text-slate-600 dark:text-slate-400 text-xs">Live Threshold Impact Preview:</div>
             <div class="grid grid-cols-2 gap-3">
               <!-- Server Inventory Impact -->
@@ -4569,16 +5028,28 @@ onUnmounted(() => {
                   <span>Servers ({{ instances.length }})</span>
                 </div>
                 <div class="grid grid-cols-3 gap-1 text-center font-mono text-xs">
-                  <div class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40">
-                    <div class="font-bold text-xs text-rose-600 dark:text-rose-400">{{ previewModalCounts.server?.critical ?? 0 }}</div>
+                  <div
+                    class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40"
+                  >
+                    <div class="font-bold text-xs text-rose-600 dark:text-rose-400">
+                      {{ previewModalCounts.server?.critical ?? 0 }}
+                    </div>
                     <div class="text-[9px] text-slate-500 font-sans">Crit</div>
                   </div>
-                  <div class="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40">
-                    <div class="font-bold text-xs text-amber-600 dark:text-amber-400">{{ previewModalCounts.server?.warning ?? 0 }}</div>
+                  <div
+                    class="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40"
+                  >
+                    <div class="font-bold text-xs text-amber-600 dark:text-amber-400">
+                      {{ previewModalCounts.server?.warning ?? 0 }}
+                    </div>
                     <div class="text-[9px] text-slate-500 font-sans">Warn</div>
                   </div>
-                  <div class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40">
-                    <div class="font-bold text-xs text-emerald-600 dark:text-emerald-400">{{ previewModalCounts.server?.normal ?? 0 }}</div>
+                  <div
+                    class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40"
+                  >
+                    <div class="font-bold text-xs text-emerald-600 dark:text-emerald-400">
+                      {{ previewModalCounts.server?.normal ?? 0 }}
+                    </div>
                     <div class="text-[9px] text-slate-500 font-sans">Norm</div>
                   </div>
                 </div>
@@ -4591,16 +5062,28 @@ onUnmounted(() => {
                   <span>Containers ({{ dockerContainers.length }})</span>
                 </div>
                 <div class="grid grid-cols-3 gap-1 text-center font-mono text-xs">
-                  <div class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40">
-                    <div class="font-bold text-xs text-rose-600 dark:text-rose-400">{{ previewModalCounts.container?.critical ?? 0 }}</div>
+                  <div
+                    class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40"
+                  >
+                    <div class="font-bold text-xs text-rose-600 dark:text-rose-400">
+                      {{ previewModalCounts.container?.critical ?? 0 }}
+                    </div>
                     <div class="text-[9px] text-slate-500 font-sans">Crit</div>
                   </div>
-                  <div class="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40">
-                    <div class="font-bold text-xs text-amber-600 dark:text-amber-400">{{ previewModalCounts.container?.warning ?? 0 }}</div>
+                  <div
+                    class="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40"
+                  >
+                    <div class="font-bold text-xs text-amber-600 dark:text-amber-400">
+                      {{ previewModalCounts.container?.warning ?? 0 }}
+                    </div>
                     <div class="text-[9px] text-slate-500 font-sans">Warn</div>
                   </div>
-                  <div class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40">
-                    <div class="font-bold text-xs text-emerald-600 dark:text-emerald-400">{{ previewModalCounts.container?.normal ?? 0 }}</div>
+                  <div
+                    class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40"
+                  >
+                    <div class="font-bold text-xs text-emerald-600 dark:text-emerald-400">
+                      {{ previewModalCounts.container?.normal ?? 0 }}
+                    </div>
                     <div class="text-[9px] text-slate-500 font-sans">Norm</div>
                   </div>
                 </div>
@@ -4671,7 +5154,7 @@ onUnmounted(() => {
                   shareType === 'servers'
                     ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-bold'
                     : 'border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#161c2d]',
-                  'p-2.5 rounded-xl border flex items-center gap-2 cursor-pointer transition text-left'
+                  'p-2.5 rounded-xl border flex items-center gap-2 cursor-pointer transition text-left',
                 ]"
               >
                 <Server class="w-4 h-4 shrink-0" />
@@ -4688,7 +5171,7 @@ onUnmounted(() => {
                   shareType === 'containers'
                     ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-bold'
                     : 'border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#161c2d]',
-                  'p-2.5 rounded-xl border flex items-center gap-2 cursor-pointer transition text-left'
+                  'p-2.5 rounded-xl border flex items-center gap-2 cursor-pointer transition text-left',
                 ]"
               >
                 <Box class="w-4 h-4 shrink-0" />
@@ -4705,7 +5188,11 @@ onUnmounted(() => {
             <div class="flex items-center justify-between">
               <label class="font-bold text-slate-700 dark:text-slate-200">2. Item Selection</label>
               <span class="text-[11px] text-slate-400 font-mono">
-                {{ shareType === 'servers' ? `${selectedShareServerIds.length} of ${instances.length} selected` : `${selectedShareContainerIds.length} of ${dockerContainers.length} selected` }}
+                {{
+                  shareType === 'servers'
+                    ? `${selectedShareServerIds.length} of ${instances.length} selected`
+                    : `${selectedShareContainerIds.length} of ${dockerContainers.length} selected`
+                }}
               </span>
             </div>
 
@@ -4717,7 +5204,7 @@ onUnmounted(() => {
                   shareSelectionMode === 'all'
                     ? 'bg-blue-600 text-white font-semibold'
                     : 'bg-slate-100 dark:bg-[#192236] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#202b44]',
-                  'px-3 py-1.5 rounded-lg transition cursor-pointer'
+                  'px-3 py-1.5 rounded-lg transition cursor-pointer',
                 ]"
               >
                 All {{ shareType === 'servers' ? 'Servers' : 'Containers' }}
@@ -4730,7 +5217,7 @@ onUnmounted(() => {
                   shareSelectionMode === 'specific'
                     ? 'bg-blue-600 text-white font-semibold'
                     : 'bg-slate-100 dark:bg-[#192236] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#202b44]',
-                  'px-3 py-1.5 rounded-lg transition cursor-pointer'
+                  'px-3 py-1.5 rounded-lg transition cursor-pointer',
                 ]"
               >
                 Select Specific Items
@@ -4744,7 +5231,7 @@ onUnmounted(() => {
                   shareSelectionMode === 'group'
                     ? 'bg-blue-600 text-white font-semibold'
                     : 'bg-slate-100 dark:bg-[#192236] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#202b44]',
-                  'px-3 py-1.5 rounded-lg transition cursor-pointer'
+                  'px-3 py-1.5 rounded-lg transition cursor-pointer',
                 ]"
               >
                 Filter by Group
@@ -4753,7 +5240,10 @@ onUnmounted(() => {
           </div>
 
           <!-- Specific Server / Container Checklist -->
-          <div v-if="shareSelectionMode === 'specific'" class="space-y-2 border border-slate-200 dark:border-[#1f283d] rounded-xl p-3 bg-slate-50/50 dark:bg-[#0c101a]">
+          <div
+            v-if="shareSelectionMode === 'specific'"
+            class="space-y-2 border border-slate-200 dark:border-[#1f283d] rounded-xl p-3 bg-slate-50/50 dark:bg-[#0c101a]"
+          >
             <div class="flex items-center justify-between gap-2">
               <div class="relative flex-1">
                 <Search class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
@@ -4774,7 +5264,10 @@ onUnmounted(() => {
             </div>
 
             <!-- Server items list -->
-            <div v-if="shareType === 'servers'" class="max-h-48 overflow-y-auto space-y-1 divide-y divide-slate-100 dark:divide-[#161c2d]">
+            <div
+              v-if="shareType === 'servers'"
+              class="max-h-48 overflow-y-auto space-y-1 divide-y divide-slate-100 dark:divide-[#161c2d]"
+            >
               <label
                 v-for="inst in filteredShareServers"
                 :key="inst.id"
@@ -4791,7 +5284,10 @@ onUnmounted(() => {
                     <span class="font-semibold text-slate-800 dark:text-slate-200 truncate">{{ inst.name }}</span>
                     <span class="text-[10px] text-slate-400 font-mono">{{ inst.ipAddress || inst.host }}</span>
                   </div>
-                  <span v-if="inst.groupName" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#1f283d] text-slate-600 dark:text-slate-400 shrink-0">
+                  <span
+                    v-if="inst.groupName"
+                    class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#1f283d] text-slate-600 dark:text-slate-400 shrink-0"
+                  >
                     {{ inst.groupName }}
                   </span>
                 </div>
@@ -4816,7 +5312,9 @@ onUnmounted(() => {
                     <span class="font-semibold text-slate-800 dark:text-slate-200 truncate">{{ c.containerName }}</span>
                     <span class="text-[10px] text-slate-400 font-mono truncate max-w-[140px]">{{ c.imageName }}</span>
                   </div>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#1f283d] text-slate-600 dark:text-slate-400 shrink-0 font-mono">
+                  <span
+                    class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#1f283d] text-slate-600 dark:text-slate-400 shrink-0 font-mono"
+                  >
                     {{ c.hostname }}
                   </span>
                 </div>
@@ -4883,7 +5381,10 @@ onUnmounted(() => {
               v-model="shareIncludeToken"
               class="rounded text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer"
             />
-            <label for="includeTokenCheck" class="text-slate-600 dark:text-slate-300 text-xs cursor-pointer select-none">
+            <label
+              for="includeTokenCheck"
+              class="text-slate-600 dark:text-slate-300 text-xs cursor-pointer select-none"
+            >
               Include session auth token in URL (Enables seamless direct embedding in Slide Show / TV Kiosk displays)
             </label>
           </div>
@@ -4922,7 +5423,8 @@ onUnmounted(() => {
         <!-- Modal Action Footer -->
         <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[#1b2234]">
           <div class="text-[11px] text-slate-400">
-            Paste this URL directly into <strong class="text-slate-300">Slide Show</strong> or use the quick action button.
+            Paste this URL directly into <strong class="text-slate-300">Slide Show</strong> or use the quick action
+            button.
           </div>
           <div class="flex items-center gap-2">
             <button

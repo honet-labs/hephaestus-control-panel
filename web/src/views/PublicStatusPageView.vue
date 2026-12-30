@@ -233,16 +233,24 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 font-sans transition-colors duration-300">
+  <div
+    class="min-h-screen bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 font-sans transition-colors duration-300"
+  >
     <!-- Top Minimal Navigation -->
-    <header class="border-b border-slate-200 dark:border-[#1a2133] bg-white/80 dark:bg-[#0e1322]/80 backdrop-blur-md sticky top-0 z-30">
+    <header
+      class="border-b border-slate-200 dark:border-[#1a2133] bg-white/80 dark:bg-[#0e1322]/80 backdrop-blur-md sticky top-0 z-30"
+    >
       <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-center shadow-xs">
+          <div
+            class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-center shadow-xs"
+          >
             <Activity class="w-4 h-4" />
           </div>
           <div>
-            <span class="text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">HEPHAESTUS</span>
+            <span class="text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase"
+              >HEPHAESTUS</span
+            >
             <h1 class="text-sm font-bold text-slate-900 dark:text-white leading-tight">
               {{ report?.title || 'System Status' }}
             </h1>
@@ -282,19 +290,26 @@ onUnmounted(() => {
 
       <!-- Private Status Page Auth Guard -->
       <div v-else-if="requiresAuth" class="max-w-md mx-auto py-12">
-        <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl p-6 sm:p-8 shadow-xl space-y-6 text-center">
+        <div
+          class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl p-6 sm:p-8 shadow-xl space-y-6 text-center"
+        >
           <div class="w-14 h-14 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto">
             <Lock class="w-6 h-6" />
           </div>
           <div class="space-y-1">
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ report?.title || 'Private Status Page' }}</h2>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">
+              {{ report?.title || 'Private Status Page' }}
+            </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">
               This status page is private. Please sign in with your account to view service performance.
             </p>
           </div>
 
           <form @submit.prevent="handleLogin" class="space-y-4 text-left">
-            <div v-if="loginError" class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-500">
+            <div
+              v-if="loginError"
+              class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-500"
+            >
               {{ loginError }}
             </div>
 
@@ -370,14 +385,19 @@ onUnmounted(() => {
           </div>
 
           <!-- Countdown Timer Chip -->
-          <div class="flex items-center gap-2 self-start sm:self-auto text-xs opacity-75 shrink-0 bg-white/10 dark:bg-black/20 px-3 py-1.5 rounded-xl">
+          <div
+            class="flex items-center gap-2 self-start sm:self-auto text-xs opacity-75 shrink-0 bg-white/10 dark:bg-black/20 px-3 py-1.5 rounded-xl"
+          >
             <Clock class="w-3.5 h-3.5" />
             <span>Refreshes in {{ countdown }}s</span>
           </div>
         </div>
 
         <!-- Description Note -->
-        <div v-if="report.description" class="p-4 rounded-xl bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div
+          v-if="report.description"
+          class="p-4 rounded-xl bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+        >
           {{ report.description }}
         </div>
 
@@ -395,7 +415,9 @@ onUnmounted(() => {
           >
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/20 text-amber-600 dark:text-amber-400">
+                <span
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/20 text-amber-600 dark:text-amber-400"
+                >
                   {{ inc.severity }}
                 </span>
                 <h4 class="text-sm font-bold text-slate-900 dark:text-white">{{ inc.title }}</h4>
@@ -414,13 +436,17 @@ onUnmounted(() => {
             class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl overflow-hidden shadow-xs"
           >
             <!-- Group Header -->
-            <div class="px-5 py-3.5 bg-slate-50/70 dark:bg-[#151b2c] border-b border-slate-200 dark:border-[#1f283d] flex items-center justify-between">
+            <div
+              class="px-5 py-3.5 bg-slate-50/70 dark:bg-[#151b2c] border-b border-slate-200 dark:border-[#1f283d] flex items-center justify-between"
+            >
               <div class="flex items-center gap-2.5">
                 <Layers class="w-4 h-4 text-slate-400" />
-                <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">{{ group.name }}</h3>
+                <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  {{ group.name }}
+                </h3>
               </div>
               <span class="text-[11px] text-slate-500 font-medium">
-                {{ group.items.filter(i => i.status === 'operational').length }}/{{ group.items.length }} Operational
+                {{ group.items.filter((i) => i.status === 'operational').length }}/{{ group.items.length }} Operational
               </span>
             </div>
 
@@ -466,8 +492,12 @@ onUnmounted(() => {
             v-if="report.ungroupedItems && report.ungroupedItems.length > 0"
             class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl overflow-hidden shadow-xs"
           >
-            <div class="px-5 py-3 bg-slate-50/70 dark:bg-[#151b2c] border-b border-slate-200 dark:border-[#1f283d] flex items-center justify-between">
-              <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">General Services</h3>
+            <div
+              class="px-5 py-3 bg-slate-50/70 dark:bg-[#151b2c] border-b border-slate-200 dark:border-[#1f283d] flex items-center justify-between"
+            >
+              <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                General Services
+              </h3>
             </div>
             <div class="divide-y divide-slate-100 dark:divide-[#1a2133]">
               <div
@@ -507,9 +537,7 @@ onUnmounted(() => {
           <p class="text-xs text-slate-500 dark:text-slate-400">
             {{ report.footerText || 'Powered by Hephaestus Control Panel (HCP)' }}
           </p>
-          <p class="text-[10px] text-slate-400">
-            Last updated: {{ new Date(report.lastChecked).toLocaleString() }}
-          </p>
+          <p class="text-[10px] text-slate-400">Last updated: {{ new Date(report.lastChecked).toLocaleString() }}</p>
         </footer>
       </template>
     </main>

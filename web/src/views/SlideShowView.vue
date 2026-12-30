@@ -382,15 +382,20 @@ const toggleFullscreen = () => {
   if (!el) return;
   showControls();
   if (!document.fullscreenElement) {
-    el.requestFullscreen().then(() => {
-      isFullscreen.value = true;
-      showControls();
-    }).catch(() => {});
+    el.requestFullscreen()
+      .then(() => {
+        isFullscreen.value = true;
+        showControls();
+      })
+      .catch(() => {});
   } else {
-    document.exitFullscreen().then(() => {
-      isFullscreen.value = false;
-      showControls();
-    }).catch(() => {});
+    document
+      .exitFullscreen()
+      .then(() => {
+        isFullscreen.value = false;
+        showControls();
+      })
+      .catch(() => {});
   }
 };
 
@@ -474,19 +479,15 @@ onUnmounted(() => {
         activeTab === 'viewer' && autoHideEnabled && !isControlsVisible
           ? '-translate-y-full opacity-0 pointer-events-none'
           : 'translate-y-0 opacity-100 pointer-events-auto',
-        'px-4 py-3 flex flex-wrap items-center justify-between gap-3'
+        'px-4 py-3 flex flex-wrap items-center justify-between gap-3',
       ]"
       @mouseenter="showControls"
     >
-      
       <!-- Title & Tab Switcher -->
       <div class="flex items-center gap-4">
         <div class="flex items-center gap-2">
           <Monitor class="w-5 h-5 text-brand-400" />
-          <InfoButton
-            title="Slide Show"
-            description="Create and display embeddable monitoring slideshows."
-          />
+          <InfoButton title="Slide Show" description="Create and display embeddable monitoring slideshows." />
           <h1 class="text-sm font-bold text-white tracking-wide">Slide Show (Embed URL)</h1>
         </div>
 
@@ -494,10 +495,8 @@ onUnmounted(() => {
           <button
             @click="activeTab = 'viewer'"
             :class="[
-              activeTab === 'viewer'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white',
-              'px-3 py-1 rounded-md transition flex items-center gap-1.5'
+              activeTab === 'viewer' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-400 hover:text-white',
+              'px-3 py-1 rounded-md transition flex items-center gap-1.5',
             ]"
           >
             <Globe class="w-3.5 h-3.5" />
@@ -508,10 +507,8 @@ onUnmounted(() => {
             v-if="canManage"
             @click="activeTab = 'manage'"
             :class="[
-              activeTab === 'manage'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white',
-              'px-3 py-1 rounded-md transition flex items-center gap-1.5'
+              activeTab === 'manage' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-400 hover:text-white',
+              'px-3 py-1 rounded-md transition flex items-center gap-1.5',
             ]"
           >
             <Sliders class="w-3.5 h-3.5" />
@@ -522,7 +519,6 @@ onUnmounted(() => {
 
       <!-- Viewer Controls (When on Viewer tab and has embeds) -->
       <div v-if="activeTab === 'viewer' && activeEmbeds.length > 0" class="flex items-center gap-2 text-xs">
-        
         <!-- URL Selector Dropdown -->
         <select
           :value="currentActiveIndex"
@@ -549,8 +545,10 @@ onUnmounted(() => {
             @click="toggleAutoRotate"
             :disabled="activeEmbeds.length <= 1"
             :class="[
-              isAutoRotating ? 'text-slate-200 bg-slate-800 border border-slate-700' : 'text-slate-400 hover:text-white',
-              'px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 transition'
+              isAutoRotating
+                ? 'text-slate-200 bg-slate-800 border border-slate-700'
+                : 'text-slate-400 hover:text-white',
+              'px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 transition',
             ]"
             :title="isAutoRotating ? 'Pause Rotation (Space)' : 'Play Auto-Rotation (Space)'"
           >
@@ -594,9 +592,13 @@ onUnmounted(() => {
             autoHideEnabled
               ? 'text-slate-200 bg-slate-800 border-slate-600'
               : 'text-slate-400 hover:text-white border-slate-700 bg-[#090d16]',
-            'px-2 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center gap-1.5'
+            'px-2 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center gap-1.5',
           ]"
-          :title="autoHideEnabled ? 'Auto-Hide Controls: Active (Header and toolbar hide automatically after 3 seconds)' : 'Auto-Hide Controls: Disabled (Header always visible)'"
+          :title="
+            autoHideEnabled
+              ? 'Auto-Hide Controls: Active (Header and toolbar hide automatically after 3 seconds)'
+              : 'Auto-Hide Controls: Disabled (Header always visible)'
+          "
         >
           <EyeOff v-if="autoHideEnabled" class="w-3.5 h-3.5 text-slate-300" />
           <Eye v-else class="w-3.5 h-3.5 text-slate-400" />
@@ -644,7 +646,6 @@ onUnmounted(() => {
           <span>ADD EMBED URL</span>
         </button>
       </div>
-
     </div>
 
     <!-- Top Countdown Progress Bar (When Auto-Rotating) -->
@@ -653,7 +654,7 @@ onUnmounted(() => {
       :class="[
         'w-full h-1 bg-slate-900/60 z-50 transition-all duration-500 ease-in-out',
         activeTab === 'viewer' ? 'absolute top-0 left-0 right-0' : 'shrink-0',
-        activeTab === 'viewer' && autoHideEnabled && !isControlsVisible ? 'opacity-30' : 'opacity-100'
+        activeTab === 'viewer' && autoHideEnabled && !isControlsVisible ? 'opacity-30' : 'opacity-100',
       ]"
     >
       <div
@@ -666,7 +667,6 @@ onUnmounted(() => {
     <!-- TAB 1: EMBED VIEWER (LIVE ROTATING IFRAME) -->
     <!-- ============================================================= -->
     <div v-if="activeTab === 'viewer'" class="flex-1 relative w-full h-full overflow-hidden bg-[#05070d]">
-      
       <!-- When URL is available -->
       <template v-if="currentEmbed && currentEmbed.url">
         <iframe
@@ -688,14 +688,16 @@ onUnmounted(() => {
             'absolute bottom-3 left-4 z-30 bg-[#13161f]/90 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-300 flex items-center gap-2.5 shadow-xl transition-all duration-500 ease-in-out',
             activeTab === 'viewer' && autoHideEnabled && !isControlsVisible
               ? 'translate-y-12 opacity-0 pointer-events-none'
-              : 'translate-y-0 opacity-100 pointer-events-auto'
+              : 'translate-y-0 opacity-100 pointer-events-auto',
           ]"
           @mouseenter="showControls"
         >
           <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
           <span class="font-bold text-white truncate max-w-[200px]">{{ currentEmbed.name }}</span>
           <span class="text-[11px] text-slate-400 font-mono truncate max-w-xs">{{ currentEmbed.url }}</span>
-          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold border border-slate-700/60 shrink-0">
+          <span
+            class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold border border-slate-700/60 shrink-0"
+          >
             {{ currentActiveIndex + 1 }} / {{ activeEmbeds.length }}
           </span>
 
@@ -736,13 +738,16 @@ onUnmounted(() => {
 
       <!-- Empty State When No Embed URLs Added -->
       <div v-else class="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-4">
-        <div class="w-16 h-16 rounded-2xl bg-[#171a23] border border-slate-800 flex items-center justify-center text-slate-600 shadow-xl">
+        <div
+          class="w-16 h-16 rounded-2xl bg-[#171a23] border border-slate-800 flex items-center justify-center text-slate-600 shadow-xl"
+        >
           <Globe class="w-8 h-8 text-slate-500" />
         </div>
         <div class="space-y-1 max-w-md">
           <h3 class="text-base font-bold text-white">No Embed URLs Configured</h3>
           <p class="text-xs text-slate-400 leading-relaxed">
-            Add your Grafana dashboards, OpenSearch Dashboards, Prometheus targets, or any monitoring web pages to view them live and auto-rotate in Slide Show.
+            Add your Grafana dashboards, OpenSearch Dashboards, Prometheus targets, or any monitoring web pages to view
+            them live and auto-rotate in Slide Show.
           </p>
         </div>
         <button
@@ -753,14 +758,12 @@ onUnmounted(() => {
           <span>Add Your First Embed URL</span>
         </button>
       </div>
-
     </div>
 
     <!-- ============================================================= -->
     <!-- TAB 2: MANAGE EMBED URLS TABLE -->
     <!-- ============================================================= -->
     <div v-if="activeTab === 'manage'" class="flex-1 p-6 overflow-y-auto max-w-6xl mx-auto w-full space-y-4">
-      
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-sm font-bold text-white">Configured Embed URLs</h2>
@@ -779,7 +782,9 @@ onUnmounted(() => {
 
       <div class="bg-[#171a23] border border-slate-800 rounded-xl overflow-x-auto shadow-xl">
         <table class="w-full text-left text-xs font-sans">
-          <thead class="bg-[#1c202b] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800">
+          <thead
+            class="bg-[#1c202b] text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-800"
+          >
             <tr>
               <th class="p-3.5 w-12 text-center">Active</th>
               <th class="p-3.5">Name / Title</th>
@@ -796,7 +801,7 @@ onUnmounted(() => {
                   @click="toggleItemActive(item)"
                   :class="[
                     item.isActive ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-500 border border-slate-700',
-                    'w-5 h-5 rounded-md inline-flex items-center justify-center transition'
+                    'w-5 h-5 rounded-md inline-flex items-center justify-center transition',
                   ]"
                   :title="item.isActive ? 'Active in Slide Show' : 'Paused'"
                 >
@@ -811,18 +816,18 @@ onUnmounted(() => {
               </td>
 
               <td class="p-3.5 font-mono text-[11px] text-slate-400">
-                <a :href="item.url" target="_blank" class="hover:text-slate-200 hover:underline truncate block max-w-md">
+                <a
+                  :href="item.url"
+                  target="_blank"
+                  class="hover:text-slate-200 hover:underline truncate block max-w-md"
+                >
                   {{ item.url }}
                 </a>
               </td>
 
-              <td class="p-3.5 font-mono text-slate-300 font-bold">
-                {{ item.interval }}s
-              </td>
+              <td class="p-3.5 font-mono text-slate-300 font-bold">{{ item.interval }}s</td>
 
-              <td class="p-3.5 font-mono text-slate-400">
-                {{ item.zoom || 100 }}%
-              </td>
+              <td class="p-3.5 font-mono text-slate-400">{{ item.zoom || 100 }}%</td>
 
               <td class="p-3.5 text-right space-x-1 whitespace-nowrap">
                 <button
@@ -861,14 +866,18 @@ onUnmounted(() => {
           </tbody>
         </table>
       </div>
-
     </div>
 
     <!-- ============================================================= -->
     <!-- MODAL: ADD / EDIT EMBED URL -->
     <!-- ============================================================= -->
-    <div v-if="isModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div class="w-full max-w-lg bg-[#171a23] border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans text-white">
+    <div
+      v-if="isModalOpen"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-150"
+    >
+      <div
+        class="w-full max-w-lg bg-[#171a23] border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans text-white"
+      >
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <h3 class="text-sm font-bold flex items-center gap-2">
             <Globe class="w-4 h-4 text-slate-400" />
@@ -899,17 +908,26 @@ onUnmounted(() => {
               class="w-full bg-[#0f1219] border border-slate-700 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-brand-500"
             />
             <span class="text-[10px] text-slate-500 mt-1 block">
-              Supports any iframe embeddable URL (Grafana, Kibana, OpenSearch, Prometheus, Uptime Kuma, Weathermap, etc.).
+              Supports any iframe embeddable URL (Grafana, Kibana, OpenSearch, Prometheus, Uptime Kuma, Weathermap,
+              etc.).
             </span>
             <!-- PNA warning in form if user inputs private IP while on public host -->
-            <div v-if="isCurrentHostPublic && isPrivateIpOrHost(form.url)" class="mt-2 p-2.5 rounded-lg bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs flex items-start gap-2">
+            <div
+              v-if="isCurrentHostPublic && isPrivateIpOrHost(form.url)"
+              class="mt-2 p-2.5 rounded-lg bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs flex items-start gap-2"
+            >
               <AlertTriangle class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <div class="space-y-1">
                 <p class="font-bold text-amber-300">Private Network Access (PNA) Warning:</p>
                 <p class="text-[11px] text-amber-200/90 leading-relaxed">
-                  Hephaestus is accessed from a Public IP, while the embed URL uses a Local/Private IP ({{ form.url }}). Chromium and Edge browsers block this iframe by default.
+                  Hephaestus is accessed from a Public IP, while the embed URL uses a Local/Private IP ({{ form.url }}).
+                  Chromium and Edge browsers block this iframe by default.
                 </p>
-                <button type="button" @click="showPnaHelpModal = true" class="text-[11px] underline text-amber-300 hover:text-white font-semibold flex items-center gap-1">
+                <button
+                  type="button"
+                  @click="showPnaHelpModal = true"
+                  class="text-[11px] underline text-amber-300 hover:text-white font-semibold flex items-center gap-1"
+                >
                   <HelpCircle class="w-3.5 h-3.5" />
                   <span>Learn how to resolve this (Disable browser flag in Edge/Chrome)</span>
                 </button>
@@ -949,14 +967,23 @@ onUnmounted(() => {
 
           <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
             <label class="flex items-center gap-2 cursor-pointer text-slate-300 text-xs">
-              <input type="checkbox" v-model="form.isActive" class="rounded bg-slate-800 border-slate-700 text-blue-600 focus:ring-0" />
+              <input
+                type="checkbox"
+                v-model="form.isActive"
+                class="rounded bg-slate-800 border-slate-700 text-blue-600 focus:ring-0"
+              />
               <span>Include in Slide Show Auto-Rotation</span>
             </label>
           </div>
 
           <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
-            <button type="button" @click="isModalOpen = false" class="px-3 py-2 text-slate-400 hover:text-white">Cancel</button>
-            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg shadow-lg">
+            <button type="button" @click="isModalOpen = false" class="px-3 py-2 text-slate-400 hover:text-white">
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg shadow-lg"
+            >
               Save Embed URL
             </button>
           </div>
@@ -967,40 +994,66 @@ onUnmounted(() => {
     <!-- ============================================================= -->
     <!-- MODAL: PRIVATE NETWORK ACCESS (PNA) HELP & GUIDE -->
     <!-- ============================================================= -->
-    <div v-if="showPnaHelpModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150">
-      <div class="w-full max-w-2xl bg-[#171a23] border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans text-white max-h-[90vh] overflow-y-auto">
+    <div
+      v-if="showPnaHelpModal"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150"
+    >
+      <div
+        class="w-full max-w-2xl bg-[#171a23] border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans text-white max-h-[90vh] overflow-y-auto"
+      >
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div class="flex items-center gap-2 text-rose-400">
             <AlertTriangle class="w-5 h-5" />
-            <h3 class="text-base font-bold text-white">Browser Connection Blocked Resolution (Private Network Access)</h3>
+            <h3 class="text-base font-bold text-white">
+              Browser Connection Blocked Resolution (Private Network Access)
+            </h3>
           </div>
-          <button @click="showPnaHelpModal = false" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+          <button
+            @click="showPnaHelpModal = false"
+            class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
+          >
             <X class="w-5 h-5" />
           </button>
         </div>
 
         <!-- Explanation of the error -->
-        <div class="bg-rose-950/20 border border-rose-500/30 rounded-xl p-3.5 text-xs text-rose-200 leading-relaxed space-y-1">
+        <div
+          class="bg-rose-950/20 border border-rose-500/30 rounded-xl p-3.5 text-xs text-rose-200 leading-relaxed space-y-1"
+        >
           <p class="font-bold text-rose-300">Why this error occurs:</p>
           <p class="text-slate-300">
-            <em>"The connection is blocked because it was initiated by a public page to connect to devices or servers on your local network."</em>
+            <em
+              >"The connection is blocked because it was initiated by a public page to connect to devices or servers on
+              your local network."</em
+            >
           </p>
           <p class="text-slate-300 pt-1">
-            Modern browsers (Google Chrome, Microsoft Edge, Brave) enforce <strong class="text-white">Private Network Access (PNA)</strong> security restrictions. If you open Hephaestus via a <strong class="text-amber-400">Public IP</strong>, the browser automatically blocks <code class="text-rose-300 bg-black/40 px-1 py-0.5 rounded">&lt;iframe&gt;</code> requests to <strong class="text-amber-400">Local/Private IPs</strong> (such as <code class="text-rose-300 bg-black/40 px-1 py-0.5 rounded">10.x.x.x</code> or <code class="text-rose-300 bg-black/40 px-1 py-0.5 rounded">192.168.x.x</code>).
+            Modern browsers (Google Chrome, Microsoft Edge, Brave) enforce
+            <strong class="text-white">Private Network Access (PNA)</strong> security restrictions. If you open
+            Hephaestus via a <strong class="text-amber-400">Public IP</strong>, the browser automatically blocks
+            <code class="text-rose-300 bg-black/40 px-1 py-0.5 rounded">&lt;iframe&gt;</code> requests to
+            <strong class="text-amber-400">Local/Private IPs</strong> (such as
+            <code class="text-rose-300 bg-black/40 px-1 py-0.5 rounded">10.x.x.x</code> or
+            <code class="text-rose-300 bg-black/40 px-1 py-0.5 rounded">192.168.x.x</code>).
           </p>
         </div>
 
         <!-- Solutions -->
         <div class="space-y-4 text-xs">
-          
           <!-- Solution 1: Disable Browser Flag (Recommended & Fastest) -->
           <div class="bg-[#0f1219] border border-blue-500/30 rounded-xl p-4 space-y-3">
             <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-xs">1</span>
+              <span
+                class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-xs"
+                >1</span
+              >
               <h4 class="font-bold text-sm text-blue-300">Fastest Solution (1 Minute): Disable Browser Flag</h4>
-              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30">Recommended</span>
+              <span
+                class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30"
+                >Recommended</span
+              >
             </div>
-            
+
             <p class="text-slate-300 leading-relaxed">
               Simply disable PNA protection in the browser used to display the Slideshow / NOC Dashboard:
             </p>
@@ -1017,7 +1070,9 @@ onUnmounted(() => {
                   class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 flex items-center gap-1 transition"
                 >
                   <Copy class="w-3 h-3" />
-                  <span>{{ copiedFlag === 'edge://flags/#block-insecure-private-network-requests' ? 'Copied!' : 'Copy Flag URL' }}</span>
+                  <span>{{
+                    copiedFlag === 'edge://flags/#block-insecure-private-network-requests' ? 'Copied!' : 'Copy Flag URL'
+                  }}</span>
                 </button>
               </div>
               <div class="font-mono text-[11px] bg-black/50 p-2 rounded text-slate-300 select-all">
@@ -1025,8 +1080,14 @@ onUnmounted(() => {
               </div>
               <ol class="list-decimal list-inside space-y-1 text-slate-300 text-[11px] pl-1">
                 <li>Open a new tab in Edge, paste the flag URL above, and press <strong>Enter</strong>.</li>
-                <li>Change <strong class="text-slate-200">Block insecure private network requests</strong> from <em>Default</em> to <strong class="text-emerald-400">Disabled</strong>.</li>
-                <li>Click the <strong class="text-white">Restart / Relaunch</strong> button at the bottom right of the browser.</li>
+                <li>
+                  Change <strong class="text-slate-200">Block insecure private network requests</strong> from
+                  <em>Default</em> to <strong class="text-emerald-400">Disabled</strong>.
+                </li>
+                <li>
+                  Click the <strong class="text-white">Restart / Relaunch</strong> button at the bottom right of the
+                  browser.
+                </li>
               </ol>
             </div>
 
@@ -1042,7 +1103,11 @@ onUnmounted(() => {
                   class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 flex items-center gap-1 transition"
                 >
                   <Copy class="w-3 h-3" />
-                  <span>{{ copiedFlag === 'chrome://flags/#block-insecure-private-network-requests' ? 'Copied!' : 'Copy Flag URL' }}</span>
+                  <span>{{
+                    copiedFlag === 'chrome://flags/#block-insecure-private-network-requests'
+                      ? 'Copied!'
+                      : 'Copy Flag URL'
+                  }}</span>
                 </button>
               </div>
               <div class="font-mono text-[11px] bg-black/50 p-2 rounded text-slate-300 select-all">
@@ -1050,7 +1115,10 @@ onUnmounted(() => {
               </div>
               <ol class="list-decimal list-inside space-y-1 text-slate-300 text-[11px] pl-1">
                 <li>Open a new tab in Chrome, paste the flag URL above, and press <strong>Enter</strong>.</li>
-                <li>Change <strong class="text-amber-300">Block insecure private network requests</strong> to <strong class="text-emerald-400">Disabled</strong>.</li>
+                <li>
+                  Change <strong class="text-amber-300">Block insecure private network requests</strong> to
+                  <strong class="text-emerald-400">Disabled</strong>.
+                </li>
                 <li>Click the <strong class="text-blue-400">Relaunch</strong> button in the browser.</li>
               </ol>
             </div>
@@ -1059,22 +1127,32 @@ onUnmounted(() => {
           <!-- Solution 2: Access via Local IP / VPN -->
           <div class="bg-[#0f1219] border border-slate-800 rounded-xl p-4 space-y-2">
             <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-slate-700 text-white font-bold flex items-center justify-center text-xs">2</span>
+              <span
+                class="w-6 h-6 rounded-full bg-slate-700 text-white font-bold flex items-center justify-center text-xs"
+                >2</span
+              >
               <h4 class="font-bold text-sm text-slate-200">Solution 2: Access Hephaestus via Local IP / VPN</h4>
             </div>
             <p class="text-slate-300 leading-relaxed">
-              If your computer is on the same LAN or connected via VPN to the server, open Hephaestus using its Local IP (e.g. <code class="text-emerald-300">http://10.20.x.x:8282/slideshow</code>) instead of a Public IP. Because both destinations reside on a private network, the browser will not block embedded iframes.
+              If your computer is on the same LAN or connected via VPN to the server, open Hephaestus using its Local IP
+              (e.g. <code class="text-emerald-300">http://10.20.x.x:8282/slideshow</code>) instead of a Public IP.
+              Because both destinations reside on a private network, the browser will not block embedded iframes.
             </p>
           </div>
 
           <!-- Solution 3: Reverse Proxy or Public Domain -->
           <div class="bg-[#0f1219] border border-slate-800 rounded-xl p-4 space-y-2">
             <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-slate-700 text-white font-bold flex items-center justify-center text-xs">3</span>
+              <span
+                class="w-6 h-6 rounded-full bg-slate-700 text-white font-bold flex items-center justify-center text-xs"
+                >3</span
+              >
               <h4 class="font-bold text-sm text-slate-200">Solution 3: Configure Reverse Proxy in Hephaestus Nginx</h4>
             </div>
             <p class="text-slate-300 leading-relaxed">
-              Create a reverse proxy route in Hephaestus Nginx pointing to Grafana (<code class="text-blue-300">http://103.235.72.45:8282/grafana/</code>). This places both endpoints on the same origin (Same-Origin), bypassing PNA restrictions.
+              Create a reverse proxy route in Hephaestus Nginx pointing to Grafana (<code class="text-blue-300"
+                >http://103.235.72.45:8282/grafana/</code
+              >). This places both endpoints on the same origin (Same-Origin), bypassing PNA restrictions.
             </p>
           </div>
 
@@ -1082,15 +1160,15 @@ onUnmounted(() => {
           <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5 space-y-1.5 text-[11px] text-slate-400">
             <p class="font-bold text-slate-300">Grafana Dashboard Embedding Notice:</p>
             <p>
-              Ensure the following settings are enabled in your Grafana server's <code class="text-amber-300">/etc/grafana/grafana.ini</code>:
+              Ensure the following settings are enabled in your Grafana server's
+              <code class="text-amber-300">/etc/grafana/grafana.ini</code>:
             </p>
             <div class="bg-black/50 font-mono text-[10px] text-slate-300 p-2 rounded">
-              [security]<br>
-              allow_embedding = true<br>
+              [security]<br />
+              allow_embedding = true<br />
               cookie_samesite = none
             </div>
           </div>
-
         </div>
 
         <div class="flex justify-end pt-2 border-t border-slate-800">
@@ -1101,9 +1179,7 @@ onUnmounted(() => {
             Understood & Close
           </button>
         </div>
-
       </div>
     </div>
-
   </div>
 </template>

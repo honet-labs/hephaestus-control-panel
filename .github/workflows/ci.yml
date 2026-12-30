@@ -107,7 +107,15 @@ jobs:
         working-directory: ./web
         run: npm test
 
-      - name: Compile Vue 3 SPA Bundle
+      - name: Check formatting (Prettier)
+        working-directory: ./web
+        run: npm run format:check
+
+      - name: Lint (ESLint + vue)
+        working-directory: ./web
+        run: npm run lint
+
+      - name: Type-check and build
         working-directory: ./web
         run: npm run build
 

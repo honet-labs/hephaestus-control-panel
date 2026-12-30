@@ -82,16 +82,14 @@ const filteredContainerBackups = computed(() => {
       b.image?.toLowerCase().includes(q) ||
       b.sourceImage?.toLowerCase().includes(q) ||
       b.sourceConnectionName?.toLowerCase().includes(q) ||
-      b.sourceConnection?.toLowerCase().includes(q)
+      b.sourceConnection?.toLowerCase().includes(q),
   );
 });
 
 // Database Backups & Filtering (Excludes docker container entries)
 const databaseSearch = ref('');
 const databaseBackups = computed(() => {
-  return history.value.filter(
-    (h: any) => h.dbType !== 'docker' && h.destType !== 'container-docker'
-  );
+  return history.value.filter((h: any) => h.dbType !== 'docker' && h.destType !== 'container-docker');
 });
 
 const filteredDatabaseBackups = computed(() => {
@@ -103,7 +101,7 @@ const filteredDatabaseBackups = computed(() => {
       b.dbName?.toLowerCase().includes(q) ||
       b.filename?.toLowerCase().includes(q) ||
       b.dbType?.toLowerCase().includes(q) ||
-      b.destType?.toLowerCase().includes(q)
+      b.destType?.toLowerCase().includes(q),
   );
 });
 
@@ -332,15 +330,18 @@ const testingDB = ref(false);
 const testDBResult = ref<{ text: string; success: boolean } | null>(null);
 const testingDbId = ref<string | null>(null);
 
-watch(() => dbForm.value.dbType, (newType) => {
-  if (newType === 'mysql' || newType === 'mariadb') {
-    if (dbForm.value.port === 5432) dbForm.value.port = 3306;
-    if (dbForm.value.username === 'postgres') dbForm.value.username = 'root';
-  } else if (newType === 'postgresql') {
-    if (dbForm.value.port === 3306) dbForm.value.port = 5432;
-    if (dbForm.value.username === 'root') dbForm.value.username = 'postgres';
-  }
-});
+watch(
+  () => dbForm.value.dbType,
+  (newType) => {
+    if (newType === 'mysql' || newType === 'mariadb') {
+      if (dbForm.value.port === 5432) dbForm.value.port = 3306;
+      if (dbForm.value.username === 'postgres') dbForm.value.username = 'root';
+    } else if (newType === 'postgresql') {
+      if (dbForm.value.port === 3306) dbForm.value.port = 5432;
+      if (dbForm.value.username === 'root') dbForm.value.username = 'postgres';
+    }
+  },
+);
 
 // Destination Modal & Edit State
 const isDestModalOpen = ref(false);
@@ -363,17 +364,20 @@ const destForm = ref({
   accountId: '',
 });
 
-watch(() => destForm.value.destType, (newType) => {
-  if (newType === 'local') {
-    if (!destForm.value.path || destForm.value.path === '/opt/backups') {
-      destForm.value.path = '/app/backups';
+watch(
+  () => destForm.value.destType,
+  (newType) => {
+    if (newType === 'local') {
+      if (!destForm.value.path || destForm.value.path === '/opt/backups') {
+        destForm.value.path = '/app/backups';
+      }
+    } else if (newType === 'nas' || newType === 'nfs') {
+      if (!destForm.value.path || destForm.value.path === '/app/backups') {
+        destForm.value.path = '/opt/backups';
+      }
     }
-  } else if (newType === 'nas' || newType === 'nfs') {
-    if (!destForm.value.path || destForm.value.path === '/app/backups') {
-      destForm.value.path = '/opt/backups';
-    }
-  }
-});
+  },
+);
 
 const openAddDestModal = () => {
   editingDestId.value = null;
@@ -477,7 +481,7 @@ const toggleSelectAllDatabases = () => {
   const allCurrentSelected = currentList.every((d: any) => scheduleForm.value.dbConfigIds.includes(d.id));
   if (allCurrentSelected) {
     scheduleForm.value.dbConfigIds = scheduleForm.value.dbConfigIds.filter(
-      (id) => !currentList.some((d: any) => d.id === id)
+      (id) => !currentList.some((d: any) => d.id === id),
     );
   } else {
     const newIds = new Set([...scheduleForm.value.dbConfigIds, ...currentList.map((d: any) => d.id)]);
@@ -504,7 +508,7 @@ const toggleSelectAllContainers = () => {
   const allCurrentSelected = currentList.every((c: any) => scheduleForm.value.containerIds.includes(c.id));
   if (allCurrentSelected) {
     scheduleForm.value.containerIds = scheduleForm.value.containerIds.filter(
-      (id) => !currentList.some((c: any) => c.id === id)
+      (id) => !currentList.some((c: any) => c.id === id),
     );
   } else {
     const newIds = new Set([...scheduleForm.value.containerIds, ...currentList.map((c: any) => c.id)]);
@@ -527,7 +531,9 @@ const toggleContainerSelection = (id: string) => {
 
 const openAddScheduleModal = () => {
   editingScheduleId.value = null;
-  const defDockerConn = dockerConnections.value.find((c: any) => c.isDefault)?.id || (dockerConnections.value.length > 0 ? dockerConnections.value[0].id : '');
+  const defDockerConn =
+    dockerConnections.value.find((c: any) => c.isDefault)?.id ||
+    (dockerConnections.value.length > 0 ? dockerConnections.value[0].id : '');
   scheduleForm.value = {
     name: '',
     scheduleType: 'database',
@@ -559,7 +565,10 @@ const openEditScheduleModal = (sched: any) => {
     initialDBs = [databases.value[0].id];
   }
 
-  const defDockerConn = sched.dockerConnectionId || (dockerConnections.value.find((c: any) => c.isDefault)?.id || (dockerConnections.value.length > 0 ? dockerConnections.value[0].id : ''));
+  const defDockerConn =
+    sched.dockerConnectionId ||
+    dockerConnections.value.find((c: any) => c.isDefault)?.id ||
+    (dockerConnections.value.length > 0 ? dockerConnections.value[0].id : '');
   const sType = sched.scheduleType || (sched.containerIds && sched.containerIds.length > 0 ? 'container' : 'database');
 
   scheduleForm.value = {
@@ -719,9 +728,7 @@ const addCliLog = (step: string, status: string, message: string, timestamp?: st
 };
 
 const copyCliLogs = async () => {
-  const fullText = cliLogs.value
-    .map((l) => `[${l.timestamp}] [${l.step.toUpperCase()}] ${l.message}`)
-    .join('\n');
+  const fullText = cliLogs.value.map((l) => `[${l.timestamp}] [${l.step.toUpperCase()}] ${l.message}`).join('\n');
   try {
     await navigator.clipboard.writeText(fullText);
     copiedCliLogs.value = true;
@@ -735,7 +742,10 @@ const copyCliLogs = async () => {
 
 const minimizeCliModal = () => {
   isCliModalOpen.value = false;
-  showNotification('success', `${cliModalTitle.value} is running in the background. You can monitor progress anytime in Execution History.`);
+  showNotification(
+    'success',
+    `${cliModalTitle.value} is running in the background. You can monitor progress anytime in Execution History.`,
+  );
   setTimeout(() => {
     fetchAll();
   }, 1000);
@@ -804,7 +814,7 @@ const openBackupContainerModal = async (preselectedConnId?: string) => {
     await fetchDockerConnections();
   }
   backupContainerForm.value = {
-    connectionId: preselectedConnId !== undefined ? preselectedConnId : (dockerConnections.value[0]?.id || ''),
+    connectionId: preselectedConnId !== undefined ? preselectedConnId : dockerConnections.value[0]?.id || '',
     containerId: '',
     backupName: '',
     stopDuringBackup: false,
@@ -822,7 +832,9 @@ const submitBackupContainer = async () => {
   const selectedConn = dockerConnections.value.find((c) => c.id === backupContainerForm.value.connectionId);
   const connName = selectedConn ? selectedConn.name : 'Docker';
   const selectedCont = availableContainers.value.find((c) => c.id === backupContainerForm.value.containerId);
-  const contName = selectedCont ? (selectedCont.name || selectedCont.id.substring(0, 12)) : backupContainerForm.value.containerId;
+  const contName = selectedCont
+    ? selectedCont.name || selectedCont.id.substring(0, 12)
+    : backupContainerForm.value.containerId;
 
   // Close form modal & open CLI progress modal
   isBackupContainerModalOpen.value = false;
@@ -1001,7 +1013,7 @@ const openRestoreContainerModal = async (b: any) => {
       defaultConnId = srcId;
     } else if (dockerConnections.value.length > 0) {
       const defConn = dockerConnections.value.find((c: any) => c.isDefault);
-      defaultConnId = defConn ? defConn.id : (dockerConnections.value[0]?.id || '');
+      defaultConnId = defConn ? defConn.id : dockerConnections.value[0]?.id || '';
     }
 
     restoreForm.value = {
@@ -1213,9 +1225,12 @@ const downloadContainerBackup = (b: any) => {
 };
 
 const triggerBackup = async () => {
-  const targets = runForm.value.dbConfigIds.length > 0
-    ? runForm.value.dbConfigIds
-    : (runForm.value.dbConfigId ? [runForm.value.dbConfigId] : []);
+  const targets =
+    runForm.value.dbConfigIds.length > 0
+      ? runForm.value.dbConfigIds
+      : runForm.value.dbConfigId
+        ? [runForm.value.dbConfigId]
+        : [];
 
   if (targets.length === 0 || !runForm.value.destinationId) {
     alert('Please select at least one Database and a Storage Destination.');
@@ -1261,7 +1276,7 @@ const saveDBConfig = async () => {
       payload.sshHost = dbForm.value.sshHost;
       payload.sshPort = Number(dbForm.value.sshPort);
       payload.sshUser = dbForm.value.sshUser;
-      payload.sshPassword = dbForm.value.sshPassword ? dbForm.value.sshPassword : (editingDbId.value ? '********' : '');
+      payload.sshPassword = dbForm.value.sshPassword ? dbForm.value.sshPassword : editingDbId.value ? '********' : '';
       payload.sshAuth = 'password';
     }
     const res = await axios.post('/api/v1/backup/databases', payload);
@@ -1293,7 +1308,7 @@ const testDBConfig = async () => {
       host: dbForm.value.host,
       port: Number(dbForm.value.port),
       username: dbForm.value.username,
-      password: dbForm.value.password ? dbForm.value.password : (editingDbId.value ? '********' : ''),
+      password: dbForm.value.password ? dbForm.value.password : editingDbId.value ? '********' : '',
       databaseName: dbForm.value.databaseName,
     };
     if (editingDbId.value) {
@@ -1308,7 +1323,7 @@ const testDBConfig = async () => {
       payload.sshHost = dbForm.value.sshHost;
       payload.sshPort = Number(dbForm.value.sshPort) || 22;
       payload.sshUser = dbForm.value.sshUser;
-      payload.sshPassword = dbForm.value.sshPassword ? dbForm.value.sshPassword : (editingDbId.value ? '********' : '');
+      payload.sshPassword = dbForm.value.sshPassword ? dbForm.value.sshPassword : editingDbId.value ? '********' : '';
       payload.sshAuth = 'password';
     }
     const res = await axios.post('/api/v1/backup/databases/test', payload);
@@ -1384,8 +1399,8 @@ const prepareDestConfigData = () => {
     configData.port = Number(destForm.value.port) || 22;
     configData.username = destForm.value.username;
     configData.authType = destForm.value.authType;
-    configData.password = destForm.value.password ? destForm.value.password : (editingDestId.value ? '********' : '');
-    configData.sshKey = destForm.value.sshKey ? destForm.value.sshKey : (editingDestId.value ? '********' : '');
+    configData.password = destForm.value.password ? destForm.value.password : editingDestId.value ? '********' : '';
+    configData.sshKey = destForm.value.sshKey ? destForm.value.sshKey : editingDestId.value ? '********' : '';
     configData.path = destForm.value.path || '/opt/backups';
   } else if (destForm.value.destType === 'local') {
     configData.path = destForm.value.path || '/opt/backups';
@@ -1406,7 +1421,11 @@ const prepareDestConfigData = () => {
     configData.bucket = bucket;
     configData.endpoint = endpoint;
     configData.accessKeyId = destForm.value.accessKeyId ? destForm.value.accessKeyId.trim() : '';
-    configData.secretAccessKey = destForm.value.secretAccessKey ? destForm.value.secretAccessKey.trim() : (editingDestId.value ? '********' : '');
+    configData.secretAccessKey = destForm.value.secretAccessKey
+      ? destForm.value.secretAccessKey.trim()
+      : editingDestId.value
+        ? '********'
+        : '';
     configData.accountId = accountId;
   }
   return configData;
@@ -1427,10 +1446,16 @@ const testDestination = async () => {
     }
     const res = await axios.post('/api/v1/backup/destinations/test', payload);
     if (res.data.success) {
-      testDestResult.value = { text: res.data.message || 'Storage connection succeeded! Test file uploaded.', success: true };
+      testDestResult.value = {
+        text: res.data.message || 'Storage connection succeeded! Test file uploaded.',
+        success: true,
+      };
     }
   } catch (err: any) {
-    testDestResult.value = { text: err.response?.data?.error || err.message || 'Connection test failed', success: false };
+    testDestResult.value = {
+      text: err.response?.data?.error || err.message || 'Connection test failed',
+      success: false,
+    };
   } finally {
     testingDest.value = false;
   }
@@ -1576,7 +1601,10 @@ const saveSchedule = async () => {
   try {
     const payload: any = {
       ...scheduleForm.value,
-      dbConfigId: scheduleForm.value.dbConfigIds && scheduleForm.value.dbConfigIds.length > 0 ? scheduleForm.value.dbConfigIds[0] : '',
+      dbConfigId:
+        scheduleForm.value.dbConfigIds && scheduleForm.value.dbConfigIds.length > 0
+          ? scheduleForm.value.dbConfigIds[0]
+          : '',
     };
     if (editingScheduleId.value) {
       payload.id = editingScheduleId.value;
@@ -1715,9 +1743,10 @@ const generateLogText = (h: any) => {
 
   const started = h.startedAt ? new Date(h.startedAt).toLocaleString() : 'N/A';
   const completed = h.completedAt ? new Date(h.completedAt).toLocaleString() : 'N/A';
-  const duration = (h.startedAt && h.completedAt)
-    ? `${((new Date(h.completedAt).getTime() - new Date(h.startedAt).getTime()) / 1000).toFixed(2)}s`
-    : 'N/A';
+  const duration =
+    h.startedAt && h.completedAt
+      ? `${((new Date(h.completedAt).getTime() - new Date(h.startedAt).getTime()) / 1000).toFixed(2)}s`
+      : 'N/A';
 
   let log = `=======================================================\n`;
   log += ` HEPHAESTUS BACKUP EXECUTION REPORT\n`;
@@ -1754,30 +1783,35 @@ onMounted(() => {
 <template>
   <!-- Unauthorized Access Restricted State -->
   <div v-if="!canRead" class="space-y-6 max-w-7xl mx-auto font-sans">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
             title="Backup Manager"
             description="Automated database & Docker container backups, cross-host container restore, and multi-storage disaster recovery."
           />
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Backup Manager
-          </h1>
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Backup Manager</h1>
         </div>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Automated multi-database & Docker container backups and disaster recovery.
         </p>
       </div>
     </div>
-    <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl p-8 max-w-md mx-auto text-center space-y-4 shadow-sm mt-12">
-      <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-[#1b2234] text-slate-500 flex items-center justify-center mx-auto">
+    <div
+      class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl p-8 max-w-md mx-auto text-center space-y-4 shadow-sm mt-12"
+    >
+      <div
+        class="w-12 h-12 rounded-full bg-slate-100 dark:bg-[#1b2234] text-slate-500 flex items-center justify-center mx-auto"
+      >
         <ShieldAlert class="w-6 h-6 text-slate-600 dark:text-slate-400" />
       </div>
       <div class="space-y-1">
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">Access Restricted</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          You do not have permission to view or manage Backups. Please contact your system administrator to request access.
+          You do not have permission to view or manage Backups. Please contact your system administrator to request
+          access.
         </p>
       </div>
       <div class="pt-2">
@@ -1791,8 +1825,11 @@ onMounted(() => {
     </div>
   </div>
 
-  <div v-else class="space-y-6 max-w-7xl mx-auto font-sans">    <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+  <div v-else class="space-y-6 max-w-7xl mx-auto font-sans">
+    <!-- Header -->
+    <div
+      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
@@ -1827,7 +1864,10 @@ onMounted(() => {
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 text-xs font-medium overflow-x-auto" role="tablist">
+    <div
+      class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 text-xs font-medium overflow-x-auto"
+      role="tablist"
+    >
       <button
         role="tab"
         :aria-selected="activeTab === 'databases'"
@@ -1836,7 +1876,7 @@ onMounted(() => {
           activeTab === 'databases'
             ? 'bg-[#4274D9] text-white border-[#4274D9] font-bold shadow-sm'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30 border-slate-200 dark:border-transparent bg-slate-50/50 dark:bg-transparent',
-          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer'
+          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
         ]"
       >
         <Database class="w-3.5 h-3.5" />
@@ -1851,7 +1891,7 @@ onMounted(() => {
           activeTab === 'containers'
             ? 'bg-[#4274D9] text-white border-[#4274D9] font-bold shadow-sm'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30 border-slate-200 dark:border-transparent bg-slate-50/50 dark:bg-transparent',
-          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer'
+          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
         ]"
       >
         <Box class="w-3.5 h-3.5" />
@@ -1866,7 +1906,7 @@ onMounted(() => {
           activeTab === 'destinations'
             ? 'bg-[#4274D9] text-white border-[#4274D9] font-bold shadow-sm'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30 border-slate-200 dark:border-transparent bg-slate-50/50 dark:bg-transparent',
-          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer'
+          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
         ]"
       >
         <HardDrive class="w-3.5 h-3.5" />
@@ -1881,7 +1921,7 @@ onMounted(() => {
           activeTab === 'schedules'
             ? 'bg-[#4274D9] text-white border-[#4274D9] font-bold shadow-sm'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30 border-slate-200 dark:border-transparent bg-slate-50/50 dark:bg-transparent',
-          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer'
+          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
         ]"
       >
         <Clock class="w-3.5 h-3.5" />
@@ -1896,7 +1936,7 @@ onMounted(() => {
           activeTab === 'history'
             ? 'bg-[#4274D9] text-white border-[#4274D9] font-bold shadow-sm'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30 border-slate-200 dark:border-transparent bg-slate-50/50 dark:bg-transparent',
-          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer'
+          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
         ]"
       >
         <Calendar class="w-3.5 h-3.5" />
@@ -1917,7 +1957,7 @@ onMounted(() => {
             activeDbSubTab === 'registered'
               ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/40 border-slate-200 dark:border-transparent',
-            'px-3 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer'
+            'px-3 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
           ]"
         >
           <Database class="w-3.5 h-3.5" />
@@ -1931,7 +1971,7 @@ onMounted(() => {
             activeDbSubTab === 'snapshots'
               ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/40 border-slate-200 dark:border-transparent',
-            'px-3 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer'
+            'px-3 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
           ]"
         >
           <Archive class="w-3.5 h-3.5" />
@@ -1943,10 +1983,17 @@ onMounted(() => {
       <div v-if="activeDbSubTab === 'registered'" class="space-y-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1.5">
-            <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Registered Databases</h2>
+            <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              Registered Databases
+            </h2>
             <button
               type="button"
-              @click="openInfoPopup('Registered Databases', 'Configured database targets (PostgreSQL, MySQL, MariaDB) registered for automated cron jobs and on-demand dumps. Dumps can be stored locally or shipped to remote destinations (NAS, S3, Cloudflare R2).')"
+              @click="
+                openInfoPopup(
+                  'Registered Databases',
+                  'Configured database targets (PostgreSQL, MySQL, MariaDB) registered for automated cron jobs and on-demand dumps. Dumps can be stored locally or shipped to remote destinations (NAS, S3, Cloudflare R2).',
+                )
+              "
               class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
               title="Database Targets Info"
             >
@@ -1974,12 +2021,16 @@ onMounted(() => {
                 <Database class="w-4 h-4 text-blue-600 dark:text-brand-400" />
                 <h4 class="text-xs font-bold text-slate-900 dark:text-white">{{ db.name }}</h4>
               </div>
-              <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-blue-50 dark:bg-slate-800 text-blue-700 dark:text-brand-400 border border-blue-200 dark:border-slate-700/60 font-semibold">
+              <span
+                class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-blue-50 dark:bg-slate-800 text-blue-700 dark:text-brand-400 border border-blue-200 dark:border-slate-700/60 font-semibold"
+              >
                 {{ db.dbType }}
               </span>
             </div>
 
-            <p class="text-[11px] font-mono text-slate-700 dark:text-slate-400 bg-slate-50 dark:bg-[#0f1219] p-2 rounded border border-slate-200 dark:border-slate-800/80 truncate">
+            <p
+              class="text-[11px] font-mono text-slate-700 dark:text-slate-400 bg-slate-50 dark:bg-[#0f1219] p-2 rounded border border-slate-200 dark:border-slate-800/80 truncate"
+            >
               {{ db.username }}@{{ db.host }}:{{ db.port }}/{{ db.databaseName }}
             </p>
 
@@ -2024,7 +2075,10 @@ onMounted(() => {
           </div>
 
           <!-- Empty state -->
-          <div v-if="databases.length === 0 && !loading" class="col-span-3 p-12 text-center bg-white dark:bg-[#171a23] border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-2 shadow-sm">
+          <div
+            v-if="databases.length === 0 && !loading"
+            class="col-span-3 p-12 text-center bg-white dark:bg-[#171a23] border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-2 shadow-sm"
+          >
             <Database class="w-8 h-8 text-slate-400 dark:text-slate-600 mx-auto mb-2" />
             <p class="text-sm font-bold text-slate-800 dark:text-slate-300">No Databases Configured</p>
             <p class="text-xs text-slate-600 dark:text-slate-500 max-w-sm mx-auto">
@@ -2042,7 +2096,9 @@ onMounted(() => {
             Showing
             <span class="font-semibold text-slate-900 dark:text-white">{{ (dbPage - 1) * dbPageSize + 1 }}</span>
             to
-            <span class="font-semibold text-slate-900 dark:text-white">{{ Math.min(dbPage * dbPageSize, databases.length) }}</span>
+            <span class="font-semibold text-slate-900 dark:text-white">{{
+              Math.min(dbPage * dbPageSize, databases.length)
+            }}</span>
             of
             <span class="font-semibold text-slate-900 dark:text-white">{{ databases.length }}</span>
             databases
@@ -2069,7 +2125,9 @@ onMounted(() => {
                     ? 'bg-blue-600 text-white font-bold'
                     : 'bg-white dark:bg-[#1c202b] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800',
                   'w-7 h-7 rounded-lg text-xs flex items-center justify-center transition',
-                  typeof p !== 'number' ? 'cursor-default border-none !bg-transparent text-slate-400' : 'cursor-pointer'
+                  typeof p !== 'number'
+                    ? 'cursor-default border-none !bg-transparent text-slate-400'
+                    : 'cursor-pointer',
                 ]"
               >
                 {{ p }}
@@ -2091,10 +2149,17 @@ onMounted(() => {
       <div v-if="activeDbSubTab === 'snapshots'" class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-1.5">
-            <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Database Backup Snapshots</h2>
+            <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              Database Backup Snapshots
+            </h2>
             <button
               type="button"
-              @click="openInfoPopup('Database Backup Snapshots', 'Database dump archives (.sql.gz) generated through scheduled cron jobs or on-demand backups. Includes options to inspect execution details, download archives, and manage retention.')"
+              @click="
+                openInfoPopup(
+                  'Database Backup Snapshots',
+                  'Database dump archives (.sql.gz) generated through scheduled cron jobs or on-demand backups. Includes options to inspect execution details, download archives, and manage retention.',
+                )
+              "
               class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
               title="Database Snapshots Info"
             >
@@ -2112,9 +2177,14 @@ onMounted(() => {
         </div>
 
         <!-- Database Backups Table -->
-        <div v-if="filteredDatabaseBackups.length > 0" class="bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto shadow-sm">
+        <div
+          v-if="filteredDatabaseBackups.length > 0"
+          class="bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto shadow-sm"
+        >
           <table class="w-full text-left text-xs font-mono">
-            <thead class="bg-slate-50 dark:bg-[#1c202b] text-slate-700 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800">
+            <thead
+              class="bg-slate-50 dark:bg-[#1c202b] text-slate-700 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
+            >
               <tr>
                 <th class="p-3">Archive File</th>
                 <th class="p-3">Database</th>
@@ -2125,14 +2195,25 @@ onMounted(() => {
                 <th class="p-3 w-28 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300 text-[11px]">
-              <tr v-for="b in paginatedDatabaseBackups" :key="b.id" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <tbody
+              class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300 text-[11px]"
+            >
+              <tr
+                v-for="b in paginatedDatabaseBackups"
+                :key="b.id"
+                class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition"
+              >
                 <td class="p-3 font-sans">
                   <div class="flex items-center gap-2">
-                    <div class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0">
+                    <div
+                      class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0"
+                    >
                       <Archive class="w-4 h-4" />
                     </div>
-                    <div class="truncate max-w-xs font-mono text-xs font-semibold text-slate-900 dark:text-white" :title="b.filename">
+                    <div
+                      class="truncate max-w-xs font-mono text-xs font-semibold text-slate-900 dark:text-white"
+                      :title="b.filename"
+                    >
                       {{ b.filename }}
                     </div>
                   </div>
@@ -2140,7 +2221,9 @@ onMounted(() => {
                 <td class="p-3 font-sans">
                   <div class="flex items-center gap-1.5">
                     <span class="font-bold text-xs text-slate-900 dark:text-white font-mono">{{ b.dbName }}</span>
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 uppercase">
+                    <span
+                      class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 uppercase"
+                    >
                       {{ b.dbType }}
                     </span>
                   </div>
@@ -2169,7 +2252,9 @@ onMounted(() => {
                   </span>
                 </td>
                 <td class="p-3 font-sans">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 uppercase">
+                  <span
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 uppercase"
+                  >
                     <HardDrive class="w-3 h-3 text-slate-400" />
                     <span>{{ b.destType }}</span>
                   </span>
@@ -2218,9 +2303,13 @@ onMounted(() => {
           >
             <div>
               Showing
-              <span class="font-semibold text-slate-900 dark:text-white">{{ (dbBackupsPage - 1) * dbBackupsPageSize + 1 }}</span>
+              <span class="font-semibold text-slate-900 dark:text-white">{{
+                (dbBackupsPage - 1) * dbBackupsPageSize + 1
+              }}</span>
               to
-              <span class="font-semibold text-slate-900 dark:text-white">{{ Math.min(dbBackupsPage * dbBackupsPageSize, filteredDatabaseBackups.length) }}</span>
+              <span class="font-semibold text-slate-900 dark:text-white">{{
+                Math.min(dbBackupsPage * dbBackupsPageSize, filteredDatabaseBackups.length)
+              }}</span>
               of
               <span class="font-semibold text-slate-900 dark:text-white">{{ filteredDatabaseBackups.length }}</span>
               snapshots
@@ -2247,7 +2336,9 @@ onMounted(() => {
                       ? 'bg-blue-600 text-white font-bold'
                       : 'bg-white dark:bg-[#1c202b] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800',
                     'w-7 h-7 rounded-lg text-xs flex items-center justify-center transition',
-                    typeof p !== 'number' ? 'cursor-default border-none !bg-transparent text-slate-400' : 'cursor-pointer'
+                    typeof p !== 'number'
+                      ? 'cursor-default border-none !bg-transparent text-slate-400'
+                      : 'cursor-pointer',
                   ]"
                 >
                   {{ p }}
@@ -2266,7 +2357,10 @@ onMounted(() => {
         </div>
 
         <!-- Empty state when no snapshots -->
-        <div v-else class="p-8 text-center bg-white dark:bg-[#171a23] border border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-1 shadow-sm">
+        <div
+          v-else
+          class="p-8 text-center bg-white dark:bg-[#171a23] border border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-1 shadow-sm"
+        >
           <Database class="w-6 h-6 text-slate-400 dark:text-slate-600 mx-auto mb-1" />
           <p class="text-xs font-bold text-slate-700 dark:text-slate-300">No Database Snapshots Found</p>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">
@@ -2282,10 +2376,17 @@ onMounted(() => {
     <div v-if="activeTab === 'containers'" class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-1.5">
-          <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Docker Container Snapshots</h2>
+          <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+            Docker Container Snapshots
+          </h2>
           <button
             type="button"
-            @click="openInfoPopup('Docker Container Snapshots', 'OCI container image archives (.tar.gz) stored in backup/container-docker with complete runtime metadata (environment variables, port mappings, labels, and restart policy) for seamless cross-host restoration.')"
+            @click="
+              openInfoPopup(
+                'Docker Container Snapshots',
+                'OCI container image archives (.tar.gz) stored in backup/container-docker with complete runtime metadata (environment variables, port mappings, labels, and restart policy) for seamless cross-host restoration.',
+              )
+            "
             class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
             title="Snapshots Info"
           >
@@ -2311,9 +2412,14 @@ onMounted(() => {
       </div>
 
       <!-- Container Backups Table -->
-      <div v-if="filteredContainerBackups.length > 0" class="bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto shadow-sm">
+      <div
+        v-if="filteredContainerBackups.length > 0"
+        class="bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto shadow-sm"
+      >
         <table class="w-full text-left text-xs font-mono">
-          <thead class="bg-slate-50 dark:bg-[#1c202b] text-slate-700 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800">
+          <thead
+            class="bg-slate-50 dark:bg-[#1c202b] text-slate-700 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
+          >
             <tr>
               <th class="p-3">Container / Archive</th>
               <th class="p-3">Source Host</th>
@@ -2323,27 +2429,42 @@ onMounted(() => {
               <th class="p-3 w-40 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300 text-[11px]">
-            <tr v-for="b in paginatedContainerBackups" :key="b.filename" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+          <tbody
+            class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300 text-[11px]"
+          >
+            <tr
+              v-for="b in paginatedContainerBackups"
+              :key="b.filename"
+              class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition"
+            >
               <td class="p-3 font-sans">
                 <div class="flex items-center gap-2">
-                  <div class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+                  <div
+                    class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0"
+                  >
                     <Box class="w-4 h-4" />
                   </div>
                   <div>
                     <div class="font-bold text-xs text-slate-900 dark:text-white font-mono">{{ b.containerName }}</div>
-                    <div class="text-[10px] text-slate-400 font-mono truncate max-w-xs" :title="b.filename">{{ b.filename }}</div>
+                    <div class="text-[10px] text-slate-400 font-mono truncate max-w-xs" :title="b.filename">
+                      {{ b.filename }}
+                    </div>
                   </div>
                 </div>
               </td>
               <td class="p-3 font-sans">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                <span
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                >
                   <Server class="w-3 h-3 text-slate-400" />
                   <span>{{ b.sourceConnectionName || b.sourceConnection || 'Local Docker' }}</span>
                 </span>
               </td>
               <td class="p-3">
-                <span class="font-mono text-slate-600 dark:text-slate-400 truncate block max-w-[220px]" :title="b.image || b.sourceImage">
+                <span
+                  class="font-mono text-slate-600 dark:text-slate-400 truncate block max-w-[220px]"
+                  :title="b.image || b.sourceImage"
+                >
                   {{ b.image || b.sourceImage || '-' }}
                 </span>
               </td>
@@ -2399,9 +2520,13 @@ onMounted(() => {
         >
           <div>
             Showing
-            <span class="font-semibold text-slate-900 dark:text-white">{{ (containerPage - 1) * containerPageSize + 1 }}</span>
+            <span class="font-semibold text-slate-900 dark:text-white">{{
+              (containerPage - 1) * containerPageSize + 1
+            }}</span>
             to
-            <span class="font-semibold text-slate-900 dark:text-white">{{ Math.min(containerPage * containerPageSize, filteredContainerBackups.length) }}</span>
+            <span class="font-semibold text-slate-900 dark:text-white">{{
+              Math.min(containerPage * containerPageSize, filteredContainerBackups.length)
+            }}</span>
             of
             <span class="font-semibold text-slate-900 dark:text-white">{{ filteredContainerBackups.length }}</span>
             container snapshots
@@ -2428,7 +2553,9 @@ onMounted(() => {
                     ? 'bg-blue-600 text-white font-bold'
                     : 'bg-white dark:bg-[#1c202b] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800',
                   'w-7 h-7 rounded-lg text-xs flex items-center justify-center transition',
-                  typeof p !== 'number' ? 'cursor-default border-none !bg-transparent text-slate-400' : 'cursor-pointer'
+                  typeof p !== 'number'
+                    ? 'cursor-default border-none !bg-transparent text-slate-400'
+                    : 'cursor-pointer',
                 ]"
               >
                 {{ p }}
@@ -2447,14 +2574,21 @@ onMounted(() => {
       </div>
 
       <!-- Empty State -->
-      <div v-if="containerBackups.length === 0 && !loading" class="p-12 text-center bg-white dark:bg-[#171a23] border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-3 shadow-sm">
-        <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
+      <div
+        v-if="containerBackups.length === 0 && !loading"
+        class="p-12 text-center bg-white dark:bg-[#171a23] border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-3 shadow-sm"
+      >
+        <div
+          class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400"
+        >
           <Box class="w-6 h-6" />
         </div>
         <div class="space-y-1">
           <p class="text-sm font-bold text-slate-800 dark:text-slate-200">No Docker Container Backups Yet</p>
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            Take snapshot backups of running or stopped containers across any Docker connection. Images and configurations will be securely archived into <code class="font-mono text-blue-600 dark:text-blue-400">backup/container-docker</code>.
+            Take snapshot backups of running or stopped containers across any Docker connection. Images and
+            configurations will be securely archived into
+            <code class="font-mono text-blue-600 dark:text-blue-400">backup/container-docker</code>.
           </p>
         </div>
         <div v-if="canManage" class="pt-2">
@@ -2475,10 +2609,17 @@ onMounted(() => {
     <div v-if="activeTab === 'destinations'" class="space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-1.5">
-          <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Storage Destinations</h2>
+          <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+            Storage Destinations
+          </h2>
           <button
             type="button"
-            @click="openInfoPopup('Storage Destinations', 'Configured storage repositories (Local Filesystem, Cloudflare R2, AWS S3, MinIO, or NAS) used for storing and archiving database dumps and backups.')"
+            @click="
+              openInfoPopup(
+                'Storage Destinations',
+                'Configured storage repositories (Local Filesystem, Cloudflare R2, AWS S3, MinIO, or NAS) used for storing and archiving database dumps and backups.',
+              )
+            "
             class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
             title="Storage Destinations Info"
           >
@@ -2503,21 +2644,39 @@ onMounted(() => {
         >
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <HardDrive v-if="dest.destType === 'nas' || dest.destType === 'nfs'" class="w-4 h-4 text-slate-600 dark:text-slate-400" />
+              <HardDrive
+                v-if="dest.destType === 'nas' || dest.destType === 'nfs'"
+                class="w-4 h-4 text-slate-600 dark:text-slate-400"
+              />
               <Folder v-else-if="dest.destType === 'local'" class="w-4 h-4 text-slate-600 dark:text-slate-400" />
               <Cloud v-else class="w-4 h-4 text-slate-600 dark:text-slate-400" />
               <h4 class="text-xs font-bold text-slate-900 dark:text-white">{{ dest.name }}</h4>
             </div>
-            <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 font-semibold">
+            <span
+              class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 font-semibold"
+            >
               {{ dest.destType === 'nas' ? 'NAS (SSH)' : dest.destType }}
             </span>
           </div>
 
           <div class="space-y-1">
-            <p class="text-[11px] font-mono text-slate-700 dark:text-slate-400 bg-slate-50 dark:bg-[#0f1219] p-2 rounded border border-slate-200 dark:border-slate-800/80 truncate">
-              {{ (dest.destType === 'nas' || dest.destType === 'nfs') ? (dest.config?.host ? `${dest.config.host}:${dest.config.path || '/opt/backups'}` : (dest.config?.path || '/opt/backups')) : (dest.destType === 'local' ? (dest.config?.path || '/app/backups') : (dest.config?.bucket || 'S3 Bucket')) }}
+            <p
+              class="text-[11px] font-mono text-slate-700 dark:text-slate-400 bg-slate-50 dark:bg-[#0f1219] p-2 rounded border border-slate-200 dark:border-slate-800/80 truncate"
+            >
+              {{
+                dest.destType === 'nas' || dest.destType === 'nfs'
+                  ? dest.config?.host
+                    ? `${dest.config.host}:${dest.config.path || '/opt/backups'}`
+                    : dest.config?.path || '/opt/backups'
+                  : dest.destType === 'local'
+                    ? dest.config?.path || '/app/backups'
+                    : dest.config?.bucket || 'S3 Bucket'
+              }}
             </p>
-            <p v-if="dest.destType === 'local'" class="text-[10px] text-blue-600 dark:text-blue-400 flex items-center gap-1 font-medium px-1">
+            <p
+              v-if="dest.destType === 'local'"
+              class="text-[10px] text-blue-600 dark:text-blue-400 flex items-center gap-1 font-medium px-1"
+            >
               <span>Host storage directory:</span>
               <code class="font-mono bg-blue-50 dark:bg-blue-950/40 px-1 rounded">./backups</code>
             </p>
@@ -2553,7 +2712,10 @@ onMounted(() => {
           </div>
         </div>
 
-        <div v-if="destinations.length === 0 && !loading" class="col-span-3 p-12 text-center bg-white dark:bg-[#171a23] border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-2 shadow-sm">
+        <div
+          v-if="destinations.length === 0 && !loading"
+          class="col-span-3 p-12 text-center bg-white dark:bg-[#171a23] border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-2 shadow-sm"
+        >
           <Cloud class="w-8 h-8 text-slate-400 dark:text-slate-600 mx-auto mb-2" />
           <p class="text-sm font-bold text-slate-800 dark:text-slate-300">No Storage Destinations Configured</p>
           <p class="text-xs text-slate-600 dark:text-slate-500 max-w-sm mx-auto">
@@ -2572,7 +2734,12 @@ onMounted(() => {
           <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Cron Schedules</h2>
           <button
             type="button"
-            @click="openInfoPopup('Cron Schedules', 'Automated background cron backup jobs scheduled to run periodically for databases or Docker containers, with configurable retention and remote destination syncing.')"
+            @click="
+              openInfoPopup(
+                'Cron Schedules',
+                'Automated background cron backup jobs scheduled to run periodically for databases or Docker containers, with configurable retention and remote destination syncing.',
+              )
+            "
             class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
             title="Cron Schedules Info"
           >
@@ -2611,14 +2778,22 @@ onMounted(() => {
                 Database
               </span>
             </div>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 dark:bg-slate-800 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-slate-700/60 font-semibold">
+            <span
+              class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 dark:bg-slate-800 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-slate-700/60 font-semibold"
+            >
               {{ sched.cronExpression }}
             </span>
           </div>
 
           <div class="text-[11px] text-slate-600 dark:text-slate-400 flex items-center justify-between">
             <span>Last Run: {{ sched.lastRun ? new Date(sched.lastRun).toLocaleString() : 'Never' }}</span>
-            <span :class="sched.isActive ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-400 dark:text-slate-500'">
+            <span
+              :class="
+                sched.isActive
+                  ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                  : 'text-slate-400 dark:text-slate-500'
+              "
+            >
               {{ sched.isActive ? '● Active' : '○ Paused' }}
             </span>
           </div>
@@ -2629,7 +2804,7 @@ onMounted(() => {
               <div class="flex items-center gap-1 text-[10px] text-slate-500">
                 <span>Docker Host:</span>
                 <span class="font-semibold text-slate-700 dark:text-slate-300 font-mono">
-                  {{ dockerConnections.find(c => c.id === sched.dockerConnectionId)?.name || 'Local Docker' }}
+                  {{ dockerConnections.find((c) => c.id === sched.dockerConnectionId)?.name || 'Local Docker' }}
                 </span>
               </div>
               <div class="flex flex-wrap gap-1 items-center">
@@ -2653,7 +2828,9 @@ onMounted(() => {
               <div class="flex flex-wrap gap-1 items-center">
                 <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mr-1">Databases:</span>
                 <span
-                  v-if="sched.dbConfigIds && sched.dbConfigIds.length > 0 && sched.dbConfigIds.length === databases.length"
+                  v-if="
+                    sched.dbConfigIds && sched.dbConfigIds.length > 0 && sched.dbConfigIds.length === databases.length
+                  "
                   class="text-[10px] px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900 font-bold"
                 >
                   All Databases ({{ databases.length }})
@@ -2664,14 +2841,14 @@ onMounted(() => {
                     :key="dbId"
                     class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium"
                   >
-                    {{ databases.find(d => d.id === dbId)?.name || dbId }}
+                    {{ databases.find((d) => d.id === dbId)?.name || dbId }}
                   </span>
                 </template>
                 <span
                   v-else
                   class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium"
                 >
-                  {{ databases.find(d => d.id === sched.dbConfigId)?.name || sched.dbConfigId }}
+                  {{ databases.find((d) => d.id === sched.dbConfigId)?.name || sched.dbConfigId }}
                 </span>
               </div>
             </template>
@@ -2679,12 +2856,15 @@ onMounted(() => {
             <div class="flex items-center gap-1 text-[10px] text-slate-500">
               <span>Destination:</span>
               <span class="font-semibold text-slate-700 dark:text-slate-300">
-                {{ destinations.find(d => d.id === sched.destinationId)?.name || 'Local Storage' }}
+                {{ destinations.find((d) => d.id === sched.destinationId)?.name || 'Local Storage' }}
               </span>
             </div>
           </div>
 
-          <div v-if="canManage" class="flex items-center justify-end gap-1 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+          <div
+            v-if="canManage"
+            class="flex items-center justify-end gap-1 pt-1 border-t border-slate-100 dark:border-slate-800/80"
+          >
             <button
               @click="openEditScheduleModal(sched)"
               class="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition cursor-pointer"
@@ -2702,7 +2882,10 @@ onMounted(() => {
           </div>
         </div>
 
-        <div v-if="schedules.length === 0 && !loading" class="col-span-2 p-12 text-center bg-white dark:bg-[#171a23] border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-2 shadow-sm">
+        <div
+          v-if="schedules.length === 0 && !loading"
+          class="col-span-2 p-12 text-center bg-white dark:bg-[#171a23] border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-2 shadow-sm"
+        >
           <Clock class="w-8 h-8 text-slate-400 dark:text-slate-600 mx-auto mb-2" />
           <p class="text-sm font-bold text-slate-800 dark:text-slate-300">No Scheduled Backups</p>
           <p class="text-xs text-slate-600 dark:text-slate-500 max-w-sm mx-auto">
@@ -2718,9 +2901,13 @@ onMounted(() => {
       >
         <div>
           Showing
-          <span class="font-semibold text-slate-900 dark:text-white">{{ (schedulesPage - 1) * schedulesPageSize + 1 }}</span>
+          <span class="font-semibold text-slate-900 dark:text-white">{{
+            (schedulesPage - 1) * schedulesPageSize + 1
+          }}</span>
           to
-          <span class="font-semibold text-slate-900 dark:text-white">{{ Math.min(schedulesPage * schedulesPageSize, schedules.length) }}</span>
+          <span class="font-semibold text-slate-900 dark:text-white">{{
+            Math.min(schedulesPage * schedulesPageSize, schedules.length)
+          }}</span>
           of
           <span class="font-semibold text-slate-900 dark:text-white">{{ schedules.length }}</span>
           schedules
@@ -2747,7 +2934,7 @@ onMounted(() => {
                   ? 'bg-blue-600 text-white font-bold'
                   : 'bg-white dark:bg-[#1c202b] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800',
                 'w-7 h-7 rounded-lg text-xs flex items-center justify-center transition',
-                typeof p !== 'number' ? 'cursor-default border-none !bg-transparent text-slate-400' : 'cursor-pointer'
+                typeof p !== 'number' ? 'cursor-default border-none !bg-transparent text-slate-400' : 'cursor-pointer',
               ]"
             >
               {{ p }}
@@ -2774,7 +2961,12 @@ onMounted(() => {
           <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Execution History</h2>
           <button
             type="button"
-            @click="openInfoPopup('Execution History', 'Comprehensive audit logs of all past backup and restore executions, including status, file size, duration, error logs, and downloadable archives.')"
+            @click="
+              openInfoPopup(
+                'Execution History',
+                'Comprehensive audit logs of all past backup and restore executions, including status, file size, duration, error logs, and downloadable archives.',
+              )
+            "
             class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
             title="Execution History Info"
           >
@@ -2783,185 +2975,218 @@ onMounted(() => {
         </div>
       </div>
 
-      <div class="bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto shadow-sm">
-        <table class="w-full text-left text-xs font-mono">
-          <thead class="bg-slate-50 dark:bg-[#1c202b] text-slate-700 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800">
-            <tr>
-            <th class="p-3">File Archive</th>
-            <th class="p-3">Database</th>
-            <th class="p-3">Destination</th>
-            <th class="p-3">Size</th>
-            <th class="p-3">Status</th>
-            <th class="p-3">Executed At</th>
-            <th class="p-3 w-28 text-right">Action</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300 text-[11px]">
-          <tr v-for="h in paginatedHistory" :key="h.id" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-            <td class="p-3">
-              <div class="font-semibold text-slate-900 dark:text-white">{{ h.filename }}</div>
-              <div
-                v-if="h.status === 'failed' && h.errorMessage"
-                @click="openLogModal(h)"
-                class="text-[10px] text-rose-600 dark:text-rose-400 truncate max-w-xs font-sans mt-0.5 cursor-pointer hover:underline flex items-center gap-1"
-                :title="h.errorMessage"
-              >
-                <AlertCircle class="w-3 h-3 shrink-0" />
-                <span class="truncate">{{ h.errorMessage }}</span>
-              </div>
-            </td>
-            <td class="p-3">
-              <span v-if="h.destType && h.destType.includes('RESTORE')" class="inline-flex items-center gap-1 font-semibold text-purple-600 dark:text-purple-400">
-                <RotateCcw class="w-3 h-3 text-slate-400" />
-                <span>{{ h.dbName }} (RESTORE)</span>
-              </span>
-              <span v-else-if="h.dbType === 'docker'" class="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400">
-                <Box class="w-3 h-3 text-slate-400" />
-                <span>{{ h.dbName }} (SNAPSHOT)</span>
-              </span>
-              <span v-else>{{ h.dbName }} ({{ h.dbType }})</span>
-            </td>
-            <td class="p-3 uppercase text-slate-700 dark:text-slate-300 font-semibold">{{ h.destType }}</td>
-            <td class="p-3 text-slate-600 dark:text-slate-400">{{ (h.fileSize / 1024 / 1024).toFixed(2) }} MB</td>
-            <td class="p-3">
-              <span
-                v-if="h.status === 'failed'"
-                @click="openLogModal(h)"
-                role="button"
-                class="status-badge cursor-pointer flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase border bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-800/50 transition"
-                title="Click to view failure log"
-              >
-                <AlertCircle class="w-3 h-3 text-rose-600 dark:text-rose-400" />
-                <span>FAILED</span>
-              </span>
-              <span
-                v-else
-                @click="openLogModal(h)"
-                :class="[
-                  h.status === 'success' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800/50 cursor-pointer' :
-                  'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-800/50 cursor-pointer',
-                  'px-2 py-0.5 rounded text-[10px] font-bold uppercase border inline-flex items-center gap-1 transition'
-                ]"
-                :title="h.status === 'running' ? 'Click to view live execution progress' : 'Click to view execution log'"
-              >
-                <CheckCircle2 v-if="h.status === 'success'" class="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                <RotateCw v-else class="w-3 h-3 text-amber-600 dark:text-amber-400 animate-spin" />
-                <span>{{ h.status }}</span>
-              </span>
-            </td>
-            <td class="p-3 text-slate-600 dark:text-slate-400">{{ new Date(h.startedAt).toLocaleString() }}</td>
-            <td class="p-3 text-right">
-              <div class="flex items-center justify-end gap-1.5">
-                <button
-                  v-if="h.status === 'success' && !h.destType?.includes('RESTORE')"
-                  @click="downloadBackupFile(h)"
-                  class="p-1 rounded text-slate-500 hover:text-emerald-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-emerald-400 dark:hover:bg-slate-800 transition cursor-pointer"
-                  title="Download Backup Archive"
-                >
-                  <Download class="w-3.5 h-3.5" />
-                </button>
-                <button
-                  @click="openLogModal(h)"
-                  class="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition cursor-pointer"
-                  title="View Execution Log & Progress"
-                >
-                  <Eye class="w-3.5 h-3.5" />
-                </button>
-                <button
-                  v-if="canManage"
-                  @click="deleteHistoryItem(h)"
-                  class="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:text-slate-500 dark:hover:text-rose-400 dark:hover:bg-slate-800 transition cursor-pointer"
-                  title="Delete Record"
-                >
-                  <Trash2 class="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </td>
-          </tr>
-          <tr v-if="history.length === 0">
-            <td colspan="7" class="py-12 text-center text-slate-500 text-xs font-sans">
-              No backup executions recorded yet.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <!-- Pagination Bar (Active if records > historyPageSize (30 rows)) -->
       <div
-        v-if="history.length > historyPageSize"
-        class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400 bg-slate-50/60 dark:bg-[#1c202b]/60 font-sans"
+        class="bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto shadow-sm"
       >
-        <div>
-          Showing
-          <span class="font-semibold text-slate-900 dark:text-white">{{ (historyPage - 1) * historyPageSize + 1 }}</span>
-          to
-          <span class="font-semibold text-slate-900 dark:text-white">{{ Math.min(historyPage * historyPageSize, history.length) }}</span>
-          of
-          <span class="font-semibold text-slate-900 dark:text-white">{{ history.length }}</span>
-          records
-        </div>
-
-        <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            @click="historyPage--"
-            :disabled="historyPage <= 1"
-            class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171a23] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer flex items-center gap-1 text-xs"
+        <table class="w-full text-left text-xs font-mono">
+          <thead
+            class="bg-slate-50 dark:bg-[#1c202b] text-slate-700 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
           >
-            <ChevronLeft class="w-3.5 h-3.5 text-slate-500" />
-            <span>Previous</span>
-          </button>
+            <tr>
+              <th class="p-3">File Archive</th>
+              <th class="p-3">Database</th>
+              <th class="p-3">Destination</th>
+              <th class="p-3">Size</th>
+              <th class="p-3">Status</th>
+              <th class="p-3">Executed At</th>
+              <th class="p-3 w-28 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody
+            class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300 text-[11px]"
+          >
+            <tr
+              v-for="h in paginatedHistory"
+              :key="h.id"
+              class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition"
+            >
+              <td class="p-3">
+                <div class="font-semibold text-slate-900 dark:text-white">{{ h.filename }}</div>
+                <div
+                  v-if="h.status === 'failed' && h.errorMessage"
+                  @click="openLogModal(h)"
+                  class="text-[10px] text-rose-600 dark:text-rose-400 truncate max-w-xs font-sans mt-0.5 cursor-pointer hover:underline flex items-center gap-1"
+                  :title="h.errorMessage"
+                >
+                  <AlertCircle class="w-3 h-3 shrink-0" />
+                  <span class="truncate">{{ h.errorMessage }}</span>
+                </div>
+              </td>
+              <td class="p-3">
+                <span
+                  v-if="h.destType && h.destType.includes('RESTORE')"
+                  class="inline-flex items-center gap-1 font-semibold text-purple-600 dark:text-purple-400"
+                >
+                  <RotateCcw class="w-3 h-3 text-slate-400" />
+                  <span>{{ h.dbName }} (RESTORE)</span>
+                </span>
+                <span
+                  v-else-if="h.dbType === 'docker'"
+                  class="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400"
+                >
+                  <Box class="w-3 h-3 text-slate-400" />
+                  <span>{{ h.dbName }} (SNAPSHOT)</span>
+                </span>
+                <span v-else>{{ h.dbName }} ({{ h.dbType }})</span>
+              </td>
+              <td class="p-3 uppercase text-slate-700 dark:text-slate-300 font-semibold">{{ h.destType }}</td>
+              <td class="p-3 text-slate-600 dark:text-slate-400">{{ (h.fileSize / 1024 / 1024).toFixed(2) }} MB</td>
+              <td class="p-3">
+                <span
+                  v-if="h.status === 'failed'"
+                  @click="openLogModal(h)"
+                  role="button"
+                  class="status-badge cursor-pointer flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase border bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-800/50 transition"
+                  title="Click to view failure log"
+                >
+                  <AlertCircle class="w-3 h-3 text-rose-600 dark:text-rose-400" />
+                  <span>FAILED</span>
+                </span>
+                <span
+                  v-else
+                  @click="openLogModal(h)"
+                  :class="[
+                    h.status === 'success'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800/50 cursor-pointer'
+                      : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-800/50 cursor-pointer',
+                    'px-2 py-0.5 rounded text-[10px] font-bold uppercase border inline-flex items-center gap-1 transition',
+                  ]"
+                  :title="
+                    h.status === 'running' ? 'Click to view live execution progress' : 'Click to view execution log'
+                  "
+                >
+                  <CheckCircle2 v-if="h.status === 'success'" class="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                  <RotateCw v-else class="w-3 h-3 text-amber-600 dark:text-amber-400 animate-spin" />
+                  <span>{{ h.status }}</span>
+                </span>
+              </td>
+              <td class="p-3 text-slate-600 dark:text-slate-400">{{ new Date(h.startedAt).toLocaleString() }}</td>
+              <td class="p-3 text-right">
+                <div class="flex items-center justify-end gap-1.5">
+                  <button
+                    v-if="h.status === 'success' && !h.destType?.includes('RESTORE')"
+                    @click="downloadBackupFile(h)"
+                    class="p-1 rounded text-slate-500 hover:text-emerald-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-emerald-400 dark:hover:bg-slate-800 transition cursor-pointer"
+                    title="Download Backup Archive"
+                  >
+                    <Download class="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    @click="openLogModal(h)"
+                    class="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition cursor-pointer"
+                    title="View Execution Log & Progress"
+                  >
+                    <Eye class="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    v-if="canManage"
+                    @click="deleteHistoryItem(h)"
+                    class="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:text-slate-500 dark:hover:text-rose-400 dark:hover:bg-slate-800 transition cursor-pointer"
+                    title="Delete Record"
+                  >
+                    <Trash2 class="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="history.length === 0">
+              <td colspan="7" class="py-12 text-center text-slate-500 text-xs font-sans">
+                No backup executions recorded yet.
+              </td>
+            </tr>
+          </tbody>
+        </table>
 
-          <div class="flex items-center gap-1">
-            <template v-for="(p, idx) in visibleHistoryPages" :key="idx">
-              <span v-if="p < 0" class="px-1 text-slate-400 select-none">...</span>
-              <button
-                v-else
-                type="button"
-                @click="historyPage = p"
-                :class="[
-                  historyPage === p
-                    ? 'bg-blue-600 text-white font-bold border-blue-600'
-                    : 'bg-white dark:bg-[#171a23] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800',
-                  'w-7 h-7 rounded-lg text-xs flex items-center justify-center transition cursor-pointer'
-                ]"
-              >
-                {{ p }}
-              </button>
-            </template>
+        <!-- Pagination Bar (Active if records > historyPageSize (30 rows)) -->
+        <div
+          v-if="history.length > historyPageSize"
+          class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400 bg-slate-50/60 dark:bg-[#1c202b]/60 font-sans"
+        >
+          <div>
+            Showing
+            <span class="font-semibold text-slate-900 dark:text-white">{{
+              (historyPage - 1) * historyPageSize + 1
+            }}</span>
+            to
+            <span class="font-semibold text-slate-900 dark:text-white">{{
+              Math.min(historyPage * historyPageSize, history.length)
+            }}</span>
+            of
+            <span class="font-semibold text-slate-900 dark:text-white">{{ history.length }}</span>
+            records
           </div>
 
-          <button
-            type="button"
-            @click="historyPage++"
-            :disabled="historyPage >= totalHistoryPages"
-            class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171a23] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer flex items-center gap-1 text-xs"
-          >
-            <span>Next</span>
-            <ChevronRight class="w-3.5 h-3.5 text-slate-500" />
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              @click="historyPage--"
+              :disabled="historyPage <= 1"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171a23] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer flex items-center gap-1 text-xs"
+            >
+              <ChevronLeft class="w-3.5 h-3.5 text-slate-500" />
+              <span>Previous</span>
+            </button>
+
+            <div class="flex items-center gap-1">
+              <template v-for="(p, idx) in visibleHistoryPages" :key="idx">
+                <span v-if="p < 0" class="px-1 text-slate-400 select-none">...</span>
+                <button
+                  v-else
+                  type="button"
+                  @click="historyPage = p"
+                  :class="[
+                    historyPage === p
+                      ? 'bg-blue-600 text-white font-bold border-blue-600'
+                      : 'bg-white dark:bg-[#171a23] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800',
+                    'w-7 h-7 rounded-lg text-xs flex items-center justify-center transition cursor-pointer',
+                  ]"
+                >
+                  {{ p }}
+                </button>
+              </template>
+            </div>
+
+            <button
+              type="button"
+              @click="historyPage++"
+              :disabled="historyPage >= totalHistoryPages"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171a23] text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer flex items-center gap-1 text-xs"
+            >
+              <span>Next</span>
+              <ChevronRight class="w-3.5 h-3.5 text-slate-500" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
     <!-- ============================================================= -->
     <!-- MODAL 1: RUN ON-DEMAND BACKUP -->
     <!-- ============================================================= -->
-    <div v-if="isRunBackupModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-black/75 backdrop-blur-sm p-4 animate-in fade-in">
-      <div class="w-full max-w-2xl bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans max-h-[92vh] flex flex-col">
+    <div
+      v-if="isRunBackupModalOpen"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-black/75 backdrop-blur-sm p-4 animate-in fade-in"
+    >
+      <div
+        class="w-full max-w-2xl bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans max-h-[92vh] flex flex-col"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 shrink-0">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Play class="w-4 h-4 text-emerald-600 dark:text-emerald-400 fill-current" />
             <span>Run On-Demand Backup</span>
           </h3>
-          <button @click="isRunBackupModalOpen = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+          <button
+            @click="isRunBackupModalOpen = false"
+            class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
 
         <!-- Target Type Switcher -->
-        <div class="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#0f1219] rounded-xl border border-slate-200 dark:border-slate-800 shrink-0">
+        <div
+          class="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#0f1219] rounded-xl border border-slate-200 dark:border-slate-800 shrink-0"
+        >
           <button
             type="button"
             @click="runBackupTargetType = 'database'"
@@ -2969,7 +3194,7 @@ onMounted(() => {
               runBackupTargetType === 'database'
                 ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white font-bold shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
-              'flex-1 py-1.5 text-xs rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5'
+              'flex-1 py-1.5 text-xs rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5',
             ]"
           >
             <Database class="w-3.5 h-3.5" />
@@ -2977,12 +3202,15 @@ onMounted(() => {
           </button>
           <button
             type="button"
-            @click="runBackupTargetType = 'container'; if (availableContainers.length === 0) fetchAvailableContainers(backupContainerForm.connectionId);"
+            @click="
+              runBackupTargetType = 'container';
+              if (availableContainers.length === 0) fetchAvailableContainers(backupContainerForm.connectionId);
+            "
             :class="[
               runBackupTargetType === 'container'
                 ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white font-bold shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
-              'flex-1 py-1.5 text-xs rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5'
+              'flex-1 py-1.5 text-xs rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5',
             ]"
           >
             <Box class="w-3.5 h-3.5" />
@@ -3015,7 +3243,7 @@ onMounted(() => {
                   'p-2.5 rounded-xl border flex items-center justify-between gap-2 transition cursor-pointer',
                   isRunDatabaseSelected(db.id)
                     ? 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-400 dark:border-blue-800 text-blue-900 dark:text-blue-200 shadow-xs'
-                    : 'bg-slate-50 dark:bg-[#0f1219] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50'
+                    : 'bg-slate-50 dark:bg-[#0f1219] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50',
                 ]"
               >
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -3026,13 +3254,20 @@ onMounted(() => {
                     class="rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-blue-600 shrink-0 cursor-pointer"
                   />
                   <div class="min-w-0">
-                    <p class="font-bold text-xs leading-tight text-slate-900 dark:text-white truncate" :title="db.name">{{ db.name }}</p>
-                    <p class="text-[10px] text-slate-500 font-mono truncate" :title="`${db.username}@${db.host}:${db.port}/${db.databaseName}`">
+                    <p class="font-bold text-xs leading-tight text-slate-900 dark:text-white truncate" :title="db.name">
+                      {{ db.name }}
+                    </p>
+                    <p
+                      class="text-[10px] text-slate-500 font-mono truncate"
+                      :title="`${db.username}@${db.host}:${db.port}/${db.databaseName}`"
+                    >
                       {{ db.username }}@{{ db.host }}:{{ db.port }}/{{ db.databaseName }}
                     </p>
                   </div>
                 </div>
-                <span class="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/60 font-semibold shrink-0">
+                <span
+                  class="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/60 font-semibold shrink-0"
+                >
                   {{ db.dbType }}
                 </span>
               </div>
@@ -3044,10 +3279,11 @@ onMounted(() => {
 
           <div>
             <label class="block text-slate-700 dark:text-slate-400 mb-1 font-bold">Select Storage Destination</label>
-            <select v-model="runForm.destinationId" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-brand-500">
-              <option v-for="d in destinations" :key="d.id" :value="d.id">
-                {{ d.name }} ({{ d.destType }})
-              </option>
+            <select
+              v-model="runForm.destinationId"
+              class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-brand-500"
+            >
+              <option v-for="d in destinations" :key="d.id" :value="d.id">{{ d.name }} ({{ d.destType }})</option>
             </select>
           </div>
         </div>
@@ -3088,7 +3324,12 @@ onMounted(() => {
               <label class="block text-slate-700 dark:text-slate-300 font-bold">Custom Snapshot Name (Optional)</label>
               <button
                 type="button"
-                @click="openInfoPopup('Custom Snapshot Name', 'Optional custom name for this snapshot. If left blank, it defaults to the container name with a timestamp suffix (e.g. container_20261026_143000.tar.gz).\n\nArchive is saved locally to backup/container-docker.')"
+                @click="
+                  openInfoPopup(
+                    'Custom Snapshot Name',
+                    'Optional custom name for this snapshot. If left blank, it defaults to the container name with a timestamp suffix (e.g. container_20261026_143000.tar.gz).\n\nArchive is saved locally to backup/container-docker.',
+                  )
+                "
                 class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
                 title="Naming Details"
               >
@@ -3105,7 +3346,10 @@ onMounted(() => {
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <button @click="isRunBackupModalOpen = false" class="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+          <button
+            @click="isRunBackupModalOpen = false"
+            class="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+          >
             Cancel
           </button>
           <button
@@ -3132,8 +3376,13 @@ onMounted(() => {
     <!-- ============================================================= -->
     <!-- MODAL 2: ADD DATABASE CONFIG -->
     <!-- ============================================================= -->
-    <div v-if="isDbModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-black/75 backdrop-blur-sm p-4">
-      <div class="w-full max-w-lg bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans">
+    <div
+      v-if="isDbModalOpen"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-black/75 backdrop-blur-sm p-4"
+    >
+      <div
+        class="w-full max-w-lg bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Database class="w-4 h-4 text-blue-600 dark:text-brand-400" />
@@ -3148,11 +3397,19 @@ onMounted(() => {
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-slate-700 dark:text-slate-400 mb-1 font-bold">Config Label</label>
-              <input v-model="dbForm.name" required placeholder="e.g. Primary Postgres" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white" />
+              <input
+                v-model="dbForm.name"
+                required
+                placeholder="e.g. Primary Postgres"
+                class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white"
+              />
             </div>
             <div>
               <label class="block text-slate-700 dark:text-slate-400 mb-1 font-bold">Database Type</label>
-              <select v-model="dbForm.dbType" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white">
+              <select
+                v-model="dbForm.dbType"
+                class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white"
+              >
                 <option value="postgresql">PostgreSQL</option>
                 <option value="mysql">MySQL</option>
                 <option value="mariadb">MariaDB</option>
@@ -3163,56 +3420,103 @@ onMounted(() => {
           <div class="grid grid-cols-3 gap-3">
             <div class="col-span-2">
               <label class="block text-slate-700 dark:text-slate-400 mb-1 font-bold">Host / IP</label>
-              <input v-model="dbForm.host" required class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono" />
+              <input
+                v-model="dbForm.host"
+                required
+                class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono"
+              />
             </div>
             <div>
               <label class="block text-slate-700 dark:text-slate-400 mb-1 font-bold">Port</label>
-              <input v-model.number="dbForm.port" type="number" required class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono" />
+              <input
+                v-model.number="dbForm.port"
+                type="number"
+                required
+                class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono"
+              />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-slate-700 dark:text-slate-400 mb-1 font-bold">Username</label>
-              <input v-model="dbForm.username" required class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono" />
+              <input
+                v-model="dbForm.username"
+                required
+                class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono"
+              />
             </div>
             <div>
               <label class="block text-slate-700 dark:text-slate-400 mb-1 font-bold">Password</label>
-              <input v-model="dbForm.password" type="password" :placeholder="editingDbId ? '•••••••• (leave blank to keep current)' : '••••••'" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono" />
+              <input
+                v-model="dbForm.password"
+                type="password"
+                :placeholder="editingDbId ? '•••••••• (leave blank to keep current)' : '••••••'"
+                class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono"
+              />
             </div>
           </div>
 
           <div>
             <label class="block text-slate-700 dark:text-slate-400 mb-1 font-bold">Database Name</label>
-            <input v-model="dbForm.databaseName" required placeholder="e.g. hephaestus_db" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono" />
+            <input
+              v-model="dbForm.databaseName"
+              required
+              placeholder="e.g. hephaestus_db"
+              class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono"
+            />
           </div>
 
           <!-- SSH Tunnel Option -->
           <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
             <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
-              <input type="checkbox" v-model="dbForm.useSsh" class="rounded bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-blue-600" />
+              <input
+                type="checkbox"
+                v-model="dbForm.useSsh"
+                class="rounded bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-blue-600"
+              />
               <span>Connect via Remote SSH Host</span>
             </label>
 
-            <div v-if="dbForm.useSsh" class="mt-2 space-y-2 p-3 bg-slate-50 dark:bg-[#0f1219] rounded-lg border border-slate-200 dark:border-slate-800">
+            <div
+              v-if="dbForm.useSsh"
+              class="mt-2 space-y-2 p-3 bg-slate-50 dark:bg-[#0f1219] rounded-lg border border-slate-200 dark:border-slate-800"
+            >
               <div class="grid grid-cols-3 gap-2">
                 <div class="col-span-2">
                   <label class="block text-slate-500 text-[10px]">SSH Host</label>
-                  <input v-model="dbForm.sshHost" placeholder="10.20.3.1" class="w-full bg-white dark:bg-[#171a23] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white text-xs font-mono" />
+                  <input
+                    v-model="dbForm.sshHost"
+                    placeholder="10.20.3.1"
+                    class="w-full bg-white dark:bg-[#171a23] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white text-xs font-mono"
+                  />
                 </div>
                 <div>
                   <label class="block text-slate-500 text-[10px]">SSH Port</label>
-                  <input v-model.number="dbForm.sshPort" type="number" class="w-full bg-white dark:bg-[#171a23] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white text-xs font-mono" />
+                  <input
+                    v-model.number="dbForm.sshPort"
+                    type="number"
+                    class="w-full bg-white dark:bg-[#171a23] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white text-xs font-mono"
+                  />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-slate-500 text-[10px]">SSH User</label>
-                  <input v-model="dbForm.sshUser" placeholder="root" class="w-full bg-white dark:bg-[#171a23] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white text-xs font-mono" />
+                  <input
+                    v-model="dbForm.sshUser"
+                    placeholder="root"
+                    class="w-full bg-white dark:bg-[#171a23] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white text-xs font-mono"
+                  />
                 </div>
                 <div>
                   <label class="block text-slate-500 text-[10px]">SSH Password</label>
-                  <input v-model="dbForm.sshPassword" type="password" :placeholder="editingDbId ? '•••••••• (leave blank to keep current)' : '••••••'" class="w-full bg-white dark:bg-[#171a23] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white text-xs font-mono" />
+                  <input
+                    v-model="dbForm.sshPassword"
+                    type="password"
+                    :placeholder="editingDbId ? '•••••••• (leave blank to keep current)' : '••••••'"
+                    class="w-full bg-white dark:bg-[#171a23] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white text-xs font-mono"
+                  />
                 </div>
               </div>
             </div>
@@ -3222,9 +3526,11 @@ onMounted(() => {
           <div
             v-if="testDBResult"
             class="p-2.5 rounded-lg border text-xs flex items-center gap-2"
-            :class="testDBResult.success
-              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
-              : 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300'"
+            :class="
+              testDBResult.success
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                : 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300'
+            "
           >
             <CheckCircle2 v-if="testDBResult.success" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <AlertCircle v-else class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
@@ -3234,7 +3540,10 @@ onMounted(() => {
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
             <button
               type="button"
-              @click="isDbModalOpen = false; testDBResult = null"
+              @click="
+                isDbModalOpen = false;
+                testDBResult = null;
+              "
               class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-transparent text-xs font-semibold transition cursor-pointer"
             >
               Cancel
@@ -3262,8 +3571,13 @@ onMounted(() => {
     <!-- ============================================================= -->
     <!-- MODAL 3: ADD STORAGE DESTINATION -->
     <!-- ============================================================= -->
-    <div v-if="isDestModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-black/75 backdrop-blur-sm p-4">
-      <div class="w-full max-w-lg bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans">
+    <div
+      v-if="isDestModalOpen"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-black/75 backdrop-blur-sm p-4"
+    >
+      <div
+        class="w-full max-w-lg bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Cloud class="w-4 h-4 text-slate-500 dark:text-slate-400" />
@@ -3278,11 +3592,19 @@ onMounted(() => {
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-slate-700 dark:text-slate-400 mb-1 font-bold">Destination Name</label>
-              <input v-model="destForm.name" required placeholder="e.g. Local Storage, Cloudflare R2" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white" />
+              <input
+                v-model="destForm.name"
+                required
+                placeholder="e.g. Local Storage, Cloudflare R2"
+                class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white"
+              />
             </div>
             <div>
               <label class="block text-slate-700 dark:text-slate-400 mb-1 font-bold">Storage Type</label>
-              <select v-model="destForm.destType" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white">
+              <select
+                v-model="destForm.destType"
+                class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white"
+              >
                 <option value="local">Local Storage (Host ./backups)</option>
                 <option value="nas">NAS (SMB/SSH)</option>
                 <option value="r2">Cloudflare R2 Object Storage</option>
@@ -3350,7 +3672,9 @@ onMounted(() => {
               <textarea
                 v-model="destForm.sshKey"
                 rows="3"
-                :placeholder="editingDestId ? '(leave blank to keep current private key)' : '-----BEGIN OPENSSH PRIVATE KEY-----'"
+                :placeholder="
+                  editingDestId ? '(leave blank to keep current private key)' : '-----BEGIN OPENSSH PRIVATE KEY-----'
+                "
                 class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono text-[11px]"
               ></textarea>
             </div>
@@ -3376,13 +3700,19 @@ onMounted(() => {
                 placeholder="/app/backups or database"
                 class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono"
               />
-              <div class="p-2.5 rounded-lg bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 text-[11px] text-blue-900 dark:text-blue-300 space-y-1">
+              <div
+                class="p-2.5 rounded-lg bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 text-[11px] text-blue-900 dark:text-blue-300 space-y-1"
+              >
                 <p class="font-semibold flex items-center gap-1">
                   <span>Persistent Host Mount:</span>
-                  <code class="px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/60 rounded font-mono font-bold">./backups</code>
+                  <code class="px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/60 rounded font-mono font-bold"
+                    >./backups</code
+                  >
                 </p>
                 <p class="text-[10px] leading-relaxed text-blue-700 dark:text-blue-400">
-                  Files are saved directly to the <code class="font-bold">./backups</code> directory on your host server (container path: <code class="font-bold">/app/backups</code>). Any subfolder such as <code class="font-bold">database</code> or custom name is safely stored inside this persistent volume.
+                  Files are saved directly to the <code class="font-bold">./backups</code> directory on your host server
+                  (container path: <code class="font-bold">/app/backups</code>). Any subfolder such as
+                  <code class="font-bold">database</code> or custom name is safely stored inside this persistent volume.
                 </p>
               </div>
             </div>
@@ -3422,7 +3752,11 @@ onMounted(() => {
               </label>
               <input
                 v-model="destForm.endpoint"
-                :placeholder="destForm.destType === 'r2' ? 'https://<account-id>.r2.cloudflarestorage.com' : 'https://s3.amazonaws.com'"
+                :placeholder="
+                  destForm.destType === 'r2'
+                    ? 'https://<account-id>.r2.cloudflarestorage.com'
+                    : 'https://s3.amazonaws.com'
+                "
                 class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono"
               />
             </div>
@@ -3447,7 +3781,9 @@ onMounted(() => {
                   v-model="destForm.secretAccessKey"
                   type="password"
                   :required="!editingDestId"
-                  :placeholder="editingDestId ? '•••••••• (leave blank to keep current)' : 'Secret Access Key from R2 Token'"
+                  :placeholder="
+                    editingDestId ? '•••••••• (leave blank to keep current)' : 'Secret Access Key from R2 Token'
+                  "
                   class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono"
                 />
               </div>
@@ -3461,10 +3797,13 @@ onMounted(() => {
               'p-2.5 rounded-lg text-xs font-mono flex items-center gap-2 border transition',
               testDestResult.success
                 ? 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-800 border-rose-300 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'
+                : 'bg-rose-50 text-rose-800 border-rose-300 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
             ]"
           >
-            <CheckCircle2 v-if="testDestResult.success" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <CheckCircle2
+              v-if="testDestResult.success"
+              class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+            />
             <AlertCircle v-else class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
             <span>{{ testDestResult.text }}</span>
           </div>
@@ -3472,7 +3811,10 @@ onMounted(() => {
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
             <button
               type="button"
-              @click="isDestModalOpen = false; testDestResult = null"
+              @click="
+                isDestModalOpen = false;
+                testDestResult = null;
+              "
               class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-transparent text-xs font-semibold transition cursor-pointer"
             >
               Cancel
@@ -3500,14 +3842,22 @@ onMounted(() => {
     <!-- ============================================================= -->
     <!-- MODAL 4: ADD CRON SCHEDULE -->
     <!-- ============================================================= -->
-    <div v-if="isScheduleModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-black/75 backdrop-blur-sm p-4">
-      <div class="w-full max-w-3xl bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans max-h-[92vh] flex flex-col">
+    <div
+      v-if="isScheduleModalOpen"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-black/75 backdrop-blur-sm p-4"
+    >
+      <div
+        class="w-full max-w-3xl bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans max-h-[92vh] flex flex-col"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 shrink-0">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Clock class="w-4 h-4 text-amber-600 dark:text-amber-400" />
             <span>{{ editingScheduleId ? 'Edit Backup Schedule' : 'Add Backup Schedule' }}</span>
           </h3>
-          <button @click="isScheduleModalOpen = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+          <button
+            @click="isScheduleModalOpen = false"
+            class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -3528,7 +3878,9 @@ onMounted(() => {
             <!-- Backup Target Type Toggle -->
             <div>
               <label class="block text-slate-700 dark:text-slate-400 mb-1 font-bold">Target Type</label>
-              <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+              <div
+                class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800"
+              >
                 <button
                   type="button"
                   @click="scheduleForm.scheduleType = 'database'"
@@ -3536,7 +3888,7 @@ onMounted(() => {
                     scheduleForm.scheduleType === 'database'
                       ? 'bg-white dark:bg-[#1f2430] text-blue-600 dark:text-white font-bold shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200',
-                    'py-1.5 px-3 rounded-md text-xs transition cursor-pointer flex items-center justify-center gap-1.5'
+                    'py-1.5 px-3 rounded-md text-xs transition cursor-pointer flex items-center justify-center gap-1.5',
                   ]"
                 >
                   <Database class="w-3.5 h-3.5" />
@@ -3549,7 +3901,7 @@ onMounted(() => {
                     scheduleForm.scheduleType === 'container'
                       ? 'bg-white dark:bg-[#1f2430] text-blue-600 dark:text-white font-bold shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200',
-                    'py-1.5 px-3 rounded-md text-xs transition cursor-pointer flex items-center justify-center gap-1.5'
+                    'py-1.5 px-3 rounded-md text-xs transition cursor-pointer flex items-center justify-center gap-1.5',
                   ]"
                 >
                   <Box class="w-3.5 h-3.5" />
@@ -3580,12 +3932,20 @@ onMounted(() => {
                   @click="toggleSelectAllDatabases"
                   class="text-[11px] font-semibold text-blue-600 hover:text-blue-500 dark:text-blue-400 cursor-pointer whitespace-nowrap"
                 >
-                  {{ scheduleForm.dbConfigIds.length === filteredScheduleDatabases.length && filteredScheduleDatabases.length > 0 ? 'Deselect All' : 'Select All' }}
+                  {{
+                    scheduleForm.dbConfigIds.length === filteredScheduleDatabases.length &&
+                    filteredScheduleDatabases.length > 0
+                      ? 'Deselect All'
+                      : 'Select All'
+                  }}
                 </button>
               </div>
             </div>
 
-            <div v-if="filteredScheduleDatabases.length === 0" class="p-6 text-center text-slate-400 bg-slate-50 dark:bg-[#0f1219] rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+            <div
+              v-if="filteredScheduleDatabases.length === 0"
+              class="p-6 text-center text-slate-400 bg-slate-50 dark:bg-[#0f1219] rounded-xl border border-slate-200 dark:border-slate-800 text-xs"
+            >
               No databases match your search.
             </div>
             <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 sm:max-h-72 overflow-y-auto pr-1">
@@ -3597,7 +3957,7 @@ onMounted(() => {
                   'p-2.5 rounded-xl border flex items-center justify-between gap-2 transition cursor-pointer',
                   isDatabaseSelected(db.id)
                     ? 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-400 dark:border-blue-800 text-blue-900 dark:text-blue-200 shadow-xs'
-                    : 'bg-slate-50 dark:bg-[#0f1219] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50'
+                    : 'bg-slate-50 dark:bg-[#0f1219] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50',
                 ]"
               >
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -3608,13 +3968,20 @@ onMounted(() => {
                     class="rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-blue-600 shrink-0 cursor-pointer"
                   />
                   <div class="min-w-0">
-                    <p class="font-bold text-xs leading-tight text-slate-900 dark:text-white truncate" :title="db.name">{{ db.name }}</p>
-                    <p class="text-[10px] text-slate-500 font-mono truncate" :title="`${db.username}@${db.host}:${db.port}/${db.databaseName}`">
+                    <p class="font-bold text-xs leading-tight text-slate-900 dark:text-white truncate" :title="db.name">
+                      {{ db.name }}
+                    </p>
+                    <p
+                      class="text-[10px] text-slate-500 font-mono truncate"
+                      :title="`${db.username}@${db.host}:${db.port}/${db.databaseName}`"
+                    >
                       {{ db.username }}@{{ db.host }}:{{ db.port }}/{{ db.databaseName }}
                     </p>
                   </div>
                 </div>
-                <span class="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/60 font-semibold shrink-0">
+                <span
+                  class="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/60 font-semibold shrink-0"
+                >
                   {{ db.dbType }}
                 </span>
               </div>
@@ -3643,7 +4010,8 @@ onMounted(() => {
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-3 flex-wrap">
                 <label class="text-slate-700 dark:text-slate-400 font-bold">
-                  Select Containers ({{ scheduleForm.containerIds.length }} of {{ availableContainers.length }} selected)
+                  Select Containers ({{ scheduleForm.containerIds.length }} of
+                  {{ availableContainers.length }} selected)
                 </label>
                 <div class="flex items-center gap-2">
                   <div class="relative">
@@ -3660,19 +4028,33 @@ onMounted(() => {
                     @click="toggleSelectAllContainers"
                     class="text-[11px] font-semibold text-blue-600 hover:text-blue-500 dark:text-blue-400 cursor-pointer whitespace-nowrap"
                   >
-                    {{ scheduleForm.containerIds.length === filteredScheduleContainers.length && filteredScheduleContainers.length > 0 ? 'Deselect All' : 'Select All' }}
+                    {{
+                      scheduleForm.containerIds.length === filteredScheduleContainers.length &&
+                      filteredScheduleContainers.length > 0
+                        ? 'Deselect All'
+                        : 'Select All'
+                    }}
                   </button>
                 </div>
               </div>
 
-              <div v-if="loadingDockerContainers" class="p-6 text-center text-slate-400 bg-slate-50 dark:bg-[#0f1219] rounded-xl border border-slate-200 dark:border-slate-800">
+              <div
+                v-if="loadingDockerContainers"
+                class="p-6 text-center text-slate-400 bg-slate-50 dark:bg-[#0f1219] rounded-xl border border-slate-200 dark:border-slate-800"
+              >
                 <RotateCw class="w-4 h-4 animate-spin mx-auto mb-1" />
                 <span>Loading containers...</span>
               </div>
-              <div v-else-if="availableContainers.length === 0" class="p-6 text-center text-slate-400 bg-slate-50 dark:bg-[#0f1219] rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+              <div
+                v-else-if="availableContainers.length === 0"
+                class="p-6 text-center text-slate-400 bg-slate-50 dark:bg-[#0f1219] rounded-xl border border-slate-200 dark:border-slate-800 text-xs"
+              >
                 No containers found on selected Docker host.
               </div>
-              <div v-else-if="filteredScheduleContainers.length === 0" class="p-6 text-center text-slate-400 bg-slate-50 dark:bg-[#0f1219] rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+              <div
+                v-else-if="filteredScheduleContainers.length === 0"
+                class="p-6 text-center text-slate-400 bg-slate-50 dark:bg-[#0f1219] rounded-xl border border-slate-200 dark:border-slate-800 text-xs"
+              >
                 No containers match your search.
               </div>
               <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 sm:max-h-72 overflow-y-auto pr-1">
@@ -3684,7 +4066,7 @@ onMounted(() => {
                     'p-2.5 rounded-xl border flex items-center justify-between gap-2 transition cursor-pointer',
                     isContainerSelected(c.id)
                       ? 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-400 dark:border-blue-800 text-blue-900 dark:text-blue-200 shadow-xs'
-                      : 'bg-slate-50 dark:bg-[#0f1219] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50'
+                      : 'bg-slate-50 dark:bg-[#0f1219] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50',
                   ]"
                 >
                   <div class="flex items-center gap-2.5 min-w-0">
@@ -3695,7 +4077,10 @@ onMounted(() => {
                       class="rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-blue-600 shrink-0 cursor-pointer"
                     />
                     <div class="min-w-0">
-                      <p class="font-bold text-xs leading-tight text-slate-900 dark:text-white font-mono truncate" :title="getContainerRawName(c)">
+                      <p
+                        class="font-bold text-xs leading-tight text-slate-900 dark:text-white font-mono truncate"
+                        :title="getContainerRawName(c)"
+                      >
                         {{ getContainerRawName(c) }}
                       </p>
                       <p class="text-[10px] text-slate-500 font-mono truncate" :title="c.image || c.sourceImage">
@@ -3708,7 +4093,7 @@ onMounted(() => {
                       c.state === 'running' || c.status?.includes('Up')
                         ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700',
-                      'text-[9px] uppercase font-mono px-1.5 py-0.5 rounded border font-semibold shrink-0'
+                      'text-[9px] uppercase font-mono px-1.5 py-0.5 rounded border font-semibold shrink-0',
                     ]"
                   >
                     {{ c.state || (c.status?.includes('Up') ? 'running' : 'exited') }}
@@ -3730,9 +4115,7 @@ onMounted(() => {
                 required
                 class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
               >
-                <option v-for="d in destinations" :key="d.id" :value="d.id">
-                  {{ d.name }} ({{ d.destType }})
-                </option>
+                <option v-for="d in destinations" :key="d.id" :value="d.id">{{ d.name }} ({{ d.destType }})</option>
               </select>
             </div>
 
@@ -3741,7 +4124,12 @@ onMounted(() => {
                 <label class="block text-slate-700 dark:text-slate-400 font-bold">Cron Expression</label>
                 <button
                   type="button"
-                  @click="openInfoPopup('Cron Expression Format', 'Standard 5-field cron syntax:\n• min (0-59)\n• hour (0-23)\n• dom (day of month, 1-31)\n• mon (month, 1-12)\n• dow (day of week, 0-6, 0=Sun)\n\nPresets:\n• 0 2 * * * : Every day at 02:00 AM\n• 0 */6 * * * : Every 6 hours\n• 0 0 * * 0 : Weekly on Sunday midnight')"
+                  @click="
+                    openInfoPopup(
+                      'Cron Expression Format',
+                      'Standard 5-field cron syntax:\n• min (0-59)\n• hour (0-23)\n• dom (day of month, 1-31)\n• mon (month, 1-12)\n• dow (day of week, 0-6, 0=Sun)\n\nPresets:\n• 0 2 * * * : Every day at 02:00 AM\n• 0 */6 * * * : Every 6 hours\n• 0 0 * * 0 : Weekly on Sunday midnight',
+                    )
+                  "
                   class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
                   title="Cron Format Info"
                 >
@@ -3758,7 +4146,9 @@ onMounted(() => {
           </div>
 
           <!-- Bottom Footer Bar: Options & Actions -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800"
+          >
             <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 text-xs">
               <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
                 <input
@@ -3805,12 +4195,24 @@ onMounted(() => {
     <!-- ============================================================= -->
     <!-- MODAL 5: VIEW EXECUTION LOG -->
     <!-- ============================================================= -->
-    <div v-if="isLogModalOpen && selectedHistory" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm p-4">
-      <div class="w-full max-w-2xl bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans max-h-[90vh] flex flex-col">
+    <div
+      v-if="isLogModalOpen && selectedHistory"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm p-4"
+    >
+      <div
+        class="w-full max-w-2xl bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans max-h-[90vh] flex flex-col"
+      >
         <!-- Header -->
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 shrink-0">
           <div class="flex items-center gap-2.5">
-            <div class="p-2 rounded-lg" :class="selectedHistory.status === 'failed' ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-brand-400'">
+            <div
+              class="p-2 rounded-lg"
+              :class="
+                selectedHistory.status === 'failed'
+                  ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                  : 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-brand-400'
+              "
+            >
               <Terminal class="w-4 h-4" />
             </div>
             <div>
@@ -3818,10 +4220,12 @@ onMounted(() => {
                 <span>Backup Execution Log</span>
                 <span
                   :class="[
-                    selectedHistory.status === 'success' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-500/30' :
-                    selectedHistory.status === 'running' ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-500/30' :
-                    'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-500/30',
-                    'px-2 py-0.5 rounded text-[10px] font-bold uppercase border'
+                    selectedHistory.status === 'success'
+                      ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-500/30'
+                      : selectedHistory.status === 'running'
+                        ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-500/30'
+                        : 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-500/30',
+                    'px-2 py-0.5 rounded text-[10px] font-bold uppercase border',
                   ]"
                 >
                   {{ selectedHistory.status }}
@@ -3832,7 +4236,10 @@ onMounted(() => {
               </p>
             </div>
           </div>
-          <button @click="closeLogModal" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+          <button
+            @click="closeLogModal"
+            class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -3841,19 +4248,27 @@ onMounted(() => {
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs shrink-0">
           <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
             <span class="text-[10px] text-slate-500 block uppercase font-bold">Target</span>
-            <span class="font-semibold text-slate-900 dark:text-white truncate block">{{ selectedHistory.dbName }} ({{ selectedHistory.dbType }})</span>
+            <span class="font-semibold text-slate-900 dark:text-white truncate block"
+              >{{ selectedHistory.dbName }} ({{ selectedHistory.dbType }})</span
+            >
           </div>
           <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
             <span class="text-[10px] text-slate-500 block uppercase font-bold">Destination</span>
-            <span class="font-semibold text-slate-900 dark:text-white uppercase truncate block">{{ selectedHistory.destType }}</span>
+            <span class="font-semibold text-slate-900 dark:text-white uppercase truncate block">{{
+              selectedHistory.destType
+            }}</span>
           </div>
           <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
             <span class="text-[10px] text-slate-500 block uppercase font-bold">File Size</span>
-            <span class="font-semibold text-slate-900 dark:text-white block">{{ (selectedHistory.fileSize / 1024 / 1024).toFixed(2) }} MB</span>
+            <span class="font-semibold text-slate-900 dark:text-white block"
+              >{{ (selectedHistory.fileSize / 1024 / 1024).toFixed(2) }} MB</span
+            >
           </div>
           <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
             <span class="text-[10px] text-slate-500 block uppercase font-bold">Executed At</span>
-            <span class="font-semibold text-slate-900 dark:text-white truncate block">{{ new Date(selectedHistory.startedAt).toLocaleTimeString() }}</span>
+            <span class="font-semibold text-slate-900 dark:text-white truncate block">{{
+              new Date(selectedHistory.startedAt).toLocaleTimeString()
+            }}</span>
           </div>
         </div>
 
@@ -3865,7 +4280,9 @@ onMounted(() => {
           <AlertCircle class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
           <div class="space-y-1 overflow-hidden">
             <p class="font-bold text-rose-900 dark:text-rose-200">Failure Reason:</p>
-            <p class="font-mono text-[11px] break-all leading-relaxed whitespace-pre-wrap">{{ selectedHistory.errorMessage }}</p>
+            <p class="font-mono text-[11px] break-all leading-relaxed whitespace-pre-wrap">
+              {{ selectedHistory.errorMessage }}
+            </p>
           </div>
         </div>
 
@@ -3874,7 +4291,10 @@ onMounted(() => {
           <div class="flex items-center justify-between pb-1.5 text-[10px] font-mono text-slate-500">
             <span class="flex items-center gap-2">
               <span>EXECUTION LOG</span>
-              <span v-if="selectedHistory.status === 'running'" class="inline-flex items-center gap-1 text-amber-500 animate-pulse font-sans">
+              <span
+                v-if="selectedHistory.status === 'running'"
+                class="inline-flex items-center gap-1 text-amber-500 animate-pulse font-sans"
+              >
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                 <span>Live streaming...</span>
               </span>
@@ -3887,14 +4307,10 @@ onMounted(() => {
             v-if="selectedHistoryLogs.length > 0"
             data-terminal="true"
             class="cli-terminal-box terminal-log-viewer flex-1 overflow-y-auto p-4 rounded-xl border border-slate-800 shadow-inner font-mono text-[11px] leading-relaxed select-text space-y-1.5"
-            style="background-color: #080b14 !important; color: #f8fafc !important;"
+            style="background-color: #080b14 !important; color: #f8fafc !important"
           >
-            <div
-              v-for="(log, idx) in selectedHistoryLogs"
-              :key="idx"
-              class="flex items-start gap-2.5 font-mono"
-            >
-              <span class="shrink-0 select-none text-[10px]" style="color: #94a3b8 !important;">
+            <div v-for="(log, idx) in selectedHistoryLogs" :key="idx" class="flex items-start gap-2.5 font-mono">
+              <span class="shrink-0 select-none text-[10px]" style="color: #94a3b8 !important">
                 [{{ log.timestamp }}]
               </span>
               <span
@@ -3903,10 +4319,10 @@ onMounted(() => {
                   log.status === 'error'
                     ? 'background-color: #4c0519 !important; color: #fb7185 !important; border: 1px solid #e11d48 !important;'
                     : log.status === 'success'
-                    ? 'background-color: #064e3b !important; color: #4ade80 !important; border: 1px solid #059669 !important;'
-                    : log.status === 'progress'
-                    ? 'background-color: #1e1b4b !important; color: #a5b4fc !important; border: 1px solid #4f46e5 !important;'
-                    : 'background-color: #1e293b !important; color: #38bdf8 !important; border: 1px solid #0284c7 !important;'
+                      ? 'background-color: #064e3b !important; color: #4ade80 !important; border: 1px solid #059669 !important;'
+                      : log.status === 'progress'
+                        ? 'background-color: #1e1b4b !important; color: #a5b4fc !important; border: 1px solid #4f46e5 !important;'
+                        : 'background-color: #1e293b !important; color: #38bdf8 !important; border: 1px solid #0284c7 !important;'
                 "
               >
                 {{ log.step }}
@@ -3917,10 +4333,10 @@ onMounted(() => {
                   log.status === 'error'
                     ? 'color: #fb7185 !important; font-weight: 600;'
                     : log.status === 'success'
-                    ? 'color: #4ade80 !important; font-weight: 600;'
-                    : log.status === 'progress'
-                    ? 'color: #93c5fd !important;'
-                    : 'color: #f1f5f9 !important;'
+                      ? 'color: #4ade80 !important; font-weight: 600;'
+                      : log.status === 'progress'
+                        ? 'color: #93c5fd !important;'
+                        : 'color: #f1f5f9 !important;'
                 "
               >
                 {{ log.message }}
@@ -3930,9 +4346,9 @@ onMounted(() => {
             <div
               v-if="selectedHistory.status === 'running'"
               class="flex items-center gap-2 pt-2 animate-pulse font-mono text-[10px]"
-              style="color: #94a3b8 !important;"
+              style="color: #94a3b8 !important"
             >
-              <span class="inline-block w-2 h-3.5" style="background-color: #38bdf8 !important;"></span>
+              <span class="inline-block w-2 h-3.5" style="background-color: #38bdf8 !important"></span>
               <span>Process is actively executing...</span>
             </div>
           </div>
@@ -3942,9 +4358,9 @@ onMounted(() => {
             v-else
             data-terminal="true"
             class="terminal-log-viewer flex-1 overflow-y-auto font-mono text-[11px] p-4 rounded-xl border border-slate-800 shadow-inner whitespace-pre-wrap select-text leading-relaxed"
-            style="background-color: #080b14 !important; color: #4ade80 !important;"
+            style="background-color: #080b14 !important; color: #4ade80 !important"
           >
-{{ generateLogText(selectedHistory) }}
+            {{ generateLogText(selectedHistory) }}
           </div>
         </div>
 
@@ -3983,8 +4399,13 @@ onMounted(() => {
     <!-- ============================================================= -->
     <!-- MODAL: BACKUP DOCKER CONTAINER -->
     <!-- ============================================================= -->
-    <div v-if="isBackupContainerModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
-      <div class="w-full max-w-lg bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans">
+    <div
+      v-if="isBackupContainerModalOpen"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm p-4 animate-in fade-in"
+    >
+      <div
+        class="w-full max-w-lg bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div class="flex items-center gap-2.5">
             <div class="p-2 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400">
@@ -3995,7 +4416,12 @@ onMounted(() => {
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">Backup Docker Container</h3>
                 <button
                   type="button"
-                  @click="openInfoPopup('Backup Docker Container', 'Creates an OCI container snapshot image (.tar.gz) and saves runtime environment variables, port configurations, and labels to backup/container-docker.')"
+                  @click="
+                    openInfoPopup(
+                      'Backup Docker Container',
+                      'Creates an OCI container snapshot image (.tar.gz) and saves runtime environment variables, port configurations, and labels to backup/container-docker.',
+                    )
+                  "
                   class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
                   title="Container Backup Info"
                 >
@@ -4004,7 +4430,10 @@ onMounted(() => {
               </div>
             </div>
           </div>
-          <button @click="isBackupContainerModalOpen = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+          <button
+            @click="isBackupContainerModalOpen = false"
+            class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -4068,7 +4497,12 @@ onMounted(() => {
               <label class="block text-slate-700 dark:text-slate-300 font-bold">Custom Snapshot Name (Optional)</label>
               <button
                 type="button"
-                @click="openInfoPopup('Snapshot Name', 'Custom filename prefix for this backup. If left blank, defaults to container name with the current timestamp (e.g. container_20261026_143000.tar.gz).')"
+                @click="
+                  openInfoPopup(
+                    'Snapshot Name',
+                    'Custom filename prefix for this backup. If left blank, defaults to container name with the current timestamp (e.g. container_20261026_143000.tar.gz).',
+                  )
+                "
                 class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
                 title="Naming Guide"
               >
@@ -4084,7 +4518,9 @@ onMounted(() => {
           </div>
 
           <!-- Quiescence Toggle -->
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div
+            class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+          >
             <label class="flex items-center gap-2.5 cursor-pointer">
               <input
                 v-model="backupContainerForm.stopDuringBackup"
@@ -4095,7 +4531,12 @@ onMounted(() => {
             </label>
             <button
               type="button"
-              @click.prevent.stop="openInfoPopup('Container Filesystem Quiescence', 'Temporarily stops the container during image commit to guarantee filesystem quiescence (no active write transactions or corrupted database state), and automatically restarts it once snapshot creation finishes.')"
+              @click.prevent.stop="
+                openInfoPopup(
+                  'Container Filesystem Quiescence',
+                  'Temporarily stops the container during image commit to guarantee filesystem quiescence (no active write transactions or corrupted database state), and automatically restarts it once snapshot creation finishes.',
+                )
+              "
               class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-1 rounded transition cursor-pointer"
               title="About Quiescence"
             >
@@ -4128,8 +4569,13 @@ onMounted(() => {
     <!-- ============================================================= -->
     <!-- MODAL: RESTORE DOCKER CONTAINER -->
     <!-- ============================================================= -->
-    <div v-if="isRestoreContainerModalOpen && restoreBackupTarget" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
-      <div class="w-full max-w-2xl bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans max-h-[92vh] flex flex-col">
+    <div
+      v-if="isRestoreContainerModalOpen && restoreBackupTarget"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm p-4 animate-in fade-in"
+    >
+      <div
+        class="w-full max-w-2xl bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans max-h-[92vh] flex flex-col"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 shrink-0">
           <div class="flex items-center gap-2.5">
             <div class="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
@@ -4140,7 +4586,12 @@ onMounted(() => {
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">Restore Docker Container</h3>
                 <button
                   type="button"
-                  @click="openInfoPopup('Restore Docker Container', 'Deploys an OCI snapshot image (.tar.gz) and its configuration to a local or remote Docker host. Cross-host restore extracts the image directly and launches the container with your configured network ports, environment variables, and restart policy.')"
+                  @click="
+                    openInfoPopup(
+                      'Restore Docker Container',
+                      'Deploys an OCI snapshot image (.tar.gz) and its configuration to a local or remote Docker host. Cross-host restore extracts the image directly and launches the container with your configured network ports, environment variables, and restart policy.',
+                    )
+                  "
                   class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
                   title="About Container Restore"
                 >
@@ -4149,7 +4600,10 @@ onMounted(() => {
               </div>
             </div>
           </div>
-          <button @click="isRestoreContainerModalOpen = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+          <button
+            @click="isRestoreContainerModalOpen = false"
+            class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -4158,19 +4612,27 @@ onMounted(() => {
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs shrink-0">
           <div class="p-2 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
             <span class="text-[10px] text-slate-500 block uppercase font-bold">Source Container</span>
-            <span class="font-bold text-slate-900 dark:text-white truncate block font-mono">{{ restoreBackupTarget.containerName }}</span>
+            <span class="font-bold text-slate-900 dark:text-white truncate block font-mono">{{
+              restoreBackupTarget.containerName
+            }}</span>
           </div>
           <div class="p-2 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
             <span class="text-[10px] text-slate-500 block uppercase font-bold">Source Host</span>
-            <span class="font-semibold text-slate-900 dark:text-white truncate block">{{ restoreBackupTarget.sourceConnection || 'Local Docker' }}</span>
+            <span class="font-semibold text-slate-900 dark:text-white truncate block">{{
+              restoreBackupTarget.sourceConnection || 'Local Docker'
+            }}</span>
           </div>
           <div class="p-2 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
             <span class="text-[10px] text-slate-500 block uppercase font-bold">Archive Size</span>
-            <span class="font-semibold text-slate-900 dark:text-white block">{{ formatFileSize(restoreBackupTarget.fileSize) }}</span>
+            <span class="font-semibold text-slate-900 dark:text-white block">{{
+              formatFileSize(restoreBackupTarget.fileSize)
+            }}</span>
           </div>
           <div class="p-2 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
             <span class="text-[10px] text-slate-500 block uppercase font-bold">Snapshot Date</span>
-            <span class="font-semibold text-slate-900 dark:text-white truncate block">{{ formatDateTime(restoreBackupTarget.createdAt) }}</span>
+            <span class="font-semibold text-slate-900 dark:text-white truncate block">{{
+              formatDateTime(restoreBackupTarget.createdAt)
+            }}</span>
           </div>
         </div>
 
@@ -4184,7 +4646,12 @@ onMounted(() => {
                 </label>
                 <button
                   type="button"
-                  @click="openInfoPopup('Target Docker Connection', 'Select the destination Docker host where this container will be deployed. Cross-host restoration automatically transfers and extracts the OCI snapshot image via Docker API or direct SSH streaming.')"
+                  @click="
+                    openInfoPopup(
+                      'Target Docker Connection',
+                      'Select the destination Docker host where this container will be deployed. Cross-host restoration automatically transfers and extracts the OCI snapshot image via Docker API or direct SSH streaming.',
+                    )
+                  "
                   class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
                   title="Connection Info"
                 >
@@ -4221,11 +4688,17 @@ onMounted(() => {
                 <div>
                   <span class="font-bold text-slate-900 dark:text-white">{{ selectedTargetConnection.name }}</span>
                   <span class="text-slate-500 dark:text-slate-400 block font-mono text-[10px]">
-                    {{ selectedTargetConnection.sshHost ? `${selectedTargetConnection.sshUser || 'root'}@${selectedTargetConnection.sshHost}:${selectedTargetConnection.sshPort || 22}` : (selectedTargetConnection.tcpUrl || selectedTargetConnection.socketPath || 'Local Engine') }}
+                    {{
+                      selectedTargetConnection.sshHost
+                        ? `${selectedTargetConnection.sshUser || 'root'}@${selectedTargetConnection.sshHost}:${selectedTargetConnection.sshPort || 22}`
+                        : selectedTargetConnection.tcpUrl || selectedTargetConnection.socketPath || 'Local Engine'
+                    }}
                   </span>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              <span
+                class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+              >
                 {{ selectedTargetConnection.hostType || selectedTargetConnection.driver || 'DOCKER' }}
               </span>
             </div>
@@ -4249,7 +4722,12 @@ onMounted(() => {
                 <label class="text-slate-700 dark:text-slate-300 font-bold">Port Mappings (Host : Container)</label>
                 <button
                   type="button"
-                  @click="openInfoPopup('Port Mappings', 'Maps the host network port to the container internal port (HostPort : ContainerPort). Adjust the host port if the original port is already in use on the target machine.')"
+                  @click="
+                    openInfoPopup(
+                      'Port Mappings',
+                      'Maps the host network port to the container internal port (HostPort : ContainerPort). Adjust the host port if the original port is already in use on the target machine.',
+                    )
+                  "
                   class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
                   title="Port Mappings Info"
                 >
@@ -4265,7 +4743,10 @@ onMounted(() => {
                 <span>Add Port</span>
               </button>
             </div>
-            <div v-if="restoreForm.ports.length === 0" class="text-[11px] text-slate-400 italic p-2 bg-slate-50 dark:bg-[#0f1219] rounded-lg border border-slate-200 dark:border-slate-800">
+            <div
+              v-if="restoreForm.ports.length === 0"
+              class="text-[11px] text-slate-400 italic p-2 bg-slate-50 dark:bg-[#0f1219] rounded-lg border border-slate-200 dark:border-slate-800"
+            >
               No port mappings defined. Click "Add Port" if needed.
             </div>
             <div v-else class="space-y-1.5">
@@ -4302,7 +4783,12 @@ onMounted(() => {
                 <label class="text-slate-700 dark:text-slate-300 font-bold">Environment Variables</label>
                 <button
                   type="button"
-                  @click="openInfoPopup('Environment Variables', 'Key-value pairs supplied to the container runtime process. You can edit existing snapshot variables, override credentials, or add new configuration settings.')"
+                  @click="
+                    openInfoPopup(
+                      'Environment Variables',
+                      'Key-value pairs supplied to the container runtime process. You can edit existing snapshot variables, override credentials, or add new configuration settings.',
+                    )
+                  "
                   class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
                   title="Environment Variables Info"
                 >
@@ -4318,7 +4804,10 @@ onMounted(() => {
                 <span>Add Variable</span>
               </button>
             </div>
-            <div v-if="restoreForm.env.length === 0" class="text-[11px] text-slate-400 italic p-2 bg-slate-50 dark:bg-[#0f1219] rounded-lg border border-slate-200 dark:border-slate-800">
+            <div
+              v-if="restoreForm.env.length === 0"
+              class="text-[11px] text-slate-400 italic p-2 bg-slate-50 dark:bg-[#0f1219] rounded-lg border border-slate-200 dark:border-slate-800"
+            >
               No custom environment variables.
             </div>
             <div v-else class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
@@ -4354,7 +4843,12 @@ onMounted(() => {
               <label class="block text-slate-700 dark:text-slate-300 font-bold">Restart Policy</label>
               <button
                 type="button"
-                @click="openInfoPopup('Restart Policy', 'Defines whether Docker automatically restarts this container when it exits or when the host daemon restarts:\n\n• unless-stopped: Automatically restarts unless explicitly stopped by user (recommended).\n• always: Always restarts regardless of exit state or manual stop.\n• on-failure: Restarts only if exited with a non-zero exit code.\n• no: Do not restart automatically.')"
+                @click="
+                  openInfoPopup(
+                    'Restart Policy',
+                    'Defines whether Docker automatically restarts this container when it exits or when the host daemon restarts:\n\n• unless-stopped: Automatically restarts unless explicitly stopped by user (recommended).\n• always: Always restarts regardless of exit state or manual stop.\n• on-failure: Restarts only if exited with a non-zero exit code.\n• no: Do not restart automatically.',
+                  )
+                "
                 class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
                 title="Restart Policy Guide"
               >
@@ -4374,28 +4868,50 @@ onMounted(() => {
 
           <!-- Toggles -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 cursor-pointer">
+            <label
+              class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 cursor-pointer"
+            >
               <div class="flex items-center gap-2">
-                <input v-model="restoreForm.startAfterRestore" type="checkbox" class="rounded border-slate-300 dark:border-slate-700 text-blue-600" />
+                <input
+                  v-model="restoreForm.startAfterRestore"
+                  type="checkbox"
+                  class="rounded border-slate-300 dark:border-slate-700 text-blue-600"
+                />
                 <span class="font-bold text-slate-800 dark:text-slate-200">Start container after restore</span>
               </div>
               <button
                 type="button"
-                @click.prevent.stop="openInfoPopup('Start Container After Restore', 'When enabled, the restored container is started immediately upon creation. If unchecked, the container remains created but in an exited/stopped state.')"
+                @click.prevent.stop="
+                  openInfoPopup(
+                    'Start Container After Restore',
+                    'When enabled, the restored container is started immediately upon creation. If unchecked, the container remains created but in an exited/stopped state.',
+                  )
+                "
                 class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
                 title="Details"
               >
                 <Info class="w-3.5 h-3.5" />
               </button>
             </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 cursor-pointer">
+            <label
+              class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 cursor-pointer"
+            >
               <div class="flex items-center gap-2">
-                <input v-model="restoreForm.replaceExisting" type="checkbox" class="rounded border-slate-300 dark:border-slate-700 text-blue-600" />
+                <input
+                  v-model="restoreForm.replaceExisting"
+                  type="checkbox"
+                  class="rounded border-slate-300 dark:border-slate-700 text-blue-600"
+                />
                 <span class="font-bold text-slate-800 dark:text-slate-200">Replace existing container if exists</span>
               </div>
               <button
                 type="button"
-                @click.prevent.stop="openInfoPopup('Replace Existing Container', 'If a container with the same name already exists on the target host, it will be safely stopped and removed before the restored container is created.')"
+                @click.prevent.stop="
+                  openInfoPopup(
+                    'Replace Existing Container',
+                    'If a container with the same name already exists on the target host, it will be safely stopped and removed before the restored container is created.',
+                  )
+                "
                 class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
                 title="Details"
               >
@@ -4404,7 +4920,9 @@ onMounted(() => {
             </label>
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 shrink-0">
+          <div
+            class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 shrink-0"
+          >
             <button
               type="button"
               @click="isRestoreContainerModalOpen = false"
@@ -4429,8 +4947,13 @@ onMounted(() => {
     <!-- ============================================================= -->
     <!-- MODAL: INSPECT DOCKER CONTAINER BACKUP -->
     <!-- ============================================================= -->
-    <div v-if="isInspectContainerModalOpen && inspectedContainerBackup" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
-      <div class="w-full max-w-xl bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans max-h-[90vh] flex flex-col">
+    <div
+      v-if="isInspectContainerModalOpen && inspectedContainerBackup"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm p-4 animate-in fade-in"
+    >
+      <div
+        class="w-full max-w-xl bg-white dark:bg-[#171a23] border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 font-sans max-h-[90vh] flex flex-col"
+      >
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 shrink-0">
           <div class="flex items-center gap-2.5">
             <div class="p-2 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400">
@@ -4438,10 +4961,15 @@ onMounted(() => {
             </div>
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Container Snapshot Metadata</h3>
-              <p class="text-[11px] font-mono text-slate-500 truncate max-w-md">{{ inspectedContainerBackup.filename }}</p>
+              <p class="text-[11px] font-mono text-slate-500 truncate max-w-md">
+                {{ inspectedContainerBackup.filename }}
+              </p>
             </div>
           </div>
-          <button @click="isInspectContainerModalOpen = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+          <button
+            @click="isInspectContainerModalOpen = false"
+            class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -4451,37 +4979,64 @@ onMounted(() => {
           <div class="grid grid-cols-2 gap-2">
             <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
               <span class="text-[10px] text-slate-500 block uppercase font-bold">Container Name</span>
-              <span class="font-bold text-slate-900 dark:text-white font-mono">{{ inspectedContainerBackup.containerName }}</span>
+              <span class="font-bold text-slate-900 dark:text-white font-mono">{{
+                inspectedContainerBackup.containerName
+              }}</span>
             </div>
             <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
               <span class="text-[10px] text-slate-500 block uppercase font-bold">Source Image</span>
-              <span class="font-mono text-slate-900 dark:text-white truncate block">{{ inspectedContainerBackup.sourceImage }}</span>
+              <span class="font-mono text-slate-900 dark:text-white truncate block">{{
+                inspectedContainerBackup.sourceImage
+              }}</span>
             </div>
             <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
               <span class="text-[10px] text-slate-500 block uppercase font-bold">Storage Path</span>
-              <span class="font-mono text-slate-700 dark:text-slate-300 truncate block">backup/container-docker/{{ inspectedContainerBackup.filename }}</span>
+              <span class="font-mono text-slate-700 dark:text-slate-300 truncate block"
+                >backup/container-docker/{{ inspectedContainerBackup.filename }}</span
+              >
             </div>
             <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800">
               <span class="text-[10px] text-slate-500 block uppercase font-bold">Archive Size</span>
-              <span class="font-bold text-slate-900 dark:text-white">{{ formatFileSize(inspectedContainerBackup.fileSize) }}</span>
+              <span class="font-bold text-slate-900 dark:text-white">{{
+                formatFileSize(inspectedContainerBackup.fileSize)
+              }}</span>
             </div>
           </div>
 
           <!-- Port Bindings -->
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 space-y-1.5">
+          <div
+            class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 space-y-1.5"
+          >
             <span class="text-[10px] text-slate-500 uppercase font-bold block">Port Mappings</span>
-            <div v-if="(!inspectedContainerBackup.portBindings || Object.keys(inspectedContainerBackup.portBindings).length === 0) && (!inspectedContainerBackup.ports || inspectedContainerBackup.ports.length === 0)" class="text-slate-400 italic">
+            <div
+              v-if="
+                (!inspectedContainerBackup.portBindings ||
+                  Object.keys(inspectedContainerBackup.portBindings).length === 0) &&
+                (!inspectedContainerBackup.ports || inspectedContainerBackup.ports.length === 0)
+              "
+              class="text-slate-400 italic"
+            >
               No exposed ports recorded.
             </div>
             <div v-else class="space-y-1 font-mono text-[11px]">
-              <template v-if="Array.isArray(inspectedContainerBackup.ports) && inspectedContainerBackup.ports.length > 0">
-                <div v-for="(p, idx) in inspectedContainerBackup.ports" :key="idx" class="flex items-center justify-between bg-white dark:bg-[#171a23] px-2.5 py-1 rounded border border-slate-200 dark:border-slate-800">
+              <template
+                v-if="Array.isArray(inspectedContainerBackup.ports) && inspectedContainerBackup.ports.length > 0"
+              >
+                <div
+                  v-for="(p, idx) in inspectedContainerBackup.ports"
+                  :key="idx"
+                  class="flex items-center justify-between bg-white dark:bg-[#171a23] px-2.5 py-1 rounded border border-slate-200 dark:border-slate-800"
+                >
                   <span class="text-slate-500">Container: {{ p.containerPort || p.container }}</span>
                   <span class="font-bold text-blue-600 dark:text-blue-400">Host: {{ p.hostPort || p.host }}</span>
                 </div>
               </template>
               <template v-else-if="inspectedContainerBackup.portBindings">
-                <div v-for="(hostP, contP) in inspectedContainerBackup.portBindings" :key="contP" class="flex items-center justify-between bg-white dark:bg-[#171a23] px-2.5 py-1 rounded border border-slate-200 dark:border-slate-800">
+                <div
+                  v-for="(hostP, contP) in inspectedContainerBackup.portBindings"
+                  :key="contP"
+                  class="flex items-center justify-between bg-white dark:bg-[#171a23] px-2.5 py-1 rounded border border-slate-200 dark:border-slate-800"
+                >
                   <span class="text-slate-500">Container: {{ contP }}</span>
                   <span class="font-bold text-blue-600 dark:text-blue-400">Host: {{ hostP }}</span>
                 </div>
@@ -4490,28 +5045,44 @@ onMounted(() => {
           </div>
 
           <!-- Environment Variables -->
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 space-y-1.5">
-            <span class="text-[10px] text-slate-500 uppercase font-bold block">Environment Variables ({{ inspectedContainerBackup.env?.length || 0 }})</span>
-            <div v-if="!inspectedContainerBackup.env || inspectedContainerBackup.env.length === 0" class="text-slate-400 italic">
+          <div
+            class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 space-y-1.5"
+          >
+            <span class="text-[10px] text-slate-500 uppercase font-bold block"
+              >Environment Variables ({{ inspectedContainerBackup.env?.length || 0 }})</span
+            >
+            <div
+              v-if="!inspectedContainerBackup.env || inspectedContainerBackup.env.length === 0"
+              class="text-slate-400 italic"
+            >
               No environment variables recorded.
             </div>
             <div
               v-else
               data-terminal="true"
               class="terminal-log-viewer max-h-36 overflow-y-auto space-y-1 font-mono text-[10px] p-2.5 rounded-lg whitespace-pre-wrap select-text"
-              style="background-color: #080b14 !important; color: #4ade80 !important;"
+              style="background-color: #080b14 !important; color: #4ade80 !important"
             >
               <div v-for="(e, idx) in inspectedContainerBackup.env" :key="idx">
-                {{ typeof e === 'object' && e !== null ? (e.key ? `${e.key}=${e.value || ''}` : JSON.stringify(e)) : e }}
+                {{
+                  typeof e === 'object' && e !== null ? (e.key ? `${e.key}=${e.value || ''}` : JSON.stringify(e)) : e
+                }}
               </div>
             </div>
           </div>
 
           <!-- Volumes / Mounts -->
-          <div v-if="inspectedContainerBackup.volumes && inspectedContainerBackup.volumes.length > 0" class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 space-y-1.5">
+          <div
+            v-if="inspectedContainerBackup.volumes && inspectedContainerBackup.volumes.length > 0"
+            class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 space-y-1.5"
+          >
             <span class="text-[10px] text-slate-500 uppercase font-bold block">Mounted Volumes</span>
             <div class="space-y-1 font-mono text-[11px]">
-              <div v-for="(v, idx) in inspectedContainerBackup.volumes" :key="idx" class="bg-white dark:bg-[#171a23] px-2.5 py-1 rounded border border-slate-200 dark:border-slate-800 truncate">
+              <div
+                v-for="(v, idx) in inspectedContainerBackup.volumes"
+                :key="idx"
+                class="bg-white dark:bg-[#171a23] px-2.5 py-1 rounded border border-slate-200 dark:border-slate-800 truncate"
+              >
                 {{ v }}
               </div>
             </div>
@@ -4527,7 +5098,10 @@ onMounted(() => {
           </button>
           <button
             v-if="canManage"
-            @click="isInspectContainerModalOpen = false; openRestoreContainerModal(inspectedContainerBackup)"
+            @click="
+              isInspectContainerModalOpen = false;
+              openRestoreContainerModal(inspectedContainerBackup);
+            "
             class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow transition cursor-pointer"
           >
             <RotateCcw class="w-3.5 h-3.5" />
@@ -4544,7 +5118,9 @@ onMounted(() => {
       v-if="showDeleteModal && itemToDelete"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <!-- Icon Lingkaran Merah di Tengah Atas -->
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
@@ -4553,10 +5129,23 @@ onMounted(() => {
         <!-- Judul & Teks Penjelasan -->
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-            Delete {{ itemToDelete.type === 'database' ? 'Database Config' : itemToDelete.type === 'destination' ? 'Storage Destination' : itemToDelete.type === 'schedule' ? 'Cron Schedule' : itemToDelete.type === 'container' ? 'Container Backup' : 'Database Backup' }}?
+            Delete
+            {{
+              itemToDelete.type === 'database'
+                ? 'Database Config'
+                : itemToDelete.type === 'destination'
+                  ? 'Storage Destination'
+                  : itemToDelete.type === 'schedule'
+                    ? 'Cron Schedule'
+                    : itemToDelete.type === 'container'
+                      ? 'Container Backup'
+                      : 'Database Backup'
+            }}?
           </h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ itemToDelete.name }}</strong>? This action cannot be undone.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ itemToDelete.name }}</strong>? This action cannot be
+            undone.
           </p>
         </div>
 
@@ -4587,10 +5176,14 @@ onMounted(() => {
       class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
       @click.self="activeInfoPopup = null"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4"
+      >
         <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+            <div
+              class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0"
+            >
               <Info class="w-4 h-4" />
             </div>
             <div>
@@ -4632,11 +5225,15 @@ onMounted(() => {
       v-if="isCliModalOpen"
       class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+      >
         <!-- Modal Header -->
         <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-[#1c2438]">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+            <div
+              class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0"
+            >
               <Terminal class="w-4 h-4" />
             </div>
             <div>
@@ -4696,17 +5293,10 @@ onMounted(() => {
           ref="cliTerminalRef"
           data-terminal="true"
           class="cli-terminal-box terminal-log-viewer flex-1 overflow-y-auto p-4 font-mono text-[11px] leading-relaxed select-text space-y-1.5 min-h-[300px] max-h-[460px]"
-          style="background-color: #080b14 !important; color: #f8fafc !important;"
+          style="background-color: #080b14 !important; color: #f8fafc !important"
         >
-          <div
-            v-for="(log, idx) in cliLogs"
-            :key="idx"
-            class="flex items-start gap-2.5 font-mono"
-          >
-            <span
-              class="shrink-0 select-none text-[10px]"
-              style="color: #94a3b8 !important;"
-            >
+          <div v-for="(log, idx) in cliLogs" :key="idx" class="flex items-start gap-2.5 font-mono">
+            <span class="shrink-0 select-none text-[10px]" style="color: #94a3b8 !important">
               [{{ log.timestamp }}]
             </span>
             <span
@@ -4715,10 +5305,10 @@ onMounted(() => {
                 log.status === 'error'
                   ? 'background-color: #4c0519 !important; color: #fb7185 !important; border: 1px solid #e11d48 !important;'
                   : log.status === 'success'
-                  ? 'background-color: #064e3b !important; color: #4ade80 !important; border: 1px solid #059669 !important;'
-                  : log.status === 'progress'
-                  ? 'background-color: #1e1b4b !important; color: #a5b4fc !important; border: 1px solid #4f46e5 !important;'
-                  : 'background-color: #1e293b !important; color: #38bdf8 !important; border: 1px solid #0284c7 !important;'
+                    ? 'background-color: #064e3b !important; color: #4ade80 !important; border: 1px solid #059669 !important;'
+                    : log.status === 'progress'
+                      ? 'background-color: #1e1b4b !important; color: #a5b4fc !important; border: 1px solid #4f46e5 !important;'
+                      : 'background-color: #1e293b !important; color: #38bdf8 !important; border: 1px solid #0284c7 !important;'
               "
             >
               {{ log.step }}
@@ -4729,10 +5319,10 @@ onMounted(() => {
                 log.status === 'error'
                   ? 'color: #fb7185 !important; font-weight: 600;'
                   : log.status === 'success'
-                  ? 'color: #4ade80 !important; font-weight: 600;'
-                  : log.status === 'progress'
-                  ? 'color: #93c5fd !important;'
-                  : 'color: #f1f5f9 !important;'
+                    ? 'color: #4ade80 !important; font-weight: 600;'
+                    : log.status === 'progress'
+                      ? 'color: #93c5fd !important;'
+                      : 'color: #f1f5f9 !important;'
               "
             >
               {{ log.message }}
@@ -4742,9 +5332,9 @@ onMounted(() => {
           <div
             v-if="cliIsRunning"
             class="flex items-center gap-2 pt-2 animate-pulse font-mono text-[10px]"
-            style="color: #94a3b8 !important;"
+            style="color: #94a3b8 !important"
           >
-            <span class="inline-block w-2 h-3.5" style="background-color: #38bdf8 !important;"></span>
+            <span class="inline-block w-2 h-3.5" style="background-color: #38bdf8 !important"></span>
             <span>Running background task...</span>
           </div>
         </div>
@@ -4768,14 +5358,24 @@ onMounted(() => {
         >
           <CheckCircle2 class="w-4 h-4 text-emerald-500 shrink-0" />
           <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-            {{ cliModalType === 'restore' ? 'Container restored and running successfully!' : 'Container backup snapshot created successfully!' }}
+            {{
+              cliModalType === 'restore'
+                ? 'Container restored and running successfully!'
+                : 'Container backup snapshot created successfully!'
+            }}
           </span>
         </div>
 
         <!-- Modal Footer -->
-        <div class="flex items-center justify-between px-5 py-3 bg-slate-50 dark:bg-[#0c101c] border-t border-slate-100 dark:border-[#1c2438]">
+        <div
+          class="flex items-center justify-between px-5 py-3 bg-slate-50 dark:bg-[#0c101c] border-t border-slate-100 dark:border-[#1c2438]"
+        >
           <span class="text-[11px] text-slate-500 dark:text-slate-400">
-            {{ cliIsRunning ? 'Task will safely continue running in the background if closed.' : 'Process execution finished.' }}
+            {{
+              cliIsRunning
+                ? 'Task will safely continue running in the background if closed.'
+                : 'Process execution finished.'
+            }}
           </span>
           <div class="flex items-center gap-2">
             <button
@@ -4804,18 +5404,25 @@ onMounted(() => {
       v-if="notification"
       class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl transition-all animate-in fade-in slide-in-from-bottom-2 text-xs font-semibold backdrop-blur-sm"
       :class="[
-        notification.type === 'success' ? 'bg-emerald-50/95 dark:bg-emerald-950/90 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-800' :
-        notification.type === 'warning' ? 'bg-amber-50/95 dark:bg-amber-950/90 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-800' :
-        'bg-rose-50/95 dark:bg-rose-950/90 text-rose-900 dark:text-rose-200 border-rose-300 dark:border-rose-800'
+        notification.type === 'success'
+          ? 'bg-emerald-50/95 dark:bg-emerald-950/90 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-800'
+          : notification.type === 'warning'
+            ? 'bg-amber-50/95 dark:bg-amber-950/90 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-800'
+            : 'bg-rose-50/95 dark:bg-rose-950/90 text-rose-900 dark:text-rose-200 border-rose-300 dark:border-rose-800',
       ]"
     >
-      <CheckCircle2 v-if="notification.type === 'success'" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+      <CheckCircle2
+        v-if="notification.type === 'success'"
+        class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+      />
       <AlertCircle v-else class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
       <span>{{ notification.message }}</span>
-      <button @click="notification = null" class="ml-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+      <button
+        @click="notification = null"
+        class="ml-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+      >
         <X class="w-3.5 h-3.5" />
       </button>
     </div>
-
   </div>
 </template>

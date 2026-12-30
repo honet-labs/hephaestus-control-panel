@@ -11,7 +11,7 @@ withDefaults(
   {
     variant: 'button',
     showLabel: false,
-  }
+  },
 );
 
 const themeStore = useThemeStore();
@@ -29,7 +29,7 @@ const isDark = computed(() => themeStore.isDark);
     :class="[
       isDark
         ? 'bg-[#1b2234] hover:bg-slate-700/60 border-slate-700/70 text-[#95CCDD] hover:text-white'
-        : 'bg-[#eef3f9] hover:bg-[#dfe9f4] border-[#cfddec] text-[#293681] hover:text-[#4274D9] shadow-sm'
+        : 'bg-[#eef3f9] hover:bg-[#dfe9f4] border-[#cfddec] text-[#293681] hover:text-[#4274D9] shadow-sm',
     ]"
   >
     <Sun v-if="isDark" class="w-4 h-4 text-amber-400 animate-in spin-in-180 duration-200" />
@@ -49,7 +49,7 @@ const isDark = computed(() => themeStore.isDark);
     :class="[
       isDark
         ? 'text-slate-400 hover:text-amber-300 hover:bg-slate-800'
-        : 'text-slate-600 hover:text-[#293681] hover:bg-[#e4edf6]'
+        : 'text-slate-600 hover:text-[#293681] hover:bg-[#e4edf6]',
     ]"
   >
     <Sun v-if="isDark" class="w-4 h-4 text-amber-400" />
@@ -62,19 +62,11 @@ const isDark = computed(() => themeStore.isDark);
     @click="themeStore.toggleTheme"
     :title="isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
     class="relative inline-flex h-6 w-12 items-center rounded-full transition-colors duration-300 cursor-pointer select-none border"
-    :class="[
-      isDark
-        ? 'bg-[#1b2234] border-slate-700'
-        : 'bg-[#D0E7E6] border-[#95CCDD]'
-    ]"
+    :class="[isDark ? 'bg-[#1b2234] border-slate-700' : 'bg-[#D0E7E6] border-[#95CCDD]']"
   >
     <span
       class="inline-block h-4 w-4 transform rounded-full transition-transform duration-300 shadow-md flex items-center justify-center"
-      :class="[
-        isDark
-          ? 'translate-x-7 bg-[#4274D9] text-white'
-          : 'translate-x-1 bg-[#293681] text-[#D0E7E6]'
-      ]"
+      :class="[isDark ? 'translate-x-7 bg-[#4274D9] text-white' : 'translate-x-1 bg-[#293681] text-[#D0E7E6]']"
     >
       <Moon v-if="isDark" class="w-2.5 h-2.5 text-white" />
       <Sun v-else class="w-2.5 h-2.5 text-amber-300" />

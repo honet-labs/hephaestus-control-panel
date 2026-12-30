@@ -115,7 +115,6 @@ const connect = () => {
     connected.value = false;
     connecting.value = false;
   };
-
 };
 
 const initTerminal = async () => {
@@ -178,15 +177,11 @@ const uploadFile = async (event: Event) => {
   try {
     const form = new FormData();
     form.append('file', file);
-    const res = await axios.post(
-      `/api/v1/docker/containers/${encodeURIComponent(props.containerId)}/upload`,
-      form,
-      {
-        params: { connectionId: props.connectionId, path: '/tmp' },
-        headers: { 'Content-Type': 'multipart/form-data' },
-        timeout: 0,
-      }
-    );
+    const res = await axios.post(`/api/v1/docker/containers/${encodeURIComponent(props.containerId)}/upload`, form, {
+      params: { connectionId: props.connectionId, path: '/tmp' },
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 0,
+    });
     if (res.data?.success) {
       statusMessage.value = `Saved to ${res.data.path}`;
       term?.writeln(`\r\n\x1b[36m[uploaded] ${res.data.path}\x1b[0m`);
@@ -219,7 +214,7 @@ watch(
       closeSocket();
       resetTerminal();
     }
-  }
+  },
 );
 
 onBeforeUnmount(() => {
@@ -236,14 +231,20 @@ onBeforeUnmount(() => {
     role="dialog"
     aria-modal="true"
   >
-    <div class="bg-white dark:bg-[#0f1422] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-4xl h-[80vh] flex flex-col shadow-2xl overflow-hidden font-sans">
+    <div
+      class="bg-white dark:bg-[#0f1422] border border-slate-200 dark:border-[#1b2234] rounded-2xl w-full max-w-4xl h-[80vh] flex flex-col shadow-2xl overflow-hidden font-sans"
+    >
       <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-[#1b2234]">
         <div class="flex items-center gap-2 min-w-0">
           <SquareTerminal class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
           <h2 class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ containerName }}</h2>
           <span
             class="px-1.5 py-0.5 rounded text-[10px] font-semibold"
-            :class="connected ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-slate-500/10 text-slate-500 dark:text-slate-400'"
+            :class="
+              connected
+                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                : 'bg-slate-500/10 text-slate-500 dark:text-slate-400'
+            "
           >
             {{ connecting ? 'connecting' : connected ? 'connected' : 'offline' }}
           </span>
@@ -277,17 +278,26 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div v-if="statusError" class="px-4 py-2 text-[11px] border-b border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400">
+      <div
+        v-if="statusError"
+        class="px-4 py-2 text-[11px] border-b border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400"
+      >
         {{ statusError }}
       </div>
-      <div v-else-if="statusMessage" class="px-4 py-2 text-[11px] border-b border-slate-200 dark:border-[#1b2234] text-slate-600 dark:text-slate-300">
+      <div
+        v-else-if="statusMessage"
+        class="px-4 py-2 text-[11px] border-b border-slate-200 dark:border-[#1b2234] text-slate-600 dark:text-slate-300"
+      >
         {{ statusMessage }}
       </div>
 
       <div ref="terminalHost" class="flex-1 min-h-0 bg-[#0b1020] px-2 py-2 overflow-hidden"></div>
 
-      <div class="px-4 py-2 border-t border-slate-200 dark:border-[#1b2234] text-[11px] text-slate-500 dark:text-slate-400">
-        Uploads land in <span class="font-mono">/tmp</span> of this container. Type commands below; closing the console ends the shell.
+      <div
+        class="px-4 py-2 border-t border-slate-200 dark:border-[#1b2234] text-[11px] text-slate-500 dark:text-slate-400"
+      >
+        Uploads land in <span class="font-mono">/tmp</span> of this container. Type commands below; closing the console
+        ends the shell.
       </div>
     </div>
   </div>

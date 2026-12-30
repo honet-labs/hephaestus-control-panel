@@ -51,22 +51,39 @@ const handleSetup = async () => {
 
     <div class="w-full max-w-md space-y-6">
       <div class="text-center space-y-2">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#293681] to-[#4274D9] mx-auto flex items-center justify-center shadow-xl shadow-[#4274D9]/30 font-mono font-black text-sm text-white tracking-tight">
+        <div
+          class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#293681] to-[#4274D9] mx-auto flex items-center justify-center shadow-xl shadow-[#4274D9]/30 font-mono font-black text-sm text-white tracking-tight"
+        >
           HCP
         </div>
         <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Hephaestus Control Panel (HCP)</h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Initialize your master administrator account to get started</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Initialize your master administrator account to get started
+        </p>
       </div>
 
-      <div class="p-6 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-2xl shadow-xl dark:shadow-2xl space-y-4">
-        <div v-if="error" class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+      <div
+        class="p-6 bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-2xl shadow-xl dark:shadow-2xl space-y-4"
+      >
+        <div
+          v-if="error"
+          class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+        >
           <AlertCircle class="w-4 h-4 shrink-0" />
           <span>{{ error }}</span>
         </div>
 
-        <form id="setup-form" @submit.prevent="handleSetup" method="post" action="/api/v1/setup/complete" class="space-y-4 text-xs">
+        <form
+          id="setup-form"
+          @submit.prevent="handleSetup"
+          method="post"
+          action="/api/v1/setup/complete"
+          class="space-y-4 text-xs"
+        >
           <div>
-            <label for="setup-username" class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Administrator Username</label>
+            <label for="setup-username" class="block text-slate-600 dark:text-slate-400 mb-1 font-medium"
+              >Administrator Username</label
+            >
             <input
               id="setup-username"
               name="username"
@@ -80,7 +97,9 @@ const handleSetup = async () => {
           </div>
 
           <div>
-            <label for="setup-password" class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Password</label>
+            <label for="setup-password" class="block text-slate-600 dark:text-slate-400 mb-1 font-medium"
+              >Password</label
+            >
             <input
               id="setup-password"
               name="password"
@@ -94,7 +113,9 @@ const handleSetup = async () => {
           </div>
 
           <div>
-            <label for="setup-confirm-password" class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Confirm Password</label>
+            <label for="setup-confirm-password" class="block text-slate-600 dark:text-slate-400 mb-1 font-medium"
+              >Confirm Password</label
+            >
             <input
               id="setup-confirm-password"
               name="confirm-password"

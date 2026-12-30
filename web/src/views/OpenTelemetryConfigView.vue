@@ -231,7 +231,11 @@ const yamlValidation = computed(() => {
         if (afterColon !== ' ' && afterColon !== '\n' && afterColon !== '\r') {
           // Could be url like http:// or port :8080, check if key:value
           if (!trimmed.includes('://')) {
-            return { valid: false, error: `Line ${i + 1}: Missing space after colon in key-value mapping.`, line: i + 1 };
+            return {
+              valid: false,
+              error: `Line ${i + 1}: Missing space after colon in key-value mapping.`,
+              line: i + 1,
+            };
           }
         }
       }
@@ -390,10 +394,7 @@ const handleRefresh = async () => {
   try {
     await fetchHosts(false, true);
     if (selectedHostId.value) {
-      await Promise.all([
-        loadHostConfig(selectedHostId.value),
-        checkHostStatus(selectedHostId.value),
-      ]);
+      await Promise.all([loadHostConfig(selectedHostId.value), checkHostStatus(selectedHostId.value)]);
     }
     feedbackMsg.value = {
       type: 'success',
@@ -578,7 +579,6 @@ const copyValidationError = async () => {
   }
 };
 
-
 const fetchPresets = async () => {
   try {
     const res = await axios.get('/api/v1/otel/presets');
@@ -630,7 +630,9 @@ const openHistoryModal = async () => {
 };
 
 const restoreHistoryVersion = (item: OTelHistoryItem) => {
-  if (confirm(`Restore configuration from ${formatDate(item.createdAt)}? This will replace your current editor content.`)) {
+  if (
+    confirm(`Restore configuration from ${formatDate(item.createdAt)}? This will replace your current editor content.`)
+  ) {
     yamlContent.value = item.content;
     showHistoryModal.value = false;
     feedbackMsg.value = {
@@ -861,18 +863,20 @@ onMounted(async () => {
 <template>
   <div class="space-y-6 max-w-[1600px] mx-auto font-sans">
     <!-- Header Section -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+    <div
+      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+    >
       <div>
         <div class="flex items-center gap-2">
           <InfoButton
             title="OpenTelemetry Remote Config"
             description="Manage, validate, and hot-reload OpenTelemetry Collector agents across your multi-host infrastructure."
-            />
-          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            OpenTelemetry Remote Config
-          </h1>
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">OpenTelemetry Remote Config</h1>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage, validate, and hot-reload OpenTelemetry Collector agents across your multi-host infrastructure.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Manage, validate, and hot-reload OpenTelemetry Collector agents across your multi-host infrastructure.
+        </p>
       </div>
 
       <!-- Header Action Buttons -->
@@ -902,10 +906,12 @@ onMounted(async () => {
     <div
       v-if="feedbackMsg"
       :class="[
-        feedbackMsg.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : '',
+        feedbackMsg.type === 'success'
+          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+          : '',
         feedbackMsg.type === 'error' ? 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400' : '',
         feedbackMsg.type === 'info' ? 'bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400' : '',
-        'flex items-start justify-between p-3.5 rounded-xl border text-xs shadow-xs transition animate-in fade-in'
+        'flex items-start justify-between p-3.5 rounded-xl border text-xs shadow-xs transition animate-in fade-in',
       ]"
     >
       <div class="flex items-start gap-2.5">
@@ -915,7 +921,12 @@ onMounted(async () => {
         />
         <div>
           <p class="font-bold">{{ feedbackMsg.title }}</p>
-          <p v-if="feedbackMsg.detail" class="mt-0.5 opacity-90 leading-relaxed font-mono text-[11px] whitespace-pre-wrap">{{ feedbackMsg.detail }}</p>
+          <p
+            v-if="feedbackMsg.detail"
+            class="mt-0.5 opacity-90 leading-relaxed font-mono text-[11px] whitespace-pre-wrap"
+          >
+            {{ feedbackMsg.detail }}
+          </p>
         </div>
       </div>
       <button @click="feedbackMsg = null" class="opacity-60 hover:opacity-100 p-1 cursor-pointer">
@@ -928,15 +939,23 @@ onMounted(async () => {
       <!-- LEFT COLUMN: Host List & Search (4 cols) -->
       <div class="lg:col-span-4 xl:col-span-3 space-y-3">
         <!-- Host List Panel Card -->
-        <div class="bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl shadow-sm overflow-hidden flex flex-col">
+        <div
+          class="bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl shadow-sm overflow-hidden flex flex-col"
+        >
           <!-- List Card Header with Counts -->
-          <div class="p-3.5 border-b border-slate-200 dark:border-[#1b2234] space-y-2.5 bg-slate-50/50 dark:bg-[#121826]/40">
+          <div
+            class="p-3.5 border-b border-slate-200 dark:border-[#1b2234] space-y-2.5 bg-slate-50/50 dark:bg-[#121826]/40"
+          >
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <span
+                class="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400 flex items-center gap-1.5"
+              >
                 <Server class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
                 <span>Collector Fleet</span>
               </span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-[#1b2234] text-slate-700 dark:text-slate-300 font-bold">
+              <span
+                class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-[#1b2234] text-slate-700 dark:text-slate-300 font-bold"
+              >
                 {{ hosts.length }} Hosts
               </span>
             </div>
@@ -967,7 +986,7 @@ onMounted(async () => {
                   statusFilter === 'all'
                     ? 'bg-blue-600 text-white font-bold'
                     : 'bg-slate-200/70 dark:bg-[#192132] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
-                  'px-2 py-0.5 rounded-md transition cursor-pointer shrink-0'
+                  'px-2 py-0.5 rounded-md transition cursor-pointer shrink-0',
                 ]"
               >
                 All ({{ hostCounts.all }})
@@ -978,7 +997,7 @@ onMounted(async () => {
                   statusFilter === 'active'
                     ? 'bg-emerald-600 text-white font-bold'
                     : 'bg-slate-200/70 dark:bg-[#192132] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
-                  'px-2 py-0.5 rounded-md transition cursor-pointer shrink-0'
+                  'px-2 py-0.5 rounded-md transition cursor-pointer shrink-0',
                 ]"
               >
                 Active ({{ hostCounts.active }})
@@ -989,7 +1008,7 @@ onMounted(async () => {
                   statusFilter === 'failed'
                     ? 'bg-rose-600 text-white font-bold'
                     : 'bg-slate-200/70 dark:bg-[#192132] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
-                  'px-2 py-0.5 rounded-md transition cursor-pointer shrink-0'
+                  'px-2 py-0.5 rounded-md transition cursor-pointer shrink-0',
                 ]"
               >
                 Failed ({{ hostCounts.failed }})
@@ -1000,7 +1019,7 @@ onMounted(async () => {
                   statusFilter === 'unreachable'
                     ? 'bg-slate-600 text-white font-bold'
                     : 'bg-slate-200/70 dark:bg-[#192132] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
-                  'px-2 py-0.5 rounded-md transition cursor-pointer shrink-0'
+                  'px-2 py-0.5 rounded-md transition cursor-pointer shrink-0',
                 ]"
               >
                 Offline ({{ hostCounts.unreachable }})
@@ -1011,11 +1030,18 @@ onMounted(async () => {
           <!-- Host Card List Container -->
           <div class="max-h-[640px] overflow-y-auto divide-y divide-slate-100 dark:divide-[#171d2b] p-1.5 space-y-1">
             <!-- Empty search result -->
-            <div v-if="filteredHosts.length === 0 && !loadingHosts" class="p-6 text-center space-y-2 text-xs text-slate-400">
+            <div
+              v-if="filteredHosts.length === 0 && !loadingHosts"
+              class="p-6 text-center space-y-2 text-xs text-slate-400"
+            >
               <Server class="w-6 h-6 mx-auto text-slate-300 dark:text-slate-600" />
               <p class="font-medium text-slate-700 dark:text-slate-300">No hosts found</p>
               <p class="text-[11px] text-slate-500">
-                {{ hosts.length === 0 ? 'Click "+ Add OTel Host" to register your first OpenTelemetry agent.' : 'Try adjusting your search filter.' }}
+                {{
+                  hosts.length === 0
+                    ? 'Click "+ Add OTel Host" to register your first OpenTelemetry agent.'
+                    : 'Try adjusting your search filter.'
+                }}
               </p>
               <button
                 v-if="hosts.length === 0 && canManage"
@@ -1036,7 +1062,7 @@ onMounted(async () => {
                 selectedHostId === host.id
                   ? 'bg-blue-50 dark:bg-[#19243d] border-blue-300 dark:border-blue-500/50 shadow-xs'
                   : 'bg-transparent hover:bg-slate-50 dark:hover:bg-[#121826]/70 border-transparent',
-                'p-2.5 rounded-xl border transition cursor-pointer text-left space-y-1.5 group'
+                'p-2.5 rounded-xl border transition cursor-pointer text-left space-y-1.5 group',
               ]"
             >
               <div class="flex items-start justify-between gap-2">
@@ -1054,7 +1080,7 @@ onMounted(async () => {
                         host.lastStatus === 'inactive' ? 'bg-amber-500' : '',
                         host.lastStatus === 'unreachable' ? 'bg-slate-400' : '',
                         host.lastStatus === 'unknown' ? 'bg-slate-500' : '',
-                        'relative inline-flex rounded-full h-2.5 w-2.5'
+                        'relative inline-flex rounded-full h-2.5 w-2.5',
                       ]"
                     ></span>
                   </span>
@@ -1067,12 +1093,22 @@ onMounted(async () => {
                 <!-- Status pill -->
                 <span
                   :class="[
-                    host.lastStatus === 'active' ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20' : '',
-                    host.lastStatus === 'failed' ? 'text-rose-700 dark:text-rose-400 bg-rose-500/10 border-rose-500/20' : '',
-                    host.lastStatus === 'inactive' ? 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20' : '',
-                    host.lastStatus === 'unreachable' ? 'text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/20' : '',
-                    host.lastStatus === 'unknown' ? 'text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/20' : '',
-                    'text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border shrink-0'
+                    host.lastStatus === 'active'
+                      ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+                      : '',
+                    host.lastStatus === 'failed'
+                      ? 'text-rose-700 dark:text-rose-400 bg-rose-500/10 border-rose-500/20'
+                      : '',
+                    host.lastStatus === 'inactive'
+                      ? 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20'
+                      : '',
+                    host.lastStatus === 'unreachable'
+                      ? 'text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/20'
+                      : '',
+                    host.lastStatus === 'unknown'
+                      ? 'text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/20'
+                      : '',
+                    'text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border shrink-0',
                   ]"
                 >
                   {{ host.lastStatus }}
@@ -1107,13 +1143,16 @@ onMounted(async () => {
           v-if="!selectedHost"
           class="p-12 text-center bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl space-y-4 shadow-sm"
         >
-          <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] flex items-center justify-center text-slate-400 dark:text-slate-500 mx-auto">
+          <div
+            class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] flex items-center justify-center text-slate-400 dark:text-slate-500 mx-auto"
+          >
             <Radio class="w-7 h-7" />
           </div>
           <div class="space-y-1">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">No OpenTelemetry Host Selected</h2>
             <p class="text-xs text-slate-500 max-w-md mx-auto">
-              Select an OpenTelemetry Collector host from the left fleet panel or register a new host to manage its pipeline configuration remotely.
+              Select an OpenTelemetry Collector host from the left fleet panel or register a new host to manage its
+              pipeline configuration remotely.
             </p>
           </div>
           <button
@@ -1129,7 +1168,9 @@ onMounted(async () => {
         <!-- ACTIVE SELECTED HOST PANEL -->
         <div v-else class="space-y-4">
           <!-- Host Header & Toolbar Card -->
-          <div class="bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl p-4 shadow-sm space-y-3">
+          <div
+            class="bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl p-4 shadow-sm space-y-3"
+          >
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <!-- Left side: Host identity and path -->
               <div class="space-y-1">
@@ -1137,23 +1178,35 @@ onMounted(async () => {
                   <h2 class="text-base font-black text-slate-900 dark:text-white">
                     {{ selectedHost.name }}
                   </h2>
-                  <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#192233] text-slate-700 dark:text-slate-300 font-semibold border border-slate-200 dark:border-[#1b2234]">
+                  <span
+                    class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#192233] text-slate-700 dark:text-slate-300 font-semibold border border-slate-200 dark:border-[#1b2234]"
+                  >
                     {{ selectedHost.sshUser }}@{{ selectedHost.sshHost }}:{{ selectedHost.sshPort }}
                   </span>
                   <span
                     :class="[
-                      selectedHost.lastStatus === 'active' ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30' : '',
-                      selectedHost.lastStatus === 'failed' ? 'text-rose-700 dark:text-rose-400 bg-rose-500/10 border-rose-500/30' : '',
-                      selectedHost.lastStatus === 'inactive' ? 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/30' : '',
-                      selectedHost.lastStatus === 'unreachable' ? 'text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/30' : '',
-                      selectedHost.lastStatus === 'unknown' ? 'text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/30' : '',
-                      'text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md border flex items-center gap-1.5'
+                      selectedHost.lastStatus === 'active'
+                        ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30'
+                        : '',
+                      selectedHost.lastStatus === 'failed'
+                        ? 'text-rose-700 dark:text-rose-400 bg-rose-500/10 border-rose-500/30'
+                        : '',
+                      selectedHost.lastStatus === 'inactive'
+                        ? 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/30'
+                        : '',
+                      selectedHost.lastStatus === 'unreachable'
+                        ? 'text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/30'
+                        : '',
+                      selectedHost.lastStatus === 'unknown'
+                        ? 'text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/30'
+                        : '',
+                      'text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md border flex items-center gap-1.5',
                     ]"
                   >
                     <span
                       :class="[
                         selectedHost.lastStatus === 'active' ? 'bg-emerald-500' : 'bg-slate-400',
-                        'w-1.5 h-1.5 rounded-full'
+                        'w-1.5 h-1.5 rounded-full',
                       ]"
                     ></span>
                     <span>{{ selectedHost.lastStatus }}</span>
@@ -1161,11 +1214,21 @@ onMounted(async () => {
                 </div>
 
                 <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-                  <span class="font-mono text-[11px] text-blue-700 dark:text-blue-300">{{ selectedHost.configPath }}</span>
+                  <span class="font-mono text-[11px] text-blue-700 dark:text-blue-300">{{
+                    selectedHost.configPath
+                  }}</span>
                   <span>•</span>
-                  <span>Service: <strong class="text-slate-800 dark:text-slate-200">{{ selectedHost.serviceName }}</strong></span>
+                  <span
+                    >Service:
+                    <strong class="text-slate-800 dark:text-slate-200">{{ selectedHost.serviceName }}</strong></span
+                  >
                   <span>•</span>
-                  <span>Mode: <strong class="text-slate-800 dark:text-slate-200 uppercase">{{ selectedHost.reloadMode }}</strong></span>
+                  <span
+                    >Mode:
+                    <strong class="text-slate-800 dark:text-slate-200 uppercase">{{
+                      selectedHost.reloadMode
+                    }}</strong></span
+                  >
                 </div>
               </div>
 
@@ -1223,13 +1286,18 @@ onMounted(async () => {
           >
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-start sm:items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div
+                  class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0"
+                >
                   <CheckCircle2 class="w-5 h-5" />
                 </div>
                 <div>
                   <div class="flex items-center gap-2">
                     <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">Validate OK</h4>
-                    <span v-if="validationResult.binary" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-semibold">
+                    <span
+                      v-if="validationResult.binary"
+                      class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-semibold"
+                    >
                       {{ validationResult.binary }}
                     </span>
                   </div>
@@ -1249,7 +1317,9 @@ onMounted(async () => {
               </div>
             </div>
             <div v-if="validationResult.output" class="pt-1">
-              <pre class="bg-black/30 dark:bg-black/50 border border-emerald-500/20 rounded-lg p-2.5 text-[11px] font-mono text-emerald-800 dark:text-emerald-200 overflow-x-auto whitespace-pre-wrap leading-relaxed">{{ validationResult.output }}</pre>
+              <pre
+                class="bg-black/30 dark:bg-black/50 border border-emerald-500/20 rounded-lg p-2.5 text-[11px] font-mono text-emerald-800 dark:text-emerald-200 overflow-x-auto whitespace-pre-wrap leading-relaxed"
+                >{{ validationResult.output }}</pre>
             </div>
           </div>
 
@@ -1260,13 +1330,18 @@ onMounted(async () => {
           >
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-start gap-3">
-                <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                <div
+                  class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5"
+                >
                   <AlertTriangle class="w-5 h-5" />
                 </div>
                 <div class="space-y-1">
                   <div class="flex items-center gap-2">
                     <h4 class="text-sm font-bold text-rose-900 dark:text-rose-200">Validation Error</h4>
-                    <span v-if="validationResult.binary" class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-800 dark:text-rose-300 font-semibold">
+                    <span
+                      v-if="validationResult.binary"
+                      class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-800 dark:text-rose-300 font-semibold"
+                    >
                       {{ validationResult.binary }}
                     </span>
                   </div>
@@ -1304,31 +1379,48 @@ onMounted(async () => {
             </div>
 
             <!-- Error code output block -->
-            <div class="relative bg-slate-900 dark:bg-[#070a10] border border-rose-500/20 rounded-xl p-3.5 overflow-hidden">
-              <pre class="font-mono text-xs text-rose-300 dark:text-rose-200 whitespace-pre-wrap overflow-x-auto max-h-64 overflow-y-auto leading-relaxed selection:bg-rose-500/30">{{ validationResult.error || validationResult.output }}</pre>
+            <div
+              class="relative bg-slate-900 dark:bg-[#070a10] border border-rose-500/20 rounded-xl p-3.5 overflow-hidden"
+            >
+              <pre
+                class="font-mono text-xs text-rose-300 dark:text-rose-200 whitespace-pre-wrap overflow-x-auto max-h-64 overflow-y-auto leading-relaxed selection:bg-rose-500/30"
+                >{{ validationResult.error || validationResult.output }}</pre>
             </div>
           </div>
 
           <!-- Code Editor Card -->
-          <div class="bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl overflow-hidden shadow-sm flex flex-col">
+          <div
+            class="bg-white dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-2xl overflow-hidden shadow-sm flex flex-col"
+          >
             <!-- Editor Top Sub-bar: Status and tools -->
-            <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50 dark:bg-[#121826] text-xs">
+            <div
+              class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50 dark:bg-[#121826] text-xs"
+            >
               <div class="flex items-center gap-2">
                 <FileCode class="w-4 h-4 text-slate-400 dark:text-slate-500" />
                 <span class="font-mono font-bold text-slate-800 dark:text-slate-200 text-[11px]">
                   {{ selectedHost.configPath }}
                 </span>
-                <span v-if="hasUnsavedChanges" class="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                <span
+                  v-if="hasUnsavedChanges"
+                  class="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+                >
                   Unsaved Changes
                 </span>
-                <span v-if="!canManage" class="text-[10px] font-mono font-bold px-2 py-0.2 rounded bg-slate-200 dark:bg-[#1c2436] text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-[#28354f]">
+                <span
+                  v-if="!canManage"
+                  class="text-[10px] font-mono font-bold px-2 py-0.2 rounded bg-slate-200 dark:bg-[#1c2436] text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-[#28354f]"
+                >
                   READ ONLY
                 </span>
               </div>
 
               <!-- YAML Validation Status Indicator -->
               <div class="flex items-center gap-3">
-                <div v-if="!activeErrorLine && yamlValidation.valid" class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 text-[11px] font-medium font-mono">
+                <div
+                  v-if="!activeErrorLine && yamlValidation.valid"
+                  class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 text-[11px] font-medium font-mono"
+                >
                   <CheckCircle2 class="w-3.5 h-3.5" />
                   <span>Valid YAML</span>
                 </div>
@@ -1342,9 +1434,14 @@ onMounted(async () => {
                   <span class="truncate max-w-[280px]">Error on Line {{ activeErrorLine }}</span>
                   <ArrowRight class="w-3 h-3 shrink-0" />
                 </button>
-                <div v-else class="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 text-[11px] font-medium font-mono">
+                <div
+                  v-else
+                  class="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 text-[11px] font-medium font-mono"
+                >
                   <AlertTriangle class="w-3.5 h-3.5 shrink-0" />
-                  <span class="truncate max-w-[280px]" :title="yamlValidation.error || ''">{{ yamlValidation.error }}</span>
+                  <span class="truncate max-w-[280px]" :title="yamlValidation.error || ''">{{
+                    yamlValidation.error
+                  }}</span>
                 </div>
 
                 <!-- Copy button -->
@@ -1361,7 +1458,10 @@ onMounted(async () => {
 
             <!-- Loading overlay or Editor body -->
             <div class="relative bg-white dark:bg-[#090d16] font-mono text-xs">
-              <div v-if="loadingConfig" class="absolute inset-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs z-10 flex flex-col items-center justify-center gap-2 text-slate-600 dark:text-slate-400">
+              <div
+                v-if="loadingConfig"
+                class="absolute inset-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs z-10 flex flex-col items-center justify-center gap-2 text-slate-600 dark:text-slate-400"
+              >
                 <RotateCw class="w-6 h-6 animate-spin text-slate-400 dark:text-slate-500" />
                 <span class="text-xs font-semibold">Reading configuration from {{ selectedHost.sshHost }}...</span>
               </div>
@@ -1379,7 +1479,7 @@ onMounted(async () => {
                       'transition-colors',
                       activeErrorLine === n
                         ? 'bg-rose-500/25 text-rose-600 dark:text-rose-400 font-bold border-r-2 border-rose-500 -mr-2.5 pr-2'
-                        : ''
+                        : '',
                     ]"
                   >
                     {{ n }}
@@ -1396,13 +1496,15 @@ onMounted(async () => {
                   spellcheck="false"
                   placeholder="# OpenTelemetry Collector configuration YAML"
                   class="flex-1 p-3 bg-white dark:bg-transparent text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none resize-none font-mono text-[11px] leading-5 whitespace-pre tab-2 overflow-y-auto selection:bg-blue-500/20 dark:selection:bg-blue-600/40 outline-none"
-                  style="border: none !important; box-shadow: none !important;"
+                  style="border: none !important; box-shadow: none !important"
                 ></textarea>
               </div>
             </div>
 
             <!-- Bottom Deployment Action Bar -->
-            <div class="p-3.5 border-t border-slate-200 dark:border-[#1b2234] bg-slate-50 dark:bg-[#121826] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div
+              class="p-3.5 border-t border-slate-200 dark:border-[#1b2234] bg-slate-50 dark:bg-[#121826] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
               <!-- If User can manage: show deployment inputs -->
               <template v-if="canManage">
                 <div class="flex-1 flex items-center gap-2">
@@ -1441,7 +1543,10 @@ onMounted(async () => {
               <!-- If User only has Read permission: display observer notice -->
               <div v-else class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-1">
                 <Shield class="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
-                <span>Read-Only mode: You have observer access to OpenTelemetry configurations. Contact an administrator to deploy changes or restart agents.</span>
+                <span
+                  >Read-Only mode: You have observer access to OpenTelemetry configurations. Contact an administrator to
+                  deploy changes or restart agents.</span
+                >
               </div>
             </div>
           </div>
@@ -1454,9 +1559,13 @@ onMounted(async () => {
       v-if="showHostModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+      >
         <!-- Modal Header -->
-        <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#161d2d]/50">
+        <div
+          class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#161d2d]/50"
+        >
           <div class="flex items-center gap-2.5">
             <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
               <Server class="w-4 h-4" />
@@ -1470,7 +1579,10 @@ onMounted(async () => {
               </p>
             </div>
           </div>
-          <button @click="showHostModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showHostModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -1481,8 +1593,10 @@ onMounted(async () => {
           <div
             v-if="modalTestResult"
             :class="[
-              modalTestResult.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400',
-              'p-2.5 rounded-lg border text-[11px] font-mono leading-relaxed'
+              modalTestResult.ok
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400',
+              'p-2.5 rounded-lg border text-[11px] font-mono leading-relaxed',
             ]"
           >
             {{ modalTestResult.message }}
@@ -1510,8 +1624,12 @@ onMounted(async () => {
           </div>
 
           <!-- SSH Connection Settings -->
-          <div class="p-3 bg-slate-50 dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-3">
-            <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <div
+            class="p-3 bg-slate-50 dark:bg-[#0e121d] border border-slate-200 dark:border-[#1b2234] rounded-xl space-y-3"
+          >
+            <h3
+              class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5"
+            >
               <Key class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
               <span>SSH Connection Credentials</span>
             </h3>
@@ -1629,7 +1747,9 @@ onMounted(async () => {
         </div>
 
         <!-- Modal Footer -->
-        <div class="flex items-center justify-between p-4 border-t border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#161d2d]/50">
+        <div
+          class="flex items-center justify-between p-4 border-t border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#161d2d]/50"
+        >
           <button
             type="button"
             @click="testConnectionInModal"
@@ -1668,13 +1788,20 @@ onMounted(async () => {
       v-if="showPresetModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-        <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#161d2d]/50">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+      >
+        <div
+          class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#161d2d]/50"
+        >
           <div class="flex items-center gap-2">
             <Layers class="w-4 h-4 text-slate-400 dark:text-slate-500" />
             <h2 class="text-sm font-bold text-slate-900 dark:text-white">OpenTelemetry Pipeline Presets</h2>
           </div>
-          <button @click="showPresetModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showPresetModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -1687,7 +1814,9 @@ onMounted(async () => {
           >
             <div class="flex items-start justify-between gap-3">
               <div>
-                <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">
+                <span
+                  class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold"
+                >
                   {{ preset.category }}
                 </span>
                 <h3 class="font-bold text-xs text-slate-900 dark:text-white mt-1">{{ preset.name }}</h3>
@@ -1711,22 +1840,33 @@ onMounted(async () => {
       v-if="showHistoryModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-5xl h-[85vh] min-h-[580px] shadow-2xl overflow-hidden flex flex-col">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-5xl h-[85vh] min-h-[580px] shadow-2xl overflow-hidden flex flex-col"
+      >
         <!-- Modal Header -->
-        <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#161d2d]/50 shrink-0">
+        <div
+          class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-[#1b2234] bg-slate-50/50 dark:bg-[#161d2d]/50 shrink-0"
+        >
           <div class="flex items-center gap-2">
             <History class="w-4 h-4 text-slate-400 dark:text-slate-500" />
             <h2 class="text-sm font-bold text-slate-900 dark:text-white">Configuration History & Rollbacks</h2>
-            <span v-if="historyList.length > 0" class="text-xs text-slate-400">({{ historyList.length }} snapshots)</span>
+            <span v-if="historyList.length > 0" class="text-xs text-slate-400"
+              >({{ historyList.length }} snapshots)</span
+            >
           </div>
-          <button @click="showHistoryModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <button
+            @click="showHistoryModal = false"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 flex-1 min-h-0 overflow-hidden">
           <!-- Left history list -->
-          <div class="md:col-span-4 border-r border-slate-200 dark:border-[#1b2234] overflow-y-auto p-3 space-y-2 h-full bg-slate-50/30 dark:bg-[#0c1019]">
+          <div
+            class="md:col-span-4 border-r border-slate-200 dark:border-[#1b2234] overflow-y-auto p-3 space-y-2 h-full bg-slate-50/30 dark:bg-[#0c1019]"
+          >
             <div v-if="loadingHistory" class="p-8 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
               <Loader2 class="w-5 h-5 animate-spin text-slate-500" />
               <span>Loading version history...</span>
@@ -1740,16 +1880,20 @@ onMounted(async () => {
               :key="item.id"
               @click="previewHistoryItem = item"
               :class="[
-                previewHistoryItem?.id === item.id 
-                  ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800 shadow-xs' 
+                previewHistoryItem?.id === item.id
+                  ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800 shadow-xs'
                   : 'bg-white dark:bg-[#121826] border-slate-200 dark:border-[#1b2234] hover:border-slate-300 dark:hover:border-slate-700',
-                'p-3 rounded-xl border transition cursor-pointer text-left space-y-1'
+                'p-3 rounded-xl border transition cursor-pointer text-left space-y-1',
               ]"
             >
               <div class="flex items-center justify-between text-[11px]">
-                <span class="font-bold text-slate-800 dark:text-slate-200 font-mono">{{ formatDate(item.createdAt) }}</span>
+                <span class="font-bold text-slate-800 dark:text-slate-200 font-mono">{{
+                  formatDate(item.createdAt)
+                }}</span>
               </div>
-              <p class="text-xs text-slate-600 dark:text-slate-400 truncate">{{ item.changeSummary || 'Automatic backup before deploy' }}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400 truncate">
+                {{ item.changeSummary || 'Automatic backup before deploy' }}
+              </p>
               <div class="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
                 <span>By {{ item.createdBy || 'system' }}</span>
                 <span>{{ (item.content?.length || 0).toLocaleString() }} bytes</span>
@@ -1758,15 +1902,24 @@ onMounted(async () => {
           </div>
 
           <!-- Right preview container -->
-          <div class="md:col-span-8 p-4 flex flex-col bg-slate-50 dark:bg-[#0a0d15] text-slate-800 dark:text-slate-200 font-mono text-[11px] h-full min-h-0">
+          <div
+            class="md:col-span-8 p-4 flex flex-col bg-slate-50 dark:bg-[#0a0d15] text-slate-800 dark:text-slate-200 font-mono text-[11px] h-full min-h-0"
+          >
             <div v-if="previewHistoryItem" class="flex-1 min-h-0 flex flex-col space-y-3">
-              <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 shrink-0">
+              <div
+                class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 shrink-0"
+              >
                 <div class="space-y-0.5">
                   <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-800 dark:text-slate-200 font-sans">Snapshot Preview</span>
-                    <span class="text-[10px] text-slate-500 font-mono">{{ (previewHistoryItem.content?.length || 0).toLocaleString() }} bytes</span>
+                    <span class="text-[10px] text-slate-500 font-mono"
+                      >{{ (previewHistoryItem.content?.length || 0).toLocaleString() }} bytes</span
+                    >
                   </div>
-                  <p class="text-[11px] text-slate-400 font-sans">{{ formatDate(previewHistoryItem.createdAt) }} — {{ previewHistoryItem.changeSummary || 'Automatic backup' }}</p>
+                  <p class="text-[11px] text-slate-400 font-sans">
+                    {{ formatDate(previewHistoryItem.createdAt) }} —
+                    {{ previewHistoryItem.changeSummary || 'Automatic backup' }}
+                  </p>
                 </div>
                 <button
                   @click="restoreHistoryVersion(previewHistoryItem)"
@@ -1795,14 +1948,19 @@ onMounted(async () => {
       v-if="showDeleteModal && hostToDelete"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in"
     >
-      <div class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center">
+      <div
+        class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
         </div>
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Host Profile?</h3>
           <p class="text-xs text-slate-500">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ hostToDelete.name }}</strong> ({{ hostToDelete.sshHost }})? This will not uninstall the agent on the host itself.
+            Are you sure you want to remove
+            <strong class="text-slate-800 dark:text-slate-200">{{ hostToDelete.name }}</strong> ({{
+              hostToDelete.sshHost
+            }})? This will not uninstall the agent on the host itself.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">
