@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
-import axios from 'axios';
+import axios from '@/lib/api';
 import ThemeToggle from '../components/ThemeToggle.vue';
 import InfoButton from '../components/InfoButton.vue';
 import TelemetryExportSettings from '../components/TelemetryExportSettings.vue';

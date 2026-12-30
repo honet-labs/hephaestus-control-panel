@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import axios from 'axios';
+import axios from '@/lib/api';
 
 // Ensure withCredentials is true so HttpOnly session cookie is always sent (H-02)
 axios.defaults.withCredentials = true;

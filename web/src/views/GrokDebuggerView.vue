@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import axios from 'axios';
+import axios from '@/lib/api';
 import { ListTree, Play, XCircle } from 'lucide-vue-next';
 import InfoButton from '../components/InfoButton.vue';
 

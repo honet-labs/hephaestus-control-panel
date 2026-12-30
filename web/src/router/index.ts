@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import axios from 'axios';
+import axios from '@/lib/api';
 import { useAuthStore } from '../stores/auth';
 import { canReadAppServices } from '../lib/appServices';
 

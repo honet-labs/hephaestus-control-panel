@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import axios from 'axios';
+import axios from '@/lib/api';
 import { useAuthStore } from '../stores/auth';
 import { AlertCircle } from 'lucide-vue-next';
 import ThemeToggle from '../components/ThemeToggle.vue';

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
-import axios from 'axios';
+import axios from '@/lib/api';
 import {
   CheckCircle2,
   AlertTriangle,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import axios from 'axios';
+import axios from '@/lib/api';
 import { useAuthStore } from '../stores/auth';
 import InfoButton from '../components/InfoButton.vue';
 import { AlertCircle, CheckCircle2, ChevronDown, ChevronRight, Plus, RefreshCw, Save, Trash2, Upload } from 'lucide-vue-next';
