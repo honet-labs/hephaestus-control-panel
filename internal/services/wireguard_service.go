@@ -977,7 +977,7 @@ func (s *WireGuardService) UpdatePeer(ctx context.Context, hostID, peerID string
 }
 
 func (s *WireGuardService) DeletePeer(ctx context.Context, hostID, peerID string, userID int) error {
-	cfg, _, _, err := s.loadOrImport(ctx, hostID)
+	cfg, _, hostCfg, err := s.loadOrImport(ctx, hostID)
 	if err != nil {
 		return err
 	}
@@ -998,9 +998,13 @@ func (s *WireGuardService) DeletePeer(ctx context.Context, hostID, peerID string
 	if err := s.save(ctx, cfg, userID); err != nil {
 		return err
 	}
-	// Push the remaining peers to a running interface so the removed peer drops
-	// its session immediately; ignore the result, the saved state is already final.
-	_, _ = s.SyncLive(ctx, hostID, userID)
+	// One targeted `wg set ... remove` drops the live session without rewriting
+	// the whole interface; a full apply here made deletion take several seconds.
+	// Best effort: the saved state is already final.
+	if wireguardIfacePattern.MatchString(cfg.Interface) && removed.PublicKey != "" {
+		cmd := "_run_sudo wg set " + shellQuote(cfg.Interface) + " peer " + shellQuote(removed.PublicKey) + " remove 2>/dev/null || true"
+		_, _, _, _ = s.sshService.ExecuteElevatedCommand(hostCfg, cmd)
+	}
 	return nil
 }
 

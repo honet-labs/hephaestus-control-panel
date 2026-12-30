@@ -38,6 +38,7 @@ interface SavedConfig { id: string; name: string; createdAt: string }
 const clientModal = ref<{ peer: Peer; config: string; qr: string; template: boolean; saved: SavedConfig[] } | null>(null);
 const savedConfigName = ref('');
 const deleteTarget = ref<Peer | null>(null);
+const deletingPeer = ref(false);
 
 let noticeTimer: number | undefined;
 const notify = (type: 'success' | 'error', message: string) => {
@@ -206,7 +207,8 @@ const deleteSaved = async (saved: SavedConfig) => {
 };
 
 const removePeer = async () => {
-  if (!deleteTarget.value) return;
+  if (!deleteTarget.value || deletingPeer.value) return;
+  deletingPeer.value = true;
   try {
     await axios.delete(`/api/v1/wireguard/${selectedHostId.value}/peers/${deleteTarget.value.id}`);
     deleteTarget.value = null;
@@ -214,6 +216,8 @@ const removePeer = async () => {
     notify('success', 'VPN user removed.');
   } catch (err: any) {
     notify('error', err.response?.data?.error || 'Failed to remove peer.');
+  } finally {
+    deletingPeer.value = false;
   }
 };
 
@@ -477,7 +481,7 @@ onMounted(async () => {
       </div>
     </div>
 
-    <div v-if="deleteTarget" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm" @click.self="deleteTarget = null">
+    <div v-if="deleteTarget" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm" @click.self="!deletingPeer && (deleteTarget = null)">
       <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] p-5 space-y-4 shadow-2xl text-center">
         <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
           <Trash2 class="w-6 h-6" />
@@ -485,12 +489,15 @@ onMounted(async () => {
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Remove VPN user?</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ deleteTarget.name }}</strong>? The client loses access after the next apply. This action cannot be undone.
+            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ deleteTarget.name }}</strong>? The client loses access immediately. This action cannot be undone.
           </p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2">
-          <button @click="deleteTarget = null" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Cancel</button>
-          <button @click="removePeer" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Confirm Delete</button>
+          <button :disabled="deletingPeer" @click="deleteTarget = null" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-50">Cancel</button>
+          <button :disabled="deletingPeer" @click="removePeer" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold disabled:opacity-70 disabled:cursor-not-allowed">
+            <RefreshCw v-if="deletingPeer" class="w-3.5 h-3.5 animate-spin" />
+            {{ deletingPeer ? 'Removing…' : 'Confirm Delete' }}
+          </button>
         </div>
       </div>
     </div>
