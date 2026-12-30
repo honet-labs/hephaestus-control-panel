@@ -18,9 +18,16 @@ stack runs with `docker compose up -d --build`.
 Run the checks CI runs before opening a pull request:
 
 ```bash
+gofmt -l ./cmd ./internal          # must print nothing
+golangci-lint run ./...            # config in .golangci.yml
 go build ./... && go vet ./... && go test ./...
-cd web && npm run build   # includes vue-tsc type checking
+cd web && npm run typecheck && npm test
+cd web && npm audit --omit=dev
 ```
+
+`make verify` runs the backend format, lint and tests. Install
+[golangci-lint](https://golangci-lint.run/) v2.16 or newer before opening a PR;
+the pinned version runs in CI.
 
 ## Adding a module or permission key
 

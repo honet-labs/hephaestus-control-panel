@@ -1,4 +1,4 @@
-.PHONY: dev build run test docker-up docker-down clean
+.PHONY: dev build run test lint fmt typecheck verify docker-up docker-down clean
 
 # Run backend development server
 dev-backend:
@@ -16,6 +16,23 @@ build:
 # Run application locally
 run: build
 	./bin/hephaestus
+
+# Format the Go backend
+fmt:
+	gofmt -w ./cmd ./internal
+
+# Lint backend and type-check + format-check frontend
+lint:
+	go vet ./...
+	golangci-lint run ./...
+	cd web && npm run typecheck
+
+# Everything CI runs locally
+verify: fmt lint test
+
+test:
+	go test ./...
+	cd web && npm test
 
 # Docker operations
 docker-up:
