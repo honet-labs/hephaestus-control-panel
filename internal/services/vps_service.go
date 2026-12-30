@@ -479,14 +479,10 @@ func (s *VpsService) GetNetworkInfo(ctx context.Context, hostID string) (map[str
 		return nil, err
 	}
 
-	var escapedPass string
-	if cfg.Password != nil && *cfg.Password != "" {
-		escapedPass = strings.ReplaceAll(*cfg.Password, "'", "'\\''")
-	}
+	cmd := buildSudoWrapper() + `
+ip -o addr 2>/dev/null; echo "===LINK==="; ip -o link 2>/dev/null; echo "===PORTS==="; (_s ss -tulnp || ss -tulnp || _s netstat -tulnp || netstat -tulnp) 2>/dev/null; echo "===LSOF==="; (_s lsof -iTCP -iUDP -P -n || lsof -iTCP -iUDP -P -n) 2>/dev/null | head -n 60; echo "===CONNS==="; (_s ss -tunp || ss -tunp) 2>/dev/null | head -n 45`
 
-	cmd := fmt.Sprintf(`_P='%s'; _s() { if [ -n "$_P" ]; then echo "$_P" | sudo -S -p '' "$@" 2>/dev/null || sudo -n "$@" 2>/dev/null || "$@" 2>/dev/null; else sudo -n "$@" 2>/dev/null || "$@" 2>/dev/null; fi; }; ip -o addr 2>/dev/null; echo "===LINK==="; ip -o link 2>/dev/null; echo "===PORTS==="; (_s ss -tulnp || ss -tulnp || _s netstat -tulnp || netstat -tulnp) 2>/dev/null; echo "===LSOF==="; (_s lsof -iTCP -iUDP -P -n || lsof -iTCP -iUDP -P -n) 2>/dev/null | head -n 60; echo "===CONNS==="; (_s ss -tunp || ss -tunp) 2>/dev/null | head -n 45`, escapedPass)
-
-	stdout, _, _, err := s.sshService.ExecuteCommand(cfg, cmd)
+	stdout, _, _, err := s.sshService.ExecuteCommandWithStdin(cfg, cmd, sudoStdin(cfg.Password))
 	if err != nil || strings.TrimSpace(stdout) == "" {
 		return map[string]interface{}{
 			"interfaces": []map[string]interface{}{

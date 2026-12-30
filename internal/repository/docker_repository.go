@@ -383,27 +383,35 @@ func (r *DockerRepository) SaveConnection(ctx context.Context, c domain.DockerCo
 	var encPassword, encKey *string
 	if c.SSHPassword != nil && *c.SSHPassword != "" {
 		enc, err := config.EncryptText(*c.SSHPassword)
-		if err == nil {
-			encPassword = &enc
+		if err != nil {
+			return nil, fmt.Errorf("cannot encrypt Docker SSH password: %w", err)
 		}
+		encPassword = &enc
 	} else if c.ID != "" {
 		// Retain existing password if not updated
 		existing, _ := r.GetConnectionByID(ctx, c.ID)
 		if existing != nil && existing.SSHPassword != nil {
-			enc, _ := config.EncryptText(*existing.SSHPassword)
+			enc, err := config.EncryptText(*existing.SSHPassword)
+			if err != nil {
+				return nil, fmt.Errorf("cannot re-encrypt Docker SSH password: %w", err)
+			}
 			encPassword = &enc
 		}
 	}
 
 	if c.SSHKey != nil && *c.SSHKey != "" {
 		enc, err := config.EncryptText(*c.SSHKey)
-		if err == nil {
-			encKey = &enc
+		if err != nil {
+			return nil, fmt.Errorf("cannot encrypt Docker SSH key: %w", err)
 		}
+		encKey = &enc
 	} else if c.ID != "" {
 		existing, _ := r.GetConnectionByID(ctx, c.ID)
 		if existing != nil && existing.SSHKey != nil {
-			enc, _ := config.EncryptText(*existing.SSHKey)
+			enc, err := config.EncryptText(*existing.SSHKey)
+			if err != nil {
+				return nil, fmt.Errorf("cannot re-encrypt Docker SSH key: %w", err)
+			}
 			encKey = &enc
 		}
 	}

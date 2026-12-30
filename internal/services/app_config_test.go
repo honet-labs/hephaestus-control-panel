@@ -91,11 +91,16 @@ func TestWireGuardKeysAndSecrets(t *testing.T) {
 	}
 
 	secret := "WG-SECRET-VALUE"
-	if got := decryptSecret(encryptSecret(secret)); got != secret {
-		t.Errorf("secret roundtrip = %q want %q", got, secret)
+	enc, err := encryptSecret(secret)
+	if err != nil {
+		t.Fatalf("encryptSecret: %v", err)
 	}
-	if got := decryptSecret("not-encrypted"); got != "not-encrypted" {
-		t.Errorf("plaintext fallback = %q", got)
+	got, err := decryptSecret(enc)
+	if err != nil || got != secret {
+		t.Errorf("secret roundtrip = %q (err %v) want %q", got, err, secret)
+	}
+	if got, err := decryptSecret("not-encrypted"); err != nil || got != "not-encrypted" {
+		t.Errorf("plaintext fallback = %q (err %v)", got, err)
 	}
 }
 

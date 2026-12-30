@@ -39,6 +39,11 @@ func IsUsingDefaultSecretKey() bool {
 	return isDefaultKey
 }
 
+// SecretKeyConfigured reports whether a non-default APP_ENCRYPTION_KEY was set.
+func SecretKeyConfigured() bool {
+	return !isDefaultKey
+}
+
 // EncryptText encrypts plaintext using AES-256-GCM and returns "iv:authTag:ciphertext" in hex.
 // Matches the format used by the previous Node.js system for seamless migration.
 func EncryptText(plaintext string) (string, error) {

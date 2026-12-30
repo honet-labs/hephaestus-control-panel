@@ -439,17 +439,21 @@ func (r *ConfigRepository) SavePrometheus(ctx context.Context, c domain.Promethe
 	if c.SSHPassword != nil {
 		cleanPwd := strings.TrimSpace(*c.SSHPassword)
 		if cleanPwd != "" && cleanPwd != "********" && cleanPwd != "••••••" {
-			if enc, err := config.EncryptText(cleanPwd); err == nil {
-				encPwd = &enc
+			enc, err := config.EncryptText(cleanPwd)
+			if err != nil {
+				return fmt.Errorf("cannot encrypt Prometheus SSH password: %w", err)
 			}
+			encPwd = &enc
 		}
 	}
 	if c.SSHKey != nil {
 		cleanKey := strings.TrimSpace(*c.SSHKey)
 		if cleanKey != "" && cleanKey != "********" && cleanKey != "••••••" {
-			if enc, err := config.EncryptText(cleanKey); err == nil {
-				encKey = &enc
+			enc, err := config.EncryptText(cleanKey)
+			if err != nil {
+				return fmt.Errorf("cannot encrypt Prometheus SSH key: %w", err)
 			}
+			encKey = &enc
 		}
 	}
 

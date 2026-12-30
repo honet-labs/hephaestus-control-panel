@@ -162,14 +162,14 @@ onMounted(async () => {
         <div class="flex items-center gap-2">
           <InfoButton
             title="HAProxy Configuration"
-            description="Manage HAProxy frontends, backends, and raw config on a registered remote server."
+            description="Manage HAProxy frontends, backends, and raw config on an SSH host registered in Connections."
           />
           <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">HAProxy Configuration</h1>
         </div>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage frontends and backends, validate with <span class="font-mono">haproxy -c</span>, then reload the service.</p>
       </div>
       <div class="flex items-center gap-2">
-        <select v-model="selectedHostId" @change="loadConfig" class="rounded-lg border border-slate-200 dark:border-[#1b2234] bg-white dark:bg-[#111624] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200" aria-label="Target remote host">
+        <select v-model="selectedHostId" @change="loadConfig" class="rounded-lg border border-slate-200 dark:border-[#1b2234] bg-white dark:bg-[#111624] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200" aria-label="Target SSH host from Connections">
           <option v-for="h in hosts" :key="h.id" :value="h.id">{{ h.name }} ({{ h.host }})</option>
         </select>
         <button @click="loadConfig" :disabled="loading" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40" aria-label="Reload configuration">
@@ -189,8 +189,10 @@ onMounted(async () => {
         <span class="whitespace-pre-wrap">{{ notice.message }}</span>
       </div>
 
-      <div v-if="!hosts.length && !loading" class="rounded-xl border border-slate-200 dark:border-[#293247] p-6 text-sm text-slate-500 dark:text-slate-400">
-        No remote servers registered yet. Add one under Infrastructure → Remote Server.
+      <div v-if="!hosts.length && !loading" class="rounded-xl border border-slate-200 dark:border-[#293247] p-6 space-y-3">
+        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">No SSH host in Connections</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">HAProxy configures a host registered under the Connections menu. Add an SSH Host connection first.</p>
+        <router-link to="/connections?add=ssh" class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">Add SSH Host Connection</router-link>
       </div>
 
       <template v-else-if="selectedHostId">

@@ -102,21 +102,27 @@ func (r *BackupRepository) SaveDBConfig(ctx context.Context, c domain.BackupDbCo
 
 	encPassword := c.Password
 	if c.Password != "" && c.Password != "********" {
-		if enc, err := config.EncryptText(c.Password); err == nil {
-			encPassword = enc
+		enc, err := config.EncryptText(c.Password)
+		if err != nil {
+			return fmt.Errorf("cannot encrypt backup database password: %w", err)
 		}
+		encPassword = enc
 	}
 
 	var encSSHPassword, encSSHKey *string
 	if c.SSHPassword != nil && *c.SSHPassword != "" && *c.SSHPassword != "********" {
-		if enc, err := config.EncryptText(*c.SSHPassword); err == nil {
-			encSSHPassword = &enc
+		enc, err := config.EncryptText(*c.SSHPassword)
+		if err != nil {
+			return fmt.Errorf("cannot encrypt backup SSH password: %w", err)
 		}
+		encSSHPassword = &enc
 	}
 	if c.SSHKey != nil && *c.SSHKey != "" && *c.SSHKey != "********" {
-		if enc, err := config.EncryptText(*c.SSHKey); err == nil {
-			encSSHKey = &enc
+		enc, err := config.EncryptText(*c.SSHKey)
+		if err != nil {
+			return fmt.Errorf("cannot encrypt backup SSH key: %w", err)
 		}
+		encSSHKey = &enc
 	}
 
 	query := `INSERT INTO backup_database_configs (id, name, db_type, host, port, username, password, database_name, ssh_host, ssh_port, ssh_user, ssh_auth, ssh_password, ssh_key)

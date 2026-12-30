@@ -101,7 +101,7 @@ func LoadConfig() *Config {
 		_ = os.MkdirAll(dataDir, 0755)
 		_ = os.MkdirAll(logsDir, 0755)
 		// Initialize before reading encrypted db_config.json, not afterwards.
-		SetSecretKey(getEnv("APP_ENCRYPTION_KEY", getEnv("ENCRYPTION_KEY", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")))
+		SetSecretKey(getEnv("APP_ENCRYPTION_KEY", getEnv("ENCRYPTION_KEY", "")))
 
 		port, _ := strconv.Atoi(getEnv("PORT", "5000"))
 		if port <= 0 {

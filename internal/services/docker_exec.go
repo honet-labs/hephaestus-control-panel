@@ -16,6 +16,7 @@ import (
 
 	"go-hephaestus/internal/core/domain"
 
+	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 )
 
@@ -295,35 +296,43 @@ func (s *DockerService) uploadViaSSH(ctx context.Context, conn *domain.DockerCon
 	}
 	defer client.Close()
 
-	session, err := client.NewSession()
-	if err != nil {
-		return err
-	}
-	defer session.Close()
-
 	escapedDest := strings.ReplaceAll(destPath, "'", "'\\''")
 	cid := shellQuote(containerID)
-	script := fmt.Sprintf(`_P='%s'
-_run_sudo() {
-    if [ "$(id -u)" -eq 0 ]; then "$@"
-    elif [ -n "$_P" ]; then echo "$_P" | sudo -S -p '' "$@"
-    elif sudo -n true 2>/dev/null; then sudo -n "$@"
-    else "$@"; fi
-}
-_run_sudo docker exec -i %s sh -c 'mkdir -p "%s" && tar -xf - -C "%s"'`,
-		strings.ReplaceAll(func() string {
-			if remoteHost.Password != nil {
-				return *remoteHost.Password
-			}
-			return ""
-		}(), "'", "'\\''"),
-		cid, escapedDest, escapedDest)
+	tmpPath := fmt.Sprintf("/tmp/hcp-upload-%d.tar", time.Now().UnixNano())
 
-	session.Stdin = src
-	var stderr strings.Builder
-	session.Stderr = &stderr
-	if err := session.Run(script); err != nil {
-		return fmt.Errorf("upload failed: %w (stderr: %s)", err, strings.TrimSpace(stderr.String()))
+	// Upload to a temp file first: the sudo password travels on stdin, so stdin
+	// cannot also carry the tar stream for `docker exec -i`.
+	sftpClient, err := sftp.NewClient(client)
+	if err != nil {
+		return fmt.Errorf("SFTP session failed: %w", err)
+	}
+	defer sftpClient.Close()
+	tmpFile, err := sftpClient.Create(tmpPath)
+	if err != nil {
+		return fmt.Errorf("cannot create temp upload file: %w", err)
+	}
+	if _, err := io.Copy(tmpFile, src); err != nil {
+		tmpFile.Close()
+		_ = sftpClient.Remove(tmpPath)
+		return fmt.Errorf("upload copy failed: %w", err)
+	}
+	if err := tmpFile.Close(); err != nil {
+		_ = sftpClient.Remove(tmpPath)
+		return fmt.Errorf("upload close failed: %w", err)
+	}
+
+	script := fmt.Sprintf(`%s
+_run_sudo docker exec -i %s sh -c 'mkdir -p "%s" && tar -xf - -C "%s"' < %s
+rc=$?
+rm -f %s
+exit $rc`, buildSudoWrapper(), cid, escapedDest, escapedDest, tmpPath, tmpPath)
+
+	_, stderr, exitCode, err := s.sshService.ExecuteCommandWithStdin(remoteHost, script, sudoStdin(remoteHost.Password))
+	if err != nil {
+		return fmt.Errorf("upload failed: %w (stderr: %s)", err, strings.TrimSpace(stderr))
+	}
+	if exitCode != 0 {
+		return fmt.Errorf("upload failed (exit %d): %s", exitCode, strings.TrimSpace(stderr))
 	}
 	return nil
 }

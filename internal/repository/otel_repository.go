@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 
 	"go-hephaestus/internal/config"
@@ -227,14 +228,18 @@ func (r *OTelRepository) Save(ctx context.Context, cfg domain.OpenTelemetryConfi
 
 	var encPassword, encKey *string
 	if cfg.SSHPassword != nil && *cfg.SSHPassword != "" && *cfg.SSHPassword != "********" {
-		if enc, err := config.EncryptText(*cfg.SSHPassword); err == nil {
-			encPassword = &enc
+		enc, err := config.EncryptText(*cfg.SSHPassword)
+		if err != nil {
+			return fmt.Errorf("cannot encrypt OpenTelemetry SSH password: %w", err)
 		}
+		encPassword = &enc
 	}
 	if cfg.SSHKey != nil && *cfg.SSHKey != "" && *cfg.SSHKey != "********" {
-		if enc, err := config.EncryptText(*cfg.SSHKey); err == nil {
-			encKey = &enc
+		enc, err := config.EncryptText(*cfg.SSHKey)
+		if err != nil {
+			return fmt.Errorf("cannot encrypt OpenTelemetry SSH key: %w", err)
 		}
+		encKey = &enc
 	}
 
 	var assignedUserID *int

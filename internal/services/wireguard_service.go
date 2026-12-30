@@ -96,26 +96,26 @@ func validateWireGuardPublicKey(value string) error {
 	return nil
 }
 
-func encryptSecret(plain string) string {
+func encryptSecret(plain string) (string, error) {
 	if plain == "" {
-		return ""
+		return "", nil
 	}
 	enc, err := config.EncryptText(plain)
 	if err != nil {
-		return plain
+		return "", fmt.Errorf("encrypt secret: %w", err)
 	}
-	return enc
+	return enc, nil
 }
 
-func decryptSecret(value string) string {
+func decryptSecret(value string) (string, error) {
 	if value == "" {
-		return ""
+		return "", nil
 	}
 	plain, err := config.DecryptText(value)
 	if err != nil {
-		return value
+		return "", fmt.Errorf("decrypt secret (check APP_ENCRYPTION_KEY): %w", err)
 	}
-	return plain
+	return plain, nil
 }
 
 func defaultWireGuardConfig(hostCfg *domain.RemoteHostConfig) *domain.WireGuardConfig {
@@ -353,8 +353,11 @@ func (s *WireGuardService) load(ctx context.Context, hostID string) (*domain.Wir
 		DNS:              stored.DNS,
 		NatEnabled:       stored.NatEnabled,
 		NatInterface:     stored.NatInterface,
-		ServerPrivateKey: decryptSecret(stored.ServerPrivateKey),
 		ServerPublicKey:  stored.ServerPublicKey,
+		ServerPrivateKey: "",
+	}
+	if cfg.ServerPrivateKey, err = decryptSecret(stored.ServerPrivateKey); err != nil {
+		return nil, nil, nil, err
 	}
 	if cfg.Interface == "" {
 		def := defaultWireGuardConfig(hostCfg)
@@ -362,13 +365,20 @@ func (s *WireGuardService) load(ctx context.Context, hostID string) (*domain.Wir
 		cfg.Endpoint, cfg.DNS, cfg.NatInterface = def.Endpoint, def.DNS, def.NatInterface
 	}
 	for _, p := range stored.Peers {
-		private := decryptSecret(p.PrivateKey)
+		private, err := decryptSecret(p.PrivateKey)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		psk, err := decryptSecret(p.PresharedKey)
+		if err != nil {
+			return nil, nil, nil, err
+		}
 		cfg.Peers = append(cfg.Peers, domain.WireGuardPeer{
 			ID:            p.ID,
 			Name:          p.Name,
 			PublicKey:     p.PublicKey,
 			PrivateKey:    private,
-			PresharedKey:  decryptSecret(p.PresharedKey),
+			PresharedKey:  psk,
 			Address:       p.Address,
 			AllowedIPs:    p.AllowedIPs,
 			CreatedAt:     p.CreatedAt,
@@ -380,23 +390,34 @@ func (s *WireGuardService) load(ctx context.Context, hostID string) (*domain.Wir
 
 func (s *WireGuardService) save(ctx context.Context, cfg *domain.WireGuardConfig, userID int) error {
 	stored := wireGuardStored{
-		Interface:        cfg.Interface,
-		Address:          cfg.Address,
-		ListenPort:       cfg.ListenPort,
-		Endpoint:         cfg.Endpoint,
-		DNS:              cfg.DNS,
-		NatEnabled:       cfg.NatEnabled,
-		NatInterface:     cfg.NatInterface,
-		ServerPrivateKey: encryptSecret(cfg.ServerPrivateKey),
-		ServerPublicKey:  cfg.ServerPublicKey,
+		Interface:       cfg.Interface,
+		Address:         cfg.Address,
+		ListenPort:      cfg.ListenPort,
+		Endpoint:        cfg.Endpoint,
+		DNS:             cfg.DNS,
+		NatEnabled:      cfg.NatEnabled,
+		NatInterface:    cfg.NatInterface,
+		ServerPublicKey: cfg.ServerPublicKey,
+	}
+	var err error
+	if stored.ServerPrivateKey, err = encryptSecret(cfg.ServerPrivateKey); err != nil {
+		return err
 	}
 	for _, p := range cfg.Peers {
+		priv, err := encryptSecret(p.PrivateKey)
+		if err != nil {
+			return err
+		}
+		psk, err := encryptSecret(p.PresharedKey)
+		if err != nil {
+			return err
+		}
 		stored.Peers = append(stored.Peers, wireGuardPeerStored{
 			ID:           p.ID,
 			Name:         p.Name,
 			PublicKey:    p.PublicKey,
-			PrivateKey:   encryptSecret(p.PrivateKey),
-			PresharedKey: encryptSecret(p.PresharedKey),
+			PrivateKey:   priv,
+			PresharedKey: psk,
 			Address:      p.Address,
 			AllowedIPs:   p.AllowedIPs,
 			CreatedAt:    p.CreatedAt,

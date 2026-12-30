@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
 import InfoButton from '../components/InfoButton.vue';
@@ -26,7 +27,7 @@ const canManage = computed(() => authStore.can('connections', 'manage'));
 interface RegistryItem {
   id: string;
   name: string;
-  type: 'GRAFANA API' | 'ZABBIX API' | 'PROMETHEUS' | 'DATA PREPPER' | 'OPENSEARCH' | 'DOCKER ENGINE';
+  type: 'GRAFANA API' | 'ZABBIX API' | 'PROMETHEUS' | 'DATA PREPPER' | 'OPENSEARCH' | 'DOCKER ENGINE' | 'SSH HOST';
   url: string;
   authType?: string;
   isActive: boolean;
@@ -297,7 +298,7 @@ const getDisplayUrl = (item: RegistryItem): string => {
 };
 
 const form = ref({
-  type: 'Grafana Core API' as 'Grafana Core API' | 'Zabbix Core API' | 'Prometheus Server (SSH / Local File)' | 'Data Prepper (SSH / Local Directory)' | 'OpenSearch Cluster' | 'Docker Engine (Socket / SSH / TCP)',
+  type: 'Grafana Core API' as 'Grafana Core API' | 'Zabbix Core API' | 'Prometheus Server (SSH / Local File)' | 'Data Prepper (SSH / Local Directory)' | 'OpenSearch Cluster' | 'Docker Engine (Socket / SSH / TCP)' | 'SSH Host (Remote Server)',
   name: '',
   // Grafana
   url: '',
@@ -470,12 +471,40 @@ const fetchConnections = async () => {
       });
     }
 
+    items.push(...await fetchSshHosts());
     registry.value = items;
   } catch (err) {
     console.error('Failed to load connections:', err);
   } finally {
     loading.value = false;
   }
+};
+
+// SSH hosts are registered through the same remote host store that WireGuard
+// and HAProxy consume, so a host added here appears in their dropdowns.
+const fetchSshHosts = async (): Promise<RegistryItem[]> => {
+  let hosts: any[] = [];
+  try {
+    const res = await axios.get('/api/v1/remote-host');
+    if (res.data?.success && Array.isArray(res.data.data)) hosts = res.data.data;
+  } catch (_) {
+    return [];
+  }
+  const isAdmin = authStore.user?.role === 'ADMIN';
+  return hosts.map((h: any) => ({
+    id: h.id,
+    name: h.name,
+    type: 'SSH HOST' as const,
+    url: `${h.username || 'root'}@${h.host}:${h.port || 22}`,
+    authType: (h.authType || 'password').toUpperCase(),
+    isActive: true,
+    status: 'connected' as const,
+    rawType: 'sshhost',
+    rawItem: h,
+    isOwner: h.isOwner !== undefined ? Boolean(h.isOwner) : isAdmin,
+    visibility: h.visibility || 'private',
+    userPermission: h.userPermission || (isAdmin ? 'manage' : 'read'),
+  }));
 };
 
 const handleTestConnection = async () => {
@@ -645,6 +674,28 @@ const handleTestConnection = async () => {
           ? (res.data?.message || 'Docker connection verified successfully!')
           : (res.data?.error || 'Failed to connect to Docker Engine.'),
       };
+    } else if (form.value.type === 'SSH Host (Remote Server)') {
+      const sshHost = (form.value.sshHost || '').trim();
+      const sshUser = (form.value.sshUser || '').trim();
+      if (!sshHost || !sshUser) {
+        testStatus.value = { success: false, message: 'SSH Host IP and Username are required to test the connection.' };
+        return;
+      }
+      const payload: any = {
+        id: editingId.value || '',
+        name: form.value.name || 'Test Host',
+        host: sshHost,
+        port: Number(form.value.sshPort) || 22,
+        username: sshUser,
+        authType: form.value.sshAuth || 'password',
+        password: form.value.sshPassword || '',
+        sshKey: form.value.sshKey || '',
+      };
+      const res = await axios.post('/api/v1/remote-host/test', payload);
+      testStatus.value = {
+        success: !!res.data?.success,
+        message: res.data?.message || (res.data?.success ? 'SSH host connection verified!' : (res.data?.error || 'Failed to reach SSH host.')),
+      };
     } else if (form.value.type === 'Zabbix Core API') {
       const url = (form.value.url || '').trim();
       if (!url) {
@@ -757,6 +808,15 @@ const handleEditConnection = (item: RegistryItem) => {
     form.value.osPassword = '';
     form.value.osUseSsl = item.rawItem.useSsl ?? true;
     form.value.osVerifySsl = item.rawItem.verifySsl ?? false;
+  } else if (item.rawType === 'sshhost') {
+    form.value.type = 'SSH Host (Remote Server)';
+    form.value.name = item.rawItem.name || item.name;
+    form.value.sshHost = item.rawItem.host || '';
+    form.value.sshPort = item.rawItem.port || 22;
+    form.value.sshUser = item.rawItem.username || 'root';
+    form.value.sshAuth = item.rawItem.authType || 'password';
+    form.value.sshPassword = '';
+    form.value.sshKey = '';
   } else if (item.rawType === 'docker') {
     form.value.type = 'Docker Engine (Socket / SSH / TCP)';
     form.value.name = item.name;
@@ -841,6 +901,8 @@ const executeDelete = async () => {
       await axios.delete(`/api/v1/opensearch/config/${item.id}`);
     } else if (item.rawType === 'docker') {
       await axios.delete(`/api/v1/docker/connections/${item.id}`);
+    } else if (item.rawType === 'sshhost') {
+      await axios.delete(`/api/v1/remote-host/${item.id}`);
     }
     if (editingId.value === item.id) {
       cancelEdit();
@@ -908,6 +970,11 @@ const handleRegisterEndpoint = async () => {
     }
     if (form.value.dockerDriver === 'tcp' && (!form.value.dockerTcpHost || !form.value.dockerTcpHost.trim())) {
       showToast('TCP Host is required for Docker TCP mode.', 'error');
+      return;
+    }
+  } else if (form.value.type === 'SSH Host (Remote Server)') {
+    if (!form.value.sshHost || !form.value.sshHost.trim() || !form.value.sshUser || !form.value.sshUser.trim()) {
+      showToast('SSH Host IP and Username are required.', 'error');
       return;
     }
   }
@@ -996,6 +1063,22 @@ const handleRegisterEndpoint = async () => {
       const res = await axios.post('/api/v1/docker/connections', payload);
       if (res.data?.success === false) {
         throw new Error(res.data?.error || 'Failed to save Docker connection');
+      }
+    } else if (form.value.type === 'SSH Host (Remote Server)') {
+      const payload: any = {
+        name: form.value.name.trim(),
+        host: form.value.sshHost.trim(),
+        port: Number(form.value.sshPort) || 22,
+        username: form.value.sshUser.trim(),
+        authType: form.value.sshAuth || 'password',
+        password: form.value.sshPassword || '',
+        sshKey: form.value.sshKey || '',
+        groupName: 'Default',
+      };
+      if (editingId.value) payload.id = editingId.value;
+      const res = await axios.post('/api/v1/remote-host', payload);
+      if (res.data?.success === false) {
+        throw new Error(res.data?.error || 'Failed to save SSH host');
       }
     }
 
@@ -1087,7 +1170,10 @@ const handlePingTest = async (item: RegistryItem) => {
   }
 };
 
+const route = useRoute();
+
 onMounted(() => {
+  if (route.query.add === 'ssh') form.value.type = 'SSH Host (Remote Server)';
   fetchConnections();
 });
 </script>
@@ -1171,6 +1257,7 @@ onMounted(() => {
               <option value="Data Prepper (SSH / Local Directory)">Data Prepper (SSH / Local Directory)</option>
               <option value="OpenSearch Cluster">OpenSearch Cluster</option>
               <option value="Docker Engine (Socket / SSH / TCP)">Docker Engine (Socket / SSH / TCP)</option>
+              <option value="SSH Host (Remote Server)">SSH Host (Remote Server)</option>
             </select>
           </div>
 
@@ -1628,6 +1715,65 @@ onMounted(() => {
             </div>
           </template>
 
+          <!-- ================= 6. SSH HOST FIELDS ================= -->
+          <template v-if="form.type === 'SSH Host (Remote Server)'">
+            <div class="space-y-2 p-3 bg-slate-50 dark:bg-[#141824] border border-slate-200 dark:border-[#1b2234] rounded-lg">
+              <div class="grid grid-cols-3 gap-2">
+                <div class="col-span-2">
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH Host IP / Domain</label>
+                  <input
+                    v-model="form.sshHost"
+                    type="text"
+                    required
+                    placeholder="10.20.3.10"
+                    class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">Port</label>
+                  <input v-model.number="form.sshPort" type="number" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH Username</label>
+                  <input
+                    v-model="form.sshUser"
+                    type="text"
+                    placeholder="root"
+                    class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">Authentication</label>
+                  <select v-model="form.sshAuth" class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white text-xs">
+                    <option value="password">Password</option>
+                    <option value="key">Private Key</option>
+                  </select>
+                </div>
+              </div>
+              <div v-if="form.sshAuth === 'key'">
+                <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">Private Key (PEM)</label>
+                <textarea
+                  v-model="form.sshKey"
+                  :rows="3"
+                  placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
+                  class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-[11px]"
+                ></textarea>
+              </div>
+              <div v-else>
+                <label class="block text-slate-700 dark:text-slate-400 text-[10px] font-bold uppercase mb-0.5">SSH Password</label>
+                <input
+                  v-model="form.sshPassword"
+                  type="password"
+                  placeholder="Leave empty to keep the stored password"
+                  class="w-full bg-white dark:bg-[#0e121c] border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs"
+                />
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">Hosts registered here are the targets offered by WireGuard VPN and HAProxy.</p>
+            </div>
+          </template>
+
           <!-- Buttons: Test Connection & Register/Update -->
           <div class="grid grid-cols-2 gap-3 pt-2">
             <button
@@ -1708,7 +1854,7 @@ onMounted(() => {
           </div>
 
           <button
-            @click="cancelEdit(); form.type = 'Grafana Core API'"
+            @click="cancelEdit(); form.type = 'SSH Host (Remote Server)'"
             class="flex items-center gap-1 text-xs text-blue-700 dark:text-[#95CCDD] hover:text-blue-900 dark:hover:text-white font-bold uppercase transition cursor-pointer"
           >
             <Plus class="w-3.5 h-3.5" />
@@ -1810,6 +1956,7 @@ onMounted(() => {
 
               <!-- Ping Test Button -->
               <button
+                v-if="item.rawType !== 'sshhost'"
                 @click="handlePingTest(item)"
                 class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#141b2d] dark:hover:bg-[#1f2842] text-slate-700 hover:text-slate-900 dark:text-slate-300 text-[11px] font-medium border border-slate-300 dark:border-[#293681] transition cursor-pointer"
               >
@@ -1818,7 +1965,7 @@ onMounted(() => {
 
               <!-- Share Access Button -->
               <button
-                v-if="canManageItem(item) && item.rawType !== 'zabbix'"
+                v-if="canManageItem(item) && item.rawType !== 'zabbix' && item.rawType !== 'sshhost'"
                 @click="openShareModal(item, $event)"
                 class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border border-slate-300 dark:border-slate-700/60 transition shadow-xs cursor-pointer"
                 title="Share Connection Access"

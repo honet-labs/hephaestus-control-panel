@@ -286,8 +286,40 @@ func (s *SSHService) ExecuteCommandStream(cfg *domain.RemoteHostConfig, command 
 // ExecuteElevatedCommand executes a command with the sudo wrapper prepended
 func (s *SSHService) ExecuteElevatedCommand(cfg *domain.RemoteHostConfig, command string) (string, string, int, error) {
 	cmd := fmt.Sprintf(`%s
-%s`, buildSudoWrapper(cfg.Password), command)
-	return s.ExecuteCommand(cfg, cmd)
+%s`, buildSudoWrapper(), command)
+	return s.ExecuteCommandWithStdin(cfg, cmd, sudoStdin(cfg.Password))
+}
+
+// ExecuteCommandWithStdin runs command, feeding stdin to the remote shell.
+func (s *SSHService) ExecuteCommandWithStdin(cfg *domain.RemoteHostConfig, command, stdin string) (string, string, int, error) {
+	client, err := s.Dial(cfg)
+	if err != nil {
+		return "", "", -1, err
+	}
+	defer client.Close()
+
+	session, err := client.NewSession()
+	if err != nil {
+		return "", "", -1, err
+	}
+	defer session.Close()
+
+	var stdoutBuf, stderrBuf bytes.Buffer
+	session.Stdout = &stdoutBuf
+	session.Stderr = &stderrBuf
+	session.Stdin = strings.NewReader(stdin)
+
+	err = session.Run(command)
+	exitCode := 0
+	if err != nil {
+		if exitErr, ok := err.(*ssh.ExitError); ok {
+			exitCode = exitErr.ExitStatus()
+		} else {
+			exitCode = 1
+		}
+	}
+
+	return stdoutBuf.String(), stderrBuf.String(), exitCode, nil
 }
 
 func (s *SSHService) TestConnection(cfg *domain.RemoteHostConfig) (bool, string) {
@@ -452,7 +484,8 @@ func (s *SSHService) SftpUpload(ctx context.Context, hostID, remotePath string, 
 	session.Stderr = &stderrBuf
 	escapedCleanPath := strings.ReplaceAll(cleanPath, "'", "'\\''")
 	escapedTmp := strings.ReplaceAll(tmpFileName, "'", "'\\''")
-	sudoWrapper := buildSudoWrapper(cfg.Password)
+	sudoWrapper := buildSudoWrapper()
+	session.Stdin = strings.NewReader(sudoStdin(cfg.Password))
 
 	mvCmd := fmt.Sprintf(`%s
 dir=$(dirname '%s')
@@ -568,7 +601,8 @@ func (s *SSHService) SftpTransferRemoteToRemote(ctx context.Context, srcHostID, 
 			return fmt.Errorf("failed to open source file '%s': %w", cleanSrc, err)
 		}
 		escapedSrc := strings.ReplaceAll(cleanSrc, "'", "'\\''")
-		sudoWrapper := buildSudoWrapper(srcCfg.Password)
+		sudoWrapper := buildSudoWrapper()
+		srcSession.Stdin = strings.NewReader(sudoStdin(srcCfg.Password))
 		cmd := fmt.Sprintf(`%s
 _run_sudo cat '%s'`, sudoWrapper, escapedSrc)
 		stdout, pipeErr := srcSession.StdoutPipe()
@@ -608,7 +642,8 @@ _run_sudo cat '%s'`, sudoWrapper, escapedSrc)
 			return fmt.Errorf("failed to reopen source file '%s': %w", cleanSrc, err2)
 		}
 		escapedSrc := strings.ReplaceAll(cleanSrc, "'", "'\\''")
-		sudoWrapper := buildSudoWrapper(srcCfg.Password)
+		sudoWrapper := buildSudoWrapper()
+		srcSession2.Stdin = strings.NewReader(sudoStdin(srcCfg.Password))
 		cmd := fmt.Sprintf(`%s
 _run_sudo cat '%s'`, sudoWrapper, escapedSrc)
 		stdout, pipeErr := srcSession2.StdoutPipe()
@@ -649,7 +684,8 @@ _run_sudo cat '%s'`, sudoWrapper, escapedSrc)
 	dstSession.Stderr = &stderrBuf
 	escapedCleanDst := strings.ReplaceAll(cleanDst, "'", "'\\''")
 	escapedTmp := strings.ReplaceAll(tmpFileName, "'", "'\\''")
-	dstSudoWrapper := buildSudoWrapper(dstCfg.Password)
+	dstSudoWrapper := buildSudoWrapper()
+	dstSession.Stdin = strings.NewReader(sudoStdin(dstCfg.Password))
 
 	mvCmd := fmt.Sprintf(`%s
 dir=$(dirname '%s')
@@ -704,7 +740,8 @@ func (s *SSHService) SftpMkdir(ctx context.Context, hostID, remotePath string) e
 	var stderrBuf bytes.Buffer
 	session.Stderr = &stderrBuf
 	escapedCleanPath := strings.ReplaceAll(cleanPath, "'", "'\\''")
-	sudoWrapper := buildSudoWrapper(cfg.Password)
+	sudoWrapper := buildSudoWrapper()
+	session.Stdin = strings.NewReader(sudoStdin(cfg.Password))
 
 	cmd := fmt.Sprintf(`%s
 _run_sudo mkdir -p '%s'`, sudoWrapper, escapedCleanPath)
@@ -743,23 +780,31 @@ func (s *SSHService) SftpUploadWithConfig(cfg *domain.RemoteHostConfig, remotePa
 	return err
 }
 
-func buildSudoWrapper(password *string) string {
-	var escapedPass string
-	if password != nil && *password != "" {
-		escapedPass = strings.ReplaceAll(*password, "'", "'\\''")
-	}
-	return fmt.Sprintf(`_P='%s'
-_run_sudo() {
+// buildSudoWrapper returns the shell prelude used for elevated commands. The
+// sudo password arrives on stdin, never in the command line, so it cannot show
+// up in ps on the remote host.
+func buildSudoWrapper() string {
+	return `IFS= read -r _P || _P=''
+_exec_sudo() {
     if [ "$(id -u)" -eq 0 ]; then
         "$@"
     elif [ -n "$_P" ]; then
-        echo "$_P" | sudo -S -p '' "$@"
+        printf '%s\n' "$_P" | sudo -S -p '' "$@"
     elif sudo -n true 2>/dev/null; then
         sudo -n "$@"
     else
         "$@"
     fi
-}`, escapedPass)
+}
+_run_sudo() { _exec_sudo "$@"; }
+_s() { _exec_sudo "$@"; }`
+}
+
+func sudoStdin(password *string) string {
+	if password == nil || *password == "" {
+		return ""
+	}
+	return *password + "\n"
 }
 
 func (s *SSHService) ReadFile(cfg *domain.RemoteHostConfig, remotePath string) (string, error) {
@@ -795,7 +840,8 @@ func (s *SSHService) ReadFile(cfg *domain.RemoteHostConfig, remotePath string) (
 	session.Stderr = &stderr
 
 	escapedCleanPath := strings.ReplaceAll(cleanPath, "'", "'\\''")
-	sudoWrapper := buildSudoWrapper(cfg.Password)
+	sudoWrapper := buildSudoWrapper()
+	session.Stdin = strings.NewReader(sudoStdin(cfg.Password))
 
 	cmd := fmt.Sprintf(`%s
 _run_sudo cat '%s'`, sudoWrapper, escapedCleanPath)
@@ -880,7 +926,8 @@ func (s *SSHService) WriteFile(cfg *domain.RemoteHostConfig, remotePath string, 
 	session.Stderr = &stderrBuf
 
 	escapedCleanPath := strings.ReplaceAll(cleanPath, "'", "'\\''")
-	sudoWrapper := buildSudoWrapper(cfg.Password)
+	sudoWrapper := buildSudoWrapper()
+	session.Stdin = strings.NewReader(sudoStdin(cfg.Password))
 
 	cmd := fmt.Sprintf(`%s
 dir=$(dirname '%s')
@@ -928,7 +975,8 @@ func (s *SSHService) DeleteFile(cfg *domain.RemoteHostConfig, remotePath string)
 	session.Stderr = &stderrBuf
 
 	escapedCleanPath := strings.ReplaceAll(cleanPath, "'", "'\\''")
-	sudoWrapper := buildSudoWrapper(cfg.Password)
+	sudoWrapper := buildSudoWrapper()
+	session.Stdin = strings.NewReader(sudoStdin(cfg.Password))
 
 	cmd := fmt.Sprintf(`%s
 _run_sudo rm -rf '%s'`, sudoWrapper, escapedCleanPath)
@@ -965,7 +1013,8 @@ func (s *SSHService) CheckPath(cfg *domain.RemoteHostConfig, remotePath string) 
 	defer session.Close()
 
 	escapedCleanPath := strings.ReplaceAll(cleanPath, "'", "'\\''")
-	sudoWrapper := buildSudoWrapper(cfg.Password)
+	sudoWrapper := buildSudoWrapper()
+	session.Stdin = strings.NewReader(sudoStdin(cfg.Password))
 
 	cmd := fmt.Sprintf(`%s
 if _run_sudo test -d '%s'; then
@@ -1024,7 +1073,8 @@ func (s *SSHService) SftpListDirWithConfig(cfg *domain.RemoteHostConfig, remoteP
 	defer session.Close()
 
 	escapedCleanPath := strings.ReplaceAll(cleanPath, "'", "'\\''")
-	sudoWrapper := buildSudoWrapper(cfg.Password)
+	sudoWrapper := buildSudoWrapper()
+	session.Stdin = strings.NewReader(sudoStdin(cfg.Password))
 
 	cmd := fmt.Sprintf(`%s
 _run_sudo ls -1Ap '%s'`, sudoWrapper, escapedCleanPath)

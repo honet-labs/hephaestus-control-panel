@@ -461,11 +461,11 @@ func (s *OpenSearchService) SaveConfig(ctx context.Context, cfg domain.OpenSearc
 
 	var encPassword string
 	if !IsMaskedOrEmptyPassword(cfg.Password) {
-		if enc, err := config.EncryptText(cfg.Password); err == nil {
-			encPassword = enc
-		} else {
-			encPassword = cfg.Password
+		enc, err := config.EncryptText(cfg.Password)
+		if err != nil {
+			return nil, fmt.Errorf("cannot encrypt OpenSearch password: %w", err)
 		}
+		encPassword = enc
 	}
 
 	var assignedUserID *int

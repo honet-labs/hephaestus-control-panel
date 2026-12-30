@@ -70,3 +70,7 @@ Unlike external worker dependencies (e.g. Celery / BullMQ requiring Redis), Heph
 - **Legacy Cipher Compatibility**: Replicates the `${iv}:${authTag}:${ciphertext}` hexadecimal format for seamless legacy database migrations.
 - **Bcrypt Password Hashing**: User authentication passwords are hashed using bcrypt with cost factor 12.
 - **Session Tokens**: Cryptographically secure 64-character hex tokens with idle expiration.
+- **Required encryption key**: an installed panel refuses to start without a non-default `APP_ENCRYPTION_KEY`. Encryption failures abort the write instead of falling back to plaintext.
+- **Sudo over stdin**: SSH, Docker, firewall, and file-transfer helpers pipe the sudo password to `sudo -S` on stdin, so it never appears in `ps` on the remote host.
+- **IP access control**: `security_ip_allowlist` and `security_ip_blocklist` in `app_config` gate login, every authenticated `/api/v1` route, and `/ws/*`. Blocklist wins; a non-empty allowlist is exclusive. Public status pages and setup stay reachable. A save that would lock out the caller is rejected; recovery is clearing the two keys in `app_config`.
+- **Schema migrations**: `migrations/upgrade.sql` runs once per database, recorded in `schema_migrations`. Roles keep administrator permission edits across restarts; new feature keys are merged in at boot from `internal/core/features`.

@@ -98,6 +98,22 @@ func main() {
 	serverInventoryRepo := repository.NewServerInventoryRepository()
 	eventRepo := repository.NewEventRepository()
 
+	// An installed panel must not run on the public fallback key: every stored	// credential would be encrypted with a key anyone can read from the source.
+	// A fresh install may start without one so the setup wizard can run.
+	if dbErr == nil && !config.SecretKeyConfigured() {
+		state, _ := configRepo.GetAppConfig(context.Background(), "setup_completed")
+		if state == "true" {
+			logger.Error("Security", "APP_ENCRYPTION_KEY is missing or still the built-in default", nil)
+			os.Exit(1)
+		}
+		logger.Warn("Security", "APP_ENCRYPTION_KEY is not configured; set it before completing setup, otherwise stored secrets use a public default key")
+	}
+	if dbErr == nil {
+		if err := userRepo.SynchronizeFeaturePermissions(context.Background()); err != nil {
+			logger.Warn("RBAC", fmt.Sprintf("could not synchronize role permissions: %v", err))
+		}
+	}
+
 	// 5. Initialize Background Worker Pool & Scheduler
 	workerPool := queue.InitWorkerPool(10)
 	cronSched := scheduler.InitCronScheduler(backupRepo, userRepo)
@@ -244,9 +260,9 @@ func main() {
 	r.GET("/api/v1/status-pages/public/:slug", statusPageHandler.GetPublicReport)
 
 	// WebSocket Endpoints (WebSocket handles auth via handshake message)
-	r.GET("/ws/remote-host", remoteHostHandler.HandleWebSocketTerminal)
-	r.GET("/ws/docker-exec", dockerHandler.HandleContainerExecWS)
-	r.GET("/ws/logs", logsHandler.StreamLogsWebSocket)
+	r.GET("/ws/remote-host", ipAccess, remoteHostHandler.HandleWebSocketTerminal)
+	r.GET("/ws/docker-exec", ipAccess, dockerHandler.HandleContainerExecWS)
+	r.GET("/ws/logs", ipAccess, logsHandler.StreamLogsWebSocket)
 
 	// Protected API Routes (with IP access rules and general rate limiting)
 	api := r.Group("/api/v1")

@@ -19,6 +19,8 @@ import (
 
 	"go-hephaestus/internal/core/domain"
 	"go-hephaestus/internal/repository"
+
+	"github.com/pkg/sftp"
 )
 
 type DockerService struct {
@@ -144,21 +146,17 @@ func (s *DockerService) runRemoteDockerCommand(ctx context.Context, conn *domain
 		socketPath = conn.SocketPath
 	}
 
-	escapedPass := ""
-	if remoteHost.Password != nil && *remoteHost.Password != "" {
-		escapedPass = strings.ReplaceAll(*remoteHost.Password, "'", "'\\''")
-	}
-
 	// Smart Docker Remote Wrapper:
 	// 1. Export PATH so docker CLI is found across all distributions (/usr/bin, /usr/local/bin, /snap/bin)
 	// 2. Set DOCKER_HOST to socketPath
 	// 3. Test if user has direct permission on docker socket
 	// 4. Use the configured account's existing sudo rights when needed.
 	// Never mutate group membership or make the host socket world-writable.
+	// The sudo password is read from stdin so it never shows in ps.
 	script := fmt.Sprintf(`export PATH=$PATH:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/snap/bin
 _SOCK=%s
 export DOCKER_HOST="unix://$_SOCK"
-_P='%s'
+IFS= read -r _P || _P=''
 
 _exec_docker() {
     # 1. If running as root, execute directly
@@ -175,7 +173,7 @@ _exec_docker() {
 
     # 3. Execute using existing elevation rights without changing host policy
     if [ -n "$_P" ]; then
-        echo "$_P" | sudo -S -p '' docker "$@"
+        printf '%%s\n' "$_P" | sudo -S -p '' docker "$@"
     elif sudo -n true 2>/dev/null; then
         sudo -n docker "$@"
     else
@@ -184,9 +182,9 @@ _exec_docker() {
 }
 
 _exec_docker %s
-`, shellQuote(socketPath), escapedPass, dockerArgs)
+`, shellQuote(socketPath), dockerArgs)
 
-	stdout, stderr, exitCode, err := s.sshService.ExecuteCommand(remoteHost, script)
+	stdout, stderr, exitCode, err := s.sshService.ExecuteCommandWithStdin(remoteHost, script, sudoStdin(remoteHost.Password))
 	if err != nil {
 		return "", stderr, err
 	}
@@ -238,21 +236,16 @@ func (s *DockerService) StreamRemoteDockerSave(ctx context.Context, conn *domain
 		socketPath = conn.SocketPath
 	}
 
-	escapedPass := ""
-	if remoteHost.Password != nil && *remoteHost.Password != "" {
-		escapedPass = strings.ReplaceAll(*remoteHost.Password, "'", "'\\''")
-	}
-
 	script := fmt.Sprintf(`export PATH=$PATH:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/snap/bin
 _SOCK=%s
 export DOCKER_HOST="unix://$_SOCK"
-_P='%s'
+IFS= read -r _P || _P=''
 
 if command -v gzip >/dev/null 2>&1; then
     if [ "$(id -u)" -eq 0 ] || docker ps >/dev/null 2>&1; then
         docker save %s | gzip -1
     elif [ -n "$_P" ]; then
-        echo "$_P" | sudo -S -p '' docker save %s | gzip -1
+        printf '%%s\n' "$_P" | sudo -S -p '' docker save %s | gzip -1
     elif sudo -n true 2>/dev/null; then
         sudo -n docker save %s | gzip -1
     else
@@ -262,14 +255,14 @@ else
     if [ "$(id -u)" -eq 0 ] || docker ps >/dev/null 2>&1; then
         docker save %s
     elif [ -n "$_P" ]; then
-        echo "$_P" | sudo -S -p '' docker save %s
+        printf '%%s\n' "$_P" | sudo -S -p '' docker save %s
     elif sudo -n true 2>/dev/null; then
         sudo -n docker save %s
     else
         docker save %s
     fi
 fi
-`, shellQuote(socketPath), escapedPass,
+`, shellQuote(socketPath),
 		shellQuote(imageTag), shellQuote(imageTag), shellQuote(imageTag), shellQuote(imageTag),
 		shellQuote(imageTag), shellQuote(imageTag), shellQuote(imageTag), shellQuote(imageTag),
 	)
@@ -281,6 +274,7 @@ fi
 
 	var stderrBuf bytes.Buffer
 	session.Stderr = &stderrBuf
+	session.Stdin = strings.NewReader(sudoStdin(remoteHost.Password))
 
 	safeLog("stream", "progress", fmt.Sprintf("Executing remote command: docker save %s | gzip -1", imageTag))
 	if err := session.Start(script); err != nil {
@@ -343,65 +337,71 @@ func (s *DockerService) StreamRemoteDockerLoad(ctx context.Context, conn *domain
 	}
 	defer client.Close()
 
-	session, err := client.NewSession()
-	if err != nil {
-		safeLog("load", "error", fmt.Sprintf("Failed to create SSH session: %v", err))
-		return fmt.Errorf("failed to create SSH session: %w", err)
-	}
-	defer session.Close()
-
 	socketPath := "/var/run/docker.sock"
 	if conn.SocketPath != "" {
 		socketPath = conn.SocketPath
 	}
 
-	escapedPass := ""
-	if remoteHost.Password != nil && *remoteHost.Password != "" {
-		escapedPass = strings.ReplaceAll(*remoteHost.Password, "'", "'\\''")
+	// Stage the image on the remote host: the sudo password must travel on
+	// stdin, so stdin cannot also carry the tar stream.
+	tmpPath := fmt.Sprintf("/tmp/hcp-load-%d.tar", time.Now().UnixNano())
+	sftpClient, err := sftp.NewClient(client)
+	if err != nil {
+		return fmt.Errorf("failed to open SFTP session: %w", err)
 	}
+	defer sftpClient.Close()
+	tmpFile, err := sftpClient.Create(tmpPath)
+	if err != nil {
+		return fmt.Errorf("cannot create remote temp file: %w", err)
+	}
+	if _, err := io.Copy(tmpFile, src); err != nil {
+		tmpFile.Close()
+		_ = sftpClient.Remove(tmpPath)
+		return fmt.Errorf("failed to upload image stream: %w", err)
+	}
+	if err := tmpFile.Close(); err != nil {
+		_ = sftpClient.Remove(tmpPath)
+		return fmt.Errorf("failed to close remote temp file: %w", err)
+	}
+	defer func() { _ = sftpClient.Remove(tmpPath) }()
 
+	quotedTmp := shellQuote(tmpPath)
 	script := fmt.Sprintf(`export PATH=$PATH:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/snap/bin
 _SOCK=%s
 export DOCKER_HOST="unix://$_SOCK"
-_P='%s'
+IFS= read -r _P || _P=''
 
 if [ "$(id -u)" -eq 0 ] || docker ps >/dev/null 2>&1; then
-    docker load
+    docker load < %s
 elif [ -n "$_P" ]; then
-    echo "$_P" | sudo -S -p '' docker load
+    printf '%%s\n' "$_P" | sudo -S -p '' sh -c 'docker load < %s'
 elif sudo -n true 2>/dev/null; then
-    sudo -n docker load
+    sudo -n sh -c 'docker load < %s'
 else
-    docker load
+    docker load < %s
 fi
-`, shellQuote(socketPath), escapedPass)
+`, shellQuote(socketPath), quotedTmp, quotedTmp, quotedTmp, quotedTmp)
 
-	session.Stdin = src
-	var stderrBuf bytes.Buffer
-	session.Stderr = &stderrBuf
-
-	stdoutPipe, errPipe := session.StdoutPipe()
-	if errPipe == nil && logFn != nil {
-		go func() {
-			scanner := bufio.NewScanner(stdoutPipe)
-			for scanner.Scan() {
-				line := strings.TrimSpace(scanner.Text())
-				if line != "" {
-					safeLog("load", "progress", line)
-				}
+	safeLog("load", "progress", "Loading image tar into remote Docker daemon...")
+	stdout, stderr, exitCode, err := s.sshService.ExecuteCommandWithStdin(remoteHost, script, sudoStdin(remoteHost.Password))
+	if logFn != nil {
+		for _, line := range strings.Split(strings.TrimSpace(stdout+"\n"+stderr), "\n") {
+			if line = strings.TrimSpace(line); line != "" {
+				safeLog("load", "progress", line)
 			}
-		}()
-	}
-
-	safeLog("load", "progress", "Piping image tar stream into remote 'docker load' stdin...")
-	if err := session.Run(script); err != nil {
-		errStr := strings.TrimSpace(stderrBuf.String())
-		if errStr != "" {
-			safeLog("load", "error", fmt.Sprintf("Remote stderr: %s", errStr))
-			return fmt.Errorf("remote docker load failed: %s (%w)", errStr, err)
 		}
+	}
+	if err != nil {
 		safeLog("load", "error", fmt.Sprintf("Command failed: %v", err))
 		return fmt.Errorf("remote docker load failed: %w", err)
+	}
+	if exitCode != 0 {
+		errStr := strings.TrimSpace(stderr)
+		if errStr != "" {
+			safeLog("load", "error", fmt.Sprintf("Remote stderr: %s", errStr))
+			return fmt.Errorf("remote docker load failed: %s", errStr)
+		}
+		return fmt.Errorf("remote docker load failed (exit %d)", exitCode)
 	}
 
 	safeLog("load", "success", "OCI image unpacked and loaded successfully into remote Docker daemon.")

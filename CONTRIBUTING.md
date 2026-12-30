@@ -1,0 +1,68 @@
+# Contributing to Hephaestus Control Panel
+
+## Local development
+
+Backend and frontend run as two processes:
+
+```bash
+# terminal 1
+go run ./cmd/server
+
+# terminal 2
+cd web && npm ci && npm run dev
+```
+
+`make build` compiles the frontend into `web/dist` and the Go binary. The full
+stack runs with `docker compose up -d --build`.
+
+Run the checks CI runs before opening a pull request:
+
+```bash
+go build ./... && go vet ./... && go test ./...
+cd web && npm run build   # includes vue-tsc type checking
+```
+
+## Adding a module or permission key
+
+A module touches these places; the first one is the source of truth.
+
+1. `internal/core/features/features.go` — add the feature key, label, and the
+   default OPERATOR/VIEWER permission.
+2. `internal/services/` + `internal/handlers/` — the implementation.
+3. `cmd/server/main.go` — register the routes behind
+   `middleware.RequirePermission("<key>", "read"|"manage")`.
+4. `web/src/lib/appServices.ts` if the module is a catalog card, and
+   `SYSTEM_FEATURES` in `web/src/views/SettingsView.vue` so the key can be
+   granted from the role editor.
+5. `web/src/router/index.ts`, `web/src/layouts/AppLayout.vue`, and the
+   breadcrumb group map in `web/src/components/PageBreadcrumb.vue`.
+
+`go test ./internal/core/features/` fails when the frontend catalog drifts from
+the registry, so a forgotten Grant/App Services entry is caught in CI. Stored
+roles receive newly added keys with their default permission on the next boot
+(`UserRepository.SynchronizeFeaturePermissions`).
+
+## Database changes
+
+`internal/database/migrations/000001_init_schema.sql` is the baseline schema.
+Incremental changes live in `internal/database/migrations/upgrade.sql` and run
+once per database, tracked in the `schema_migrations` table. When you edit
+`upgrade.sql`, bump `currentUpgradeVersion` in `internal/database/postgres.go`;
+otherwise installed panels will not apply the new statements.
+
+Every statement must stay idempotent (`IF NOT EXISTS`, `ON CONFLICT`) so a
+partially applied upgrade can be retried.
+
+## Secrets
+
+`APP_ENCRYPTION_KEY` (64 hex characters, `openssl rand -hex 32`) must be set
+before setup completes. The engine refuses to boot an installed panel without a
+non-default key because every stored credential is encrypted with it. Changing
+the key makes existing secrets unreadable; re-enter them through the UI.
+
+## Tests
+
+Backend logic that can be tested without a database or SSH belongs in a pure
+package (parsers, validators, renderers) with a `_test.go` next to it. Examples:
+`internal/services/wireguard_service_test.go`, `haproxy_service_test.go`, and
+`internal/core/features/features_test.go`.

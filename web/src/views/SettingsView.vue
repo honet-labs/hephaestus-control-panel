@@ -878,6 +878,7 @@ const SYSTEM_FEATURES = [
   { key: 'wireguard_vpn', label: 'WireGuard VPN', desc: 'VPN server settings, peer management, client configs, and QR codes', icon: Shield },
   { key: 'monitoring_instances', label: 'Monitoring Instances', desc: 'Real-time CPU, Memory, Disk, and Network telemetry via OpenTelemetry & Prometheus', icon: Server },
   { key: 'slideshow', label: 'Slideshow & Kiosk', desc: 'Rotating NOC presentation views and full-screen telemetry monitoring', icon: Monitor },
+  { key: 'events', label: 'Operational Events & Alerts', desc: 'Operational event feed, alert rules, and acknowledgement workflow', icon: Activity },
   { key: 'settings', label: 'System & Audit Logs', desc: 'Background queue daemons, console logs, and security audit trail', icon: Settings },
 ];
 

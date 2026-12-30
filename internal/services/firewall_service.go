@@ -56,12 +56,8 @@ func NewFirewallService(remoteRepo *repository.RemoteHostRepository, sshService 
 }
 
 func (s *FirewallService) executeWithSudo(cfg *domain.RemoteHostConfig, innerCmd string) (string, string, int, error) {
-	var escapedPass string
-	if cfg.Password != nil && *cfg.Password != "" {
-		escapedPass = strings.ReplaceAll(*cfg.Password, "'", "'\\''")
-	}
-	cmd := fmt.Sprintf(`_P='%s'; _s() { if [ -n "$_P" ]; then echo "$_P" | sudo -S -p '' "$@" 2>/dev/null || sudo -n "$@" 2>/dev/null || "$@" 2>/dev/null; else sudo -n "$@" 2>/dev/null || "$@" 2>/dev/null; fi; }; %s`, escapedPass, innerCmd)
-	return s.sshService.ExecuteCommand(cfg, cmd)
+	cmd := buildSudoWrapper() + "\n" + innerCmd
+	return s.sshService.ExecuteCommandWithStdin(cfg, cmd, sudoStdin(cfg.Password))
 }
 
 func (s *FirewallService) GetFirewallStatus(ctx context.Context, hostID string) (map[string]interface{}, error) {
