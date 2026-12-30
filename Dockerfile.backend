@@ -43,13 +43,23 @@ COPY --from=postgres16-client /usr/local/bin/pg_dump /usr/local/bin/pg_dump16
 RUN ln -sf /app/hcp-cli /usr/local/bin/hcp-cli && ln -sf /app/hephaestus /usr/local/bin/hephaestus
 COPY internal/database/migrations /app/internal/database/migrations
 
-# Copy bundled MIBs into container
-COPY data/mibs /app/bundled_mibs
-COPY data/mibs /app/data/mibs
+# Vendor MIBs are not redistributed from this repository: they keep their own
+# vendor copyright. Fetch the pack at build time instead (see NOTICE).
+ARG MIB_PACK_URL="https://codeload.github.com/honet-labs/hephaestus-mibs/tar.gz/refs/heads/main"
+RUN mkdir -p /app/bundled_mibs && \
+    if [ -n "$MIB_PACK_URL" ]; then \
+      curl -fsSL "$MIB_PACK_URL" -o /tmp/mibs.tgz && \
+      tar -xzf /tmp/mibs.tgz -C /app/bundled_mibs --strip-components=1 && \
+      rm -f /tmp/mibs.tgz; \
+    fi
 
-# Create storage directories and link MIBs for net-snmp-tools
-RUN mkdir -p /app/data/mibs /app/logs /app/backups /opt/backups /usr/share/snmp/mibs && \
-    ln -sf /app/data/mibs /usr/share/snmp/mibs/bundled 2>/dev/null || true
+# Unprivileged runtime user. The Docker socket is reachable through the group
+# passed by docker-compose (group_add), never by running as root.
+RUN addgroup -g 10001 -S hcp && adduser -u 10001 -S -G hcp -h /app hcp && \
+    mkdir -p /app/data/mibs /app/logs /app/backups /opt/backups /usr/share/snmp/mibs && \
+    if [ -d /app/bundled_mibs ] && [ -n "$(ls -A /app/bundled_mibs 2>/dev/null)" ]; then cp -a /app/bundled_mibs/. /app/data/mibs/; fi && \
+    ln -sf /app/data/mibs /usr/share/snmp/mibs/bundled 2>/dev/null || true && \
+    chown -R 10001:10001 /app /opt/backups
 
 ENV PORT=5000 \
     APP_ENV=production \
@@ -60,5 +70,7 @@ ENV PORT=5000 \
     MIBS=ALL
 
 EXPOSE 5000
+
+USER 10001:10001
 
 ENTRYPOINT ["/app/hephaestus"]

@@ -36,3 +36,9 @@ Thumbs.db
 
 # Build artifacts (never commit binaries)
 /server
+
+# Vendor MIB pack is fetched at build time (see Dockerfile.backend)
+data/mibs/
+
+# Local-only agent instructions
+.agents/

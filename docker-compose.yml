@@ -39,6 +39,7 @@ services:
       dockerfile: Dockerfile.backend
       args:
         REGISTRY_MIRROR: ${REGISTRY_MIRROR:-}
+        MIB_PACK_URL: ${MIB_PACK_URL:-https://codeload.github.com/honet-labs/hephaestus-mibs/tar.gz/refs/heads/main}
     container_name: hephaestus-engine
     restart: unless-stopped
     extra_hosts:
@@ -70,6 +71,11 @@ services:
       - TZ=${TZ:-Asia/Jakarta}
     security_opt:
       - no-new-privileges:true
+    # Unprivileged user; the Docker socket stays reachable through the host
+    # socket group (run `stat -c %g /var/run/docker.sock` and set DOCKER_GID).
+    user: "10001:10001"
+    group_add:
+      - "${DOCKER_GID:-985}"
     volumes:
       - app_data:/app/data
       - app_logs:/app/logs
