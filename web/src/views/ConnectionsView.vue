@@ -485,12 +485,13 @@ const fetchConnections = async () => {
 const fetchSshHosts = async (): Promise<RegistryItem[]> => {
   let hosts: any[] = [];
   try {
-    const res = await axios.get('/api/v1/remote-host');
+    const res = await axios.get('/api/v1/ssh-connections');
     if (res.data?.success && Array.isArray(res.data.data)) hosts = res.data.data;
   } catch (_) {
     return [];
   }
   const isAdmin = authStore.user?.role === 'ADMIN';
+  const canManageConns = isAdmin || authStore.can('connections', 'manage');
   return hosts.map((h: any) => ({
     id: h.id,
     name: h.name,
@@ -503,7 +504,7 @@ const fetchSshHosts = async (): Promise<RegistryItem[]> => {
     rawItem: h,
     isOwner: h.isOwner !== undefined ? Boolean(h.isOwner) : isAdmin,
     visibility: h.visibility || 'private',
-    userPermission: h.userPermission || (isAdmin ? 'manage' : 'read'),
+    userPermission: canManageConns ? 'manage' : 'read',
   }));
 };
 
@@ -691,7 +692,7 @@ const handleTestConnection = async () => {
         password: form.value.sshPassword || '',
         sshKey: form.value.sshKey || '',
       };
-      const res = await axios.post('/api/v1/remote-host/test', payload);
+      const res = await axios.post('/api/v1/ssh-connections/test', payload);
       testStatus.value = {
         success: !!res.data?.success,
         message: res.data?.message || (res.data?.success ? 'SSH host connection verified!' : (res.data?.error || 'Failed to reach SSH host.')),
@@ -902,7 +903,7 @@ const executeDelete = async () => {
     } else if (item.rawType === 'docker') {
       await axios.delete(`/api/v1/docker/connections/${item.id}`);
     } else if (item.rawType === 'sshhost') {
-      await axios.delete(`/api/v1/remote-host/${item.id}`);
+      await axios.delete(`/api/v1/ssh-connections/${item.id}`);
     }
     if (editingId.value === item.id) {
       cancelEdit();
@@ -1076,7 +1077,7 @@ const handleRegisterEndpoint = async () => {
         groupName: 'Default',
       };
       if (editingId.value) payload.id = editingId.value;
-      const res = await axios.post('/api/v1/remote-host', payload);
+      const res = await axios.post('/api/v1/ssh-connections', payload);
       if (res.data?.success === false) {
         throw new Error(res.data?.error || 'Failed to save SSH host');
       }

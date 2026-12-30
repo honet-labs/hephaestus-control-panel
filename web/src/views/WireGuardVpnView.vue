@@ -12,7 +12,8 @@ interface Peer {
 }
 interface WireGuardConfig {
   hostId: string; interface: string; address: string; listenPort: number; endpoint: string; dns: string;
-  natEnabled: boolean; natInterface: string; serverPublicKey: string; peers: Peer[];
+  natEnabled: boolean; natInterface: string; mtu: number; clientAllowedIPs: string; keepalive: number;
+  serverPublicKey: string; peers: Peer[];
   updatedAt?: string; installed: boolean; active: boolean; statusMessage?: string;
 }
 interface RemoteHost { id: string; name: string; host: string }
@@ -31,8 +32,10 @@ const confirmApply = ref(false);
 const notice = ref<{ type: 'success' | 'error'; message: string } | null>(null);
 
 const peerModal = ref(false);
-const peerForm = ref({ name: '', address: '', publicKey: '', pskMode: 'none', presharedKey: '' });
-const clientModal = ref<{ peer: Peer; config: string; qr: string; template: boolean } | null>(null);
+const peerForm = ref({ name: '', address: '', publicKey: '', privateKey: '', pskMode: 'none', presharedKey: '' });
+interface SavedConfig { id: string; name: string; createdAt: string }
+const clientModal = ref<{ peer: Peer; config: string; qr: string; template: boolean; saved: SavedConfig[] } | null>(null);
+const savedConfigName = ref('');
 const deleteTarget = ref<Peer | null>(null);
 
 let noticeTimer: number | undefined;
@@ -43,7 +46,7 @@ const notify = (type: 'success' | 'error', message: string) => {
 };
 
 const loadHosts = async () => {
-  const res = await axios.get('/api/v1/remote-host');
+  const res = await axios.get('/api/v1/ssh-connections');
   hosts.value = res.data.data || [];
   if (!selectedHostId.value && hosts.value.length) selectedHostId.value = hosts.value[0].id;
 };
@@ -69,6 +72,7 @@ const saveServer = async () => {
     const payload = {
       interface: cfg.value.interface, address: cfg.value.address, listenPort: cfg.value.listenPort,
       endpoint: cfg.value.endpoint, dns: cfg.value.dns, natEnabled: cfg.value.natEnabled, natInterface: cfg.value.natInterface,
+      mtu: cfg.value.mtu || 0, clientAllowedIPs: cfg.value.clientAllowedIPs, keepalive: cfg.value.keepalive || 0,
     };
     const res = await axios.put(`/api/v1/wireguard/${selectedHostId.value}/server`, payload);
     cfg.value = res.data.data;
@@ -90,6 +94,7 @@ const apply = async () => {
       const payload = {
         interface: cfg.value.interface, address: cfg.value.address, listenPort: cfg.value.listenPort,
         endpoint: cfg.value.endpoint, dns: cfg.value.dns, natEnabled: cfg.value.natEnabled, natInterface: cfg.value.natInterface,
+        mtu: cfg.value.mtu || 0, clientAllowedIPs: cfg.value.clientAllowedIPs, keepalive: cfg.value.keepalive || 0,
       };
       await axios.put(`/api/v1/wireguard/${selectedHostId.value}/server`, payload);
     }
@@ -103,28 +108,80 @@ const apply = async () => {
   }
 };
 
-const openAddPeer = () => { peerForm.value = { name: '', address: '', publicKey: '', pskMode: 'none', presharedKey: '' }; peerModal.value = true; };
+const openAddPeer = () => { peerForm.value = { name: '', address: '', publicKey: '', privateKey: '', pskMode: 'none', presharedKey: '' }; peerModal.value = true; };
 
 const addPeer = async () => {
   try {
     const res = await axios.post(`/api/v1/wireguard/${selectedHostId.value}/peers`, peerForm.value);
     peerModal.value = false;
     await load();
-    const how = peerForm.value.publicKey
-      ? (peerForm.value.pskMode === 'none' ? 'public key, no preshared key' : 'public key')
-      : 'generated client keys';
+    const how = peerForm.value.privateKey
+      ? 'client keypair verified'
+      : peerForm.value.publicKey
+        ? (peerForm.value.pskMode === 'none' ? 'public key, no preshared key' : 'public key')
+        : 'generated client keys';
     notify('success', `Peer "${res.data.data.name}" added (${how}). Apply to activate it.`);
   } catch (err: any) {
     notify('error', err.response?.data?.error || 'Failed to add peer.');
   }
 };
 
+const listSaved = async (peerId: string): Promise<SavedConfig[]> => {
+  try {
+    const res = await axios.get(`/api/v1/wireguard/${selectedHostId.value}/peers/${peerId}/client-configs`);
+    return res.data.data || [];
+  } catch {
+    return [];
+  }
+};
+
 const openClient = async (peer: Peer) => {
   try {
-    const res = await axios.get(`/api/v1/wireguard/${selectedHostId.value}/peers/${peer.id}/client`);
-    clientModal.value = { peer, config: res.data.data.config, qr: res.data.data.qr, template: !!res.data.data.template };
+    const [res, saved] = await Promise.all([
+      axios.get(`/api/v1/wireguard/${selectedHostId.value}/peers/${peer.id}/client`),
+      listSaved(peer.id),
+    ]);
+    savedConfigName.value = `${peer.name}-${new Date().toISOString().slice(0, 10)}`;
+    clientModal.value = { peer, config: res.data.data.config, qr: res.data.data.qr, template: !!res.data.data.template, saved };
   } catch (err: any) {
     notify('error', err.response?.data?.error || 'Failed to build the client config.');
+  }
+};
+
+const saveClientConfig = async () => {
+  if (!clientModal.value) return;
+  try {
+    await axios.post(`/api/v1/wireguard/${selectedHostId.value}/peers/${clientModal.value.peer.id}/client-configs`, { name: savedConfigName.value });
+    clientModal.value.saved = await listSaved(clientModal.value.peer.id);
+    notify('success', 'Client config saved.');
+  } catch (err: any) {
+    notify('error', err.response?.data?.error || 'Failed to save the client config.');
+  }
+};
+
+const downloadSaved = async (saved: SavedConfig) => {
+  if (!clientModal.value) return;
+  try {
+    const res = await axios.get(`/api/v1/wireguard/${selectedHostId.value}/peers/${clientModal.value.peer.id}/client-configs/${saved.id}`, { responseType: 'text' });
+    const url = URL.createObjectURL(new Blob([res.data], { type: 'text/plain' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${saved.name}.conf`;
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch (err: any) {
+    notify('error', err.response?.data?.error || 'Failed to download the saved config.');
+  }
+};
+
+const deleteSaved = async (saved: SavedConfig) => {
+  if (!clientModal.value) return;
+  try {
+    await axios.delete(`/api/v1/wireguard/${selectedHostId.value}/peers/${clientModal.value.peer.id}/client-configs/${saved.id}`);
+    clientModal.value.saved = await listSaved(clientModal.value.peer.id);
+    notify('success', 'Saved config deleted.');
+  } catch (err: any) {
+    notify('error', err.response?.data?.error || 'Failed to delete the saved config.');
   }
 };
 
@@ -238,6 +295,17 @@ onMounted(async () => {
           <label class="block text-[11px] text-slate-500 dark:text-slate-400">Client DNS
             <input v-model="cfg.dns" :disabled="!canManage" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" />
           </label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block text-[11px] text-slate-500 dark:text-slate-400">MTU (0 = default)
+              <input v-model.number="cfg.mtu" type="number" min="0" max="9000" :disabled="!canManage" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" />
+            </label>
+            <label class="block text-[11px] text-slate-500 dark:text-slate-400">Client keepalive (s)
+              <input v-model.number="cfg.keepalive" type="number" min="0" max="65535" :disabled="!canManage" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" />
+            </label>
+          </div>
+          <label class="block text-[11px] text-slate-500 dark:text-slate-400">Client AllowedIPs
+            <input v-model="cfg.clientAllowedIPs" :disabled="!canManage" placeholder="0.0.0.0/0, ::/0" class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" />
+          </label>
           <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
             <input type="checkbox" v-model="cfg.natEnabled" :disabled="!canManage" class="rounded border-slate-300" /> NAT internet egress
           </label>
@@ -316,9 +384,13 @@ onMounted(async () => {
         <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Client public key (optional)
           <input v-model="peerForm.publicKey" placeholder="paste the client's WireGuard public key" class="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-mono dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400" />
         </label>
+        <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Client private key (optional)
+          <input v-model="peerForm.privateKey" type="password" autocomplete="off" placeholder="paste the client's private key to store the full pair" class="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-mono dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+        </label>
         <p class="text-[11px] text-slate-500 dark:text-slate-400">
-          Leave the public key empty to generate a client keypair here (downloadable .conf + QR).
-          Fill it to register a client that keeps its private key; you get a .conf template instead.
+          Leave both keys empty to generate a client keypair here (downloadable .conf + QR).
+          Fill the public key only to register a client that keeps its private key (template .conf).
+          Fill the private key to derive and verify the public key; the pair is stored so .conf snapshots can be regenerated.
         </p>
         <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Preshared key
           <select v-model="peerForm.pskMode" class="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400">
@@ -352,6 +424,23 @@ onMounted(async () => {
           On the client run <code>wg genkey</code> and replace <code>&lt;PASTE_CLIENT_PRIVATE_KEY&gt;</code> before use.
         </p>
         <textarea :value="clientModal.config" readonly rows="10" spellcheck="false" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0b0f18] p-3 font-mono text-[11px] text-slate-800 dark:text-slate-200"></textarea>
+        <div v-if="!clientModal.template" class="rounded-lg border border-slate-200 dark:border-slate-700 p-3 space-y-2">
+          <p class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Saved copies</p>
+          <div class="flex items-center gap-2">
+            <input v-model="savedConfigName" placeholder="laptop-budi" class="flex-1 rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs dark:text-slate-200" />
+            <button @click="saveClientConfig" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"><Save class="w-3.5 h-3.5" /> Save</button>
+          </div>
+          <ul v-if="clientModal.saved.length" class="divide-y divide-slate-100 dark:divide-slate-800">
+            <li v-for="saved in clientModal.saved" :key="saved.id" class="flex items-center justify-between gap-2 py-1.5 text-[11px]">
+              <span class="truncate text-slate-700 dark:text-slate-300">{{ saved.name }}</span>
+              <span class="flex items-center gap-1 shrink-0">
+                <button @click="downloadSaved(saved)" class="p-1 rounded text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Download saved config"><Download class="w-3.5 h-3.5" /></button>
+                <button @click="deleteSaved(saved)" class="p-1 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10" aria-label="Delete saved config"><Trash2 class="w-3.5 h-3.5" /></button>
+              </span>
+            </li>
+          </ul>
+          <p v-else class="text-[11px] text-slate-500 dark:text-slate-400">No saved copies yet.</p>
+        </div>
         <div class="flex items-center justify-end gap-2">
           <button @click="copyConfig" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><Copy class="w-3.5 h-3.5" /> Copy</button>
           <a :href="`data:text/plain;charset=utf-8,${encodeURIComponent(clientModal.config)}`" :download="`${clientModal.peer.name}.conf${clientModal.template ? '.template' : ''}`" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"><Download class="w-3.5 h-3.5" /> Download {{ clientModal.template ? '.conf.template' : '.conf' }}</a>

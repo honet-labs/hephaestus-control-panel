@@ -30,12 +30,12 @@ var (
 )
 
 type WireGuardService struct {
-	remoteRepo *repository.RemoteHostRepository
+	hosts *repository.SSHConnectionRepository
 	sshService *SSHService
 }
 
-func NewWireGuardService(remoteRepo *repository.RemoteHostRepository, sshService *SSHService) *WireGuardService {
-	return &WireGuardService{remoteRepo: remoteRepo, sshService: sshService}
+func NewWireGuardService(hosts *repository.SSHConnectionRepository, sshService *SSHService) *WireGuardService {
+	return &WireGuardService{hosts: hosts, sshService: sshService}
 }
 
 // Persistence shape: secrets are encrypted with the app key before they reach the DB.
@@ -47,6 +47,9 @@ type wireGuardStored struct {
 	DNS              string                `json:"dns"`
 	NatEnabled       bool                  `json:"natEnabled"`
 	NatInterface     string                `json:"natInterface"`
+	MTU              int                   `json:"mtu"`
+	ClientAllowedIPs string                `json:"clientAllowedIps"`
+	Keepalive        int                   `json:"keepalive"`
 	ServerPrivateKey string                `json:"serverPrivateKey"`
 	ServerPublicKey  string                `json:"serverPublicKey"`
 	Peers            []wireGuardPeerStored `json:"peers"`
@@ -124,13 +127,15 @@ func defaultWireGuardConfig(hostCfg *domain.RemoteHostConfig) *domain.WireGuardC
 		endpoint = hostCfg.Host
 	}
 	return &domain.WireGuardConfig{
-		HostID:       hostCfg.ID,
-		Interface:    "wg0",
-		Address:      "10.8.0.1/24",
-		ListenPort:   51820,
-		Endpoint:     fmt.Sprintf("%s:51820", endpoint),
-		DNS:          "1.1.1.1",
-		NatInterface: "eth0",
+		HostID:           hostCfg.ID,
+		Interface:        "wg0",
+		Address:          "10.8.0.1/24",
+		ListenPort:       51820,
+		Endpoint:         fmt.Sprintf("%s:51820", endpoint),
+		DNS:              "1.1.1.1",
+		NatInterface:     "eth0",
+		ClientAllowedIPs: "0.0.0.0/0, ::/0",
+		Keepalive:        25,
 	}
 }
 
@@ -230,6 +235,10 @@ func parseWireGuardConfig(raw, iface string, hostCfg *domain.RemoteHostConfig) *
 				cfg.Address = firstCSV(val)
 			case "listenport":
 				cfg.ListenPort, _ = strconv.Atoi(val)
+			case "mtu":
+				cfg.MTU, _ = strconv.Atoi(val)
+			case "persistentkeepalive":
+				cfg.Keepalive, _ = strconv.Atoi(val)
 			case "privatekey":
 				cfg.ServerPrivateKey = val
 			case "dns":
@@ -323,7 +332,7 @@ func natInterfaceFromPostUp(value string) string {
 }
 
 func (s *WireGuardService) load(ctx context.Context, hostID string) (*domain.WireGuardConfig, *wireGuardStored, *domain.RemoteHostConfig, error) {
-	hostCfg, err := s.remoteRepo.GetRawByID(ctx, hostID)
+	hostCfg, err := s.hosts.GetRawByID(ctx, hostID)
 	if err != nil {
 		return nil, nil, nil, err
 	}
@@ -353,6 +362,9 @@ func (s *WireGuardService) load(ctx context.Context, hostID string) (*domain.Wir
 		DNS:              stored.DNS,
 		NatEnabled:       stored.NatEnabled,
 		NatInterface:     stored.NatInterface,
+		MTU:              stored.MTU,
+		ClientAllowedIPs: stored.ClientAllowedIPs,
+		Keepalive:        stored.Keepalive,
 		ServerPublicKey:  stored.ServerPublicKey,
 		ServerPrivateKey: "",
 	}
@@ -397,6 +409,9 @@ func (s *WireGuardService) save(ctx context.Context, cfg *domain.WireGuardConfig
 		DNS:             cfg.DNS,
 		NatEnabled:      cfg.NatEnabled,
 		NatInterface:    cfg.NatInterface,
+		MTU:             cfg.MTU,
+		ClientAllowedIPs: cfg.ClientAllowedIPs,
+		Keepalive:       cfg.Keepalive,
 		ServerPublicKey: cfg.ServerPublicKey,
 	}
 	var err error
@@ -484,6 +499,17 @@ func validateWireGuardServer(cfg *domain.WireGuardConfig) error {
 	if cfg.NatEnabled && !wireguardIfacePattern.MatchString(cfg.NatInterface) {
 		return fmt.Errorf("invalid NAT interface name")
 	}
+	if cfg.MTU != 0 && (cfg.MTU < 576 || cfg.MTU > 9000) {
+		return fmt.Errorf("MTU must be between 576 and 9000, or 0 for the interface default")
+	}
+	if cfg.Keepalive < 0 || cfg.Keepalive > 65535 {
+		return fmt.Errorf("persistent keepalive must be between 0 and 65535 seconds")
+	}
+	if cfg.ClientAllowedIPs != "" {
+		if err := validateAllowedIPs(cfg.ClientAllowedIPs); err != nil {
+			return fmt.Errorf("client allowed IPs: %w", err)
+		}
+	}
 	for _, p := range cfg.Peers {
 		if _, _, err := net.ParseCIDR(p.Address); err != nil {
 			return fmt.Errorf("peer %q address must be a CIDR", p.Name)
@@ -512,6 +538,12 @@ func (s *WireGuardService) Get(ctx context.Context, hostID string) (*domain.Wire
 			}
 		} else if importErr != nil && !errors.Is(importErr, errWireGuardNoConfig) {
 			cfg.StatusMessage = "could not import existing WireGuard config: " + importErr.Error()
+		}
+	}
+
+	for i := range cfg.Peers {
+		if list, err := s.ListClientConfigs(ctx, hostID, cfg.Peers[i].ID); err == nil {
+			cfg.Peers[i].ClientConfigs = list
 		}
 	}
 
@@ -600,6 +632,12 @@ func (s *WireGuardService) SaveServer(ctx context.Context, hostID string, req do
 	if cfg.NatInterface == "" {
 		cfg.NatInterface = "eth0"
 	}
+	cfg.MTU = req.MTU
+	cfg.ClientAllowedIPs = strings.TrimSpace(req.ClientAllowedIPs)
+	if cfg.ClientAllowedIPs == "" {
+		cfg.ClientAllowedIPs = "0.0.0.0/0, ::/0"
+	}
+	cfg.Keepalive = req.Keepalive
 	if ifaceChanged && len(cfg.Peers) > 0 {
 		return nil, fmt.Errorf("cannot rename the interface while peers exist; remove peers first")
 	}
@@ -706,6 +744,7 @@ type AddPeerRequest struct {
 	Address      string
 	AllowedIPs   string
 	PublicKey    string
+	PrivateKey   string
 	PresharedKey string
 	PSKMode      string
 }
@@ -754,15 +793,34 @@ func (s *WireGuardService) AddPeer(ctx context.Context, hostID string, req AddPe
 	}
 
 	publicKey := strings.TrimSpace(req.PublicKey)
+	privateKey := strings.TrimSpace(req.PrivateKey)
 	var priv string
-	if publicKey != "" {
+	switch {
+	case privateKey != "":
+		// Callers may paste a full client keypair or only the private key; the
+		// public half is always derived here so the pair cannot drift.
+		if err := validateWireGuardPublicKey(privateKey); err != nil {
+			return nil, fmt.Errorf("client private key: %w", err)
+		}
+		derived, err := wireGuardPublicKey(privateKey)
+		if err != nil {
+			return nil, fmt.Errorf("client private key: %w", err)
+		}
+		if publicKey != "" && publicKey != derived {
+			return nil, fmt.Errorf("client public key does not match the supplied private key")
+		}
+		if derived == cfg.ServerPublicKey {
+			return nil, fmt.Errorf("client public key must differ from the server public key")
+		}
+		priv, publicKey = privateKey, derived
+	case publicKey != "":
 		if err := validateWireGuardPublicKey(publicKey); err != nil {
 			return nil, err
 		}
 		if publicKey == cfg.ServerPublicKey {
 			return nil, fmt.Errorf("client public key must differ from the server public key")
 		}
-	} else {
+	default:
 		priv, publicKey, err = generateWireGuardKeypair()
 		if err != nil {
 			return nil, fmt.Errorf("failed to generate peer keys: %w", err)
@@ -811,12 +869,32 @@ func (s *WireGuardService) AddPeer(ctx context.Context, hostID string, req AddPe
 	if err := s.save(ctx, cfg, userID); err != nil {
 		return nil, err
 	}
+	_, _ = s.SyncLive(ctx, hostID, userID)
 	peer.PrivateKey, peer.PresharedKey = "", ""
 	return &peer, nil
 }
 
-func (s *WireGuardService) DeletePeer(ctx context.Context, hostID, peerID string, userID int) error {
+// SyncLive pushes the saved config to a running interface so a new peer is
+// usable without a manual Apply. It is a no-op when the interface is down,
+// because starting a VPN the operator has not brought up is surprising.
+func (s *WireGuardService) SyncLive(ctx context.Context, hostID string, userID int) (string, error) {
 	cfg, _, hostCfg, err := s.load(ctx, hostID)
+	if err != nil {
+		return "", err
+	}
+	live, err := s.livePeers(ctx, hostCfg, cfg.Interface)
+	if err != nil || !live.installed || !live.active {
+		return "", nil
+	}
+	out, err := s.Apply(ctx, hostID, userID)
+	if err != nil {
+		return out, fmt.Errorf("saved, but the live interface was not updated: %w", err)
+	}
+	return "Live interface updated.", nil
+}
+
+func (s *WireGuardService) DeletePeer(ctx context.Context, hostID, peerID string, userID int) error {
+	cfg, _, _, err := s.load(ctx, hostID)
 	if err != nil {
 		return err
 	}
@@ -837,11 +915,9 @@ func (s *WireGuardService) DeletePeer(ctx context.Context, hostID, peerID string
 	if err := s.save(ctx, cfg, userID); err != nil {
 		return err
 	}
-	// Best effort: drop the live peer immediately when the interface is up.
-	if wireguardIfacePattern.MatchString(cfg.Interface) && removed.PublicKey != "" {
-		_, _, _, _ = s.sshService.ExecuteElevatedCommand(hostCfg,
-			"_run_sudo wg set "+shellQuote(cfg.Interface)+" peer "+shellQuote(removed.PublicKey)+" remove 2>/dev/null || true")
-	}
+	// Push the remaining peers to a running interface so the removed peer drops
+	// its session immediately; ignore the result, the saved state is already final.
+	_, _ = s.SyncLive(ctx, hostID, userID)
 	return nil
 }
 
@@ -873,7 +949,14 @@ func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID stri
 		if template {
 			privateLine = "<PASTE_CLIENT_PRIVATE_KEY>"
 		}
-		allowed := "0.0.0.0/0, ::/0"
+		allowed := cfg.ClientAllowedIPs
+		if allowed == "" {
+			allowed = "0.0.0.0/0, ::/0"
+		}
+		keepalive := cfg.Keepalive
+		if keepalive <= 0 {
+			keepalive = 25
+		}
 		var b strings.Builder
 		b.WriteString("[Interface]\n")
 		b.WriteString("PrivateKey = " + privateLine + "\n")
@@ -888,7 +971,7 @@ func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID stri
 		}
 		b.WriteString("Endpoint = " + cfg.Endpoint + "\n")
 		b.WriteString("AllowedIPs = " + allowed + "\n")
-		b.WriteString("PersistentKeepalive = 25\n")
+		b.WriteString("PersistentKeepalive = " + strconv.Itoa(keepalive) + "\n")
 		return b.String(), p.PublicKey, template, nil
 	}
 	return "", "", false, fmt.Errorf("peer not found")
@@ -901,6 +984,9 @@ func renderWireGuardConfig(cfg *domain.WireGuardConfig) string {
 	b.WriteString("Address = " + cfg.Address + "\n")
 	b.WriteString("ListenPort = " + strconv.Itoa(cfg.ListenPort) + "\n")
 	b.WriteString("PrivateKey = " + cfg.ServerPrivateKey + "\n")
+	if cfg.MTU > 0 {
+		b.WriteString("MTU = " + strconv.Itoa(cfg.MTU) + "\n")
+	}
 	if cfg.NatEnabled {
 		b.WriteString("PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -t nat -A POSTROUTING -o " + cfg.NatInterface + " -j MASQUERADE\n")
 		b.WriteString("PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -t nat -D POSTROUTING -o " + cfg.NatInterface + " -j MASQUERADE\n")
@@ -965,4 +1051,92 @@ func (s *WireGuardService) Apply(ctx context.Context, hostID string, userID int)
 		return out + perr, fmt.Errorf("interface %s did not come up: %s", cfg.Interface, out)
 	}
 	return strings.TrimSpace(out + perr), nil
+}
+
+// ListClientConfigs returns the saved .conf snapshots for a peer without their
+// content, so list responses never carry a client private key.
+func (s *WireGuardService) ListClientConfigs(ctx context.Context, hostID, peerID string) ([]domain.WireGuardClientConfig, error) {
+	pool, err := database.GetPool()
+	if err != nil {
+		return nil, err
+	}
+	rows, err := pool.Query(ctx, `SELECT id, name, created_at FROM wireguard_client_configs
+		WHERE host_id = $1 AND peer_id = $2 ORDER BY created_at DESC`, hostID, peerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []domain.WireGuardClientConfig{}
+	for rows.Next() {
+		var c domain.WireGuardClientConfig
+		if err := rows.Scan(&c.ID, &c.Name, &c.CreatedAt); err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}
+
+// SaveClientConfig renders the peer .conf and stores an encrypted snapshot.
+// Templates (peers without a stored private key) are refused because their
+// placeholder cannot produce a working client file.
+func (s *WireGuardService) SaveClientConfig(ctx context.Context, hostID, peerID, name string) (*domain.WireGuardClientConfig, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return nil, fmt.Errorf("a name for the saved client config is required")
+	}
+	if len(name) > 80 {
+		return nil, fmt.Errorf("client config name is too long")
+	}
+	conf, _, template, err := s.ClientConfig(ctx, hostID, peerID)
+	if err != nil {
+		return nil, err
+	}
+	if template {
+		return nil, fmt.Errorf("this peer has no stored private key; its .conf can only be downloaded as a template")
+	}
+	enc, err := encryptSecret(conf)
+	if err != nil {
+		return nil, err
+	}
+	pool, err := database.GetPool()
+	if err != nil {
+		return nil, err
+	}
+	id := fmt.Sprintf("wgc-%d", time.Now().UnixNano())
+	if _, err := pool.Exec(ctx, `INSERT INTO wireguard_client_configs (id, host_id, peer_id, name, content)
+		VALUES ($1, $2, $3, $4, $5)`, id, hostID, peerID, name, enc); err != nil {
+		return nil, err
+	}
+	return &domain.WireGuardClientConfig{ID: id, Name: name, CreatedAt: time.Now()}, nil
+}
+
+// ClientConfigContent decrypts one stored snapshot for download.
+func (s *WireGuardService) ClientConfigContent(ctx context.Context, hostID, peerID, configID string) (string, error) {
+	pool, err := database.GetPool()
+	if err != nil {
+		return "", err
+	}
+	var enc string
+	if err := pool.QueryRow(ctx, `SELECT content FROM wireguard_client_configs
+		WHERE id = $1 AND host_id = $2 AND peer_id = $3`, configID, hostID, peerID).Scan(&enc); err != nil {
+		return "", fmt.Errorf("saved client config not found")
+	}
+	return decryptSecret(enc)
+}
+
+func (s *WireGuardService) DeleteClientConfig(ctx context.Context, hostID, peerID, configID string) error {
+	pool, err := database.GetPool()
+	if err != nil {
+		return err
+	}
+	res, err := pool.Exec(ctx, `DELETE FROM wireguard_client_configs
+		WHERE id = $1 AND host_id = $2 AND peer_id = $3`, configID, hostID, peerID)
+	if err != nil {
+		return err
+	}
+	if res.RowsAffected() == 0 {
+		return fmt.Errorf("saved client config not found")
+	}
+	return nil
 }

@@ -2,6 +2,7 @@ package services
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"go-hephaestus/internal/core/domain"
@@ -106,5 +107,57 @@ func TestValidatePeerAddress(t *testing.T) {
 	}
 	if _, err := validatePeerAddress("10.8.0.1/31", nil, "10.8.0.2"); err == nil {
 		t.Errorf("expected /31 subnet to be rejected")
+	}
+}
+
+func TestWireGuardKeypairDerivation(t *testing.T) {
+	priv, pub, err := generateWireGuardKeypair()
+	if err != nil {
+		t.Fatal(err)
+	}
+	derived, err := wireGuardPublicKey(priv)
+	if err != nil {
+		t.Fatalf("derive public key: %v", err)
+	}
+	if derived != pub {
+		t.Errorf("derived public key %q != generated %q", derived, pub)
+	}
+}
+
+func TestValidateWireGuardServerLimits(t *testing.T) {
+	base := domain.WireGuardConfig{
+		Interface: "wg0", Address: "10.8.0.1/24", ListenPort: 51820,
+		Endpoint: "vpn.example.com:51820", DNS: "1.1.1.1",
+	}
+	if err := validateWireGuardServer(&base); err != nil {
+		t.Fatalf("valid config rejected: %v", err)
+	}
+	for _, tc := range []struct {
+		name string
+		mtu  int
+		ka   int
+		ips  string
+	}{
+		{"mtu too small", 500, 25, ""},
+		{"mtu too large", 9001, 25, ""},
+		{"keepalive negative", 0, -1, ""},
+		{"bad client allowed ips", 0, 25, "not-a-cidr"},
+	} {
+		cfg := base
+		cfg.MTU, cfg.Keepalive, cfg.ClientAllowedIPs = tc.mtu, tc.ka, tc.ips
+		if err := validateWireGuardServer(&cfg); err == nil {
+			t.Errorf("%s: expected rejection", tc.name)
+		}
+	}
+}
+
+func TestRenderWireGuardConfigIncludesMTU(t *testing.T) {
+	cfg := &domain.WireGuardConfig{
+		Interface: "wg0", Address: "10.8.0.1/24", ListenPort: 51820,
+		ServerPrivateKey: "PRIV", MTU: 1420,
+	}
+	out := renderWireGuardConfig(cfg)
+	if !strings.Contains(out, "MTU = 1420") {
+		t.Errorf("rendered config missing MTU line:\n%s", out)
 	}
 }

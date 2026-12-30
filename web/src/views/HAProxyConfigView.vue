@@ -69,7 +69,7 @@ const confirmDelete = () => {
 };
 
 const loadHosts = async () => {
-  const res = await axios.get('/api/v1/remote-host');
+  const res = await axios.get('/api/v1/ssh-connections');
   hosts.value = res.data.data || [];
   if (!selectedHostId.value && hosts.value.length) selectedHostId.value = hosts.value[0].id;
 };

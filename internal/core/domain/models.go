@@ -1731,6 +1731,12 @@ type HAProxyConfig struct {
 
 // ==================== WIREGUARD VPN ====================
 
+type WireGuardClientConfig struct {
+	ID        string    `json:"id"`
+	Name      string    `json:"name"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
 type WireGuardPeer struct {
 	ID           string    `json:"id"`
 	Name         string    `json:"name"`
@@ -1743,6 +1749,8 @@ type WireGuardPeer struct {
 	// HasPrivateKey is false for peers imported from a server config or added
 	// with an existing public key; their .conf/QR cannot be generated here.
 	HasPrivateKey bool `json:"hasPrivateKey"`
+	// ClientConfigs lists saved snapshots of the rendered client .conf.
+	ClientConfigs []WireGuardClientConfig `json:"clientConfigs,omitempty"`
 	// Live fields filled from wg show
 	Endpoint        string `json:"endpoint,omitempty"`
 	LatestHandshake int64  `json:"latestHandshake,omitempty"`
@@ -1760,6 +1768,9 @@ type WireGuardConfig struct {
 	DNS              string          `json:"dns"`
 	NatEnabled       bool            `json:"natEnabled"`
 	NatInterface     string          `json:"natInterface"`
+	MTU              int             `json:"mtu"`
+	ClientAllowedIPs string          `json:"clientAllowedIPs"`
+	Keepalive        int             `json:"keepalive"`
 	ServerPublicKey  string          `json:"serverPublicKey"`
 	ServerPrivateKey string          `json:"-"` // stored encrypted
 	Peers            []WireGuardPeer `json:"peers"`

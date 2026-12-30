@@ -14,17 +14,17 @@ import (
 )
 
 type WireGuardHandler struct {
-	remoteRepo *repository.RemoteHostRepository
+	hosts *repository.SSHConnectionRepository
 	service    *services.WireGuardService
 }
 
-func NewWireGuardHandler(remoteRepo *repository.RemoteHostRepository, service *services.WireGuardService) *WireGuardHandler {
-	return &WireGuardHandler{remoteRepo: remoteRepo, service: service}
+func NewWireGuardHandler(hosts *repository.SSHConnectionRepository, service *services.WireGuardService) *WireGuardHandler {
+	return &WireGuardHandler{hosts: hosts, service: service}
 }
 
 func (h *WireGuardHandler) GetConfig(c *gin.Context) {
 	hostID := c.Param("id")
-	if !requireHostAccess(c, h.remoteRepo, hostID, "read") {
+	if !requireSSHConnection(c, h.hosts) {
 		return
 	}
 	cfg, err := h.service.Get(c.Request.Context(), hostID)
@@ -37,7 +37,7 @@ func (h *WireGuardHandler) GetConfig(c *gin.Context) {
 
 func (h *WireGuardHandler) SaveServer(c *gin.Context) {
 	hostID := c.Param("id")
-	if !requireHostAccess(c, h.remoteRepo, hostID, "manage") {
+	if !requireSSHConnection(c, h.hosts) {
 		return
 	}
 	var req domain.WireGuardConfig
@@ -56,7 +56,7 @@ func (h *WireGuardHandler) SaveServer(c *gin.Context) {
 
 func (h *WireGuardHandler) AddPeer(c *gin.Context) {
 	hostID := c.Param("id")
-	if !requireHostAccess(c, h.remoteRepo, hostID, "manage") {
+	if !requireSSHConnection(c, h.hosts) {
 		return
 	}
 	var req struct {
@@ -64,6 +64,7 @@ func (h *WireGuardHandler) AddPeer(c *gin.Context) {
 		Address      string `json:"address"`
 		AllowedIPs   string `json:"allowedIps"`
 		PublicKey    string `json:"publicKey"`
+		PrivateKey   string `json:"privateKey"`
 		PresharedKey string `json:"presharedKey"`
 		PSKMode      string `json:"pskMode"`
 	}
@@ -77,6 +78,7 @@ func (h *WireGuardHandler) AddPeer(c *gin.Context) {
 		Address:      req.Address,
 		AllowedIPs:   req.AllowedIPs,
 		PublicKey:    req.PublicKey,
+		PrivateKey:   req.PrivateKey,
 		PresharedKey: req.PresharedKey,
 		PSKMode:      req.PSKMode,
 	}, userID)
@@ -89,7 +91,7 @@ func (h *WireGuardHandler) AddPeer(c *gin.Context) {
 
 func (h *WireGuardHandler) DeletePeer(c *gin.Context) {
 	hostID := c.Param("id")
-	if !requireHostAccess(c, h.remoteRepo, hostID, "manage") {
+	if !requireSSHConnection(c, h.hosts) {
 		return
 	}
 	userID, _ := getUserContext(c)
@@ -105,7 +107,7 @@ func (h *WireGuardHandler) DeletePeer(c *gin.Context) {
 // private key is rendered on demand and never pushed into list responses.
 func (h *WireGuardHandler) ClientConfig(c *gin.Context) {
 	hostID := c.Param("id")
-	if !requireHostAccess(c, h.remoteRepo, hostID, "manage") {
+	if !requireSSHConnection(c, h.hosts) {
 		return
 	}
 	conf, publicKey, template, err := h.service.ClientConfig(c.Request.Context(), hostID, c.Param("peerId"))
@@ -135,7 +137,7 @@ func (h *WireGuardHandler) ClientConfig(c *gin.Context) {
 
 func (h *WireGuardHandler) Apply(c *gin.Context) {
 	hostID := c.Param("id")
-	if !requireHostAccess(c, h.remoteRepo, hostID, "manage") {
+	if !requireSSHConnection(c, h.hosts) {
 		return
 	}
 	userID, _ := getUserContext(c)
@@ -145,4 +147,64 @@ func (h *WireGuardHandler) Apply(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "message": "WireGuard interface is up.", "output": out})
+}
+
+func (h *WireGuardHandler) ListClientConfigs(c *gin.Context) {
+	hostID := c.Param("id")
+	if !requireSSHConnection(c, h.hosts) {
+		return
+	}
+	list, err := h.service.ListClientConfigs(c.Request.Context(), hostID, c.Param("peerId"))
+	if err != nil {
+		c.JSON(http.StatusBadGateway, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": list})
+}
+
+func (h *WireGuardHandler) SaveClientConfig(c *gin.Context) {
+	hostID := c.Param("id")
+	if !requireSSHConnection(c, h.hosts) {
+		return
+	}
+	var req struct {
+		Name string `json:"name"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "A name for the saved client config is required"})
+		return
+	}
+	saved, err := h.service.SaveClientConfig(c.Request.Context(), hostID, c.Param("peerId"), req.Name)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Client config saved.", "data": saved})
+}
+
+// DownloadClientConfig returns the stored .conf text for a saved snapshot.
+func (h *WireGuardHandler) DownloadClientConfig(c *gin.Context) {
+	hostID := c.Param("id")
+	if !requireSSHConnection(c, h.hosts) {
+		return
+	}
+	content, err := h.service.ClientConfigContent(c.Request.Context(), hostID, c.Param("peerId"), c.Param("configId"))
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.Header("Content-Disposition", `attachment; filename="wireguard-client.conf"`)
+	c.Data(http.StatusOK, "text/plain; charset=utf-8", []byte(content))
+}
+
+func (h *WireGuardHandler) DeleteClientConfig(c *gin.Context) {
+	hostID := c.Param("id")
+	if !requireSSHConnection(c, h.hosts) {
+		return
+	}
+	if err := h.service.DeleteClientConfig(c.Request.Context(), hostID, c.Param("peerId"), c.Param("configId")); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Saved client config deleted."})
 }

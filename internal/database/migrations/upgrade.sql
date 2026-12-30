@@ -828,3 +828,40 @@ ALTER TABLE system_roles ADD COLUMN IF NOT EXISTS permissions JSONB DEFAULT '{}'
 		UPDATE system_events 
 		SET message = 'Database/Container backup failed: operation encountered an error.' 
 		WHERE message LIKE '%!s(%' OR message LIKE '%0x%';
+
+-- Saved client .conf snapshots. Content holds the client private key, so it is
+-- encrypted with APP_ENCRYPTION_KEY before insert.
+CREATE TABLE IF NOT EXISTS wireguard_client_configs (
+    id TEXT PRIMARY KEY,
+    host_id TEXT NOT NULL,
+    peer_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    content TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_wg_client_configs_peer ON wireguard_client_configs(host_id, peer_id, created_at DESC);
+
+-- SSH connections registered from the Connections page. WireGuard and HAProxy
+-- target these only; remote_host_configs stays the Remote Server inventory.
+CREATE TABLE IF NOT EXISTS ssh_connections (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    host VARCHAR(255) NOT NULL,
+    port INTEGER NOT NULL DEFAULT 22,
+    username VARCHAR(255) NOT NULL,
+    auth_type VARCHAR(20) NOT NULL DEFAULT 'password',
+    password_enc TEXT,
+    ssh_key_enc TEXT,
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_ssh_connections_name ON ssh_connections(name);
+
+-- Hosts already used by WireGuard/HAProxy keep working: adopt only those into
+-- Connections instead of exposing the whole Remote Server inventory.
+INSERT INTO ssh_connections (id, name, host, port, username, auth_type, password_enc, ssh_key_enc, created_by)
+SELECT r.id, r.name, r.host, r.port, r.username, r.auth_type, r.password, r.ssh_key, r.user_id
+FROM remote_host_configs r
+WHERE r.id IN (SELECT host_id FROM wireguard_configs UNION SELECT host_id FROM haproxy_configs)
+ON CONFLICT (id) DO NOTHING;

@@ -29,12 +29,12 @@ var (
 )
 
 type HAProxyService struct {
-	remoteRepo *repository.RemoteHostRepository
+	hosts *repository.SSHConnectionRepository
 	sshService *SSHService
 }
 
-func NewHAProxyService(remoteRepo *repository.RemoteHostRepository, sshService *SSHService) *HAProxyService {
-	return &HAProxyService{remoteRepo: remoteRepo, sshService: sshService}
+func NewHAProxyService(hosts *repository.SSHConnectionRepository, sshService *SSHService) *HAProxyService {
+	return &HAProxyService{hosts: hosts, sshService: sshService}
 }
 
 // runElevatedCommand runs one shell command as root on the remote host.
@@ -51,7 +51,7 @@ func runElevatedCommand(ssh *SSHService, cfg *domain.RemoteHostConfig, command s
 }
 
 func (s *HAProxyService) hostConfig(ctx context.Context, hostID string) (*domain.RemoteHostConfig, error) {
-	cfg, err := s.remoteRepo.GetRawByID(ctx, hostID)
+	cfg, err := s.hosts.GetRawByID(ctx, hostID)
 	if err != nil {
 		return nil, err
 	}

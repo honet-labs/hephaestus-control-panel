@@ -19,9 +19,10 @@ Connections page.
 - Incremental SQL lives in `migrations/upgrade.sql` and is applied once,
   recorded in `schema_migrations`. Role seeding uses `ON CONFLICT DO UPDATE`
   only for the description, so administrator permission edits survive restarts.
-- Hosts for WireGuard and HAProxy are SSH Host entries created in Connections.
-  They are stored in the existing remote host table, so both menus share one
-  inventory and one credential store.
+- Hosts for WireGuard and HAProxy are SSH Host entries created in Connections,
+  stored in their own `ssh_connections` table. `remote_host_configs` stays the
+  Remote Server inventory, so the VPN and load balancer dropdowns never list
+  servers that were not registered as connections.
 - Stored secrets fail loudly: encryption errors abort the save instead of
   silently writing plaintext, and SSH/sudo passwords travel over stdin instead
   of the command line.
@@ -31,5 +32,5 @@ Connections page.
 - A new module needs a registry entry plus routes, not a role JSONB update.
 - Changing `upgrade.sql` requires bumping `currentUpgradeVersion`.
 - An admin must re-apply a permission only when they intentionally reset it.
-- WireGuard/HAProxy still need the remote host permission to read the host list;
-  custom roles must grant `remote_servers` read alongside the module.
+- WireGuard/HAProxy read the host list through the `connections` permission;
+  custom roles need `connections: read` alongside the module permission.

@@ -10,34 +10,28 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// requireHostAccess enforces per-host ownership/sharing on top of the feature permission,
-// so a user with haproxy_config/wireguard manage still only touches their own hosts.
-func requireHostAccess(c *gin.Context, repo *repository.RemoteHostRepository, hostID, required string) bool {
-	userID, userRole := getUserContext(c)
-	hasAccess, isOwner, perm, err := repo.CheckAccess(c.Request.Context(), hostID, userID, userRole)
-	if err != nil || !hasAccess {
-		c.JSON(http.StatusForbidden, gin.H{"success": false, "error": "Access denied: you cannot use this remote server"})
-		return false
-	}
-	if required == "manage" && !isOwner && !domain.IsAdminRole(userRole) && perm != "manage" {
-		c.JSON(http.StatusForbidden, gin.H{"success": false, "error": "Access denied: manage permission on this remote server is required"})
+// requireSSHConnection verifies the target is an SSH host registered under
+// Connections. Feature permissions are enforced by the router.
+func requireSSHConnection(c *gin.Context, repo *repository.SSHConnectionRepository) bool {
+	if !repo.Exists(c.Request.Context(), c.Param("id")) {
+		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "SSH connection not found. Register the host under Connections first."})
 		return false
 	}
 	return true
 }
 
 type HAProxyHandler struct {
-	remoteRepo *repository.RemoteHostRepository
+	hosts *repository.SSHConnectionRepository
 	service    *services.HAProxyService
 }
 
-func NewHAProxyHandler(remoteRepo *repository.RemoteHostRepository, service *services.HAProxyService) *HAProxyHandler {
-	return &HAProxyHandler{remoteRepo: remoteRepo, service: service}
+func NewHAProxyHandler(hosts *repository.SSHConnectionRepository, service *services.HAProxyService) *HAProxyHandler {
+	return &HAProxyHandler{hosts: hosts, service: service}
 }
 
 func (h *HAProxyHandler) GetConfig(c *gin.Context) {
 	hostID := c.Param("id")
-	if !requireHostAccess(c, h.remoteRepo, hostID, "read") {
+	if !requireSSHConnection(c, h.hosts) {
 		return
 	}
 	cfg, err := h.service.GetConfig(c.Request.Context(), hostID)
@@ -50,7 +44,7 @@ func (h *HAProxyHandler) GetConfig(c *gin.Context) {
 
 func (h *HAProxyHandler) SaveConfig(c *gin.Context) {
 	hostID := c.Param("id")
-	if !requireHostAccess(c, h.remoteRepo, hostID, "manage") {
+	if !requireSSHConnection(c, h.hosts) {
 		return
 	}
 	var req domain.HAProxyConfig
@@ -69,7 +63,7 @@ func (h *HAProxyHandler) SaveConfig(c *gin.Context) {
 
 func (h *HAProxyHandler) Apply(c *gin.Context) {
 	hostID := c.Param("id")
-	if !requireHostAccess(c, h.remoteRepo, hostID, "manage") {
+	if !requireSSHConnection(c, h.hosts) {
 		return
 	}
 	userID, _ := getUserContext(c)
@@ -83,7 +77,7 @@ func (h *HAProxyHandler) Apply(c *gin.Context) {
 
 func (h *HAProxyHandler) Status(c *gin.Context) {
 	hostID := c.Param("id")
-	if !requireHostAccess(c, h.remoteRepo, hostID, "read") {
+	if !requireSSHConnection(c, h.hosts) {
 		return
 	}
 	status, err := h.service.Status(c.Request.Context(), hostID)
