@@ -30,7 +30,7 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH} go build -ldflags="-w -s" -o /
 # ==========================================
 FROM postgres:16-alpine AS postgres16-client
 
-FROM alpine:3.24.4
+FROM alpine:3.25.1
 
 RUN apk upgrade --no-cache && \
     apk add --no-cache ca-certificates tzdata postgresql-client postgresql17-client postgresql18-client mariadb-client openssh-client iputils curl net-snmp-tools bind-tools tar gzip socat bash
