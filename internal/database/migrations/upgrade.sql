@@ -861,3 +861,8 @@ CREATE INDEX IF NOT EXISTS idx_ssh_connections_name ON ssh_connections(name);
 -- Connections must start empty: hosts are only added by an operator from the
 -- Connections page. Remove rows adopted automatically by the previous upgrade.
 DELETE FROM ssh_connections WHERE id IN (SELECT id FROM remote_host_configs);
+
+-- SSH connections have their own ids, so module configs can no longer be tied
+-- to remote_host_configs by a foreign key.
+ALTER TABLE wireguard_configs DROP CONSTRAINT IF EXISTS wireguard_configs_host_id_fkey;
+ALTER TABLE haproxy_configs DROP CONSTRAINT IF EXISTS haproxy_configs_host_id_fkey;

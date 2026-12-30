@@ -521,24 +521,35 @@ func validateWireGuardServer(cfg *domain.WireGuardConfig) error {
 	return nil
 }
 
-// Get returns the saved config with live interface and peer state from the host.
-func (s *WireGuardService) Get(ctx context.Context, hostID string) (*domain.WireGuardConfig, error) {
+// loadOrImport returns the saved config, adopting the live /etc/wireguard file
+// on first use. Read and write paths share it so a host that already runs
+// WireGuard never shows an empty config in one request and peers in another.
+func (s *WireGuardService) loadOrImport(ctx context.Context, hostID string) (*domain.WireGuardConfig, *wireGuardStored, *domain.RemoteHostConfig, error) {
 	cfg, stored, hostCfg, err := s.load(ctx, hostID)
 	if err != nil {
-		return nil, err
+		return nil, nil, nil, err
 	}
-
-	// Adopt the live config on first use so the panel shows the VPN already running.
-	if stored.Interface == "" {
-		imported, _, importErr := s.importWireGuardConfig(ctx, hostCfg)
-		if importErr == nil && imported != nil {
-			cfg = imported
-			if err := s.save(ctx, cfg, 0); err != nil {
-				cfg.StatusMessage = "could not persist the imported WireGuard config: " + err.Error()
-			}
-		} else if importErr != nil && !errors.Is(importErr, errWireGuardNoConfig) {
-			cfg.StatusMessage = "could not import existing WireGuard config: " + importErr.Error()
+	if stored.Interface != "" {
+		return cfg, stored, hostCfg, nil
+	}
+	imported, _, importErr := s.importWireGuardConfig(ctx, hostCfg)
+	switch {
+	case importErr == nil && imported != nil:
+		cfg = imported
+		if err := s.save(ctx, cfg, 0); err != nil {
+			cfg.StatusMessage = "could not persist the imported WireGuard config: " + err.Error()
 		}
+	case importErr != nil && !errors.Is(importErr, errWireGuardNoConfig):
+		cfg.StatusMessage = "could not import existing WireGuard config: " + importErr.Error()
+	}
+	return cfg, stored, hostCfg, nil
+}
+
+// Get returns the saved config with live interface and peer state from the host.
+func (s *WireGuardService) Get(ctx context.Context, hostID string) (*domain.WireGuardConfig, error) {
+	cfg, _, hostCfg, err := s.loadOrImport(ctx, hostID)
+	if err != nil {
+		return nil, err
 	}
 
 	for i := range cfg.Peers {
@@ -893,8 +904,80 @@ func (s *WireGuardService) SyncLive(ctx context.Context, hostID string, userID i
 	return "Live interface updated.", nil
 }
 
+// UpdatePeerRequest edits the mutable fields of an existing peer. Keys are not
+// editable: changing them creates a different peer, so remove and re-add.
+type UpdatePeerRequest struct {
+	Name       string
+	Address    string
+	AllowedIPs string
+}
+
+func (s *WireGuardService) UpdatePeer(ctx context.Context, hostID, peerID string, req UpdatePeerRequest, userID int) (*domain.WireGuardPeer, error) {
+	cfg, _, _, err := s.loadOrImport(ctx, hostID)
+	if err != nil {
+		return nil, err
+	}
+	idx := -1
+	for i := range cfg.Peers {
+		if cfg.Peers[i].ID == peerID {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		return nil, fmt.Errorf("peer not found")
+	}
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
+		return nil, fmt.Errorf("a peer name is required")
+	}
+	others := make([]domain.WireGuardPeer, 0, len(cfg.Peers)-1)
+	for i := range cfg.Peers {
+		if i == idx {
+			continue
+		}
+		if cfg.Peers[i].Name == name {
+			return nil, fmt.Errorf("a peer named %q already exists", name)
+		}
+		others = append(others, cfg.Peers[i])
+	}
+
+	peer := cfg.Peers[idx]
+	address := strings.TrimSpace(req.Address)
+	if address == "" {
+		address = peer.Address
+	}
+	if address != peer.Address {
+		address, err = validatePeerAddress(cfg.Address, others, address)
+		if err != nil {
+			return nil, err
+		}
+	}
+	allowedIPs := strings.TrimSpace(req.AllowedIPs)
+	if allowedIPs == "" {
+		allowedIPs = peer.AllowedIPs
+	}
+	if allowedIPs == "" {
+		allowedIPs = address
+	}
+	if err := validateAllowedIPs(allowedIPs); err != nil {
+		return nil, fmt.Errorf("peer %q: %w", name, err)
+	}
+
+	cfg.Peers[idx].Name = name
+	cfg.Peers[idx].Address = address
+	cfg.Peers[idx].AllowedIPs = allowedIPs
+	if err := s.save(ctx, cfg, userID); err != nil {
+		return nil, err
+	}
+	_, _ = s.SyncLive(ctx, hostID, userID)
+	updated := cfg.Peers[idx]
+	updated.PrivateKey, updated.PresharedKey = "", ""
+	return &updated, nil
+}
+
 func (s *WireGuardService) DeletePeer(ctx context.Context, hostID, peerID string, userID int) error {
-	cfg, _, _, err := s.load(ctx, hostID)
+	cfg, _, _, err := s.loadOrImport(ctx, hostID)
 	if err != nil {
 		return err
 	}
@@ -925,7 +1008,7 @@ func (s *WireGuardService) DeletePeer(ctx context.Context, hostID, peerID string
 // peer without a stored private key it renders the same template the reference
 // provisioning script writes, with a placeholder for the client private key.
 func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID string) (conf string, publicKey string, template bool, err error) {
-	cfg, _, _, err := s.load(ctx, hostID)
+	cfg, _, _, err := s.loadOrImport(ctx, hostID)
 	if err != nil {
 		return "", "", false, err
 	}

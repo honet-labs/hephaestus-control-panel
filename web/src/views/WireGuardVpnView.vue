@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
 import InfoButton from '../components/InfoButton.vue';
-import { AlertCircle, CheckCircle2, Copy, Download, Plus, QrCode, RefreshCw, Save, ShieldCheck, Trash2, Upload, X } from 'lucide-vue-next';
+import { AlertCircle, CheckCircle2, Copy, Download, Eye, Pencil, Plus, RefreshCw, Save, ShieldCheck, Trash2, Upload, X } from 'lucide-vue-next';
 
 interface Peer {
   id: string; name: string; publicKey: string; address: string; allowedIps: string; createdAt: string;
@@ -32,7 +32,8 @@ const confirmApply = ref(false);
 const notice = ref<{ type: 'success' | 'error'; message: string } | null>(null);
 
 const peerModal = ref(false);
-const peerForm = ref({ name: '', address: '', publicKey: '', privateKey: '', pskMode: 'none', presharedKey: '' });
+const peerForm = ref({ name: '', address: '', allowedIps: '', publicKey: '', privateKey: '', pskMode: 'none', presharedKey: '' });
+const editingPeerId = ref<string | null>(null);
 interface SavedConfig { id: string; name: string; createdAt: string }
 const clientModal = ref<{ peer: Peer; config: string; qr: string; template: boolean; saved: SavedConfig[] } | null>(null);
 const savedConfigName = ref('');
@@ -108,10 +109,29 @@ const apply = async () => {
   }
 };
 
-const openAddPeer = () => { peerForm.value = { name: '', address: '', publicKey: '', privateKey: '', pskMode: 'none', presharedKey: '' }; peerModal.value = true; };
+const openAddPeer = () => {
+  editingPeerId.value = null;
+  peerForm.value = { name: '', address: '', allowedIps: '', publicKey: '', privateKey: '', pskMode: 'none', presharedKey: '' };
+  peerModal.value = true;
+};
 
-const addPeer = async () => {
+const openEditPeer = (peer: Peer) => {
+  editingPeerId.value = peer.id;
+  peerForm.value = { name: peer.name, address: peer.address, allowedIps: peer.allowedIps, publicKey: '', privateKey: '', pskMode: 'none', presharedKey: '' };
+  peerModal.value = true;
+};
+
+const savePeer = async () => {
   try {
+    if (editingPeerId.value) {
+      await axios.put(`/api/v1/wireguard/${selectedHostId.value}/peers/${editingPeerId.value}`, {
+        name: peerForm.value.name, address: peerForm.value.address, allowedIps: peerForm.value.allowedIps,
+      });
+      peerModal.value = false;
+      await load();
+      notify('success', 'VPN user updated.');
+      return;
+    }
     const res = await axios.post(`/api/v1/wireguard/${selectedHostId.value}/peers`, peerForm.value);
     peerModal.value = false;
     await load();
@@ -191,7 +211,7 @@ const removePeer = async () => {
     await axios.delete(`/api/v1/wireguard/${selectedHostId.value}/peers/${deleteTarget.value.id}`);
     deleteTarget.value = null;
     await load();
-    notify('success', 'Peer removed. Apply to drop it from the live interface.');
+    notify('success', 'VPN user removed.');
   } catch (err: any) {
     notify('error', err.response?.data?.error || 'Failed to remove peer.');
   }
@@ -357,7 +377,8 @@ onMounted(async () => {
                   <td class="px-4 py-2">{{ formatBytes(peer.transferRx) }} / {{ formatBytes(peer.transferTx) }}</td>
                   <td class="px-4 py-2">
                     <div class="flex items-center justify-end gap-1">
-                      <button v-if="canManage" @click="openClient(peer)" class="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Show client config"><QrCode class="w-3.5 h-3.5" /></button>
+                      <button v-if="canManage" @click="openClient(peer)" class="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="View client config"><Eye class="w-3.5 h-3.5" /></button>
+                      <button v-if="canManage" @click="openEditPeer(peer)" class="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Edit VPN user"><Pencil class="w-3.5 h-3.5" /></button>
                       <button v-if="canManage" @click="deleteTarget = peer" class="p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20" aria-label="Remove peer"><Trash2 class="w-3.5 h-3.5" /></button>
                     </div>
                   </td>
@@ -372,7 +393,7 @@ onMounted(async () => {
     <div v-if="peerModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm" @click.self="peerModal = false">
       <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] p-5 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Add VPN user</h2>
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">{{ editingPeerId ? 'Edit VPN user' : 'Add VPN user' }}</h2>
           <button @click="peerModal = false" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close"><X class="w-4 h-4" /></button>
         </div>
         <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Name
@@ -381,6 +402,10 @@ onMounted(async () => {
         <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Address (optional, auto from server subnet)
           <input v-model="peerForm.address" placeholder="10.8.0.2/32" class="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-mono dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400" />
         </label>
+        <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Allowed IPs (optional, defaults to the address)
+          <input v-model="peerForm.allowedIps" placeholder="10.8.0.2/32" class="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-mono dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+        </label>
+        <template v-if="!editingPeerId">
         <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Client public key (optional)
           <input v-model="peerForm.publicKey" placeholder="paste the client's WireGuard public key" class="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-mono dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400" />
         </label>
@@ -405,9 +430,13 @@ onMounted(async () => {
         <p v-if="peerForm.pskMode === 'generate'" class="text-[11px] text-amber-600 dark:text-amber-400">
           The generated key only works once the client also installs it. With a pasted public key no .conf is produced, so prefer None or an existing key.
         </p>
+        </template>
+        <p v-else class="text-[11px] text-slate-500 dark:text-slate-400">
+          Keys are fixed for a peer. To rotate keys, remove this peer and add it again.
+        </p>
         <div class="flex items-center justify-end gap-2 pt-1">
           <button @click="peerModal = false" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Cancel</button>
-          <button @click="addPeer" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">Add peer</button>
+          <button @click="savePeer" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">{{ editingPeerId ? 'Save changes' : 'Add peer' }}</button>
         </div>
       </div>
     </div>

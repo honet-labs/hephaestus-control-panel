@@ -89,6 +89,31 @@ func (h *WireGuardHandler) AddPeer(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"success": true, "message": "VPN peer added.", "data": peer})
 }
 
+func (h *WireGuardHandler) UpdatePeer(c *gin.Context) {
+	hostID := c.Param("id")
+	if !requireSSHConnection(c, h.hosts) {
+		return
+	}
+	var req struct {
+		Name       string `json:"name"`
+		Address    string `json:"address"`
+		AllowedIPs string `json:"allowedIps"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid peer payload"})
+		return
+	}
+	userID, _ := getUserContext(c)
+	peer, err := h.service.UpdatePeer(c.Request.Context(), hostID, c.Param("peerId"), services.UpdatePeerRequest{
+		Name: req.Name, Address: req.Address, AllowedIPs: req.AllowedIPs,
+	}, userID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Peer updated.", "data": peer})
+}
+
 func (h *WireGuardHandler) DeletePeer(c *gin.Context) {
 	hostID := c.Param("id")
 	if !requireSSHConnection(c, h.hosts) {

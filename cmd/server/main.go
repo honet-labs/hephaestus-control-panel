@@ -317,6 +317,7 @@ func main() {
 		api.GET("/wireguard/:id", middleware.RequirePermission("wireguard_vpn", "read"), wireGuardHandler.GetConfig)
 		api.PUT("/wireguard/:id/server", middleware.RequirePermission("wireguard_vpn", "manage"), wireGuardHandler.SaveServer)
 		api.POST("/wireguard/:id/peers", middleware.RequirePermission("wireguard_vpn", "manage"), wireGuardHandler.AddPeer)
+		api.PUT("/wireguard/:id/peers/:peerId", middleware.RequirePermission("wireguard_vpn", "manage"), wireGuardHandler.UpdatePeer)
 		api.DELETE("/wireguard/:id/peers/:peerId", middleware.RequirePermission("wireguard_vpn", "manage"), wireGuardHandler.DeletePeer)
 		api.GET("/wireguard/:id/peers/:peerId/client", middleware.RequirePermission("wireguard_vpn", "manage"), wireGuardHandler.ClientConfig)
 		api.GET("/wireguard/:id/peers/:peerId/client-configs", middleware.RequirePermission("wireguard_vpn", "manage"), wireGuardHandler.ListClientConfigs)
