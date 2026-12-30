@@ -121,6 +121,61 @@ func decryptSecret(value string) (string, error) {
 	return plain, nil
 }
 
+// publicIP asks the host itself for its public address. It is only called when
+// the stored endpoint points at a private address, so hosts with a public
+// endpoint never pay this round trip.
+func (s *WireGuardService) publicIP(hostCfg *domain.RemoteHostConfig) string {
+	const cmd = "curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || curl -fsS --max-time 5 https://ifconfig.me/ip 2>/dev/null"
+	out, _, _, err := s.sshService.ExecuteCommand(hostCfg, cmd)
+	if err != nil {
+		return ""
+	}
+	ip := strings.TrimSpace(out)
+	if net.ParseIP(ip) == nil {
+		return ""
+	}
+	return ip
+}
+
+func privateEndpointHost(host string) bool {
+	ip := net.ParseIP(strings.Trim(host, "[]"))
+	if ip == nil {
+		return false // a hostname is intentional, keep it
+	}
+	return ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsUnspecified()
+}
+
+// normalizeEndpoint keeps the client endpoint usable: the public address of
+// the server and the port WireGuard actually listens on. The SSH connection
+// host is often a private IP and the listen port can differ from 51820.
+func (s *WireGuardService) normalizeEndpoint(cfg *domain.WireGuardConfig, hostCfg *domain.RemoteHostConfig) bool {
+	host, port, err := net.SplitHostPort(cfg.Endpoint)
+	if err != nil {
+		host, port = "", ""
+	}
+	wantPort := strconv.Itoa(cfg.ListenPort)
+	needsIP := host == "" || privateEndpointHost(host)
+	needsPort := cfg.ListenPort > 0 && port != wantPort
+	if !needsIP && !needsPort {
+		return false
+	}
+	if needsIP {
+		if pub := s.publicIP(hostCfg); pub != "" {
+			host = pub
+		} else if host == "" {
+			host = hostCfg.Host
+		}
+	}
+	if cfg.ListenPort > 0 {
+		port = wantPort
+	}
+	if host == "" || port == "" {
+		return false
+	}
+	cfg.Endpoint = net.JoinHostPort(host, port)
+	return true
+}
+
 func defaultWireGuardConfig(hostCfg *domain.RemoteHostConfig) *domain.WireGuardConfig {
 	endpoint := hostCfg.Host
 	if hostCfg.Port != 0 && hostCfg.Port != 22 {
@@ -159,7 +214,9 @@ func (s *WireGuardService) importWireGuardConfig(ctx context.Context, hostCfg *d
 	if err != nil {
 		return nil, iface, err
 	}
-	return parseWireGuardConfig(content, iface, hostCfg), iface, nil
+	cfg := parseWireGuardConfig(content, iface, hostCfg)
+	s.normalizeEndpoint(cfg, hostCfg)
+	return cfg, iface, nil
 }
 
 // parseWireGuardConfig parses a wg-quick config into the panel model. Secrets stay
@@ -530,6 +587,11 @@ func (s *WireGuardService) loadOrImport(ctx context.Context, hostID string) (*do
 		return nil, nil, nil, err
 	}
 	if stored.Interface != "" {
+		// Older imports kept the SSH host (often 10.x) and port 51820 even when
+		// the server listened elsewhere; fix it once and persist the result.
+		if s.normalizeEndpoint(cfg, hostCfg) {
+			_ = s.save(ctx, cfg, 0)
+		}
 		return cfg, stored, hostCfg, nil
 	}
 	imported, _, importErr := s.importWireGuardConfig(ctx, hostCfg)

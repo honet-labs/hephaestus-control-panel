@@ -34,6 +34,7 @@ const notice = ref<{ type: 'success' | 'error'; message: string } | null>(null);
 const peerModal = ref(false);
 const peerForm = ref({ name: '', address: '', allowedIps: '', publicKey: '', privateKey: '', pskMode: 'none', presharedKey: '' });
 const editingPeerId = ref<string | null>(null);
+const savingPeer = ref(false);
 interface SavedConfig { id: string; name: string; createdAt: string }
 const clientModal = ref<{ peer: Peer; config: string; qr: string; template: boolean; saved: SavedConfig[] } | null>(null);
 const savedConfigName = ref('');
@@ -123,6 +124,8 @@ const openEditPeer = (peer: Peer) => {
 };
 
 const savePeer = async () => {
+  if (savingPeer.value) return;
+  savingPeer.value = true;
   try {
     if (editingPeerId.value) {
       await axios.put(`/api/v1/wireguard/${selectedHostId.value}/peers/${editingPeerId.value}`, {
@@ -141,9 +144,11 @@ const savePeer = async () => {
       : peerForm.value.publicKey
         ? (peerForm.value.pskMode === 'none' ? 'public key, no preshared key' : 'public key')
         : 'generated client keys';
-    notify('success', `Peer "${res.data.data.name}" added (${how}). Apply to activate it.`);
+    notify('success', `VPN user "${res.data.data.name}" added (${how}).`);
   } catch (err: any) {
     notify('error', err.response?.data?.error || 'Failed to add peer.');
+  } finally {
+    savingPeer.value = false;
   }
 };
 
@@ -439,8 +444,11 @@ onMounted(async () => {
           Keys are fixed for a peer. To rotate keys, remove this peer and add it again.
         </p>
         <div class="flex items-center justify-end gap-2 pt-1">
-          <button @click="peerModal = false" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Cancel</button>
-          <button @click="savePeer" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">{{ editingPeerId ? 'Save changes' : 'Add peer' }}</button>
+          <button :disabled="savingPeer" @click="peerModal = false" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-50">Cancel</button>
+          <button :disabled="savingPeer" @click="savePeer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold disabled:opacity-70 disabled:cursor-not-allowed">
+            <RefreshCw v-if="savingPeer" class="w-3.5 h-3.5 animate-spin" />
+            {{ savingPeer ? (editingPeerId ? 'Saving…' : 'Adding…') : (editingPeerId ? 'Save changes' : 'Add peer') }}
+          </button>
         </div>
       </div>
     </div>

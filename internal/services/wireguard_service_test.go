@@ -161,3 +161,41 @@ func TestRenderWireGuardConfigIncludesMTU(t *testing.T) {
 		t.Errorf("rendered config missing MTU line:\n%s", out)
 	}
 }
+
+func TestNormalizeEndpoint(t *testing.T) {
+	s := &WireGuardService{}
+	host := &domain.RemoteHostConfig{Host: "10.20.3.1"}
+	cases := []struct {
+		in, want string
+		port     int
+	}{
+		{"10.20.3.1:51820", "10.20.3.1:24998", 24998},
+		{"vpn.example.com:51820", "vpn.example.com:24998", 24998},
+		{"", "10.20.3.1:24998", 24998},
+	}
+	for _, tc := range cases {
+		cfg := &domain.WireGuardConfig{Endpoint: tc.in, ListenPort: tc.port}
+		if !s.normalizeEndpoint(cfg, host) {
+			t.Fatalf("%q: expected a change", tc.in)
+		}
+		if cfg.Endpoint != tc.want {
+			t.Errorf("%q: got %q, want %q", tc.in, cfg.Endpoint, tc.want)
+		}
+	}
+	// A public endpoint on the right port is left untouched (no SSH lookup).
+	cfg := &domain.WireGuardConfig{Endpoint: "203.0.113.7:24998", ListenPort: 24998}
+	if s.normalizeEndpoint(cfg, host) {
+		t.Errorf("public endpoint should not change")
+	}
+}
+
+func TestPrivateEndpointHost(t *testing.T) {
+	for ip, want := range map[string]bool{
+		"10.1.2.3": true, "192.168.1.1": true, "172.16.0.1": true, "127.0.0.1": true,
+		"203.0.113.7": false, "vpn.example.com": false,
+	} {
+		if got := privateEndpointHost(ip); got != want {
+			t.Errorf("privateEndpointHost(%q) = %v, want %v", ip, got, want)
+		}
+	}
+}
