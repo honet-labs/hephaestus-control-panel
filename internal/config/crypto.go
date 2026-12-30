@@ -10,6 +10,9 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"sync"
+
+	"go-hephaestus/internal/logger"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -83,6 +86,8 @@ func EncryptText(plaintext string) (string, error) {
 	), nil
 }
 
+var legacyPlaintextOnce sync.Once
+
 // DecryptText decrypts "iv:authTag:ciphertext" format hex string using AES-256-GCM.
 func DecryptText(encryptedStr string) (string, error) {
 	if encryptedStr == "" {
@@ -91,7 +96,12 @@ func DecryptText(encryptedStr string) (string, error) {
 
 	parts := strings.Split(encryptedStr, ":")
 	if len(parts) != 3 {
-		// Fallback: if not in encrypted format, return as-is
+		// Rows written before AES-GCM was introduced are plaintext. They are
+		// still readable for compatibility, but an operator should re-save the
+		// credential so it gets encrypted.
+		legacyPlaintextOnce.Do(func() {
+			logger.Warn("Crypto", "a stored secret is not encrypted (legacy plaintext); re-save the credential to encrypt it", nil)
+		})
 		return encryptedStr, nil
 	}
 

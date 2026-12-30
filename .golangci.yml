@@ -9,25 +9,14 @@ linters:
     staticcheck:
       checks: ["all", "-ST1*", "-QF1*"]
     errcheck:
-      # Close/Rollback errors are handled where they matter (writes are flushed
-      # explicitly); keeping them out avoids 50 noisy findings.
+      # Triage result (2026-12-31): every reported finding was a deferred
+      # Close/Rollback on a connection, session or transaction whose work had
+      # already finished. A failure there cannot be acted upon and surfaces as a
+      # later read/write error, so these two method suffixes are excluded.
+      # Everything else stays checked, including the final writes/flushes.
       exclude-functions:
         - (io.Closer).Close
-        - (io.ReadCloser).Close
-        - (*os.File).Close
-        - (*net.TCPConn).Close
-        - (*net.UnixConn).Close
-        - (*github.com/pkg/sftp.File).Close
-        - (*github.com/jackc/pgx/v5.Tx).Rollback
-        - (*database/sql.Tx).Rollback
-        - (*database/sql.DB).Close
-        - (*database/sql.Rows).Close
-        - (*compress/gzip.Reader).Close
-        - (*compress/gzip.Writer).Close
-        - (*archive/tar.Writer).Close
-        - (*archive/zip.ReadCloser).Close
-        - (*net/http.Response).Body.Close
-        - (*github.com/gorilla/websocket.Conn).Close
+        - (pgx.Tx).Rollback
   exclusions:
     rules:
       - path: _test\.go
@@ -36,6 +25,7 @@ linters:
       - linters:
           - errcheck
         text: "Error return value of .*(Close|Rollback)"
+
 formatters:
   enable:
     - gofmt
