@@ -86,11 +86,12 @@ func wireGuardPeerID(publicKey string) string {
 	return "wgp-" + hex.EncodeToString(sum[:8])
 }
 
-// validateWireGuardPublicKey accepts a base64 32-byte X25519 public key.
+// validateWireGuardPublicKey accepts a base64 32-byte X25519 key (also used
+// for preshared keys, which share the same wire format).
 func validateWireGuardPublicKey(value string) error {
 	raw, err := base64.StdEncoding.DecodeString(value)
 	if err != nil || len(raw) != 32 {
-		return fmt.Errorf("public key must be a base64 encoded 32-byte WireGuard key")
+		return fmt.Errorf("key must be a base64 encoded 32-byte WireGuard key")
 	}
 	return nil
 }
@@ -630,8 +631,66 @@ func nextFreeAddress(serverAddress string, peers []domain.WireGuardPeer) (string
 	return "", fmt.Errorf("no free address left in %s", ipnet.String())
 }
 
-func (s *WireGuardService) AddPeer(ctx context.Context, hostID, name, address, allowedIPs, publicKey string, userID int) (*domain.WireGuardPeer, error) {
-	name = strings.TrimSpace(name)
+// validatePeerAddress normalizes a peer address to /32 and checks it is a free
+// host inside the server subnet, following the reference provisioning script:
+// no network/broadcast address, no server address, no duplicate.
+func validatePeerAddress(serverAddress string, peers []domain.WireGuardPeer, address string) (string, error) {
+	serverIP, ipnet, err := net.ParseCIDR(strings.TrimSpace(serverAddress))
+	if err != nil || ipnet.IP.To4() == nil {
+		return "", fmt.Errorf("server address must be an IPv4 CIDR before adding peers")
+	}
+	if ones, _ := ipnet.Mask.Size(); ones > 30 {
+		return "", fmt.Errorf("server subnet %s is too small for client addresses", ipnet.String())
+	}
+	address = strings.TrimSpace(address)
+	if address == "" {
+		return "", fmt.Errorf("address is required")
+	}
+	if !strings.Contains(address, "/") {
+		ones, _ := ipnet.Mask.Size()
+		address = fmt.Sprintf("%s/%d", address, ones)
+	}
+	pip, _, err := net.ParseCIDR(address)
+	if err != nil || pip.To4() == nil {
+		return "", fmt.Errorf("peer address must be an IPv4 address or CIDR such as 10.8.0.2/32")
+	}
+	host := pip.To4()
+	base := ipnet.IP.To4()
+	bcast := make(net.IP, 4)
+	for i := 0; i < 4; i++ {
+		bcast[i] = base[i] | ^ipnet.Mask[i]
+	}
+	switch {
+	case !ipnet.Contains(host):
+		return "", fmt.Errorf("peer address %s is outside the server subnet %s", host, ipnet.String())
+	case host.Equal(base):
+		return "", fmt.Errorf("peer address %s is the subnet network address", host)
+	case host.Equal(bcast):
+		return "", fmt.Errorf("peer address %s is the subnet broadcast address", host)
+	case host.Equal(serverIP.To4()):
+		return "", fmt.Errorf("peer address %s is already used by the server", host)
+	}
+	for _, p := range peers {
+		if existing, _, err := net.ParseCIDR(p.Address); err == nil && existing.Equal(host) {
+			return "", fmt.Errorf("peer address %s is already used by %q", host, p.Name)
+		}
+	}
+	return host.String() + "/32", nil
+}
+
+// AddPeerRequest carries the add-peer form. PSKMode is none, generate or
+// existing; PresharedKey is only read for existing.
+type AddPeerRequest struct {
+	Name         string
+	Address      string
+	AllowedIPs   string
+	PublicKey    string
+	PresharedKey string
+	PSKMode      string
+}
+
+func (s *WireGuardService) AddPeer(ctx context.Context, hostID string, req AddPeerRequest, userID int) (*domain.WireGuardPeer, error) {
+	name := strings.TrimSpace(req.Name)
 	if !wireguardNamePattern.MatchString(name) {
 		return nil, fmt.Errorf("invalid peer name")
 	}
@@ -653,18 +712,19 @@ func (s *WireGuardService) AddPeer(ctx context.Context, hostID, name, address, a
 			cfg.ServerPublicKey = pub
 		}
 	}
-	address = strings.TrimSpace(address)
+	address := strings.TrimSpace(req.Address)
 	if address == "" {
 		address, err = nextFreeAddress(cfg.Address, cfg.Peers)
 		if err != nil {
 			return nil, err
 		}
-	}
-	if pip, _, err := net.ParseCIDR(address); err != nil {
-		return nil, fmt.Errorf("peer address must be a CIDR such as 10.8.0.2/32")
 	} else {
-		address = pip.String() + "/32"
+		address, err = validatePeerAddress(cfg.Address, cfg.Peers, address)
+		if err != nil {
+			return nil, err
+		}
 	}
+	allowedIPs := strings.TrimSpace(req.AllowedIPs)
 	if allowedIPs == "" {
 		allowedIPs = address
 	}
@@ -672,26 +732,46 @@ func (s *WireGuardService) AddPeer(ctx context.Context, hostID, name, address, a
 		return nil, err
 	}
 
-	publicKey = strings.TrimSpace(publicKey)
-	var priv, psk string
+	publicKey := strings.TrimSpace(req.PublicKey)
+	var priv string
 	if publicKey != "" {
 		if err := validateWireGuardPublicKey(publicKey); err != nil {
 			return nil, err
 		}
+		if publicKey == cfg.ServerPublicKey {
+			return nil, fmt.Errorf("client public key must differ from the server public key")
+		}
 	} else {
-		var err error
 		priv, publicKey, err = generateWireGuardKeypair()
 		if err != nil {
 			return nil, fmt.Errorf("failed to generate peer keys: %w", err)
 		}
+	}
+	psk := ""
+	switch req.PSKMode {
+	case "", "none":
+	case "generate":
 		psk, err = generateWireGuardPSK()
 		if err != nil {
 			return nil, fmt.Errorf("failed to generate preshared key: %w", err)
 		}
+	case "existing":
+		psk = strings.TrimSpace(req.PresharedKey)
+		if psk == "" {
+			return nil, fmt.Errorf("a preshared key is required when using an existing key")
+		}
+		if err := validateWireGuardPublicKey(psk); err != nil {
+			return nil, fmt.Errorf("preshared key: %w", err)
+		}
+	default:
+		return nil, fmt.Errorf("unknown preshared key mode %q", req.PSKMode)
 	}
 	for _, existing := range cfg.Peers {
 		if existing.PublicKey == publicKey {
 			return nil, fmt.Errorf("a peer with this public key already exists")
+		}
+		if existing.Name == name {
+			return nil, fmt.Errorf("a peer named %q already exists", name)
 		}
 	}
 
@@ -702,7 +782,7 @@ func (s *WireGuardService) AddPeer(ctx context.Context, hostID, name, address, a
 		PrivateKey:    priv,
 		PresharedKey:  psk,
 		Address:       address,
-		AllowedIPs:    strings.TrimSpace(allowedIPs),
+		AllowedIPs:    allowedIPs,
 		CreatedAt:     time.Now(),
 		HasPrivateKey: priv != "",
 	}
@@ -744,11 +824,13 @@ func (s *WireGuardService) DeletePeer(ctx context.Context, hostID, peerID string
 	return nil
 }
 
-// ClientConfig renders the peer .conf and a QR code with the same text.
-func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID string) (string, string, error) {
+// ClientConfig renders the peer .conf and a QR code with the same text. For a
+// peer without a stored private key it renders the same template the reference
+// provisioning script writes, with a placeholder for the client private key.
+func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID string) (conf string, publicKey string, template bool, err error) {
 	cfg, _, _, err := s.load(ctx, hostID)
 	if err != nil {
-		return "", "", err
+		return "", "", false, err
 	}
 	if cfg.ServerPublicKey == "" {
 		if pub, err := wireGuardPublicKey(cfg.ServerPrivateKey); err == nil {
@@ -756,22 +838,24 @@ func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID stri
 		}
 	}
 	if cfg.ServerPublicKey == "" {
-		return "", "", fmt.Errorf("server keys are missing; save server settings first")
+		return "", "", false, fmt.Errorf("server keys are missing; save server settings first")
 	}
 	if cfg.Endpoint == "" {
-		return "", "", fmt.Errorf("server endpoint is empty; set it in the server settings first")
+		return "", "", false, fmt.Errorf("server endpoint is empty; set it in the server settings first")
 	}
 	for _, p := range cfg.Peers {
 		if p.ID != peerID {
 			continue
 		}
-		if p.PrivateKey == "" {
-			return "", "", fmt.Errorf("this peer has no private key stored here (imported or added by public key); add the peer with generated keys to download a .conf")
+		template = p.PrivateKey == ""
+		privateLine := p.PrivateKey
+		if template {
+			privateLine = "<PASTE_CLIENT_PRIVATE_KEY>"
 		}
 		allowed := "0.0.0.0/0, ::/0"
 		var b strings.Builder
 		b.WriteString("[Interface]\n")
-		b.WriteString("PrivateKey = " + p.PrivateKey + "\n")
+		b.WriteString("PrivateKey = " + privateLine + "\n")
 		b.WriteString("Address = " + p.Address + "\n")
 		if cfg.DNS != "" {
 			b.WriteString("DNS = " + cfg.DNS + "\n")
@@ -784,9 +868,9 @@ func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID stri
 		b.WriteString("Endpoint = " + cfg.Endpoint + "\n")
 		b.WriteString("AllowedIPs = " + allowed + "\n")
 		b.WriteString("PersistentKeepalive = 25\n")
-		return b.String(), p.PublicKey, nil
+		return b.String(), p.PublicKey, template, nil
 	}
-	return "", "", fmt.Errorf("peer not found")
+	return "", "", false, fmt.Errorf("peer not found")
 }
 
 func renderWireGuardConfig(cfg *domain.WireGuardConfig) string {

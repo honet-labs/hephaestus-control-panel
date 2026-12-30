@@ -60,17 +60,26 @@ func (h *WireGuardHandler) AddPeer(c *gin.Context) {
 		return
 	}
 	var req struct {
-		Name       string `json:"name" binding:"required"`
-		Address    string `json:"address"`
-		AllowedIPs string `json:"allowedIps"`
-		PublicKey  string `json:"publicKey"`
+		Name         string `json:"name" binding:"required"`
+		Address      string `json:"address"`
+		AllowedIPs   string `json:"allowedIps"`
+		PublicKey    string `json:"publicKey"`
+		PresharedKey string `json:"presharedKey"`
+		PSKMode      string `json:"pskMode"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Peer name is required"})
 		return
 	}
 	userID, _ := getUserContext(c)
-	peer, err := h.service.AddPeer(c.Request.Context(), hostID, req.Name, req.Address, req.AllowedIPs, req.PublicKey, userID)
+	peer, err := h.service.AddPeer(c.Request.Context(), hostID, services.AddPeerRequest{
+		Name:         req.Name,
+		Address:      req.Address,
+		AllowedIPs:   req.AllowedIPs,
+		PublicKey:    req.PublicKey,
+		PresharedKey: req.PresharedKey,
+		PSKMode:      req.PSKMode,
+	}, userID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
 		return
@@ -91,29 +100,35 @@ func (h *WireGuardHandler) DeletePeer(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"success": true, "message": "VPN peer removed."})
 }
 
-// ClientConfig returns the peer .conf text plus a QR code data URL. The private key
-// is rendered on demand and never pushed into list responses.
+// ClientConfig returns the peer .conf text plus a QR code data URL. Peers added
+// or imported by public key get a template instead, so no QR is rendered. The
+// private key is rendered on demand and never pushed into list responses.
 func (h *WireGuardHandler) ClientConfig(c *gin.Context) {
 	hostID := c.Param("id")
 	if !requireHostAccess(c, h.remoteRepo, hostID, "manage") {
 		return
 	}
-	conf, publicKey, err := h.service.ClientConfig(c.Request.Context(), hostID, c.Param("peerId"))
+	conf, publicKey, template, err := h.service.ClientConfig(c.Request.Context(), hostID, c.Param("peerId"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
 		return
 	}
-	png, qrErr := qrcode.Encode(conf, qrcode.Medium, 320)
-	if qrErr != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Failed to render QR code"})
-		return
+	qr := ""
+	if !template {
+		png, qrErr := qrcode.Encode(conf, qrcode.Medium, 320)
+		if qrErr != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Failed to render QR code"})
+			return
+		}
+		qr = "data:image/png;base64," + base64.StdEncoding.EncodeToString(png)
 	}
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"data": gin.H{
 			"config":    conf,
 			"publicKey": publicKey,
-			"qr":        "data:image/png;base64," + base64.StdEncoding.EncodeToString(png),
+			"template":  template,
+			"qr":        qr,
 		},
 	})
 }

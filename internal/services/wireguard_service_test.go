@@ -78,3 +78,33 @@ func TestValidateWireGuardPublicKey(t *testing.T) {
 		}
 	}
 }
+
+func TestValidatePeerAddress(t *testing.T) {
+	peers := []domain.WireGuardPeer{{Name: "laptop", Address: "10.20.3.7/32"}}
+	ok := []struct{ in, want string }{
+		{"10.20.3.45", "10.20.3.45/32"},
+		{"10.20.3.45/24", "10.20.3.45/32"},
+	}
+	for _, tc := range ok {
+		got, err := validatePeerAddress("10.20.3.1/24", peers, tc.in)
+		if err != nil || got != tc.want {
+			t.Errorf("validatePeerAddress(%q) = %q, %v; want %q", tc.in, got, err, tc.want)
+		}
+	}
+	for _, bad := range []string{
+		"",            // missing
+		"10.20.4.5",   // outside subnet
+		"10.20.3.0",   // network address
+		"10.20.3.255", // broadcast
+		"10.20.3.1",   // server address
+		"10.20.3.7",   // already used
+		"10.20.3.300", // invalid
+	} {
+		if _, err := validatePeerAddress("10.20.3.1/24", peers, bad); err == nil {
+			t.Errorf("expected %q to be rejected", bad)
+		}
+	}
+	if _, err := validatePeerAddress("10.8.0.1/31", nil, "10.8.0.2"); err == nil {
+		t.Errorf("expected /31 subnet to be rejected")
+	}
+}

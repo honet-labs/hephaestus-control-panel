@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
 import InfoButton from '../components/InfoButton.vue';
-import { AlertCircle, CheckCircle2, Copy, Download, Lock, Plus, QrCode, RefreshCw, Save, ShieldCheck, Trash2, Upload, X } from 'lucide-vue-next';
+import { AlertCircle, CheckCircle2, Copy, Download, Plus, QrCode, RefreshCw, Save, ShieldCheck, Trash2, Upload, X } from 'lucide-vue-next';
 
 interface Peer {
   id: string; name: string; publicKey: string; address: string; allowedIps: string; createdAt: string;
@@ -31,8 +31,8 @@ const confirmApply = ref(false);
 const notice = ref<{ type: 'success' | 'error'; message: string } | null>(null);
 
 const peerModal = ref(false);
-const peerForm = ref({ name: '', address: '', publicKey: '' });
-const clientModal = ref<{ peer: Peer; config: string; qr: string } | null>(null);
+const peerForm = ref({ name: '', address: '', publicKey: '', pskMode: 'none', presharedKey: '' });
+const clientModal = ref<{ peer: Peer; config: string; qr: string; template: boolean } | null>(null);
 const deleteTarget = ref<Peer | null>(null);
 
 let noticeTimer: number | undefined;
@@ -103,16 +103,17 @@ const apply = async () => {
   }
 };
 
-const openAddPeer = () => { peerForm.value = { name: '', address: '', publicKey: '' }; peerModal.value = true; };
+const openAddPeer = () => { peerForm.value = { name: '', address: '', publicKey: '', pskMode: 'none', presharedKey: '' }; peerModal.value = true; };
 
 const addPeer = async () => {
   try {
     const res = await axios.post(`/api/v1/wireguard/${selectedHostId.value}/peers`, peerForm.value);
     peerModal.value = false;
     await load();
-    notify('success', peerForm.value.publicKey
-      ? `Peer "${res.data.data.name}" added with the supplied public key. Apply to activate it.`
-      : `Peer "${res.data.data.name}" added with generated keys. Apply to activate it.`);
+    const how = peerForm.value.publicKey
+      ? (peerForm.value.pskMode === 'none' ? 'public key, no preshared key' : 'public key')
+      : 'generated client keys';
+    notify('success', `Peer "${res.data.data.name}" added (${how}). Apply to activate it.`);
   } catch (err: any) {
     notify('error', err.response?.data?.error || 'Failed to add peer.');
   }
@@ -121,7 +122,7 @@ const addPeer = async () => {
 const openClient = async (peer: Peer) => {
   try {
     const res = await axios.get(`/api/v1/wireguard/${selectedHostId.value}/peers/${peer.id}/client`);
-    clientModal.value = { peer, config: res.data.data.config, qr: res.data.data.qr };
+    clientModal.value = { peer, config: res.data.data.config, qr: res.data.data.qr, template: !!res.data.data.template };
   } catch (err: any) {
     notify('error', err.response?.data?.error || 'Failed to build the client config.');
   }
@@ -286,8 +287,7 @@ onMounted(async () => {
                   <td class="px-4 py-2">{{ formatBytes(peer.transferRx) }} / {{ formatBytes(peer.transferTx) }}</td>
                   <td class="px-4 py-2">
                     <div class="flex items-center justify-end gap-1">
-                      <button v-if="canManage && peer.hasPrivateKey" @click="openClient(peer)" class="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Show client config and QR"><QrCode class="w-3.5 h-3.5" /></button>
-                      <span v-else-if="peer.hasPrivateKey === false" class="p-1.5 text-slate-400 dark:text-slate-600" title="Imported or added by public key: no private key stored here, so no .conf/QR. Add a peer with generated keys instead."><Lock class="w-3.5 h-3.5" /></span>
+                      <button v-if="canManage" @click="openClient(peer)" class="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Show client config"><QrCode class="w-3.5 h-3.5" /></button>
                       <button v-if="canManage" @click="deleteTarget = peer" class="p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20" aria-label="Remove peer"><Trash2 class="w-3.5 h-3.5" /></button>
                     </div>
                   </td>
@@ -315,8 +315,21 @@ onMounted(async () => {
           <input v-model="peerForm.publicKey" placeholder="paste the client's WireGuard public key" class="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-mono dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400" />
         </label>
         <p class="text-[11px] text-slate-500 dark:text-slate-400">
-          Leave the public key empty to generate a keypair here; the .conf and QR code can then be downloaded.
-          Fill it to register a client that already generated its own keys.
+          Leave the public key empty to generate a client keypair here (downloadable .conf + QR).
+          Fill it to register a client that keeps its private key; you get a .conf template instead.
+        </p>
+        <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Preshared key
+          <select v-model="peerForm.pskMode" class="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400">
+            <option value="none">None (recommended)</option>
+            <option value="generate">Generate new key</option>
+            <option value="existing">Use existing client key</option>
+          </select>
+        </label>
+        <label v-if="peerForm.pskMode === 'existing'" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Client preshared key
+          <input v-model="peerForm.presharedKey" type="password" autocomplete="off" placeholder="paste the client's preshared key" class="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-mono dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+        </label>
+        <p v-if="peerForm.pskMode === 'generate'" class="text-[11px] text-amber-600 dark:text-amber-400">
+          The generated key only works once the client also installs it. With a pasted public key no .conf is produced, so prefer None or an existing key.
         </p>
         <div class="flex items-center justify-end gap-2 pt-1">
           <button @click="peerModal = false" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Cancel</button>
@@ -331,11 +344,15 @@ onMounted(async () => {
           <h2 class="text-sm font-bold text-slate-900 dark:text-white">Client config — {{ clientModal.peer.name }}</h2>
           <button @click="clientModal = null" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close"><X class="w-4 h-4" /></button>
         </div>
-        <img :src="clientModal.qr" alt="WireGuard QR code" class="mx-auto w-56 h-56 rounded-lg bg-white p-2" />
+        <img v-if="clientModal.qr" :src="clientModal.qr" alt="WireGuard QR code" class="mx-auto w-56 h-56 rounded-lg bg-white p-2" />
+        <p v-else class="rounded-lg border border-amber-300/60 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
+          Template only: the client private key is not stored here (imported or added by public key).
+          On the client run <code>wg genkey</code> and replace <code>&lt;PASTE_CLIENT_PRIVATE_KEY&gt;</code> before use.
+        </p>
         <textarea :value="clientModal.config" readonly rows="10" spellcheck="false" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0b0f18] p-3 font-mono text-[11px] text-slate-800 dark:text-slate-200"></textarea>
         <div class="flex items-center justify-end gap-2">
           <button @click="copyConfig" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><Copy class="w-3.5 h-3.5" /> Copy</button>
-          <a :href="`data:text/plain;charset=utf-8,${encodeURIComponent(clientModal.config)}`" :download="`${clientModal.peer.name}.conf`" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"><Download class="w-3.5 h-3.5" /> Download .conf</a>
+          <a :href="`data:text/plain;charset=utf-8,${encodeURIComponent(clientModal.config)}`" :download="`${clientModal.peer.name}.conf${clientModal.template ? '.template' : ''}`" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"><Download class="w-3.5 h-3.5" /> Download {{ clientModal.template ? '.conf.template' : '.conf' }}</a>
         </div>
       </div>
     </div>
