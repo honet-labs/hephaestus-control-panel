@@ -381,7 +381,16 @@ APP_ENCRYPTION_KEY=${RANDOM_ENCRYPTION_KEY}
 LOGS_DIR=/app/logs
 DATA_DIR=/app/data
 BACKUP_DIR=./backups
+
+# GID of the host Docker socket; the engine runs as uid/gid 10001 and joins
+# this group so it can talk to the socket without running as root.
+DOCKER_GID=$(stat -c %g /var/run/docker.sock 2>/dev/null || echo 985)
+
+# Vendor MIB pack fetched at image build time (empty disables the download)
+MIB_PACK_URL=https://codeload.github.com/honet-labs/hephaestus-mibs/tar.gz/refs/heads/main
 EOF
+        mkdir -p "$INSTALL_DIR/backups"
+        chown -R 10001:10001 "$INSTALL_DIR/backups" 2>/dev/null || true
         HTTP_PORT=${INPUT_HTTP_PORT}
         DB_EXTERNAL_PORT=${INPUT_DB_PORT}
         DB_USER=${INPUT_DB_USER}
