@@ -121,3 +121,28 @@ server {
     }
 }
 ```
+
+## Upgrading to the unprivileged engine
+
+The engine now runs as uid/gid 10001 and is added to the host Docker socket
+group (`DOCKER_GID`). Existing installs must hand the persistent directories to
+that user once; otherwise the engine cannot read the SSH known_hosts file, the
+seeded MIB pack, or write logs:
+
+```bash
+# stop the engine only
+docker compose stop engine
+
+# fix ownership of the named volumes and the backup bind mount
+docker run --rm -v hephaestus-control-panel_app_data:/data \
+  -v hephaestus-control-panel_app_logs:/logs alpine:3.24.4 \
+  sh -c 'chown -R 10001:10001 /data /logs'
+chown -R 10001:10001 ./backups
+
+# confirm the socket group matches .env
+echo "DOCKER_GID=$(stat -c %g /var/run/docker.sock)" >> .env
+
+docker compose up -d engine
+```
+
+Rollback: set `user: "0:0"` on the engine service and recreate it.
