@@ -37,7 +37,36 @@ const openFrontends = ref<Record<number, boolean>>({});
 const toggleBackend = (i: number) => { openBackends.value = { ...openBackends.value, [i]: !openBackends.value[i] }; };
 const toggleFrontend = (i: number) => { openFrontends.value = { ...openFrontends.value, [i]: !openFrontends.value[i] }; };
 
-const notify = (type: 'success' | 'error', message: string) => { notice.value = { type, message }; };
+let noticeTimer: number | undefined;
+const notify = (type: 'success' | 'error', message: string) => {
+  notice.value = { type, message };
+  window.clearTimeout(noticeTimer);
+  noticeTimer = window.setTimeout(() => { notice.value = null; }, 3000);
+};
+
+type DeleteTarget =
+  | { kind: 'frontend'; index: number; label: string }
+  | { kind: 'backend'; index: number; label: string }
+  | { kind: 'server'; backendIndex: number; index: number; label: string };
+const deleteTarget = ref<DeleteTarget | null>(null);
+const askDeleteFrontend = (index: number) => {
+  deleteTarget.value = { kind: 'frontend', index, label: config.value.frontends[index]?.name || 'this frontend' };
+};
+const askDeleteBackend = (index: number) => {
+  deleteTarget.value = { kind: 'backend', index, label: config.value.backends[index]?.name || 'this backend' };
+};
+const askDeleteServer = (backendIndex: number, index: number) => {
+  const be = config.value.backends[backendIndex];
+  deleteTarget.value = { kind: 'server', backendIndex, index, label: be?.servers[index]?.name || 'this server' };
+};
+const confirmDelete = () => {
+  const t = deleteTarget.value;
+  if (!t) return;
+  if (t.kind === 'frontend') config.value.frontends.splice(t.index, 1);
+  else if (t.kind === 'backend') config.value.backends.splice(t.index, 1);
+  else config.value.backends[t.backendIndex]?.servers.splice(t.index, 1);
+  deleteTarget.value = null;
+};
 
 const loadHosts = async () => {
   const res = await axios.get('/api/v1/remote-host');
@@ -140,11 +169,11 @@ onMounted(async () => {
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage frontends and backends, validate with <span class="font-mono">haproxy -c</span>, then reload the service.</p>
       </div>
       <div class="flex items-center gap-2">
-        <select v-model="selectedHostId" @change="loadConfig" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111624] text-xs px-2 py-2 text-slate-700 dark:text-slate-200" aria-label="Target remote host">
+        <select v-model="selectedHostId" @change="loadConfig" class="rounded-lg border border-slate-200 dark:border-[#1b2234] bg-white dark:bg-[#111624] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200" aria-label="Target remote host">
           <option v-for="h in hosts" :key="h.id" :value="h.id">{{ h.name }} ({{ h.host }})</option>
         </select>
-        <button @click="loadConfig" :disabled="loading" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40" aria-label="Reload configuration">
-          <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loading }" />
+        <button @click="loadConfig" :disabled="loading" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40" aria-label="Reload configuration">
+          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
         </button>
       </div>
     </div>
@@ -169,15 +198,15 @@ onMounted(async () => {
           <div class="lg:col-span-3 space-y-4">
             <div class="rounded-xl border border-slate-200 dark:border-[#293247] bg-white dark:bg-[#111624]">
               <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-[#293247] px-3 py-2">
-                <div class="flex items-center gap-1">
-                  <button @click="config.mode = 'form'" class="px-3 py-1.5 rounded-md text-xs font-medium" :class="config.mode === 'form' ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'">Frontend / Backend</button>
-                  <button @click="config.mode = 'raw'" class="px-3 py-1.5 rounded-md text-xs font-medium" :class="config.mode === 'raw' ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'">Raw file</button>
+                <div class="flex items-center gap-1 bg-slate-100 dark:bg-[#121826] p-0.5 rounded-lg border border-slate-200 dark:border-[#1b2234]">
+                  <button @click="config.mode = 'form'" class="px-3 py-1.5 rounded-md text-xs font-semibold transition" :class="config.mode === 'form' ? 'bg-white dark:bg-[#1b2234] text-slate-900 dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">Frontend / Backend</button>
+                  <button @click="config.mode = 'raw'" class="px-3 py-1.5 rounded-md text-xs font-semibold transition" :class="config.mode === 'raw' ? 'bg-white dark:bg-[#1b2234] text-slate-900 dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">Raw file</button>
                 </div>
                 <div v-if="canManage" class="ml-auto flex items-center gap-2">
                   <button @click="save" :disabled="saving || applying" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40">
                     <Save class="w-3.5 h-3.5" /> {{ saving ? 'Saving…' : 'Save' }}
                   </button>
-                  <button @click="apply" :disabled="saving || applying" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40">
+                  <button @click="apply" :disabled="saving || applying" class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-40">
                     <Upload class="w-3.5 h-3.5" /> {{ applying ? 'Applying…' : confirmApply ? 'Confirm apply' : 'Save & apply' }}
                   </button>
                 </div>
@@ -190,7 +219,7 @@ onMounted(async () => {
                 <section>
                   <div class="flex items-center justify-between mb-2">
                     <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Backends ({{ config.backends.length }})</h2>
-                    <button v-if="canManage" @click="addBackend" class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><Plus class="w-3.5 h-3.5" /> Backend</button>
+                    <button v-if="canManage" @click="addBackend" class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><Plus class="w-3.5 h-3.5" /> Backend</button>
                   </div>
                   <div v-if="!config.backends.length" class="text-xs text-slate-500 dark:text-slate-400">No backend yet.</div>
                   <div v-for="(be, bi) in config.backends" :key="`be-${bi}`" class="rounded-lg border border-slate-200 dark:border-[#293247] mb-2 overflow-hidden">
@@ -198,24 +227,24 @@ onMounted(async () => {
                       <component :is="openBackends[bi] ? ChevronDown : ChevronRight" class="w-3.5 h-3.5 shrink-0 text-slate-400" />
                       <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{{ be.name || 'Untitled backend' }}</span>
                       <span class="hidden sm:inline text-[11px] text-slate-500 dark:text-slate-400 truncate">{{ be.mode || 'http' }} · {{ be.balance || 'round robin' }} · {{ be.servers.length }} server(s)</span>
-                      <button v-if="canManage" @click.stop="config.backends.splice(bi, 1)" class="ml-auto shrink-0 p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20" aria-label="Remove backend"><Trash2 class="w-3.5 h-3.5" /></button>
+                      <button v-if="canManage" @click.stop="askDeleteBackend(bi)" class="ml-auto shrink-0 p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20" aria-label="Remove backend"><Trash2 class="w-3.5 h-3.5" /></button>
                     </div>
                     <div v-if="openBackends[bi]" class="p-3 space-y-3 border-t border-slate-200 dark:border-[#293247]">
                       <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-                        <input v-model="be.name" placeholder="name" class="rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage" />
-                        <select v-model="be.mode" class="rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage">
+                        <input v-model="be.name" placeholder="name" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage" />
+                        <select v-model="be.mode" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage">
                           <option value="http">http</option><option value="tcp">tcp</option>
                         </select>
-                        <input v-model="be.balance" placeholder="balance (roundrobin)" class="rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage" />
+                        <input v-model="be.balance" placeholder="balance (roundrobin)" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage" />
                       </div>
                       <div class="space-y-2">
                         <div v-for="(srv, si) in be.servers" :key="`srv-${si}`" class="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_1.4fr_auto] gap-2">
-                          <input v-model="srv.name" placeholder="server name" class="rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage" />
-                          <input v-model="srv.address" placeholder="10.0.0.10:8080" class="rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" :disabled="!canManage" />
-                          <input v-model="srv.options" placeholder="check" class="rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" :disabled="!canManage" />
-                          <button v-if="canManage" @click="be.servers.splice(si, 1)" class="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Remove server"><Trash2 class="w-3.5 h-3.5" /></button>
+                          <input v-model="srv.name" placeholder="server name" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage" />
+                          <input v-model="srv.address" placeholder="10.0.0.10:8080" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1.5 text-xs font-mono dark:text-slate-200" :disabled="!canManage" />
+                          <input v-model="srv.options" placeholder="check" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1.5 text-xs font-mono dark:text-slate-200" :disabled="!canManage" />
+                          <button v-if="canManage" @click="askDeleteServer(bi, si)" class="p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20" aria-label="Remove server"><Trash2 class="w-3.5 h-3.5" /></button>
                         </div>
-                        <button v-if="canManage" @click="addServer(be)" class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><Plus class="w-3.5 h-3.5" /> Server</button>
+                        <button v-if="canManage" @click="addServer(be)" class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><Plus class="w-3.5 h-3.5" /> Server</button>
                       </div>
                     </div>
                   </div>
@@ -224,7 +253,7 @@ onMounted(async () => {
                 <section>
                   <div class="flex items-center justify-between mb-2">
                     <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Frontends ({{ config.frontends.length }})</h2>
-                    <button v-if="canManage" @click="addFrontend" class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><Plus class="w-3.5 h-3.5" /> Frontend</button>
+                    <button v-if="canManage" @click="addFrontend" class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><Plus class="w-3.5 h-3.5" /> Frontend</button>
                   </div>
                   <div v-if="!config.frontends.length" class="text-xs text-slate-500 dark:text-slate-400">No frontend yet.</div>
                   <div v-for="(fe, fi) in config.frontends" :key="`fe-${fi}`" class="rounded-lg border border-slate-200 dark:border-[#293247] mb-2 overflow-hidden">
@@ -233,15 +262,15 @@ onMounted(async () => {
                       <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{{ fe.name || 'Untitled frontend' }}</span>
                       <span class="hidden sm:inline text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">{{ fe.bind || 'no bind' }}</span>
                       <span class="hidden md:inline text-[11px] text-slate-500 dark:text-slate-400 truncate">→ {{ fe.defaultBackend || 'no backend' }}</span>
-                      <button v-if="canManage" @click.stop="config.frontends.splice(fi, 1)" class="ml-auto shrink-0 p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20" aria-label="Remove frontend"><Trash2 class="w-3.5 h-3.5" /></button>
+                      <button v-if="canManage" @click.stop="askDeleteFrontend(fi)" class="ml-auto shrink-0 p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20" aria-label="Remove frontend"><Trash2 class="w-3.5 h-3.5" /></button>
                     </div>
                     <div v-if="openFrontends[fi]" class="p-3 border-t border-slate-200 dark:border-[#293247] grid grid-cols-1 md:grid-cols-4 gap-2">
-                      <input v-model="fe.name" placeholder="name" class="rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage" />
-                      <input v-model="fe.bind" placeholder=":80" class="rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200" :disabled="!canManage" />
-                      <select v-model="fe.mode" class="rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage">
+                      <input v-model="fe.name" placeholder="name" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage" />
+                      <input v-model="fe.bind" placeholder=":80" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1.5 text-xs font-mono dark:text-slate-200" :disabled="!canManage" />
+                      <select v-model="fe.mode" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage">
                         <option value="http">http</option><option value="tcp">tcp</option>
                       </select>
-                      <select v-model="fe.defaultBackend" class="rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage">
+                      <select v-model="fe.defaultBackend" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1.5 text-xs dark:text-slate-200" :disabled="!canManage">
                         <option value="">no default backend</option>
                         <option v-for="be in config.backends" :key="be.name" :value="be.name">{{ be.name }}</option>
                       </select>
@@ -257,7 +286,7 @@ onMounted(async () => {
                     v-if="canManage"
                     @click="syncFromRaw"
                     :disabled="saving || applying"
-                    class="shrink-0 inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
+                    class="shrink-0 inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
                   >Sync from raw</button>
                 </div>
                 <textarea v-model="config.raw" rows="22" spellcheck="false" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0b0f18] p-3 font-mono text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400" :readonly="!canManage"></textarea>
@@ -276,17 +305,32 @@ onMounted(async () => {
               <p class="text-[11px] text-slate-500 dark:text-slate-400">File: <span class="font-mono">/etc/haproxy/haproxy.cfg</span></p>
             </div>
             <div v-if="canManage" class="space-y-2">
-              <button @click="save" :disabled="saving || applying" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold px-3 py-2 hover:opacity-90 disabled:opacity-40">
-                <Save class="w-4 h-4" /> {{ saving ? 'Saving…' : 'Save' }}
+              <button @click="apply" :disabled="saving || applying" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 text-white text-xs font-semibold px-3 py-2 hover:bg-blue-500 disabled:opacity-40">
+                <Upload class="w-4 h-4" /> {{ applying ? 'Applying…' : confirmApply ? 'Confirm apply' : 'Save & apply' }}
               </button>
-              <button @click="apply" :disabled="saving || applying" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold px-3 py-2 hover:bg-emerald-700 disabled:opacity-40">
-                <Upload class="w-4 h-4" /> {{ applying ? 'Applying…' : confirmApply ? 'Confirm apply' : 'Save config + apply' }}
-              </button>
-              <p v-if="confirmApply" class="text-[11px] text-amber-600 dark:text-amber-400">Writes the saved config to the server and reloads HAProxy. Click again to confirm.</p>
+              <p v-if="confirmApply" class="text-[11px] text-amber-600 dark:text-amber-400">Writes the saved config to the server and reloads HAProxy. Click Confirm apply to proceed.</p>
             </div>
           </aside>
         </div>
       </template>
     </template>
+
+    <div v-if="deleteTarget" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm" @click.self="deleteTarget = null">
+      <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] p-5 space-y-4 shadow-2xl text-center">
+        <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
+          <Trash2 class="w-6 h-6" />
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete {{ deleteTarget.kind }}?</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Are you sure you want to remove <strong class="text-slate-800 dark:text-slate-200">{{ deleteTarget.label }}</strong>? This is removed from the form; Save and apply to update the server.
+          </p>
+        </div>
+        <div class="flex items-center justify-center gap-2 pt-2">
+          <button @click="deleteTarget = null" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Cancel</button>
+          <button @click="confirmDelete" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Confirm Delete</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>

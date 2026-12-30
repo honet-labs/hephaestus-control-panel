@@ -388,7 +388,7 @@ func (s *WireGuardService) save(ctx context.Context, cfg *domain.WireGuardConfig
 	}
 	_, err = pool.Exec(ctx, `
 		INSERT INTO wireguard_configs (host_id, config, updated_by, updated_at)
-		VALUES ($1, $2, $3, NOW())
+		VALUES ($1, $2, NULLIF($3, 0), NOW())
 		ON CONFLICT (host_id) DO UPDATE
 		SET config = EXCLUDED.config, updated_by = EXCLUDED.updated_by, updated_at = NOW()`,
 		cfg.HostID, payload, userID)
@@ -462,7 +462,9 @@ func (s *WireGuardService) Get(ctx context.Context, hostID string) (*domain.Wire
 		imported, _, importErr := s.importWireGuardConfig(ctx, hostCfg)
 		if importErr == nil && imported != nil {
 			cfg = imported
-			_ = s.save(ctx, cfg, 0)
+			if err := s.save(ctx, cfg, 0); err != nil {
+				cfg.StatusMessage = "could not persist the imported WireGuard config: " + err.Error()
+			}
 		} else if importErr != nil && !errors.Is(importErr, errWireGuardNoConfig) {
 			cfg.StatusMessage = "could not import existing WireGuard config: " + importErr.Error()
 		}
@@ -615,7 +617,18 @@ func (s *WireGuardService) AddPeer(ctx context.Context, hostID, name, address, a
 		return nil, err
 	}
 	if cfg.ServerPrivateKey == "" {
-		return nil, fmt.Errorf("save the server settings first so keys exist")
+		// Keys are generated on first use so adding a peer never depends on
+		// clicking Save server first.
+		priv, pub, err := generateWireGuardKeypair()
+		if err != nil {
+			return nil, fmt.Errorf("failed to generate server keys: %w", err)
+		}
+		cfg.ServerPrivateKey = priv
+		cfg.ServerPublicKey = pub
+	} else if cfg.ServerPublicKey == "" {
+		if pub, err := wireGuardPublicKey(cfg.ServerPrivateKey); err == nil {
+			cfg.ServerPublicKey = pub
+		}
 	}
 	address = strings.TrimSpace(address)
 	if address == "" {
@@ -698,6 +711,11 @@ func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID stri
 	cfg, _, _, err := s.load(ctx, hostID)
 	if err != nil {
 		return "", "", err
+	}
+	if cfg.ServerPublicKey == "" {
+		if pub, err := wireGuardPublicKey(cfg.ServerPrivateKey); err == nil {
+			cfg.ServerPublicKey = pub
+		}
 	}
 	if cfg.ServerPublicKey == "" {
 		return "", "", fmt.Errorf("server keys are missing; save server settings first")
