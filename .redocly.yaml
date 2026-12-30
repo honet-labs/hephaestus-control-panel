@@ -1,0 +1,10 @@
+# Spec validation for docs/openapi.yaml. Only structural rules are enforced;
+# operationId/tag boilerplate and per-route 4xx docs are noise while the spec
+# covers the stable core only.
+extends:
+  - recommended
+rules:
+  operation-operationId: off
+  operation-4xx-response: off
+  tag-description: off
+  no-server-example.com: off

@@ -2,6 +2,11 @@
 
 Base URL: `http://localhost:5000/api/v1`
 
+`docs/openapi.yaml` is the machine-readable contract for the stable core
+(auth, SSH connections, HAProxy, WireGuard) and is validated in CI. This
+document describes the full surface, including routes whose shape can still
+change.
+
 ## 1. Authentication
 
 ### POST `/auth/login`

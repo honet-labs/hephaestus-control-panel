@@ -13,37 +13,38 @@ multi-step refactor; each has a concrete next action.
 - CI actions pinned by SHA, PostgreSQL image pinned by digest, Dependabot added.
 - `no-new-privileges` on all compose services.
 - `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, issue/PR templates.
-- Frontend: self-hosted fonts, single axios module, Prettier, axios CVE fixed.
+- Frontend: self-hosted fonts, single axios module, axios CVE fixed.
 - Vendor MIB licensing documented in `NOTICE`.
+- Engine and panel run as uid/gid 10001 with the Docker socket group added; the
+  image is unprivileged apart from that group membership.
+- Vendor MIB tree removed from git; the image downloads the pack from
+  `honet-labs/hephaestus-mibs` (`MIB_PACK_URL`).
+- Router split: `cmd/server/main.go` is wiring only, one `internal/router/*.go`
+  file per module.
+- Numbered migrations (`upgrade_NNNNNN_*.sql`), applied in filename order, so
+  two branches can add schema changes without colliding.
+- `.agents/` is local-only and gitignored; history rewritten to drop it along
+  with `server/` and the MIB tree.
+- Prettier reformat plus ESLint flat config, type-check and spec validation are
+  CI gates; vitest covers `web/src`.
+- `docs/openapi.yaml` describes the stable core (auth, connections, HAProxy,
+  WireGuard) and is linted in CI.
+- Table-driven tests for `RequirePermission`/`RequireAnyPermission`/`RequireRole`
+  and a PostgreSQL repository test for the fail-closed credential path.
 
 ## Deferred (with plan)
 
-1. **Run containers as non-root.** The engine needs the Docker socket
-   (root-equivalent) and writes to bind mounts, so this needs a socket proxy
-   (`tecnativa/docker-socket-proxy`) plus a one-time `chown` of `data/`,
-   `logs/` and `backups/` in `install.sh`, and a migration note for existing
-   installs. Deferring avoids breaking running deployments.
-2. **Vendor MIB tree.** `data/mibs` (12 MB, ~4.8k files) stays for now because
-   dropping it breaks SNMP translation on fresh installs. Next step: publish a
-   downloadable MIB pack, fetch it during install, and verify each vendor's
-   redistribution terms before keeping it in git.
-3. **Split `cmd/server/main.go` (351 routes) into per-module routers.** Pure
-   move; needs a handler container struct. Do one module per PR to keep review
-   small.
-4. **Extract shared UI components** (`Modal`, `ConfirmDialog`, `DataTable`,
+1. **Extract shared UI components** (`Modal`, `ConfirmDialog`, `DataTable`,
    `EmptyState`, `Toast`) and migrate views. Start with the WireGuard view, then
    HAProxy, then the four 5k-line views.
-5. **Split oversized views/services** (`RemoteHostView` 6.2k lines,
+2. **Split oversized views/services** (`RemoteHostView` 6.2k lines,
    `OpenSearchClusterView` 5k, `monitoring_instance_service.go` 3.4k). One
    extraction per PR; no behaviour change.
-7. **OpenAPI spec.** Add `docs/openapi.yaml` for the stable core (auth, remote
-   hosts, connections, WireGuard, HAProxy) and generate the client types.
-   Generating for all 351 routes comes later.
-8. **Testing.** Current coverage: services ~10%, handlers ~2%, repository ~0%.
-   Add table-driven tests for auth/permission middleware, validator functions
-   and one repository suite against the CI PostgreSQL service.
-9. **Frontend lint.** Prettier is configured but the codebase has not been
-   reformatted (large diff). Reformat in a dedicated PR, then add ESLint
-   (flat config, vue + typescript) and gate it.
-10. **TypeScript API types** generated from OpenAPI instead of ad-hoc interfaces
-    in each view.
+3. **Widen test coverage.** Middleware and one repository path are covered;
+   handlers (~2%) and most repositories have nothing. Next: handler tests for
+   the connection and WireGuard routes, then a repository suite per module.
+4. **TypeScript API types** generated from `docs/openapi.yaml` instead of
+   ad-hoc interfaces in each view. Needs the spec to cover every route the views
+   call, so it follows the per-module expansion below.
+5. **Extend `docs/openapi.yaml`** to the remaining modules (Docker, monitoring,
+   reports, SNMP, backups). Do one module per PR; the spec is validated in CI.

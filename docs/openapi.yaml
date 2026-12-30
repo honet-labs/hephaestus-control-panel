@@ -1,0 +1,559 @@
+openapi: 3.0.3
+info:
+  title: Hephaestus Control Panel API (core)
+  version: 2.0.0
+  description: |
+    Stable core of the HCP API: authentication, the SSH connection registry, and
+    the HAProxy and WireGuard modules. These are the routes whose contract is
+    frozen for external clients.
+
+    Every response is JSON. Successful responses carry `success: true` plus
+    `data` and/or `message`; failures carry `success: false` and `error`.
+    Endpoints outside this file exist (Docker, monitoring, reports, ...) but
+    their shape may still change; see `docs/03-api-reference.md`.
+
+    Authentication uses the `hephaestus_session` cookie set by `/auth/login`.
+    CLI clients may instead send `Authorization: Bearer <session-token>`.
+
+    Permission keys are enforced per route: `manage` implies `read`.
+  license:
+    name: MIT
+    url: https://github.com/honet-labs/hephaestus-control-panel/blob/main/LICENSE
+servers:
+  - url: https://localhost/api/v1
+    description: Same origin as the panel (nginx proxies /api to the engine)
+  - url: http://localhost:5000/api/v1
+    description: Direct engine access (development)
+tags:
+  - name: auth
+  - name: connections
+  - name: haproxy
+  - name: wireguard
+security:
+  - cookieAuth: []
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags: [auth]
+      security: []
+      summary: Exchange credentials for a session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string, format: password }
+                mfaCode:
+                  type: string
+                  description: Six digit TOTP, required when MFA is enabled
+                rememberMe: { type: boolean }
+                neverExpire: { type: boolean }
+      responses:
+        '200':
+          description: Session created; the cookie is set on this response
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { description: Login rate limit reached }
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Invalidate the current session
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+  /auth/me:
+    get:
+      tags: [auth]
+      summary: Current user and effective permissions
+      responses:
+        '200':
+          description: User record
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /ssh-connections:
+    get:
+      tags: [connections]
+      summary: List registered SSH connections (secrets never returned)
+      responses:
+        '200':
+          description: Connection list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/SSHConnection' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [connections]
+      summary: Create or update an SSH connection
+      description: |
+        Send `password` or `sshKey` as `********` (or omit it) to keep the stored
+        secret. Encryption failures abort the save; a secret is never dropped
+        silently.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SSHConnectionInput' }
+      responses:
+        '200':
+          description: Saved connection (secrets removed)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/SSHConnection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /ssh-connections/test:
+    post:
+      tags: [connections]
+      summary: Dial a host with the supplied or stored credentials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SSHConnectionInput' }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /ssh-connections/{id}:
+    delete:
+      tags: [connections]
+      summary: Remove a connection
+      parameters:
+        - $ref: '#/components/parameters/ConnectionID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /haproxy/{id}/config:
+    parameters:
+      - $ref: '#/components/parameters/ConnectionID'
+    get:
+      tags: [haproxy]
+      summary: Stored HAProxy configuration for a connection
+      responses:
+        '200':
+          description: Configuration
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/HAProxyConfig' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [haproxy]
+      summary: Save a configuration (does not touch the host)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HAProxyConfig' }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /haproxy/{id}/apply:
+    parameters:
+      - $ref: '#/components/parameters/ConnectionID'
+    post:
+      tags: [haproxy]
+      summary: Validate and reload HAProxy on the host
+      responses:
+        '200':
+          description: Applied; `output` holds the command output
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      output: { type: string }
+        '502':
+          description: Validation or reload failed; `output` explains why
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Error'
+                  - type: object
+                    properties:
+                      output: { type: string }
+  /haproxy/{id}/status:
+    parameters:
+      - $ref: '#/components/parameters/ConnectionID'
+    get:
+      tags: [haproxy]
+      summary: Installed state and runtime status
+      responses:
+        '200':
+          description: Status payload
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data: { type: object, additionalProperties: true }
+
+  /wireguard/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ConnectionID'
+    get:
+      tags: [wireguard]
+      summary: WireGuard server configuration and peers
+      responses:
+        '200':
+          description: Configuration with live peer status
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/WireGuardConfig' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /wireguard/{id}/server:
+    parameters:
+      - $ref: '#/components/parameters/ConnectionID'
+    put:
+      tags: [wireguard]
+      summary: Update server settings (interface, address, port, NAT, MTU)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WireGuardConfig' }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /wireguard/{id}/apply:
+    parameters:
+      - $ref: '#/components/parameters/ConnectionID'
+    post:
+      tags: [wireguard]
+      summary: Render and apply the configuration on the host
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '502': { $ref: '#/components/responses/BadRequest' }
+  /wireguard/{id}/peers:
+    parameters:
+      - $ref: '#/components/parameters/ConnectionID'
+    post:
+      tags: [wireguard]
+      summary: Add a peer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WireGuardPeerInput' }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /wireguard/{id}/peers/{peerId}:
+    parameters:
+      - $ref: '#/components/parameters/ConnectionID'
+      - $ref: '#/components/parameters/PeerID'
+    put:
+      tags: [wireguard]
+      summary: Rename a peer or change its address/allowed IPs
+      description: |
+        Public and private keys are immutable. Rotating a key means deleting the
+        peer and adding it again, so a stale key cannot keep access.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                address: { type: string, example: 10.8.0.2/32 }
+                allowedIps: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+    delete:
+      tags: [wireguard]
+      summary: Remove a peer
+      description: The stored change is final; live removal is best effort.
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+  /wireguard/{id}/peers/{peerId}/client:
+    parameters:
+      - $ref: '#/components/parameters/ConnectionID'
+      - $ref: '#/components/parameters/PeerID'
+    get:
+      tags: [wireguard]
+      summary: Rendered client .conf text and QR data URL
+      description: |
+        Peers imported by public key have no private key on the server, so a
+        template is returned instead of a QR code (`hasPrivateKey: false`).
+      responses:
+        '200':
+          description: Client configuration
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          config: { type: string }
+                          qrCode:
+                            type: string
+                            description: data URL; empty when the server has no private key for the peer
+  /wireguard/{id}/peers/{peerId}/client-configs:
+    parameters:
+      - $ref: '#/components/parameters/ConnectionID'
+      - $ref: '#/components/parameters/PeerID'
+    get:
+      tags: [wireguard]
+      summary: List saved client configuration snapshots
+      responses:
+        '200':
+          description: Snapshot list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/WireGuardClientConfig' }
+    post:
+      tags: [wireguard]
+      summary: Save the current rendered config as a named snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+  /wireguard/{id}/peers/{peerId}/client-configs/{configId}:
+    parameters:
+      - $ref: '#/components/parameters/ConnectionID'
+      - $ref: '#/components/parameters/PeerID'
+      - name: configId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [wireguard]
+      summary: Download a saved snapshot as a .conf file
+      responses:
+        '200':
+          description: Plain text attachment
+          content:
+            text/plain:
+              schema: { type: string }
+    delete:
+      tags: [wireguard]
+      summary: Delete a saved snapshot
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: hephaestus_session
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Session token issued by /auth/login
+  parameters:
+    ConnectionID:
+      name: id
+      in: path
+      required: true
+      description: ID from /ssh-connections
+      schema: { type: string, example: sshc-6bf53da73d }
+    PeerID:
+      name: peerId
+      in: path
+      required: true
+      schema: { type: string }
+  responses:
+    SuccessOnly:
+      description: Acknowledgement
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Ack' }
+    BadRequest:
+      description: Validation or transport error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: No valid session
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Session valid, permission missing for this feature
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Ack:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string }
+    Success:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string }
+        data: {}
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        error: { type: string }
+        feature: { type: string, description: Present on permission failures }
+        required: { type: string, enum: [read, manage] }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        role: { type: string, enum: [ADMIN, OPERATOR, VIEWER] }
+        permissions:
+          type: object
+          additionalProperties: { type: string, enum: [none, read, manage] }
+        email: { type: string }
+    SSHConnectionInput:
+      type: object
+      required: [name, host, username]
+      properties:
+        id: { type: string, description: Omit to create }
+        name: { type: string, maxLength: 120 }
+        host: { type: string }
+        port: { type: integer, default: 22 }
+        username: { type: string }
+        authType: { type: string, enum: [password, key] }
+        password:
+          type: string
+          description: Omit or send `********` to keep the stored password
+        sshKey:
+          type: string
+          description: Omit or send `********` to keep the stored key
+        groupName: { type: string }
+        tags: { type: array, items: { type: string } }
+    SSHConnection:
+      allOf:
+        - $ref: '#/components/schemas/SSHConnectionInput'
+        - type: object
+          properties:
+            createdAt: { type: string, format: date-time }
+    HAProxyConfig:
+      type: object
+      properties:
+        hostId: { type: string }
+        mode: { type: string, enum: [form, raw] }
+        raw: { type: string, description: Full haproxy.cfg when mode is raw }
+        frontends: { type: array, items: { type: object, additionalProperties: true } }
+        backends: { type: array, items: { type: object, additionalProperties: true } }
+        updatedAt: { type: string, format: date-time }
+    WireGuardPeerInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        address: { type: string, example: 10.8.0.2/32 }
+        allowedIps:
+          type: string
+          default: "0.0.0.0/0, ::/0"
+        publicKey: { type: string, description: Provide to import a peer without its private key }
+        privateKey: { type: string }
+        presharedKey: { type: string }
+        pskMode: { type: string }
+    WireGuardConfig:
+      type: object
+      properties:
+        hostId: { type: string }
+        interface: { type: string, example: wg0 }
+        address: { type: string, example: 10.8.0.1/24 }
+        listenPort: { type: integer }
+        endpoint: { type: string, description: Public host:port written into client configs }
+        dns: { type: string }
+        natEnabled: { type: boolean }
+        natInterface: { type: string }
+        mtu: { type: integer, default: 1420 }
+        clientAllowedIPs: { type: string }
+        keepalive: { type: integer }
+        serverPublicKey: { type: string }
+        installed: { type: boolean }
+        active: { type: boolean }
+        statusMessage: { type: string }
+        updatedAt: { type: string, format: date-time }
+        peers:
+          type: array
+          items: { $ref: '#/components/schemas/WireGuardPeer' }
+    WireGuardPeer:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        publicKey: { type: string }
+        address: { type: string }
+        allowedIps: { type: string }
+        hasPrivateKey: { type: boolean }
+        latestHandshake: { type: integer }
+        transferRx: { type: integer }
+        transferTx: { type: integer }
+        createdAt: { type: string, format: date-time }
+        clientConfigs:
+          type: array
+          items: { $ref: '#/components/schemas/WireGuardClientConfig' }
+    WireGuardClientConfig:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        createdAt: { type: string, format: date-time }

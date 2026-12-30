@@ -1,4 +1,14 @@
-.PHONY: dev build run test lint fmt typecheck verify docker-up docker-down clean
+.PHONY: dev dev-backend dev-frontend build run test lint fmt verify docker-up docker-down clean
+
+# Backend + frontend dev servers with PostgreSQL from compose. Ctrl-C stops both.
+# No seed users ship with the app: on a fresh database the panel shows first-run
+# setup and you create the admin account there.
+dev: .env
+	docker compose up -d database
+	@set -a; . ./.env; set +a; ( cd web && npm run dev ) & go run ./cmd/server & wait
+
+.env:
+	@echo "Missing .env. Copy .env.example and set APP_ENCRYPTION_KEY (openssl rand -hex 32)." >&2; exit 1
 
 # Run backend development server
 dev-backend:

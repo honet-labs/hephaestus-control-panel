@@ -2,7 +2,17 @@
 
 ## Local development
 
-Backend and frontend run as two processes:
+The quickest path needs only Docker for PostgreSQL:
+
+```bash
+cp .env.example .env               # set APP_ENCRYPTION_KEY: openssl rand -hex 32
+make dev                           # PostgreSQL + backend + Vite dev server
+```
+
+A fresh database has no users; the panel shows first-run setup, where you create
+the admin account. Nothing is seeded with sample data, so lists start empty.
+
+Backend and frontend can also run as two processes:
 
 ```bash
 # terminal 1
