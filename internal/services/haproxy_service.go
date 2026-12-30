@@ -258,6 +258,42 @@ func validateHAProxyConfig(cfg *domain.HAProxyConfig) error {
 	return nil
 }
 
+// haproxySection is one top-level block of an haproxy.cfg file.
+type haproxySection struct {
+	keyword string
+	text    string
+}
+
+// splitHAProxySections groups a config into top-level sections by their leading
+// keyword, so the form renderer can reuse everything it does not model itself.
+func splitHAProxySections(raw string) []haproxySection {
+	var sections []haproxySection
+	var cur *haproxySection
+	var b strings.Builder
+	flush := func() {
+		if cur != nil {
+			cur.text = strings.TrimRight(b.String(), "\n")
+			sections = append(sections, *cur)
+			b.Reset()
+		}
+	}
+	for _, line := range strings.Split(raw, "\n") {
+		trimmed := strings.TrimSpace(line)
+		topLevel := line != "" && line[0] != ' ' && line[0] != '\t'
+		if topLevel && trimmed != "" && !strings.HasPrefix(trimmed, "#") {
+			flush()
+			cur = &haproxySection{keyword: strings.Fields(trimmed)[0]}
+			b.WriteString(line + "\n")
+			continue
+		}
+		if cur != nil {
+			b.WriteString(line + "\n")
+		}
+	}
+	flush()
+	return sections
+}
+
 // renderHAProxyConfig turns the model into an haproxy.cfg file.
 func renderHAProxyConfig(cfg *domain.HAProxyConfig) string {
 	if cfg.Mode == "raw" {
@@ -268,11 +304,36 @@ func renderHAProxyConfig(cfg *domain.HAProxyConfig) string {
 		return raw
 	}
 
+	// Keep the parts of the imported file the form does not model (global tuning,
+	// defaults, listen, resolvers, ...). Frontend/backend blocks come from the model
+	// only, otherwise an imported raw file would duplicate them.
+	var globals, defaults, others []string
+	for _, s := range splitHAProxySections(cfg.Raw) {
+		switch s.keyword {
+		case "global":
+			globals = append(globals, s.text)
+		case "defaults":
+			defaults = append(defaults, s.text)
+		case "frontend", "backend":
+			// rendered from the model below
+		default:
+			others = append(others, s.text)
+		}
+	}
+
 	var b strings.Builder
 	b.WriteString("# Managed by Hephaestus Control Panel. Frontend/backend forms render this file.\n")
 	b.WriteString("# Use raw mode to keep manual configuration.\n\n")
-	b.WriteString("global\n    daemon\n    maxconn 2048\n\n")
-	b.WriteString("defaults\n    mode http\n    timeout connect 5s\n    timeout client 30s\n    timeout server 30s\n")
+	if len(globals) > 0 {
+		b.WriteString(strings.Join(globals, "\n") + "\n\n")
+	} else {
+		b.WriteString("global\n    daemon\n    maxconn 2048\n\n")
+	}
+	if len(defaults) > 0 {
+		b.WriteString(strings.Join(defaults, "\n") + "\n")
+	} else {
+		b.WriteString("defaults\n    mode http\n    timeout connect 5s\n    timeout client 30s\n    timeout server 30s\n")
+	}
 
 	for _, be := range cfg.Backends {
 		b.WriteString("\nbackend " + be.Name + "\n")
@@ -301,9 +362,8 @@ func renderHAProxyConfig(cfg *domain.HAProxyConfig) string {
 		}
 	}
 
-	if extra := strings.TrimSpace(cfg.Raw); extra != "" {
-		b.WriteString("\n# additional directives\n")
-		b.WriteString(extra + "\n")
+	for _, extra := range others {
+		b.WriteString("\n" + extra + "\n")
 	}
 	return b.String()
 }

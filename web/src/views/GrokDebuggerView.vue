@@ -30,12 +30,17 @@ const testPattern = async () => {
 <template>
   <div class="space-y-6 max-w-7xl mx-auto font-sans">
     <!-- Header -->
-    <div class="border-b border-slate-200 dark:border-[#1b2234] pb-4 flex items-center gap-2">
-      <InfoButton
-        title="Grok Regex Debugger"
-        description="Test and validate log parsing Grok patterns interactively against sample log lines."
-        />
-      <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Grok Regex Debugger</h1>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <InfoButton
+            title="Grok Regex Debugger"
+            description="Test and validate log parsing Grok patterns interactively against sample log lines."
+            />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Grok Regex Debugger</h1>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Test and validate log parsing Grok patterns interactively against sample log lines.</p>
+      </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">

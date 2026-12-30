@@ -501,14 +501,17 @@ onMounted(() => {
 
     <!-- Standard Header (AGENTS.md: Pure text h1, no icons, no badges) -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
-      <div class="flex items-center gap-2">
-        <InfoButton
-          title="Server Inventory"
-          description="Comprehensive hardware, CPU architecture, memory DIMMs, storage disks, and GPU specifications."
-          />
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Server Inventory
-        </h1>
+      <div>
+        <div class="flex items-center gap-2">
+          <InfoButton
+            title="Server Inventory"
+            description="Comprehensive hardware, CPU architecture, memory DIMMs, storage disks, and GPU specifications."
+            />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Server Inventory
+          </h1>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Hardware, CPU, memory DIMMs, storage disks, and GPU specifications.</p>
       </div>
 
       <!-- Action Buttons Toolbar -->

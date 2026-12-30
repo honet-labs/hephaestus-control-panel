@@ -491,14 +491,17 @@ onMounted(() => {
 
     <!-- Standard Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
-      <div class="flex items-center gap-2">
-        <InfoButton
-          title="Status Pages"
-          description="Publish service availability and monitor real-time infrastructure health."
-          />
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Status Pages
-        </h1>
+      <div>
+        <div class="flex items-center gap-2">
+          <InfoButton
+            title="Status Pages"
+            description="Publish service availability and monitor real-time infrastructure health."
+            />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Status Pages
+          </h1>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Publish service availability and monitor real-time infrastructure health.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button

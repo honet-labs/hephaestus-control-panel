@@ -1,6 +1,7 @@
 package services
 
 import (
+	"strings"
 	"testing"
 
 	"go-hephaestus/internal/core/domain"
@@ -84,5 +85,44 @@ func TestPopulateHAProxyForm(t *testing.T) {
 	populateHAProxyForm(cfg)
 	if len(cfg.Frontends) != 2 {
 		t.Errorf("populate overwrote existing frontends: %+v", cfg.Frontends)
+	}
+}
+
+func TestRenderHAProxyConfigKeepsExtrasWithoutDuplicates(t *testing.T) {
+	raw := `# manual header
+global
+    daemon
+    maxconn 4096
+
+defaults
+    mode http
+    timeout connect 9s
+
+frontend fe_grafana
+    bind *:3000
+    default_backend be_grafana
+
+backend be_grafana
+    server s1 10.0.0.5:3000 check
+
+listen stats
+    bind *:9000
+    stats enable
+`
+	fe, be := parseHAProxyConfig(raw)
+	cfg := &domain.HAProxyConfig{Mode: "form", Raw: raw, Frontends: fe, Backends: be}
+	out := renderHAProxyConfig(cfg)
+
+	if got := strings.Count(out, "frontend fe_grafana"); got != 1 {
+		t.Errorf("expected exactly one frontend block, got %d\n%s", got, out)
+	}
+	if got := strings.Count(out, "\nbackend be_grafana"); got != 1 {
+		t.Errorf("expected exactly one backend block, got %d\n%s", got, out)
+	}
+	if !strings.Contains(out, "maxconn 4096") {
+		t.Errorf("global tuning from raw was dropped:\n%s", out)
+	}
+	if !strings.Contains(out, "listen stats") {
+		t.Errorf("listen section from raw was dropped:\n%s", out)
 	}
 }

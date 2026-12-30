@@ -1409,15 +1409,18 @@ onUnmounted(() => {
 <template>
   <div class="space-y-6 w-full font-sans">
     <!-- Header -->
-    <div class="border-b border-slate-200 dark:border-slate-800 pb-4 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <InfoButton
-          title="System Settings & Services"
-          description="Manage HCP system parameters, background service daemons, user access control, database connection, and audit trail."
-          />
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          System Settings & Services
-        </h1>
+    <div class="border-b border-slate-200 dark:border-slate-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <InfoButton
+            title="System Settings & Services"
+            description="Manage HCP system parameters, background service daemons, user access control, database connection, and audit trail."
+            />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            System Settings & Services
+          </h1>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage system parameters, background services, users, database connection, and audit trail.</p>
       </div>
 
       <div>

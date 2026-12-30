@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted } from 'vue';
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
+import InfoButton from '../components/InfoButton.vue';
 import {
   Database,
   Cloud,
@@ -1755,9 +1756,15 @@ onMounted(() => {
   <div v-if="!canRead" class="space-y-6 max-w-7xl mx-auto font-sans">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4">
       <div>
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Backup Manager
-        </h1>
+        <div class="flex items-center gap-2">
+          <InfoButton
+            title="Backup Manager"
+            description="Automated database & Docker container backups, cross-host container restore, and multi-storage disaster recovery."
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Backup Manager
+          </h1>
+        </div>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Automated multi-database & Docker container backups and disaster recovery.
         </p>
@@ -1785,17 +1792,18 @@ onMounted(() => {
   </div>
 
   <div v-else class="space-y-6 max-w-7xl mx-auto font-sans">    <!-- Header -->
-    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          @click="openInfoPopup('Backup Manager', 'Automated database & Docker container backups, cross-host container restore, and multi-storage disaster recovery.')"
-          class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
-          title="Backup Manager Info"
-        >
-          <Info class="w-4 h-4" />
-        </button>
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Backup Manager</h1>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <InfoButton
+            title="Backup Manager"
+            description="Automated database & Docker container backups, cross-host container restore, and multi-storage disaster recovery."
+          />
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Backup Manager</h1>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Automated multi-database & Docker container backups and disaster recovery.
+        </p>
       </div>
 
       <div class="flex items-center gap-2">
@@ -1812,8 +1820,8 @@ onMounted(() => {
           @click="openRunBackupModal"
           class="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition shadow-sm cursor-pointer"
         >
-          <Play class="w-3.5 h-3.5 fill-current" />
-          <span>RUN BACKUP NOW</span>
+          <Play class="w-3.5 h-3.5" />
+          <span>Run Backup Now</span>
         </button>
       </div>
     </div>

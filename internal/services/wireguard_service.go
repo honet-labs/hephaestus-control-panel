@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"regexp"
@@ -23,6 +24,7 @@ var (
 	wireguardNamePattern  = regexp.MustCompile(`^[A-Za-z0-9_. -]{1,40}$`)
 	wireguardIfacePattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,15}$`)
 	wireguardDNSPattern   = regexp.MustCompile(`^[A-Za-z0-9.,: _-]*$`)
+	errWireGuardNoConfig  = errors.New("no wireguard config found")
 )
 
 type WireGuardService struct {
@@ -111,6 +113,191 @@ func defaultWireGuardConfig(hostCfg *domain.RemoteHostConfig) *domain.WireGuardC
 		DNS:          "1.1.1.1",
 		NatInterface: "eth0",
 	}
+}
+
+// importWireGuardConfig reads the running /etc/wireguard/<iface>.conf when the
+// panel has no saved config yet, so an existing VPN shows up instead of defaults.
+func (s *WireGuardService) importWireGuardConfig(ctx context.Context, hostCfg *domain.RemoteHostConfig) (*domain.WireGuardConfig, string, error) {
+	lsOut, err := runElevatedCommand(s.sshService, hostCfg, "ls -1 /etc/wireguard/*.conf 2>/dev/null | head -n 1")
+	if err != nil {
+		return nil, "", err
+	}
+	path := strings.TrimSpace(lsOut)
+	if path == "" {
+		return nil, "", errWireGuardNoConfig
+	}
+	base := path[strings.LastIndex(path, "/")+1:]
+	iface := strings.TrimSuffix(base, ".conf")
+	if !wireguardIfacePattern.MatchString(iface) {
+		return nil, "", fmt.Errorf("unsupported interface file %q", base)
+	}
+	content, err := runElevatedCommand(s.sshService, hostCfg, "cat "+shellQuote(path))
+	if err != nil {
+		return nil, iface, err
+	}
+	return parseWireGuardConfig(content, iface, hostCfg), iface, nil
+}
+
+// parseWireGuardConfig parses a wg-quick config into the panel model. Secrets stay
+// in memory only; the caller decides whether to adopt the config.
+func parseWireGuardConfig(raw, iface string, hostCfg *domain.RemoteHostConfig) *domain.WireGuardConfig {
+	cfg := defaultWireGuardConfig(hostCfg)
+	cfg.Interface = iface
+	cfg.Address = ""
+	cfg.ListenPort = 0
+	cfg.ServerPrivateKey = ""
+	cfg.ServerPublicKey = ""
+	cfg.Peers = nil
+
+	section := ""
+	var peer *domain.WireGuardPeer
+	peerCount := 0
+	flush := func() {
+		if peer == nil {
+			return
+		}
+		peerCount++
+		if peer.ID == "" {
+			peer.ID = fmt.Sprintf("wgp-import-%d-%d", time.Now().UnixNano(), peerCount)
+		}
+		if peer.Name == "" {
+			peer.Name = fmt.Sprintf("peer-%d", peerCount)
+		}
+		if peer.Address == "" {
+			peer.Address = peerAddressFromAllowedIPs(peer.AllowedIPs)
+		}
+		if peer.AllowedIPs == "" {
+			peer.AllowedIPs = peer.Address
+		}
+		cfg.Peers = append(cfg.Peers, *peer)
+		peer = nil
+	}
+
+	for _, line := range strings.Split(raw, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		if strings.HasPrefix(line, "#") {
+			if section == "peer" && peer != nil && peer.Name == "" {
+				peer.Name = strings.TrimSpace(strings.TrimPrefix(line, "#"))
+			}
+			continue
+		}
+		if strings.HasPrefix(line, "[") {
+			flush()
+			switch strings.ToLower(strings.Trim(line, "[] ")) {
+			case "interface":
+				section = "interface"
+			case "peer":
+				section = "peer"
+				peer = &domain.WireGuardPeer{}
+			}
+			continue
+		}
+		idx := strings.Index(line, "=")
+		if idx < 0 {
+			continue
+		}
+		key := strings.ToLower(strings.TrimSpace(line[:idx]))
+		val := strings.TrimSpace(line[idx+1:])
+		switch section {
+		case "interface":
+			switch key {
+			case "address":
+				cfg.Address = firstCSV(val)
+			case "listenport":
+				cfg.ListenPort, _ = strconv.Atoi(val)
+			case "privatekey":
+				cfg.ServerPrivateKey = val
+			case "dns":
+				cfg.DNS = val
+			case "postup":
+				if strings.Contains(strings.ToLower(val), "masquerade") {
+					cfg.NatEnabled = true
+					if iface := natInterfaceFromPostUp(val); iface != "" {
+						cfg.NatInterface = iface
+					}
+				}
+			}
+		case "peer":
+			if peer == nil {
+				continue
+			}
+			switch key {
+			case "publickey":
+				peer.PublicKey = val
+			case "presharedkey":
+				peer.PresharedKey = val
+			case "allowedips":
+				peer.AllowedIPs = val
+			}
+		}
+	}
+	flush()
+
+	if cfg.ServerPrivateKey != "" {
+		if pub, err := wireGuardPublicKey(cfg.ServerPrivateKey); err == nil {
+			cfg.ServerPublicKey = pub
+		}
+	}
+	if cfg.ListenPort == 0 {
+		cfg.ListenPort = 51820
+	}
+	if cfg.Address == "" {
+		cfg.Address = "10.8.0.1/24"
+	}
+	return cfg
+}
+
+func wireGuardPublicKey(privateB64 string) (string, error) {
+	raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(privateB64))
+	if err != nil {
+		return "", err
+	}
+	key, err := ecdh.X25519().NewPrivateKey(raw)
+	if err != nil {
+		return "", err
+	}
+	return base64.StdEncoding.EncodeToString(key.PublicKey().Bytes()), nil
+}
+
+func firstCSV(value string) string {
+	for _, part := range strings.Split(value, ",") {
+		if part = strings.TrimSpace(part); part != "" {
+			return part
+		}
+	}
+	return ""
+}
+
+func peerAddressFromAllowedIPs(value string) string {
+	first := ""
+	for _, part := range strings.Split(value, ",") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		if first == "" {
+			first = part
+		}
+		if part == "0.0.0.0/0" || part == "::/0" {
+			continue
+		}
+		if _, _, err := net.ParseCIDR(part); err == nil {
+			return part
+		}
+	}
+	return first
+}
+
+var wireGuardNatIface = regexp.MustCompile(`-o\s+(\S+)`)
+
+func natInterfaceFromPostUp(value string) string {
+	if m := wireGuardNatIface.FindStringSubmatch(value); len(m) > 1 {
+		return strings.Trim(m[1], `"'`)
+	}
+	return ""
 }
 
 func (s *WireGuardService) load(ctx context.Context, hostID string) (*domain.WireGuardConfig, *wireGuardStored, *domain.RemoteHostConfig, error) {
@@ -265,9 +452,20 @@ func validateWireGuardServer(cfg *domain.WireGuardConfig) error {
 
 // Get returns the saved config with live interface and peer state from the host.
 func (s *WireGuardService) Get(ctx context.Context, hostID string) (*domain.WireGuardConfig, error) {
-	cfg, _, hostCfg, err := s.load(ctx, hostID)
+	cfg, stored, hostCfg, err := s.load(ctx, hostID)
 	if err != nil {
 		return nil, err
+	}
+
+	// Adopt the live config on first use so the panel shows the VPN already running.
+	if stored.Interface == "" {
+		imported, _, importErr := s.importWireGuardConfig(ctx, hostCfg)
+		if importErr == nil && imported != nil {
+			cfg = imported
+			_ = s.save(ctx, cfg, 0)
+		} else if importErr != nil && !errors.Is(importErr, errWireGuardNoConfig) {
+			cfg.StatusMessage = "could not import existing WireGuard config: " + importErr.Error()
+		}
 	}
 
 	live, liveErr := s.livePeers(ctx, hostCfg, cfg.Interface)

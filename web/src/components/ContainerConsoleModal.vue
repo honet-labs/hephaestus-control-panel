@@ -41,10 +41,6 @@ const resetTerminal = () => {
   terminalHost.value = null;
 };
 
-const writeLine = (text: string) => {
-  term?.writeln(`\r\n\x1b[33m${text}\x1b[0m`);
-};
-
 const closeSocket = () => {
   if (ws) {
     ws.onclose = null;
@@ -66,11 +62,14 @@ const sendResize = () => {
 };
 
 const connect = () => {
-  if (!props.connectionId || !props.containerId) return;
+  if (!props.connectionId || !props.containerId || connecting.value) return;
   closeSocket();
   connected.value = false;
   connecting.value = true;
   statusError.value = '';
+  // Every reconnect starts a new shell, so drop the old buffer instead of
+  // stacking another prompt on top of the previous session's output.
+  term?.reset();
 
   const token = authStore.token || sessionStorage.getItem('hcp_session') || '';
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -115,9 +114,6 @@ const connect = () => {
     if (ws !== socket) return;
     connected.value = false;
     connecting.value = false;
-    if (term && statusError.value === '') {
-      writeLine('[Console disconnected - click Reconnect]');
-    }
   };
 
 };
@@ -161,7 +157,6 @@ const initTerminal = async () => {
     });
     return !handler;
   });
-  term.writeln('\x1b[90mOpening shell in container...\x1b[0m');
   connect();
 };
 
