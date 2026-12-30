@@ -858,10 +858,6 @@ CREATE TABLE IF NOT EXISTS ssh_connections (
 );
 CREATE INDEX IF NOT EXISTS idx_ssh_connections_name ON ssh_connections(name);
 
--- Hosts already used by WireGuard/HAProxy keep working: adopt only those into
--- Connections instead of exposing the whole Remote Server inventory.
-INSERT INTO ssh_connections (id, name, host, port, username, auth_type, password_enc, ssh_key_enc, created_by)
-SELECT r.id, r.name, r.host, r.port, r.username, r.auth_type, r.password, r.ssh_key, r.user_id
-FROM remote_host_configs r
-WHERE r.id IN (SELECT host_id FROM wireguard_configs UNION SELECT host_id FROM haproxy_configs)
-ON CONFLICT (id) DO NOTHING;
+-- Connections must start empty: hosts are only added by an operator from the
+-- Connections page. Remove rows adopted automatically by the previous upgrade.
+DELETE FROM ssh_connections WHERE id IN (SELECT id FROM remote_host_configs);

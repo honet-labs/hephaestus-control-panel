@@ -22,7 +22,7 @@ var upgradeSQL string
 
 // currentUpgradeVersion identifies the contents of migrations/upgrade.sql.
 // Bump it whenever statements are added so installed databases apply them.
-const currentUpgradeVersion = 4
+const currentUpgradeVersion = 5
 
 // applyUpgradeSQL runs the incremental schema and seed statements once per
 // database. Every statement is idempotent, but re-running 800 lines on each
