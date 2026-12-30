@@ -51,4 +51,30 @@ AllowedIPs = 0.0.0.0/0
 	if cfg.Peers[1].Name != "peer-2" || cfg.Peers[1].AllowedIPs != "0.0.0.0/0" {
 		t.Errorf("unexpected second peer: %+v", cfg.Peers[1])
 	}
+	if cfg.Peers[0].ID != wireGuardPeerID("peerpublickey=") {
+		t.Errorf("peer id is not derived from the public key: %q", cfg.Peers[0].ID)
+	}
+	if cfg.Peers[0].HasPrivateKey {
+		t.Errorf("imported peer must not claim a stored private key")
+	}
+	// Re-importing the same file keeps the ids stable, so per-peer actions resolve.
+	again := parseWireGuardConfig(raw, "wg0", &domain.RemoteHostConfig{ID: "rhc-test"})
+	if again.Peers[0].ID != cfg.Peers[0].ID {
+		t.Errorf("peer id changed between imports: %q != %q", again.Peers[0].ID, cfg.Peers[0].ID)
+	}
+}
+
+func TestValidateWireGuardPublicKey(t *testing.T) {
+	_, pub, err := generateWireGuardKeypair()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := validateWireGuardPublicKey(pub); err != nil {
+		t.Errorf("generated public key rejected: %v", err)
+	}
+	for _, bad := range []string{"", "not-base64", "c2hvcnQ="} {
+		if err := validateWireGuardPublicKey(bad); err == nil {
+			t.Errorf("expected %q to be rejected", bad)
+		}
+	}
 }

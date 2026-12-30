@@ -4,7 +4,9 @@ import (
 	"context"
 	"crypto/ecdh"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -75,6 +77,22 @@ func generateWireGuardPSK() (string, error) {
 		return "", err
 	}
 	return base64.StdEncoding.EncodeToString(buf), nil
+}
+
+// wireGuardPeerID derives a stable peer id from its public key. Imports of the
+// same server config then keep the same ids, so per-peer actions still resolve.
+func wireGuardPeerID(publicKey string) string {
+	sum := sha256.Sum256([]byte(publicKey))
+	return "wgp-" + hex.EncodeToString(sum[:8])
+}
+
+// validateWireGuardPublicKey accepts a base64 32-byte X25519 public key.
+func validateWireGuardPublicKey(value string) error {
+	raw, err := base64.StdEncoding.DecodeString(value)
+	if err != nil || len(raw) != 32 {
+		return fmt.Errorf("public key must be a base64 encoded 32-byte WireGuard key")
+	}
+	return nil
 }
 
 func encryptSecret(plain string) string {
@@ -157,6 +175,9 @@ func parseWireGuardConfig(raw, iface string, hostCfg *domain.RemoteHostConfig) *
 			return
 		}
 		peerCount++
+		if peer.ID == "" && peer.PublicKey != "" {
+			peer.ID = wireGuardPeerID(peer.PublicKey)
+		}
 		if peer.ID == "" {
 			peer.ID = fmt.Sprintf("wgp-import-%d-%d", time.Now().UnixNano(), peerCount)
 		}
@@ -340,15 +361,17 @@ func (s *WireGuardService) load(ctx context.Context, hostID string) (*domain.Wir
 		cfg.Endpoint, cfg.DNS, cfg.NatInterface = def.Endpoint, def.DNS, def.NatInterface
 	}
 	for _, p := range stored.Peers {
+		private := decryptSecret(p.PrivateKey)
 		cfg.Peers = append(cfg.Peers, domain.WireGuardPeer{
-			ID:           p.ID,
-			Name:         p.Name,
-			PublicKey:    p.PublicKey,
-			PrivateKey:   decryptSecret(p.PrivateKey),
-			PresharedKey: decryptSecret(p.PresharedKey),
-			Address:      p.Address,
-			AllowedIPs:   p.AllowedIPs,
-			CreatedAt:    p.CreatedAt,
+			ID:            p.ID,
+			Name:          p.Name,
+			PublicKey:     p.PublicKey,
+			PrivateKey:    private,
+			PresharedKey:  decryptSecret(p.PresharedKey),
+			Address:       p.Address,
+			AllowedIPs:    p.AllowedIPs,
+			CreatedAt:     p.CreatedAt,
+			HasPrivateKey: private != "",
 		})
 	}
 	return cfg, stored, hostCfg, nil
@@ -607,7 +630,7 @@ func nextFreeAddress(serverAddress string, peers []domain.WireGuardPeer) (string
 	return "", fmt.Errorf("no free address left in %s", ipnet.String())
 }
 
-func (s *WireGuardService) AddPeer(ctx context.Context, hostID, name, address, allowedIPs string, userID int) (*domain.WireGuardPeer, error) {
+func (s *WireGuardService) AddPeer(ctx context.Context, hostID, name, address, allowedIPs, publicKey string, userID int) (*domain.WireGuardPeer, error) {
 	name = strings.TrimSpace(name)
 	if !wireguardNamePattern.MatchString(name) {
 		return nil, fmt.Errorf("invalid peer name")
@@ -649,24 +672,39 @@ func (s *WireGuardService) AddPeer(ctx context.Context, hostID, name, address, a
 		return nil, err
 	}
 
-	priv, pub, err := generateWireGuardKeypair()
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate peer keys: %w", err)
+	publicKey = strings.TrimSpace(publicKey)
+	var priv, psk string
+	if publicKey != "" {
+		if err := validateWireGuardPublicKey(publicKey); err != nil {
+			return nil, err
+		}
+	} else {
+		var err error
+		priv, publicKey, err = generateWireGuardKeypair()
+		if err != nil {
+			return nil, fmt.Errorf("failed to generate peer keys: %w", err)
+		}
+		psk, err = generateWireGuardPSK()
+		if err != nil {
+			return nil, fmt.Errorf("failed to generate preshared key: %w", err)
+		}
 	}
-	psk, err := generateWireGuardPSK()
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate preshared key: %w", err)
+	for _, existing := range cfg.Peers {
+		if existing.PublicKey == publicKey {
+			return nil, fmt.Errorf("a peer with this public key already exists")
+		}
 	}
 
 	peer := domain.WireGuardPeer{
-		ID:           fmt.Sprintf("wgp-%d", time.Now().UnixNano()),
-		Name:         name,
-		PublicKey:    pub,
-		PrivateKey:   priv,
-		PresharedKey: psk,
-		Address:      address,
-		AllowedIPs:   strings.TrimSpace(allowedIPs),
-		CreatedAt:    time.Now(),
+		ID:            wireGuardPeerID(publicKey),
+		Name:          name,
+		PublicKey:     publicKey,
+		PrivateKey:    priv,
+		PresharedKey:  psk,
+		Address:       address,
+		AllowedIPs:    strings.TrimSpace(allowedIPs),
+		CreatedAt:     time.Now(),
+		HasPrivateKey: priv != "",
 	}
 	cfg.Peers = append(cfg.Peers, peer)
 	if err := s.save(ctx, cfg, userID); err != nil {
@@ -728,7 +766,7 @@ func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID stri
 			continue
 		}
 		if p.PrivateKey == "" {
-			return "", "", fmt.Errorf("this peer has no stored private key; remove and re-add it")
+			return "", "", fmt.Errorf("this peer has no private key stored here (imported or added by public key); add the peer with generated keys to download a .conf")
 		}
 		allowed := "0.0.0.0/0, ::/0"
 		var b strings.Builder

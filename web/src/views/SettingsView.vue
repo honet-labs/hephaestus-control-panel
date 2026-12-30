@@ -2224,7 +2224,7 @@ onUnmounted(() => {
               ]"
             >
               <ShieldCheck class="w-3.5 h-3.5" />
-              <span>User & Security Audit Trail ({{ auditLogs.length }})</span>
+              <span>Activity Audit Trail ({{ auditLogs.length }})</span>
             </button>
             <button
               @click="logViewMode = 'system'; fetchSystemLogs()"

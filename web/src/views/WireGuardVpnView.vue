@@ -3,11 +3,12 @@ import { computed, onMounted, ref } from 'vue';
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
 import InfoButton from '../components/InfoButton.vue';
-import { AlertCircle, CheckCircle2, Copy, Download, Plus, QrCode, RefreshCw, Save, ShieldCheck, Trash2, Upload, X } from 'lucide-vue-next';
+import { AlertCircle, CheckCircle2, Copy, Download, Lock, Plus, QrCode, RefreshCw, Save, ShieldCheck, Trash2, Upload, X } from 'lucide-vue-next';
 
 interface Peer {
   id: string; name: string; publicKey: string; address: string; allowedIps: string; createdAt: string;
   endpoint?: string; latestHandshake?: number; transferRx?: number; transferTx?: number; connected?: boolean;
+  hasPrivateKey?: boolean;
 }
 interface WireGuardConfig {
   hostId: string; interface: string; address: string; listenPort: number; endpoint: string; dns: string;
@@ -30,7 +31,7 @@ const confirmApply = ref(false);
 const notice = ref<{ type: 'success' | 'error'; message: string } | null>(null);
 
 const peerModal = ref(false);
-const peerForm = ref({ name: '', address: '' });
+const peerForm = ref({ name: '', address: '', publicKey: '' });
 const clientModal = ref<{ peer: Peer; config: string; qr: string } | null>(null);
 const deleteTarget = ref<Peer | null>(null);
 
@@ -102,14 +103,16 @@ const apply = async () => {
   }
 };
 
-const openAddPeer = () => { peerForm.value = { name: '', address: '' }; peerModal.value = true; };
+const openAddPeer = () => { peerForm.value = { name: '', address: '', publicKey: '' }; peerModal.value = true; };
 
 const addPeer = async () => {
   try {
     const res = await axios.post(`/api/v1/wireguard/${selectedHostId.value}/peers`, peerForm.value);
     peerModal.value = false;
     await load();
-    notify('success', `Peer "${res.data.data.name}" added. Apply to activate it.`);
+    notify('success', peerForm.value.publicKey
+      ? `Peer "${res.data.data.name}" added with the supplied public key. Apply to activate it.`
+      : `Peer "${res.data.data.name}" added with generated keys. Apply to activate it.`);
   } catch (err: any) {
     notify('error', err.response?.data?.error || 'Failed to add peer.');
   }
@@ -283,7 +286,8 @@ onMounted(async () => {
                   <td class="px-4 py-2">{{ formatBytes(peer.transferRx) }} / {{ formatBytes(peer.transferTx) }}</td>
                   <td class="px-4 py-2">
                     <div class="flex items-center justify-end gap-1">
-                      <button v-if="canManage" @click="openClient(peer)" class="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Show client config and QR"><QrCode class="w-3.5 h-3.5" /></button>
+                      <button v-if="canManage && peer.hasPrivateKey" @click="openClient(peer)" class="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Show client config and QR"><QrCode class="w-3.5 h-3.5" /></button>
+                      <span v-else-if="peer.hasPrivateKey === false" class="p-1.5 text-slate-400 dark:text-slate-600" title="Imported or added by public key: no private key stored here, so no .conf/QR. Add a peer with generated keys instead."><Lock class="w-3.5 h-3.5" /></span>
                       <button v-if="canManage" @click="deleteTarget = peer" class="p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20" aria-label="Remove peer"><Trash2 class="w-3.5 h-3.5" /></button>
                     </div>
                   </td>
@@ -307,6 +311,13 @@ onMounted(async () => {
         <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Address (optional, auto from server subnet)
           <input v-model="peerForm.address" placeholder="10.8.0.2/32" class="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-mono dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400" />
         </label>
+        <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Client public key (optional)
+          <input v-model="peerForm.publicKey" placeholder="paste the client's WireGuard public key" class="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-mono dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+        </label>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          Leave the public key empty to generate a keypair here; the .conf and QR code can then be downloaded.
+          Fill it to register a client that already generated its own keys.
+        </p>
         <div class="flex items-center justify-end gap-2 pt-1">
           <button @click="peerModal = false" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Cancel</button>
           <button @click="addPeer" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">Add peer</button>

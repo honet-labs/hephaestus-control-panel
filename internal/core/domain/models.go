@@ -1740,6 +1740,9 @@ type WireGuardPeer struct {
 	Address      string    `json:"address"` // client address, e.g. 10.8.0.2/32
 	AllowedIPs   string    `json:"allowedIps"`
 	CreatedAt    time.Time `json:"createdAt"`
+	// HasPrivateKey is false for peers imported from a server config or added
+	// with an existing public key; their .conf/QR cannot be generated here.
+	HasPrivateKey bool `json:"hasPrivateKey"`
 	// Live fields filled from wg show
 	Endpoint        string `json:"endpoint,omitempty"`
 	LatestHandshake int64  `json:"latestHandshake,omitempty"`

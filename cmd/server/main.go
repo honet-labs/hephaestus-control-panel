@@ -251,6 +251,7 @@ func main() {
 	api := r.Group("/api/v1")
 	api.Use(middleware.GeneralRateLimitMiddleware())
 	api.Use(middleware.AuthMiddleware(authService))
+	api.Use(middleware.ActivityLogMiddleware(userRepo))
 	api.Use(handlers.IntegrationAccessGuard(promService, dpService))
 	{
 		// User & Profile

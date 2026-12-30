@@ -63,13 +63,14 @@ func (h *WireGuardHandler) AddPeer(c *gin.Context) {
 		Name       string `json:"name" binding:"required"`
 		Address    string `json:"address"`
 		AllowedIPs string `json:"allowedIps"`
+		PublicKey  string `json:"publicKey"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Peer name is required"})
 		return
 	}
 	userID, _ := getUserContext(c)
-	peer, err := h.service.AddPeer(c.Request.Context(), hostID, req.Name, req.Address, req.AllowedIPs, userID)
+	peer, err := h.service.AddPeer(c.Request.Context(), hostID, req.Name, req.Address, req.AllowedIPs, req.PublicKey, userID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": err.Error()})
 		return
