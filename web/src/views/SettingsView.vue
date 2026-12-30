@@ -49,7 +49,7 @@ import {
 } from 'lucide-vue-next';
 
 const route = useRoute();
-const activeTab = ref<'services' | 'users' | 'smtp' | 'database' | 'telemetry' | 'audit'>('services');
+const activeTab = ref<'services' | 'users' | 'smtp' | 'database' | 'telemetry' | 'security' | 'audit'>('services');
 const canTelemetry = computed(() => authStore.can('opentelemetry_config', 'read'));
 
 // =================================================================
@@ -1324,6 +1324,54 @@ const getRoleStats = (role: SystemRole) => {
   return { manageCount, readCount, noneCount };
 };
 
+// =================================================================
+// IP ACCESS CONTROL
+// =================================================================
+const ipAccess = ref({ allowlist: '', blocklist: '', currentIp: '' });
+const ipAccessSaving = ref(false);
+const ipAccessNotice = ref<{ message: string; type: 'success' | 'error' } | null>(null);
+
+const linesToList = (value: string) => value.split('\n').map(v => v.trim()).filter(Boolean);
+
+const fetchIPAccess = async () => {
+  try {
+    const res = await axios.get('/api/v1/settings/ip-access');
+    if (res.data.success) {
+      ipAccess.value = {
+        allowlist: (res.data.data.allowlist || []).join('\n'),
+        blocklist: (res.data.data.blocklist || []).join('\n'),
+        currentIp: res.data.data.currentIp || '',
+      };
+    }
+  } catch (err: any) {
+    ipAccessNotice.value = { type: 'error', message: err.response?.data?.error || 'Failed to load IP access rules.' };
+  }
+};
+
+const saveIPAccess = async () => {
+  ipAccessSaving.value = true;
+  try {
+    const res = await axios.put('/api/v1/settings/ip-access', {
+      allowlist: linesToList(ipAccess.value.allowlist),
+      blocklist: linesToList(ipAccess.value.blocklist),
+    });
+    ipAccess.value.allowlist = (res.data.data.allowlist || []).join('\n');
+    ipAccess.value.blocklist = (res.data.data.blocklist || []).join('\n');
+    ipAccessNotice.value = { type: 'success', message: 'Saved. The new rules apply to the next request.' };
+  } catch (err: any) {
+    ipAccessNotice.value = { type: 'error', message: err.response?.data?.error || 'Failed to save IP access rules.' };
+  } finally {
+    ipAccessSaving.value = false;
+  }
+};
+
+const allowCurrentIP = () => {
+  if (!ipAccess.value.currentIp) return;
+  const entries = linesToList(ipAccess.value.allowlist);
+  if (!entries.includes(ipAccess.value.currentIp)) entries.push(ipAccess.value.currentIp);
+  ipAccess.value.allowlist = entries.join('\n');
+};
+
 onMounted(() => {
   if (route.query.tab === 'services') {
     activeTab.value = 'services';
@@ -1337,10 +1385,13 @@ onMounted(() => {
     activeTab.value = 'database';
   } else if (route.query.tab === 'telemetry') {
     activeTab.value = 'telemetry';
+  } else if (route.query.tab === 'security' || route.query.tab === 'ip-access') {
+    activeTab.value = 'security';
   }
   fetchUsers();
   fetchMFAStatus();
   fetchSMTP();
+  fetchIPAccess();
   fetchRoles();
   fetchAuditLogs();
   fetchSystemLogs();
@@ -1504,6 +1555,21 @@ onUnmounted(() => {
       >
         <Radio class="w-3.5 h-3.5" />
         <span>Telemetry Export</span>
+      </button>
+
+      <button
+        role="tab"
+        :aria-selected="activeTab === 'security'"
+        @click="activeTab = 'security'"
+        :class="[
+          'px-4 py-2 rounded-xl font-semibold transition flex items-center gap-2 cursor-pointer',
+          activeTab === 'security'
+            ? 'bg-[#4274D9] text-white border border-[#4274D9] shadow-sm font-bold'
+            : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-transparent'
+        ]"
+      >
+        <Shield class="w-3.5 h-3.5" />
+        <span>IP Access Control</span>
       </button>
 
       <button
@@ -2208,6 +2274,54 @@ onUnmounted(() => {
         </p>
       </div>
       <TelemetryExportSettings />
+    </div>
+
+    <div v-if="activeTab === 'security'" class="space-y-4 animate-in fade-in duration-150">
+      <div class="p-4 bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800 rounded-xl space-y-3 max-w-5xl">
+        <div>
+          <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <Shield class="w-4 h-4 text-slate-500" />
+            <span>Login IP Allowlist &amp; Blocklist</span>
+          </h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            The blocklist always wins. When the allowlist has entries, only those addresses may sign in or call the API, even if the panel URL is public.
+            One IP or CIDR per line (IPv4 or IPv6). Applies to the panel API and login only, not to public status pages.
+          </p>
+        </div>
+
+        <div v-if="ipAccessNotice" class="p-2.5 rounded-lg text-xs border" :class="ipAccessNotice.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'">
+          {{ ipAccessNotice.message }}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-semibold text-slate-700 dark:text-slate-300">Your current IP</span>
+          <code class="font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">{{ ipAccess.currentIp || 'unknown' }}</code>
+          <button @click="allowCurrentIP" :disabled="!ipAccess.currentIp" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+            Add my IP to allowlist
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold text-xs">Allowlist <span class="font-normal text-slate-500 dark:text-slate-400">(empty = everyone not blocked)</span></label>
+            <textarea v-model="ipAccess.allowlist" rows="6" spellcheck="false" placeholder="103.42.245.10&#10;10.20.3.0/24" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-blue-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-slate-700 dark:text-slate-300 mb-1 font-semibold text-xs">Blocklist <span class="font-normal text-slate-500 dark:text-slate-400">(always denied)</span></label>
+            <textarea v-model="ipAccess.blocklist" rows="6" spellcheck="false" placeholder="203.0.113.9&#10;198.51.100.0/24" class="w-full bg-slate-50 dark:bg-[#0f1219] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-blue-500"></textarea>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-amber-600 dark:text-amber-400">
+          Saving is refused if your current IP would be blocked. If you still lock yourself out, clear <code class="font-mono">security_ip_allowlist</code> and <code class="font-mono">security_ip_blocklist</code> in the <code class="font-mono">app_config</code> table.
+        </p>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <button @click="saveIPAccess" :disabled="ipAccessSaving" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+            {{ ipAccessSaving ? 'Saving...' : 'Save IP rules' }}
+          </button>
+        </div>
+      </div>
     </div>
 
     <div v-if="activeTab === 'audit'" class="space-y-4 animate-in fade-in duration-150">

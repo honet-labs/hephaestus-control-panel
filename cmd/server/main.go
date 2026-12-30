@@ -234,8 +234,9 @@ func main() {
 		setupGroup.POST("/complete", setupHandler.CompleteSetup)
 	}
 
-	// Public Auth routes (with brute-force protection)
-	r.POST("/api/v1/auth/login", middleware.AuthRateLimitMiddleware(), authHandler.Login)
+	// Public Auth routes (with IP access rules and brute-force protection)
+	ipAccess := middleware.IPAccessMiddleware(configRepo, userRepo)
+	r.POST("/api/v1/auth/login", ipAccess, middleware.AuthRateLimitMiddleware(), authHandler.Login)
 	r.POST("/api/v1/auth/verify-email", middleware.AuthRateLimitMiddleware(), authHandler.VerifyEmail)
 	r.POST("/api/v1/auth/logout", authHandler.Logout)
 
@@ -247,8 +248,9 @@ func main() {
 	r.GET("/ws/docker-exec", dockerHandler.HandleContainerExecWS)
 	r.GET("/ws/logs", logsHandler.StreamLogsWebSocket)
 
-	// Protected API Routes (with general rate limiting)
+	// Protected API Routes (with IP access rules and general rate limiting)
 	api := r.Group("/api/v1")
+	api.Use(ipAccess)
 	api.Use(middleware.GeneralRateLimitMiddleware())
 	api.Use(middleware.AuthMiddleware(authService))
 	api.Use(middleware.ActivityLogMiddleware(userRepo))
@@ -509,6 +511,8 @@ func main() {
 		api.GET("/settings/smtp", middleware.RequireRole("ADMIN"), settingsHandler.GetSMTP)
 		api.PUT("/settings/smtp", middleware.RequireRole("ADMIN"), settingsHandler.SaveSMTP)
 		api.POST("/settings/smtp/test", middleware.RequireRole("ADMIN"), settingsHandler.TestSMTP)
+		api.GET("/settings/ip-access", middleware.RequireRole("ADMIN"), settingsHandler.GetIPAccess)
+		api.PUT("/settings/ip-access", middleware.RequireRole("ADMIN"), settingsHandler.SaveIPAccess)
 		api.GET("/settings/roles", middleware.RequireRole("ADMIN"), settingsHandler.ListRoles)
 		api.POST("/settings/roles", middleware.RequireRole("ADMIN"), settingsHandler.SaveRole)
 		api.DELETE("/settings/roles/:id", middleware.RequireRole("ADMIN"), settingsHandler.DeleteRole)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
 	"net/mail"
 	"strconv"
@@ -14,6 +15,7 @@ import (
 	"go-hephaestus/internal/core/domain"
 	"go-hephaestus/internal/database"
 	"go-hephaestus/internal/logger"
+	"go-hephaestus/internal/middleware"
 	"go-hephaestus/internal/repository"
 	"go-hephaestus/internal/services"
 
@@ -1038,6 +1040,61 @@ func (h *SettingsHandler) UpdateServiceThreads(c *gin.Context) {
 		"message": "Service thread concurrency settings applied successfully.",
 		"data":    appCfg.GetServiceThreads(),
 	})
+}
+
+// ==================== IP access control ====================
+
+func (h *SettingsHandler) GetIPAccess(c *gin.Context) {
+	allow, block := middleware.LoadIPAccessRules(c.Request.Context(), h.configRepo)
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{
+		"allowlist": allow,
+		"blocklist": block,
+		"currentIp": middleware.GetRealClientIP(c),
+	}})
+}
+
+func (h *SettingsHandler) SaveIPAccess(c *gin.Context) {
+	var req struct {
+		Allowlist []string `json:"allowlist"`
+		Blocklist []string `json:"blocklist"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid IP access payload"})
+		return
+	}
+	allow, err := middleware.ParseIPRules(req.Allowlist)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Allowlist: " + err.Error()})
+		return
+	}
+	block, err := middleware.ParseIPRules(req.Blocklist)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Blocklist: " + err.Error()})
+		return
+	}
+	// Refuse rules that would lock the caller out of the panel immediately.
+	caller := net.ParseIP(strings.TrimSpace(middleware.GetRealClientIP(c)))
+	if caller == nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Cannot determine your client IP, refusing to save"})
+		return
+	}
+	if middleware.IPRulesMatch(caller, block) {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Your current IP is in the blocklist; that would lock you out"})
+		return
+	}
+	if len(allow) > 0 && !middleware.IPRulesMatch(caller, allow) {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Your current IP is not in the allowlist; that would lock you out"})
+		return
+	}
+	if err := middleware.SaveIPAccessRules(c.Request.Context(), h.configRepo, allow, block); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "IP access rules saved.", "data": gin.H{
+		"allowlist": allow,
+		"blocklist": block,
+		"currentIp": caller.String(),
+	}})
 }
 
 // ==================== Email verification & SMTP settings ====================
