@@ -28,7 +28,7 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH} go build -ldflags="-w -s" -o /
 # ==========================================
 # Stage 3: Minimal Production Image
 # ==========================================
-FROM postgres:16-alpine AS postgres16-client
+FROM postgres:19-alpine AS postgres16-client
 
 FROM alpine:3.24.4
 
