@@ -28,7 +28,7 @@ lint:
 	cd web && npm run typecheck
 
 # Everything CI runs locally
-verify: fmt lint test
+verify: lint test
 
 test:
 	go test ./...
