@@ -1081,7 +1081,7 @@ func parsePromDurationSeconds(v string) float64 {
 		return 0
 	}
 	var num float64
-	fmt.Sscanf(matches[1], "%f", &num)
+	_, _ = fmt.Sscanf(matches[1], "%f", &num)
 	unit := matches[2]
 	switch unit {
 	case "ms":

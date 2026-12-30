@@ -786,7 +786,7 @@ func (h *DockerHandler) DeployContainerStream(c *gin.Context) {
 			"timestamp": time.Now().Format("15:04:05"),
 		}
 		data, _ := json.Marshal(payload)
-		fmt.Fprintf(c.Writer, "data: %s\n\n", data)
+		_, _ = fmt.Fprintf(c.Writer, "data: %s\n\n", data)
 		c.Writer.Flush()
 	}
 
@@ -806,7 +806,7 @@ func (h *DockerHandler) DeployContainerStream(c *gin.Context) {
 		"timestamp":   time.Now().Format("15:04:05"),
 	}
 	compData, _ := json.Marshal(completePayload)
-	fmt.Fprintf(c.Writer, "data: %s\n\n", compData)
+	_, _ = fmt.Fprintf(c.Writer, "data: %s\n\n", compData)
 	c.Writer.Flush()
 }
 

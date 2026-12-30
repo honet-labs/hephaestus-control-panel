@@ -499,4 +499,3 @@ var standardPrefixes = []prefixEntry{
 	{"1.3.6.1.2", "mgmt"},
 	{"1.3.6.1", "internet"},
 }
-

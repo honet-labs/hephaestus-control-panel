@@ -581,7 +581,7 @@ func (s *BackupService) uploadFileToDestination(ctx context.Context, localFilePa
 		if p, ok := dest.Config["port"].(float64); ok && p > 0 {
 			port = int(p)
 		} else if pStr, ok := dest.Config["port"].(string); ok && pStr != "" {
-			fmt.Sscanf(pStr, "%d", &port)
+			_, _ = fmt.Sscanf(pStr, "%d", &port)
 		}
 
 		username, _ := dest.Config["username"].(string)
@@ -709,7 +709,7 @@ func (s *BackupService) uploadToDestination(ctx context.Context, data []byte, fi
 		if p, ok := dest.Config["port"].(float64); ok && p > 0 {
 			port = int(p)
 		} else if pStr, ok := dest.Config["port"].(string); ok && pStr != "" {
-			fmt.Sscanf(pStr, "%d", &port)
+			_, _ = fmt.Sscanf(pStr, "%d", &port)
 		}
 
 		username, _ := dest.Config["username"].(string)
@@ -1497,7 +1497,7 @@ func (s *BackupService) executeContainerBackupCore(
 	tempDir := ResolveLocalBackupPath("")
 	_ = os.MkdirAll(tempDir, 0755)
 	tempImageFile := filepath.Join(tempDir, fmt.Sprintf(".tmp_img_%s.tar", uuid.New().String()[:8]))
-	defer os.Remove(tempImageFile)
+	defer func() { _ = os.Remove(tempImageFile) }()
 
 	wasRunning := inspect.IsRunning
 	if req.StopDuringBackup && wasRunning {
@@ -1888,7 +1888,7 @@ func (s *BackupService) executeContainerRestoreCore(
 	}
 
 	if tempImagePath != "" {
-		defer os.Remove(tempImagePath)
+		defer func() { _ = os.Remove(tempImagePath) }()
 	}
 
 	if metadata == nil {
@@ -2094,37 +2094,6 @@ func (s *BackupService) RestoreContainer(ctx context.Context, req domain.Restore
 		if task.Status == "failed" {
 			return nil, errors.New(task.Error)
 		}
-	}
-	return s.dockerService.InspectContainer(ctx, req.TargetConnectionID, req.NewContainerName)
-}
-
-func (s *BackupService) RestoreContainerStream(ctx context.Context, req domain.RestoreContainerRequest, logFn func(step, status, message string)) (*domain.ContainerInspectDetails, error) {
-	taskID, err := s.StartContainerRestoreAsync(req)
-	if err != nil {
-		return nil, err
-	}
-
-	ch, unsub, snapshot, ok := s.SubscribeTask(taskID)
-	if !ok {
-		return nil, errors.New("failed to attach to container restore task")
-	}
-	defer unsub()
-
-	if logFn != nil {
-		for _, l := range snapshot {
-			logFn(l.Step, l.Status, l.Message)
-		}
-	}
-
-	for entry := range ch {
-		if logFn != nil {
-			logFn(entry.Step, entry.Status, entry.Message)
-		}
-	}
-
-	task := s.GetActiveTask(taskID)
-	if task != nil && task.Status == "failed" {
-		return nil, errors.New(task.Error)
 	}
 	return s.dockerService.InspectContainer(ctx, req.TargetConnectionID, req.NewContainerName)
 }

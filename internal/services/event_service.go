@@ -510,4 +510,3 @@ func (s *EventService) ResolveEvent(ctx context.Context, id string) error {
 func (s *EventService) ClearResolved(ctx context.Context, olderThanDays int) (int64, error) {
 	return s.eventRepo.ClearResolved(ctx, olderThanDays)
 }
-

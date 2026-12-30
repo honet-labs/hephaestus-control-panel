@@ -578,7 +578,8 @@ func probeMultiplePorts(ip string, ports []int, timeout time.Duration) (bool, in
 // checkHostLiveness performs a multi-layer host liveness check:
 // 1. ICMP Ping (fastest for hosts that allow echo requests)
 // 2. TCP Port Probe on common enterprise ports (Windows RDP 3389, SMB 445, RPC 135, Web 80/443, SSH 22, WinRM 5985, Exporter 8889/9100)
-//    - Critical for Windows machines where Windows Firewall blocks ICMP Echo Request by default
+//   - Critical for Windows machines where Windows Firewall blocks ICMP Echo Request by default
+//
 // 3. UDP NetBIOS node query (port 137)
 func checkHostLiveness(ctx context.Context, target string) (bool, *float64, int) {
 	// 1. ICMP Ping first (fastest for responding hosts)

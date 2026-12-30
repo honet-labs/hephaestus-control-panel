@@ -161,14 +161,18 @@ func (r *RemoteHostRepository) GetRawByID(ctx context.Context, id string) (*doma
 	c.Name = strings.TrimSpace(c.Name)
 
 	if c.Password != nil && *c.Password != "" {
-		if decrypted, err := config.DecryptText(*c.Password); err == nil {
-			c.Password = &decrypted
+		decrypted, err := config.DecryptText(*c.Password)
+		if err != nil {
+			return nil, fmt.Errorf("cannot decrypt the saved password for host %q (was APP_ENCRYPTION_KEY changed?): %w", c.Name, err)
 		}
+		c.Password = &decrypted
 	}
 	if c.SSHKey != nil && *c.SSHKey != "" {
-		if decrypted, err := config.DecryptText(*c.SSHKey); err == nil {
-			c.SSHKey = &decrypted
+		decrypted, err := config.DecryptText(*c.SSHKey)
+		if err != nil {
+			return nil, fmt.Errorf("cannot decrypt the saved SSH key for host %q (was APP_ENCRYPTION_KEY changed?): %w", c.Name, err)
 		}
+		c.SSHKey = &decrypted
 	}
 
 	return &c, nil
@@ -235,15 +239,19 @@ func (r *RemoteHostRepository) Save(ctx context.Context, cfg domain.RemoteHostCo
 
 	var encPassword, encKey *string
 	if cfg.Password != nil && *cfg.Password != "" && *cfg.Password != "********" {
-		if enc, err := config.EncryptText(*cfg.Password); err == nil {
-			encPassword = &enc
+		enc, err := config.EncryptText(*cfg.Password)
+		if err != nil {
+			return fmt.Errorf("cannot encrypt the SSH password: %w", err)
 		}
+		encPassword = &enc
 	}
 	if cfg.SSHKey != nil && *cfg.SSHKey != "" && *cfg.SSHKey != "********" {
 		cleanKey := strings.TrimSpace(*cfg.SSHKey)
-		if enc, err := config.EncryptText(cleanKey); err == nil {
-			encKey = &enc
+		enc, err := config.EncryptText(cleanKey)
+		if err != nil {
+			return fmt.Errorf("cannot encrypt the SSH key: %w", err)
 		}
+		encKey = &enc
 	}
 
 	query := `INSERT INTO remote_host_configs (id, name, host, port, username, auth_type, password, ssh_key, group_name, tags, user_id)
@@ -414,4 +422,3 @@ func (r *RemoteHostRepository) BatchUpdateGroup(ctx context.Context, hostIDs []s
 	_, err = pool.Exec(ctx, `UPDATE remote_host_configs SET group_name = $1 WHERE id = ANY($2) AND user_id = $3`, trimmedGroup, hostIDs, userID)
 	return err
 }
-

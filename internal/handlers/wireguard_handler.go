@@ -14,8 +14,8 @@ import (
 )
 
 type WireGuardHandler struct {
-	hosts *repository.SSHConnectionRepository
-	service    *services.WireGuardService
+	hosts   *repository.SSHConnectionRepository
+	service *services.WireGuardService
 }
 
 func NewWireGuardHandler(hosts *repository.SSHConnectionRepository, service *services.WireGuardService) *WireGuardHandler {

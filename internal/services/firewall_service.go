@@ -72,7 +72,7 @@ func (s *FirewallService) GetFirewallStatus(ctx context.Context, hostID string) 
 
 	active := false
 	serviceName := "none"
-	rawStatus := "Unknown status"
+	var rawStatus string
 
 	parts := strings.Split(stdout, "===FIREWALLD===")
 	ufwPart := strings.TrimSpace(parts[0])

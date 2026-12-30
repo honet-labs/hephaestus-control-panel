@@ -2071,7 +2071,7 @@ func cleanDockerLogStream(raw []byte) string {
 		if header[0] > 2 || header[1] != 0 || header[2] != 0 || header[3] != 0 {
 			// Not a valid multiplexed frame header; dump remainder of stream
 			buf.Write(header)
-			io.Copy(&buf, r)
+			_, _ = io.Copy(&buf, r)
 			break
 		}
 

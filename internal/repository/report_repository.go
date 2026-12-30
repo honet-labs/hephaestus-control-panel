@@ -211,39 +211,6 @@ func (r *ReportRepository) ListWidgets(ctx context.Context, reportID string) ([]
 	return widgets, nil
 }
 
-func (r *ReportRepository) GetWidgetByID(ctx context.Context, id string) (*domain.VisualReportWidget, error) {
-	pool, err := database.GetPool()
-	if err != nil {
-		return nil, err
-	}
-
-	query := `
-		SELECT id, report_id, page_number, title, chart_type, source_type, source_config, time_range, theme, width_percent, sort_order, created_at
-		FROM visual_report_widgets
-		WHERE id = $1
-	`
-	var w domain.VisualReportWidget
-	var configJSON []byte
-
-	err = pool.QueryRow(ctx, query, id).Scan(
-		&w.ID, &w.ReportID, &w.PageNumber, &w.Title, &w.ChartType,
-		&w.SourceType, &configJSON, &w.TimeRange, &w.Theme,
-		&w.WidthPercent, &w.SortOrder, &w.CreatedAt,
-	)
-	if err != nil {
-		return nil, err
-	}
-
-	if len(configJSON) > 0 {
-		_ = json.Unmarshal(configJSON, &w.SourceConfig)
-	}
-	if w.SourceConfig == nil {
-		w.SourceConfig = make(map[string]interface{})
-	}
-
-	return &w, nil
-}
-
 func (r *ReportRepository) CreateWidget(ctx context.Context, w *domain.VisualReportWidget) error {
 	pool, err := database.GetPool()
 	if err != nil {

@@ -396,25 +396,6 @@ func (r *UserRepository) ListRoles(ctx context.Context) ([]domain.SystemRole, er
 	return roles, nil
 }
 
-func (r *UserRepository) GetRoleByName(ctx context.Context, name string) (*domain.SystemRole, error) {
-	pool, err := database.GetPool()
-	if err != nil {
-		return nil, err
-	}
-
-	row := pool.QueryRow(ctx, `SELECT id, name, description, is_default, permissions, created_at FROM system_roles WHERE LOWER(name) = LOWER($1)`, name)
-	var role domain.SystemRole
-	var rawPerms []byte
-	if err := row.Scan(&role.ID, &role.Name, &role.Description, &role.IsDefault, &rawPerms, &role.CreatedAt); err != nil {
-		return nil, err
-	}
-	role.Permissions = make(map[string]string)
-	if len(rawPerms) > 0 {
-		_ = json.Unmarshal(rawPerms, &role.Permissions)
-	}
-	return &role, nil
-}
-
 func (r *UserRepository) SaveRole(ctx context.Context, role *domain.SystemRole) error {
 	pool, err := database.GetPool()
 	if err != nil {
@@ -507,15 +488,6 @@ func (r *UserRepository) UpdateMFALastStep(ctx context.Context, id int, step int
 }
 
 // ==================== Email verification ====================
-
-func (r *UserRepository) SetEmail(ctx context.Context, id int, email string) error {
-	pool, err := database.GetPool()
-	if err != nil {
-		return err
-	}
-	_, err = pool.Exec(ctx, `UPDATE users SET email = $1, email_verified = false WHERE id = $2`, strings.TrimSpace(email), id)
-	return err
-}
 
 func (r *UserRepository) CreateEmailToken(ctx context.Context, userID int, tokenHash string, duration time.Duration) error {
 	pool, err := database.GetPool()

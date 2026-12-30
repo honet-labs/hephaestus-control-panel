@@ -465,29 +465,6 @@ func (r *DockerRepository) SaveConnection(ctx context.Context, c domain.DockerCo
 	return r.GetConnectionByID(ctx, c.ID)
 }
 
-// SetDefaultConnection marks a connection as default
-func (r *DockerRepository) SetDefaultConnection(ctx context.Context, id string) error {
-	pool, err := database.GetPool()
-	if err != nil {
-		return err
-	}
-
-	tx, err := pool.Begin(ctx)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback(ctx)
-
-	if _, err := tx.Exec(ctx, `UPDATE docker_connections SET is_default = false`); err != nil {
-		return err
-	}
-	if _, err := tx.Exec(ctx, `UPDATE docker_connections SET is_default = true, is_active = true WHERE id = $1`, id); err != nil {
-		return err
-	}
-
-	return tx.Commit(ctx)
-}
-
 // DeleteConnection removes a Docker connection
 func (r *DockerRepository) DeleteConnection(ctx context.Context, id string, userOpt ...interface{}) error {
 	pool, err := database.GetPool()

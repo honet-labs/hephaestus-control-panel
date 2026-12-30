@@ -21,12 +21,11 @@ import (
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
 	otellog "go.opentelemetry.io/otel/log"
-	"go.opentelemetry.io/otel/log/global"
 	"go.opentelemetry.io/otel/log/noop"
 	sdklog "go.opentelemetry.io/otel/sdk/log"
 	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	"go.opentelemetry.io/otel/trace"
+	tracenoop "go.opentelemetry.io/otel/trace/noop"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -305,7 +304,7 @@ func (s *OTelExportService) reconfigureLocked(ctx context.Context, cfg OTelExpor
 		} else {
 			lp := sdklog.NewLoggerProvider(sdklog.WithProcessor(sdklog.NewBatchProcessor(exp)), sdklog.WithResource(res))
 			s.logLP = lp
-			global.SetLoggerProvider(lp)
+			otel.SetLoggerProvider(lp)
 			s.setLogEmitter(lp.Logger("hephaestus-control-panel"))
 		}
 	}
@@ -328,12 +327,12 @@ func (s *OTelExportService) shutdownLocked(ctx context.Context) {
 		_ = s.traceTP.Shutdown(ctx)
 		s.traceTP = nil
 	}
-	otel.SetTracerProvider(trace.NewNoopTracerProvider())
+	otel.SetTracerProvider(tracenoop.NewTracerProvider())
 	if s.logLP != nil {
 		_ = s.logLP.Shutdown(ctx)
 		s.logLP = nil
 	}
-	global.SetLoggerProvider(noop.NewLoggerProvider())
+	otel.SetLoggerProvider(noop.NewLoggerProvider())
 	s.setLogEmitter(nil)
 }
 

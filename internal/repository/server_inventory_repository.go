@@ -135,48 +135,6 @@ func (r *ServerInventoryRepository) GetByID(ctx context.Context, id string) (*do
 	return &item, nil
 }
 
-func (r *ServerInventoryRepository) GetByRemoteHostID(ctx context.Context, remoteHostID string) (*domain.ServerInventoryItem, error) {
-	pool, err := database.GetPool()
-	if err != nil {
-		return nil, err
-	}
-
-	query := `
-		SELECT 
-			si.id, si.remote_host_id, rh.name AS remote_host_name,
-			si.server_name, si.ip_address, si.os_version, si.os_type, si.architecture_type,
-			si.processor_model, si.total_core, si.total_memory, si.total_dimm_memory,
-			si.total_storage_size, si.total_disk_count, si.total_network_interfaces,
-			si.gpu_model, si.gpu_type, si.total_vram, si.status, si.notes,
-			si.user_id, u.username AS owner_username,
-			si.last_synced_at, si.created_at, si.updated_at
-		FROM server_inventory si
-		LEFT JOIN remote_host_configs rh ON si.remote_host_id = rh.id
-		LEFT JOIN users u ON si.user_id = u.id
-		WHERE si.remote_host_id = $1
-		LIMIT 1
-	`
-
-	var item domain.ServerInventoryItem
-	err = pool.QueryRow(ctx, query, remoteHostID).Scan(
-		&item.ID, &item.RemoteHostID, &item.RemoteHostName,
-		&item.ServerName, &item.IPAddress, &item.OSVersion, &item.OSType, &item.ArchitectureType,
-		&item.ProcessorModel, &item.TotalCore, &item.TotalMemory, &item.TotalDimmMemory,
-		&item.TotalStorageSize, &item.TotalDiskCount, &item.TotalNetworkInterfaces,
-		&item.GPUModel, &item.GPUType, &item.TotalVRAM, &item.Status, &item.Notes,
-		&item.UserID, &item.OwnerUsername,
-		&item.LastSyncedAt, &item.CreatedAt, &item.UpdatedAt,
-	)
-	if err != nil {
-		if err == pgx.ErrNoRows {
-			return nil, nil
-		}
-		return nil, err
-	}
-
-	return &item, nil
-}
-
 func (r *ServerInventoryRepository) Create(ctx context.Context, item *domain.ServerInventoryItem) error {
 	pool, err := database.GetPool()
 	if err != nil {

@@ -296,7 +296,10 @@ func (r *VaultwardenRepository) SaveConfig(ctx context.Context, cfg domain.Vault
 		// Retain existing password if not provided
 		existing, err := r.GetConfig(ctx, userID, userRole, cfg.ID)
 		if err == nil && existing != nil && existing.MasterPassword != "" {
-			encPassword, _ = config.EncryptText(existing.MasterPassword)
+			encPassword, err = config.EncryptText(existing.MasterPassword)
+			if err != nil {
+				return nil, fmt.Errorf("failed to re-encrypt the master password: %w", err)
+			}
 		}
 	}
 
@@ -353,27 +356,6 @@ func (r *VaultwardenRepository) UpdateCachedData(ctx context.Context, id string,
 		SET cached_ciphers = $1, cached_folders = $2, last_synced_at = $3, updated_at = NOW()
 		WHERE id = $4
 	`, rawCiphers, rawFolders, lastSynced, id)
-
-	return err
-}
-
-// UpdateCachedCiphers persists decrypted ciphers in JSONB cache for fast retrieval
-func (r *VaultwardenRepository) UpdateCachedCiphers(ctx context.Context, id string, ciphers []domain.VaultCredentialItem, lastSynced time.Time) error {
-	pool, err := database.GetPool()
-	if err != nil {
-		return err
-	}
-
-	rawJSON, err := json.Marshal(ciphers)
-	if err != nil {
-		return fmt.Errorf("failed to marshal ciphers: %w", err)
-	}
-
-	_, err = pool.Exec(ctx, `
-		UPDATE vaultwarden_configs
-		SET cached_ciphers = $1, last_synced_at = $2, updated_at = NOW()
-		WHERE id = $3
-	`, rawJSON, lastSynced, id)
 
 	return err
 }

@@ -2422,12 +2422,6 @@ func isIgnoredMountPoint(mount, device, fsType string) bool {
 	return false
 }
 
-func (s *MonitoringInstanceService) GetLiveMetrics(ctx context.Context, inst *domain.MonitoringInstance) (*domain.InstanceLiveMetrics, error) {
-	instances := []*domain.MonitoringInstance{inst}
-	s.BatchGetLiveMetrics(ctx, instances)
-	return inst.LiveMetrics, nil
-}
-
 // GetInstanceHistory retrieves historical series data for interactive line charts (View History)
 func (s *MonitoringInstanceService) GetInstanceHistory(
 	ctx context.Context,

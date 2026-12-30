@@ -445,8 +445,6 @@ func (s *OpenSearchService) SaveConfig(ctx context.Context, cfg domain.OpenSearc
 					}
 				}
 			}
-		} else {
-			// Config with ID does not exist, will create
 		}
 	} else {
 		// New config

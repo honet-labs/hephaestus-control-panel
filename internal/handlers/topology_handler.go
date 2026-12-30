@@ -409,4 +409,3 @@ func (h *TopologyHandler) SyncRemoteServers(c *gin.Context) {
 		"data":    devices,
 	})
 }
-

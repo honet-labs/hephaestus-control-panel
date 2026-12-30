@@ -21,8 +21,8 @@ func requireSSHConnection(c *gin.Context, repo *repository.SSHConnectionReposito
 }
 
 type HAProxyHandler struct {
-	hosts *repository.SSHConnectionRepository
-	service    *services.HAProxyService
+	hosts   *repository.SSHConnectionRepository
+	service *services.HAProxyService
 }
 
 func NewHAProxyHandler(hosts *repository.SSHConnectionRepository, service *services.HAProxyService) *HAProxyHandler {

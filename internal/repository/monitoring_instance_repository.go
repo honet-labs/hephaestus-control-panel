@@ -366,17 +366,6 @@ func (r *MonitoringInstanceRepository) ToggleAlert(ctx context.Context, id strin
 	return err
 }
 
-func (r *MonitoringInstanceRepository) UpdateVisibility(ctx context.Context, id string, visibility string) error {
-	pool, err := database.GetPool()
-	if err != nil {
-		return err
-	}
-
-	query := `UPDATE monitoring_instances SET visibility = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`
-	_, err = pool.Exec(ctx, query, visibility, id)
-	return err
-}
-
 func (r *MonitoringInstanceRepository) CheckAccess(ctx context.Context, id string, userID int, userRole string) (hasAccess bool, isOwner bool, perm string, err error) {
 	pool, err := database.GetPool()
 	if err != nil {

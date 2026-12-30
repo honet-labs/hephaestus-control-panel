@@ -33,3 +33,6 @@ backups/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Build artifacts (never commit binaries)
+/server

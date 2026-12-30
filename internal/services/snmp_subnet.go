@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"go-hephaestus/internal/core/domain"
 	"github.com/gosnmp/gosnmp"
+	"go-hephaestus/internal/core/domain"
 )
 
 type SnmpSubnetScanner struct{}

@@ -536,11 +536,6 @@ func (r *TopologyRepository) DeleteEdge(ctx context.Context, id int) error {
 	return err
 }
 
-// Device Ping Results
-func (r *TopologyRepository) SavePingResult(ctx context.Context, res domain.DevicePingResult) error {
-	return r.SavePingResultsBatch(ctx, []domain.DevicePingResult{res})
-}
-
 // SavePingResultsBatch executes batch insertion and status updates inside a single database transaction
 func (r *TopologyRepository) SavePingResultsBatch(ctx context.Context, results []domain.DevicePingResult) error {
 	if len(results) == 0 {
@@ -581,28 +576,4 @@ func (r *TopologyRepository) SavePingResultsBatch(ctx context.Context, results [
 	}
 
 	return tx.Commit(ctx)
-}
-
-func (r *TopologyRepository) ListPingResults(ctx context.Context) ([]domain.DevicePingResult, error) {
-	pool, err := database.GetPool()
-	if err != nil {
-		return nil, err
-	}
-
-	query := `SELECT device_id, ip, reachable, latency_ms, checked_at FROM device_ping_results ORDER BY checked_at DESC`
-	rows, err := pool.Query(ctx, query)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	var results []domain.DevicePingResult
-	for rows.Next() {
-		var res domain.DevicePingResult
-		if err := rows.Scan(&res.DeviceID, &res.IP, &res.Reachable, &res.LatencyMS, &res.CheckedAt); err != nil {
-			return nil, err
-		}
-		results = append(results, res)
-	}
-	return results, nil
 }

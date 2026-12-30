@@ -30,7 +30,7 @@ var (
 )
 
 type WireGuardService struct {
-	hosts *repository.SSHConnectionRepository
+	hosts      *repository.SSHConnectionRepository
 	sshService *SSHService
 }
 
@@ -459,17 +459,17 @@ func (s *WireGuardService) load(ctx context.Context, hostID string) (*domain.Wir
 
 func (s *WireGuardService) save(ctx context.Context, cfg *domain.WireGuardConfig, userID int) error {
 	stored := wireGuardStored{
-		Interface:       cfg.Interface,
-		Address:         cfg.Address,
-		ListenPort:      cfg.ListenPort,
-		Endpoint:        cfg.Endpoint,
-		DNS:             cfg.DNS,
-		NatEnabled:      cfg.NatEnabled,
-		NatInterface:    cfg.NatInterface,
-		MTU:             cfg.MTU,
+		Interface:        cfg.Interface,
+		Address:          cfg.Address,
+		ListenPort:       cfg.ListenPort,
+		Endpoint:         cfg.Endpoint,
+		DNS:              cfg.DNS,
+		NatEnabled:       cfg.NatEnabled,
+		NatInterface:     cfg.NatInterface,
+		MTU:              cfg.MTU,
 		ClientAllowedIPs: cfg.ClientAllowedIPs,
-		Keepalive:       cfg.Keepalive,
-		ServerPublicKey: cfg.ServerPublicKey,
+		Keepalive:        cfg.Keepalive,
+		ServerPublicKey:  cfg.ServerPublicKey,
 	}
 	var err error
 	if stored.ServerPrivateKey, err = encryptSecret(cfg.ServerPrivateKey); err != nil {

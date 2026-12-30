@@ -29,7 +29,7 @@ var (
 )
 
 type HAProxyService struct {
-	hosts *repository.SSHConnectionRepository
+	hosts      *repository.SSHConnectionRepository
 	sshService *SSHService
 }
 

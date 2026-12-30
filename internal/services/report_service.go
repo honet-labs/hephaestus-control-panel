@@ -738,7 +738,7 @@ func (s *ReportService) fetchPrometheusLive(ctx context.Context, cfg *domain.Pro
 
 	now := time.Now()
 	var startTime time.Time
-	step := "2m"
+	var step string
 
 	switch timeRange {
 	case "1h":
@@ -1539,7 +1539,7 @@ func (s *ReportService) generateTimeSeriesData(title, timeRange, source, host st
 	numPoints := 12
 	step := 2 * time.Hour
 	dateFormat := "15:04"
-	unit := "%"
+	var unit string
 
 	switch timeRange {
 	case "1h":

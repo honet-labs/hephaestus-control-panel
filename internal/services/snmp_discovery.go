@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"go-hephaestus/internal/core/domain"
 	"github.com/gosnmp/gosnmp"
+	"go-hephaestus/internal/core/domain"
 )
 
 type SnmpDiscoveryEngine struct {
@@ -285,8 +285,8 @@ func shouldRunModule(activeModules []string, targetModules ...string) bool {
 // discoverInterfaces scans IF-MIB for port operational states and speeds
 func discoverInterfaces(w *SnmpTableWalker, ifNames map[string]string, ifAliases map[string]string) []domain.SnmpDiscoveredSensor {
 	sensors := make([]domain.SnmpDiscoveredSensor, 0, 32)
-	operStatuses := w.WalkIndexed("1.3.6.1.2.1.2.2.1.8") // ifOperStatus
-	adminStatuses := w.WalkIndexed("1.3.6.1.2.1.2.2.1.7") // ifAdminStatus
+	operStatuses := w.WalkIndexed("1.3.6.1.2.1.2.2.1.8")   // ifOperStatus
+	adminStatuses := w.WalkIndexed("1.3.6.1.2.1.2.2.1.7")  // ifAdminStatus
 	highSpeeds := w.WalkIndexed("1.3.6.1.2.1.31.1.1.1.15") // ifHighSpeed (Mbps)
 
 	for idx, operVal := range operStatuses {
@@ -943,9 +943,9 @@ func discoverRectifier(w *SnmpTableWalker) []domain.SnmpDiscoveredSensor {
 // discoverPrinter discovers supplies, toner cartridges, and paper trays
 func discoverPrinter(w *SnmpTableWalker) []domain.SnmpDiscoveredSensor {
 	sensors := make([]domain.SnmpDiscoveredSensor, 0, 8)
-	levels := w.WalkIndexed("1.3.6.1.2.1.43.11.1.1.9")   // prtMarkerSuppliesLevel
-	descrs := w.WalkIndexed("1.3.6.1.2.1.43.11.1.1.6")   // prtMarkerSuppliesDescription
-	maxCaps := w.WalkIndexed("1.3.6.1.2.1.43.11.1.1.8")  // prtMarkerSuppliesMaxCapacity
+	levels := w.WalkIndexed("1.3.6.1.2.1.43.11.1.1.9")  // prtMarkerSuppliesLevel
+	descrs := w.WalkIndexed("1.3.6.1.2.1.43.11.1.1.6")  // prtMarkerSuppliesDescription
+	maxCaps := w.WalkIndexed("1.3.6.1.2.1.43.11.1.1.8") // prtMarkerSuppliesMaxCapacity
 
 	for idx, lvlStr := range levels {
 		descr := strings.TrimSpace(descrs[idx])
@@ -1046,7 +1046,7 @@ func discoverNetworkIp(w *SnmpTableWalker, ifNames map[string]string) []domain.S
 // discoverProcesses discovers active host OS processes and states
 func discoverProcesses(w *SnmpTableWalker) []domain.SnmpDiscoveredSensor {
 	sensors := make([]domain.SnmpDiscoveredSensor, 0, 32)
-	runNames := w.WalkIndexed("1.3.6.1.2.1.25.4.2.1.2")   // hrSWRunName
+	runNames := w.WalkIndexed("1.3.6.1.2.1.25.4.2.1.2")    // hrSWRunName
 	runStatuses := w.WalkIndexed("1.3.6.1.2.1.25.4.2.1.7") // hrSWRunStatus
 
 	count := 0

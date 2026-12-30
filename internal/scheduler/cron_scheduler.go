@@ -43,10 +43,6 @@ func InitCronScheduler(backupRepo *repository.BackupRepository, userRepo *reposi
 	return defaultScheduler
 }
 
-func GetScheduler() *CronScheduler {
-	return defaultScheduler
-}
-
 func (s *CronScheduler) registerSystemJobs() {
 	// 1. Periodic expired sessions and activity log cleanup (Every 6 hours)
 	_, err := s.cron.AddFunc("0 0 */6 * * *", func() {

@@ -3,7 +3,6 @@ package services
 import (
 	"fmt"
 	"regexp"
-	"strings"
 )
 
 type GrokService struct {
@@ -102,9 +101,4 @@ func (s *GrokService) GetPresetPatterns() map[string]string {
 		copied[k] = v
 	}
 	return copied
-}
-
-func (s *GrokService) AddCustomPattern(name, regex string) {
-	name = strings.ToUpper(name)
-	s.patterns[name] = regex
 }

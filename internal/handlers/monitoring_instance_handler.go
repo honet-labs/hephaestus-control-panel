@@ -447,6 +447,3 @@ func (h *MonitoringInstanceHandler) FetchSSHMetrics(c *gin.Context) {
 		"data":    metrics,
 	})
 }
-
-
-
