@@ -42,9 +42,10 @@ multi-step refactor; each has a concrete next action.
 2. **Split oversized views/services** (`RemoteHostView` 6.2k lines,
    `OpenSearchClusterView` 5k, `monitoring_instance_service.go` 3.4k). One
    extraction per PR; no behaviour change.
-3. **Widen test coverage.** Middleware and one repository path are covered;
-   handlers (~2%) and most repositories have nothing. Next: handler tests for
-   the connection and WireGuard routes, then a repository suite per module.
+3. **Widen test coverage.** Middleware, the fail-closed credential path and the
+   SSH connection routes are covered; most handlers and repositories are not.
+   Next: a repository suite per module, then handler tests for the monitoring
+   and Docker routes (both need a seeded instance or host).
 4. **TypeScript API types** generated from `docs/openapi.yaml` instead of
    ad-hoc interfaces in each view. Needs the spec to cover every route the views
    call, so it follows the per-module expansion below.
