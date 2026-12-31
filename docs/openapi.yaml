@@ -4955,309 +4955,6 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /topology:
-    get:
-      tags: [topology]
-      summary: Get graph
-      parameters:
-        - name: sheetId
-          in: query
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/users:
-    get:
-      tags: [topology]
-      summary: List available users
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/sheets:
-    get:
-      tags: [topology]
-      summary: List sheets
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    post:
-      tags: [topology]
-      summary: Create sheet
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/sheets/{id}:
-    put:
-      tags: [topology]
-      summary: Update sheet
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    delete:
-      tags: [topology]
-      summary: Delete sheet
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/sheets/{id}/visibility:
-    put:
-      tags: [topology]
-      summary: Update sheet visibility
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/sheets/{id}/shares:
-    get:
-      tags: [topology]
-      summary: List sheet shares
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    post:
-      tags: [topology]
-      summary: Add sheet share
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/sheets/{id}/shares/{userId}:
-    delete:
-      tags: [topology]
-      summary: Delete sheet share
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/devices:
-    post:
-      tags: [topology]
-      summary: Save device
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/devices/{id}/position:
-    put:
-      tags: [topology]
-      summary: Update position
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/devices/{id}:
-    delete:
-      tags: [topology]
-      summary: Delete device
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/devices/{id}/remove-from-canvas:
-    post:
-      tags: [topology]
-      summary: Remove device from canvas
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/edges:
-    post:
-      tags: [topology]
-      summary: Save edge
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/edges/{id}:
-    delete:
-      tags: [topology]
-      summary: Delete edge
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/discover/prometheus:
-    get:
-      tags: [topology]
-      summary: Discover prometheus
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/discover/subnet:
-    get:
-      tags: [topology]
-      summary: Scan subnet
-      parameters:
-        - name: cidr
-          in: query
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/sync/remote-server:
-    post:
-      tags: [topology]
-      summary: Sync remote servers
-      parameters:
-        - name: sheetId
-          in: query
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    get:
-      tags: [topology]
-      summary: Sync remote servers
-      parameters:
-        - name: sheetId
-          in: query
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /topology/ping:
-    get:
-      tags: [topology]
-      summary: Ping device
-      parameters:
-        - name: ip
-          in: query
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
   /prometheus/query:
     get:
       tags: [prometheus]
@@ -6468,6 +6165,427 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /topology:
+    get:
+      tags: [topology]
+      summary: Read a topology sheet as a graph
+      parameters:
+        - name: sheetId
+          in: query
+          description: Omit for every device the session may see
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Nodes, edges and per-sheet metadata
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/TopologyGraph' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/users:
+    get:
+      tags: [topology]
+      summary: Users a sheet can be shared with
+      responses:
+        '200':
+          description: Candidate users
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/ShareUserOption' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/sheets:
+    get:
+      tags: [topology]
+      summary: List sheets
+      responses:
+        '200':
+          description: Sheets with owner, visibility and share count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/TopologySheet' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [topology]
+      summary: Create a sheet
+      description: Visibility falls back to `private` for any value other than `public`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TopologySheetInput' }
+      responses:
+        '200':
+          description: The stored sheet
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/TopologySheet' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/sheets/{id}:
+    put:
+      tags: [topology]
+      summary: Rename or reorder a sheet
+      parameters:
+        - $ref: '#/components/parameters/TopologySheetID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                sortOrder: { type: integer }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [topology]
+      summary: Delete a sheet and everything on it
+      parameters:
+        - $ref: '#/components/parameters/TopologySheetID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/sheets/{id}/visibility:
+    put:
+      tags: [topology]
+      summary: Make a sheet private or public
+      parameters:
+        - $ref: '#/components/parameters/TopologySheetID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [visibility]
+              properties:
+                visibility: { type: string, enum: [private, public] }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/sheets/{id}/shares:
+    get:
+      tags: [topology]
+      summary: List who a sheet is shared with
+      parameters:
+        - $ref: '#/components/parameters/TopologySheetID'
+      responses:
+        '200':
+          description: Shares of the sheet
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/TopologySheetShare' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [topology]
+      summary: Share a sheet with a user
+      parameters:
+        - $ref: '#/components/parameters/TopologySheetID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: integer }
+                permission: { type: string, enum: [read, manage], default: read }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/sheets/{id}/shares/{userId}:
+    delete:
+      tags: [topology]
+      summary: Revoke a share
+      parameters:
+        - $ref: '#/components/parameters/TopologySheetID'
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/devices:
+    post:
+      tags: [topology]
+      summary: Create or update a device on a sheet
+      description: A device without an id gets one generated here.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TopologyDevice' }
+      responses:
+        '200':
+          description: The stored device
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/TopologyDevice' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/devices/{id}/position:
+    put:
+      tags: [topology]
+      summary: Move a device on the canvas
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [x, y]
+              properties:
+                x: { type: number }
+                y: { type: number }
+                sheetId: { type: integer, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/devices/{id}:
+    delete:
+      tags: [topology]
+      summary: Delete a device from every sheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/devices/{id}/remove-from-canvas:
+    post:
+      tags: [topology]
+      summary: Take a device off one sheet without deleting it
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sheetId: { type: integer, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/edges:
+    post:
+      tags: [topology]
+      summary: Create or update a link between two devices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TopologyEdge' }
+      responses:
+        '200':
+          description: The stored edge
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/TopologyEdge' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/edges/{id}:
+    delete:
+      tags: [topology]
+      summary: Delete a link
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/discover/prometheus:
+    get:
+      tags: [topology]
+      summary: Discover devices from the configured Prometheus
+      responses:
+        '200':
+          description: Discovered devices, not yet stored
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/TopologyDevice' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/discover/subnet:
+    get:
+      tags: [topology]
+      summary: Ping-sweep a subnet and return what answered
+      parameters:
+        - name: cidr
+          in: query
+          required: true
+          schema: { type: string, example: 192.168.1.0/24 }
+      responses:
+        '200':
+          description: Discovered devices, not yet stored
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/TopologyDevice' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/sync/remote-server:
+    post:
+      tags: [topology]
+      summary: Copy every saved remote host onto a sheet
+      parameters:
+        - name: sheetId
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The synced devices
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/TopologyDevice' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    get:
+      tags: [topology]
+      summary: Copy every saved remote host onto a sheet
+      description: Kept as a GET so a link can trigger it; prefer the POST.
+      deprecated: true
+      parameters:
+        - name: sheetId
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The synced devices
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/TopologyDevice' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /topology/ping:
+    get:
+      tags: [topology]
+      summary: Ping a device from the panel
+      parameters:
+        - name: ip
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Raw ping output
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      output: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -6479,6 +6597,12 @@ components:
       scheme: bearer
       description: Session token issued by /auth/login
   parameters:
+    TopologySheetID:
+      name: id
+      in: path
+      required: true
+      description: Sheet id from GET /topology/sheets
+      schema: { type: integer }
     IpamSubnetID:
       name: id
       in: path
@@ -7798,3 +7922,102 @@ components:
         errors:
           type: array
           items: { type: string }
+    TopologySheet:
+      type: object
+      required: [id, name, sortOrder, visibility, isOwner, sharesCount, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        sortOrder: { type: integer }
+        userId: { type: integer, nullable: true }
+        ownerUsername: { type: string }
+        visibility: { type: string, enum: [public, private] }
+        isOwner: { type: boolean }
+        userPermission: { type: string, enum: [owner, manage, read, public] }
+        sharesCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    TopologySheetInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        sortOrder: { type: integer }
+        visibility: { type: string, enum: [private, public], default: private }
+    TopologySheetShare:
+      type: object
+      required: [id, sheetId, userId, permission, createdAt]
+      properties:
+        id: { type: string }
+        sheetId: { type: integer }
+        userId: { type: integer }
+        username: { type: string }
+        permission: { type: string, enum: [read, manage] }
+        sharedBy: { type: integer, nullable: true }
+        sharedByUsername: { type: string }
+        createdAt: { type: string, format: date-time }
+    ShareUserOption:
+      type: object
+      required: [id, username, role]
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        role: { type: string }
+    TopologyInterface:
+      type: object
+      required: [name, ip, mac, speed, speedStr, status]
+      properties:
+        name: { type: string }
+        ip: { type: string }
+        mac: { type: string }
+        speed: { type: integer, description: Bits per second }
+        speedStr: { type: string }
+        status: { type: string }
+    TopologyDevice:
+      type: object
+      required: [id, name, ipAddress, deviceType, status, sources, labels, interfaces, createdAt]
+      properties:
+        id: { type: string, description: Omit to let the panel generate one }
+        name: { type: string }
+        ipAddress: { type: string }
+        deviceType: { type: string }
+        status: { type: string }
+        sources:
+          type: array
+          items: { type: string }
+        labels:
+          type: object
+          additionalProperties: true
+        interfaces:
+          type: array
+          items: { $ref: '#/components/schemas/TopologyInterface' }
+        sheetId: { type: integer, nullable: true }
+        x: { type: number, nullable: true }
+        y: { type: number, nullable: true }
+        createdAt: { type: string, format: date-time }
+    TopologyEdge:
+      type: object
+      required: [id, sourceId, targetId, edgeType, createdAt]
+      properties:
+        id: { type: integer, description: Omit to create }
+        sourceId: { type: string }
+        targetId: { type: string }
+        label: { type: string, nullable: true }
+        sourceLabel: { type: string, nullable: true }
+        targetLabel: { type: string, nullable: true }
+        edgeType: { type: string }
+        sheetId: { type: integer, nullable: true }
+        createdAt: { type: string, format: date-time }
+    TopologyGraph:
+      type: object
+      required: [nodes, edges, meta]
+      properties:
+        nodes:
+          type: array
+          items: { $ref: '#/components/schemas/TopologyDevice' }
+        edges:
+          type: array
+          items: { $ref: '#/components/schemas/TopologyEdge' }
+        meta:
+          type: object
+          additionalProperties: true

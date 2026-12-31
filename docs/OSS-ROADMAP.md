@@ -32,8 +32,8 @@ multi-step refactor; each has a concrete next action.
 - Table-driven tests for `RequirePermission`/`RequireAnyPermission`/`RequireRole`
   and a PostgreSQL repository test for the fail-closed credential path.
 - `docs/openapi.yaml` also covers Docker, monitoring instances, visual reports,
-  SNMP, backups, Prometheus, events, status pages, Vaultwarden and IPAM with
-  real per-field schemas, and lists
+  SNMP, backups, Prometheus, events, status pages, Vaultwarden, IPAM and topology
+  with real per-field schemas, and lists
   every remaining route through the `ModuleResult` envelope; the spec lint runs
   on every PR. `EventsView` reads its types from the generated file.
 - `web/src/types/api.ts` is generated from the spec by `npm run gen:api`, CI
@@ -64,7 +64,7 @@ multi-step refactor; each has a concrete next action.
    not. Next: a repository suite per module, then the remaining handler routes.
 4. **TypeScript API types** in the remaining views. Generation is wired and the
    HAProxy, WireGuard, Events, Status Pages, Vaultwarden, container-management,
-   IPAM and monitoring-instance views use it; the other views keep ad-hoc interfaces until the spec covers the
+   IPAM, topology and monitoring-instance views use it; the other views keep ad-hoc interfaces until the spec covers the
    routes they call, so this follows the per-module expansion below. A view is
    migrated only once its module is typed, so the generated file never has to be
    bypassed.
