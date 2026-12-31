@@ -36,7 +36,9 @@ multi-step refactor; each has a concrete next action.
   remote hosts, server inventory and the user/role settings with real per-field
   schemas, and lists
   every remaining route through the `ModuleResult` envelope; the spec lint runs
-  on every PR. `EventsView` reads its types from the generated file.
+  on every PR. Events, status pages, Vaultwarden, container management,
+  monitoring instances, IPAM, topology, remote hosts, server inventory and the
+  user/role settings read their types from the generated file.
 - `web/src/types/api.ts` is generated from the spec by `npm run gen:api`, CI
   fails when it is stale, and the HAProxy and WireGuard views use the generated
   connection type instead of a local copy.
@@ -54,25 +56,28 @@ multi-step refactor; each has a concrete next action.
 2. **Split oversized views/services.** `monitoring_instance_service.go` is
    split into instance CRUD, polling, Docker polling, Prometheus queries, live
    metrics, remote polling and history; `RemoteHostView` lost its protocol
-   rules, terminal appearance, session persistence, reconnect pacing and
-   firewall presets to `lib/`, and `OpenSearchClusterView` lost its share-link
-   and shard helpers. Still oversized: `RemoteHostView` and
+   rules, terminal appearance, session persistence, reconnect pacing, tab
+   clustering and firewall presets to `lib/`, and `OpenSearchClusterView` lost
+   its share-link and shard helpers. Still oversized: `RemoteHostView` and
    `OpenSearchClusterView` (~6.6k and ~5.6k lines). One extraction per PR; no
    behaviour change.
 3. **Widen test coverage.** Middleware, the fail-closed credential path, the SSH
-   connection routes and repository, and the monitoring-instance and Docker
-   connection CRUD routes are covered; most other handlers and repositories are
-   not. Next: a repository suite per module, then the remaining handler routes.
+   connection routes and repository, and the monitoring-instance, Docker
+   connection and topology-sheet CRUD routes are covered; most other handlers
+   and repositories are not. Next: a repository suite per module, then the
+   remaining handler routes.
 4. **TypeScript API types** in the remaining views. Generation is wired and the
    HAProxy, WireGuard, Events, Status Pages, Vaultwarden, container-management,
    IPAM, topology, remote-host, inventory, settings, status-page and
-   monitoring-instance views use it; the other views keep ad-hoc interfaces until the spec covers the
-   routes they call, so this follows the per-module expansion below. A view is
-   migrated only once its module is typed, so the generated file never has to be
-   bypassed.
+   monitoring-instance views use it. `ConnectionsView` and
+   `OpenSearchClusterView` still have ad-hoc shapes because the connection and
+   OpenSearch modules are only envelope-typed so far, so this follows the
+   per-module expansion below. A view is migrated only once its module is typed,
+   so the generated file never has to be bypassed.
 5. **Extend `docs/openapi.yaml`** beyond the fully typed modules. Every
-   registered route is now listed (IPAM, OpenSearch, Prometheus, inventory,
-   topology, status pages, integration, events, settings, remote hosts,
-   Vaultwarden) with method, path and query parameters; those payloads still use
-   the `ModuleResult` envelope, so a per-field schema is the next step per
-   module.
+   registered route is now listed with method, path and query parameters. The
+   Docker, monitoring, reports, SNMP, backups, Prometheus, events, status pages,
+   Vaultwarden, IPAM, topology, remote host, inventory and settings payloads have
+   real schemas. OpenSearch, connection sharing and the auth extras still use the
+   `ModuleResult` envelope; a per-field schema is added there when a view starts
+   reading those fields, so the spec never describes shapes nobody consumes.
