@@ -45,9 +45,12 @@ multi-step refactor; each has a concrete next action.
    `Toast`) and migrate views. `ConfirmDialog` is done and adopted by the
    WireGuard and HAProxy views; the next step is the same for the four 5k-line
    views, one view per PR.
-2. **Split oversized views/services** (`RemoteHostView` 6.2k lines,
-   `OpenSearchClusterView` 5k, `monitoring_instance_service.go` 3.4k). One
-   extraction per PR; no behaviour change.
+2. **Split oversized views/services.** `monitoring_instance_service.go` is
+   split into instance CRUD, polling/collection and history; `RemoteHostView`
+   lost its protocol rules to `lib/remoteHostProtocol.ts`. Still oversized:
+   `RemoteHostView` and `OpenSearchClusterView` (~6.8k lines each) and
+   `monitoring_polling.go` (2k, one metric collector). One extraction per PR;
+   no behaviour change.
 3. **Widen test coverage.** Middleware, the fail-closed credential path and the
    SSH connection routes are covered; most handlers and repositories are not.
    Next: a repository suite per module, then handler tests for the monitoring
