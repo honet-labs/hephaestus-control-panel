@@ -13124,37 +13124,37 @@ export interface components {
             memoryLimitMb?: number;
         };
         MonitoringInstance: {
-            id?: string;
-            name?: string;
+            id: string;
+            name: string;
             /** @description Address the panel uses to reach the instance */
-            host?: string;
-            ipAddress?: string;
+            host: string;
+            ipAddress: string;
             hostname?: string;
-            port?: number;
+            port: number;
             /** @enum {string} */
-            instanceType?: "vm" | "docker" | "server";
-            groupName?: string;
-            tags?: string[];
-            prometheusTarget?: string;
+            instanceType: "vm" | "docker" | "server";
+            groupName: string;
+            tags: string[];
+            prometheusTarget: string;
             remoteHostId?: string;
             /** @enum {string} */
-            metricSource?: "ssh" | "prometheus";
+            metricSource: "ssh" | "prometheus" | "zabbix";
             /** Format: date-time */
             lastMetricsAt?: string;
             userId?: number;
             ownerUsername?: string;
             /** @enum {string} */
-            visibility?: "public" | "private";
-            alertEnabled?: boolean;
+            visibility: "public" | "private";
+            alertEnabled: boolean;
             notes?: string;
-            isOwner?: boolean;
+            isOwner: boolean;
             /** @enum {string} */
             userPermission?: "read" | "manage";
-            sharesCount?: number;
+            sharesCount: number;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
             liveMetrics?: components["schemas"]["LiveMetrics"];
         };
         MonitoringInstanceInput: {
@@ -13186,75 +13186,75 @@ export interface components {
         };
         /** @description Latest sample; the numeric fields are null until the first successful poll. */
         LiveMetrics: {
-            isOnline?: boolean;
+            isOnline: boolean;
             detectedHostname?: string;
-            agentVersion?: string;
-            hasOtel?: boolean;
-            cpuPct?: number | null;
-            cpuCount?: number;
+            agentVersion: string;
+            hasOtel: boolean;
+            cpuPct: number | null;
+            cpuCount: number;
             cpuPhysicalCount?: number;
             cpuLoad1m?: number | null;
             cpuLoad5m?: number | null;
             cpuLoad15m?: number | null;
-            memPct?: number | null;
-            memUsedBytes?: number;
-            memFreeBytes?: number;
-            memTotalBytes?: number;
-            diskPct?: number | null;
-            diskUsedBytes?: number;
-            diskFreeBytes?: number;
-            diskTotalBytes?: number;
-            disks?: components["schemas"]["DiskMetric"][];
+            memPct: number | null;
+            memUsedBytes: number;
+            memFreeBytes: number;
+            memTotalBytes: number;
+            diskPct: number | null;
+            diskUsedBytes: number;
+            diskFreeBytes: number;
+            diskTotalBytes: number;
+            disks: components["schemas"]["DiskMetric"][];
             /** @description MB/s */
-            netDownloadMb?: number;
+            netDownloadMb: number;
             /** @description MB/s */
-            netUploadMb?: number;
+            netUploadMb: number;
             /** @description MB/s */
-            netTotalMb?: number;
+            netTotalMb: number;
             uptimeSeconds?: number | null;
             uptimeHuman?: string;
             osVersion?: string;
             temperature?: number | null;
             gpuUsagePct?: number | null;
             /** Format: date-time */
-            lastUpdated?: string;
+            lastUpdated: string;
         };
         DiskMetric: {
-            mountpoint?: string;
+            mountpoint: string;
             device?: string;
             fsType?: string;
-            usagePct?: number;
-            usedBytes?: number;
-            totalBytes?: number;
-            freeBytes?: number;
-            usageHuman?: string;
+            usagePct: number;
+            usedBytes: number;
+            totalBytes: number;
+            freeBytes: number;
+            usageHuman: string;
         };
         MonitoringHistory: {
-            instanceId?: string;
+            instanceId: string;
             /** @enum {string} */
-            timeRange?: "1h" | "6h" | "24h" | "7d";
-            cpu?: components["schemas"]["HistoryPoint"][];
-            memory?: components["schemas"]["HistoryPoint"][];
-            disk?: components["schemas"]["HistoryPoint"][];
-            netIn?: components["schemas"]["HistoryPoint"][];
-            netOut?: components["schemas"]["HistoryPoint"][];
+            timeRange: "1h" | "6h" | "24h" | "7d";
+            cpu: components["schemas"]["HistoryPoint"][];
+            memory: components["schemas"]["HistoryPoint"][];
+            disk: components["schemas"]["HistoryPoint"][];
+            netIn: components["schemas"]["HistoryPoint"][];
+            netOut: components["schemas"]["HistoryPoint"][];
         };
         HistoryPoint: {
             /** @description Unix seconds */
-            timestamp?: number;
-            value?: number;
+            timestamp: number;
+            value: number;
         };
         MonitoringInstanceShare: {
-            id?: string;
-            instanceId?: string;
-            userId?: number;
+            id: string;
+            instanceId: string;
+            userId: number;
             username?: string;
             /** @enum {string} */
-            permission?: "read" | "manage";
+            permission: "read" | "manage";
             sharedBy?: number;
             sharedByUsername?: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
         };
         MonitoringEngineStatus: {
             /** Format: date-time */

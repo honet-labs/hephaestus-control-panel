@@ -6814,6 +6814,7 @@ components:
         memoryLimitMb: { type: integer }
     MonitoringInstance:
       type: object
+      required: [id, name, host, ipAddress, port, instanceType, groupName, tags, prometheusTarget, metricSource, visibility, alertEnabled, isOwner, sharesCount, createdAt, updatedAt]
       properties:
         id: { type: string }
         name: { type: string }
@@ -6828,7 +6829,7 @@ components:
           items: { type: string }
         prometheusTarget: { type: string }
         remoteHostId: { type: string }
-        metricSource: { type: string, enum: [ssh, prometheus] }
+        metricSource: { type: string, enum: [ssh, prometheus, zabbix] }
         lastMetricsAt: { type: string, format: date-time }
         userId: { type: integer }
         ownerUsername: { type: string }
@@ -6868,6 +6869,7 @@ components:
         sshKey: { type: string, description: Write-only }
     LiveMetrics:
       type: object
+      required: [isOnline, agentVersion, hasOtel, cpuPct, cpuCount, memPct, memUsedBytes, memFreeBytes, memTotalBytes, diskPct, diskUsedBytes, diskFreeBytes, diskTotalBytes, disks, netDownloadMb, netUploadMb, netTotalMb, lastUpdated]
       description: Latest sample; the numeric fields are null until the first successful poll.
       properties:
         isOnline: { type: boolean }
@@ -6902,6 +6904,7 @@ components:
         lastUpdated: { type: string, format: date-time }
     DiskMetric:
       type: object
+      required: [mountpoint, usagePct, usedBytes, totalBytes, freeBytes, usageHuman]
       properties:
         mountpoint: { type: string }
         device: { type: string }
@@ -6913,6 +6916,7 @@ components:
         usageHuman: { type: string }
     MonitoringHistory:
       type: object
+      required: [instanceId, timeRange, cpu, memory, disk, netIn, netOut]
       properties:
         instanceId: { type: string }
         timeRange: { type: string, enum: [1h, 6h, 24h, 7d] }
@@ -6933,11 +6937,13 @@ components:
           items: { $ref: '#/components/schemas/HistoryPoint' }
     HistoryPoint:
       type: object
+      required: [timestamp, value]
       properties:
         timestamp: { type: integer, description: Unix seconds }
         value: { type: number }
     MonitoringInstanceShare:
       type: object
+      required: [id, instanceId, userId, permission, createdAt]
       properties:
         id: { type: string }
         instanceId: { type: string }
