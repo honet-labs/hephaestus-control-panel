@@ -3072,101 +3072,6 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /events/summary:
-    get:
-      tags: [events]
-      summary: Get summary
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /events:
-    get:
-      tags: [events]
-      summary: List events
-      parameters:
-        - name: status
-          in: query
-          schema:
-            type: string
-            default: all
-        - name: severity
-          in: query
-          schema:
-            type: string
-            default: all
-        - name: sourceType
-          in: query
-          schema:
-            type: string
-            default: all
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 50
-        - name: offset
-          in: query
-          schema:
-            type: integer
-            default: 0
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /events/{id}/ack:
-    post:
-      tags: [events]
-      summary: Acknowledge event
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /events/{id}/resolve:
-    post:
-      tags: [events]
-      summary: Resolve event
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /events/resolved:
-    delete:
-      tags: [events]
-      summary: Clear resolved
-      parameters:
-        - name: olderThanDays
-          in: query
-          schema:
-            type: integer
-            default: 1
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
   /grok/test:
     post:
       tags: [integration]
@@ -6128,6 +6033,93 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /events/summary:
+    get:
+      tags: [events]
+      summary: Counts and the active list for the dashboard
+      responses:
+        '200':
+          description: Current event state
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/EventSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /events:
+    get:
+      tags: [events]
+      summary: List stored events
+      description: |
+        Filters are optional; `all` means no filter. The totals in the response are
+        for the filtered set, so a paginated UI can show the full count.
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [all, active, acknowledged, resolved], default: all }
+        - name: severity
+          in: query
+          schema: { type: string, enum: [all, critical, warning, info], default: all }
+        - name: sourceType
+          in: query
+          schema: { type: string, enum: [all, instance, container, opensearch, backup], default: all }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, minimum: 1, maximum: 500 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0, minimum: 0 }
+      responses:
+        '200':
+          description: Page of events plus the totals
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/SystemEvent' }
+                      total: { type: integer }
+                      limit: { type: integer }
+                      offset: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /events/{id}/ack:
+    post:
+      tags: [events]
+      summary: Mark an active event as acknowledged
+      parameters:
+        - $ref: '#/components/parameters/EventID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /events/{id}/resolve:
+    post:
+      tags: [events]
+      summary: Resolve an event
+      parameters:
+        - $ref: '#/components/parameters/EventID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /events/resolved:
+    delete:
+      tags: [events]
+      summary: Delete every resolved event
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -6139,6 +6131,12 @@ components:
       scheme: bearer
       description: Session token issued by /auth/login
   parameters:
+    EventID:
+      name: id
+      in: path
+      required: true
+      description: Event id from GET /events
+      schema: { type: string, example: evt-4f1c }
     ConnectionID:
       name: id
       in: path
@@ -6964,3 +6962,86 @@ components:
         sshAuth: { type: string, enum: [password, key] }
         sshPassword: { type: string, description: Write-only }
         sshKey: { type: string, description: Write-only }
+    SystemEvent:
+      type: object
+      properties:
+        id: { type: string, example: evt-4f1c }
+        sourceType: { type: string, enum: [instance, container, opensearch, backup] }
+        sourceId: { type: string }
+        sourceName: { type: string }
+        eventType:
+          type: string
+          description: |
+            What tripped: `cpu_threshold`, `mem_threshold`, `disk_threshold`,
+            `host_offline`, `container_stopped`, `cluster_health` or `backup_failed`.
+          example: cpu_threshold
+        severity: { type: string, enum: [critical, warning, info] }
+        title: { type: string }
+        message: { type: string }
+        metadata:
+          type: object
+          additionalProperties: true
+        status: { type: string, enum: [active, acknowledged, resolved] }
+        startedAt: { type: string, format: date-time }
+        resolvedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    EventSummary:
+      type: object
+      properties:
+        totalActive: { type: integer }
+        criticalCount: { type: integer }
+        warningCount: { type: integer }
+        infoCount: { type: integer }
+        statusCounts: { $ref: '#/components/schemas/EventStatusCounts' }
+        instances: { $ref: '#/components/schemas/InstanceEventStats' }
+        containers: { $ref: '#/components/schemas/ContainerEventStats' }
+        openSearch: { $ref: '#/components/schemas/OpenSearchEventStats' }
+        backups: { $ref: '#/components/schemas/BackupEventStats' }
+        activeEvents:
+          type: array
+          items: { $ref: '#/components/schemas/SystemEvent' }
+        lastCheckedAt: { type: string, format: date-time }
+    EventStatusCounts:
+      type: object
+      properties:
+        total: { type: integer }
+        active: { type: integer }
+        acknowledged: { type: integer }
+        resolved: { type: integer }
+        activeCritical: { type: integer }
+        acknowledgedCritical: { type: integer }
+        resolvedCritical: { type: integer }
+        activeWarning: { type: integer }
+        acknowledgedWarning: { type: integer }
+        resolvedWarning: { type: integer }
+    InstanceEventStats:
+      type: object
+      properties:
+        total: { type: integer }
+        critical: { type: integer }
+        warning: { type: integer }
+        healthy: { type: integer }
+        offline: { type: integer }
+    ContainerEventStats:
+      type: object
+      properties:
+        total: { type: integer }
+        critical: { type: integer }
+        warning: { type: integer }
+        healthy: { type: integer }
+        stopped: { type: integer }
+    OpenSearchEventStats:
+      type: object
+      properties:
+        status: { type: string, enum: [green, yellow, red, offline, unconfigured] }
+        clusterName: { type: string }
+        activeNodes: { type: integer }
+        unassignedShards: { type: integer }
+    BackupEventStats:
+      type: object
+      properties:
+        total24h: { type: integer }
+        failed24h: { type: integer }
+        success24h: { type: integer }
+        running: { type: integer }

@@ -5936,183 +5936,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/events/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get summary */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: components["responses"]["ModuleResult"];
-                401: components["responses"]["Unauthorized"];
-                403: components["responses"]["Forbidden"];
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List events */
-        get: {
-            parameters: {
-                query?: {
-                    status?: string;
-                    severity?: string;
-                    sourceType?: string;
-                    limit?: number;
-                    offset?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: components["responses"]["ModuleResult"];
-                401: components["responses"]["Unauthorized"];
-                403: components["responses"]["Forbidden"];
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/events/{id}/ack": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Acknowledge event */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            responses: {
-                200: components["responses"]["ModuleResult"];
-                400: components["responses"]["BadRequest"];
-                401: components["responses"]["Unauthorized"];
-                403: components["responses"]["Forbidden"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/events/{id}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Resolve event */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            responses: {
-                200: components["responses"]["ModuleResult"];
-                400: components["responses"]["BadRequest"];
-                401: components["responses"]["Unauthorized"];
-                403: components["responses"]["Forbidden"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/events/resolved": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Clear resolved */
-        delete: {
-            parameters: {
-                query?: {
-                    olderThanDays?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: components["responses"]["ModuleResult"];
-                400: components["responses"]["BadRequest"];
-                401: components["responses"]["Unauthorized"];
-                403: components["responses"]["Forbidden"];
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/grok/test": {
         parameters: {
             query?: never;
@@ -12432,6 +12255,195 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts and the active list for the dashboard */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current event state */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["EventSummary"];
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List stored events
+         * @description Filters are optional; `all` means no filter. The totals in the response are
+         *     for the filtered set, so a paginated UI can show the full count.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "all" | "active" | "acknowledged" | "resolved";
+                    severity?: "all" | "critical" | "warning" | "info";
+                    sourceType?: "all" | "instance" | "container" | "opensearch" | "backup";
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page of events plus the totals */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["SystemEvent"][];
+                            total?: number;
+                            limit?: number;
+                            offset?: number;
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/ack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an active event as acknowledged */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Event id from GET /events */
+                    id: components["parameters"]["EventID"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: components["responses"]["SuccessOnly"];
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve an event */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Event id from GET /events */
+                    id: components["parameters"]["EventID"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: components["responses"]["SuccessOnly"];
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/resolved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete every resolved event */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: components["responses"]["SuccessOnly"];
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -13237,6 +13249,90 @@ export interface components {
             /** @description Write-only */
             sshKey?: string;
         };
+        SystemEvent: {
+            /** @example evt-4f1c */
+            id?: string;
+            /** @enum {string} */
+            sourceType?: "instance" | "container" | "opensearch" | "backup";
+            sourceId?: string;
+            sourceName?: string;
+            /**
+             * @description What tripped: `cpu_threshold`, `mem_threshold`, `disk_threshold`,
+             *     `host_offline`, `container_stopped`, `cluster_health` or `backup_failed`.
+             * @example cpu_threshold
+             */
+            eventType?: string;
+            /** @enum {string} */
+            severity?: "critical" | "warning" | "info";
+            title?: string;
+            message?: string;
+            metadata?: {
+                [key: string]: unknown;
+            };
+            /** @enum {string} */
+            status?: "active" | "acknowledged" | "resolved";
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            resolvedAt?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        EventSummary: {
+            totalActive?: number;
+            criticalCount?: number;
+            warningCount?: number;
+            infoCount?: number;
+            statusCounts?: components["schemas"]["EventStatusCounts"];
+            instances?: components["schemas"]["InstanceEventStats"];
+            containers?: components["schemas"]["ContainerEventStats"];
+            openSearch?: components["schemas"]["OpenSearchEventStats"];
+            backups?: components["schemas"]["BackupEventStats"];
+            activeEvents?: components["schemas"]["SystemEvent"][];
+            /** Format: date-time */
+            lastCheckedAt?: string;
+        };
+        EventStatusCounts: {
+            total?: number;
+            active?: number;
+            acknowledged?: number;
+            resolved?: number;
+            activeCritical?: number;
+            acknowledgedCritical?: number;
+            resolvedCritical?: number;
+            activeWarning?: number;
+            acknowledgedWarning?: number;
+            resolvedWarning?: number;
+        };
+        InstanceEventStats: {
+            total?: number;
+            critical?: number;
+            warning?: number;
+            healthy?: number;
+            offline?: number;
+        };
+        ContainerEventStats: {
+            total?: number;
+            critical?: number;
+            warning?: number;
+            healthy?: number;
+            stopped?: number;
+        };
+        OpenSearchEventStats: {
+            /** @enum {string} */
+            status?: "green" | "yellow" | "red" | "offline" | "unconfigured";
+            clusterName?: string;
+            activeNodes?: number;
+            unassignedShards?: number;
+        };
+        BackupEventStats: {
+            total24h?: number;
+            failed24h?: number;
+            success24h?: number;
+            running?: number;
+        };
     };
     responses: {
         /** @description The handler returned its module payload under `data`. */
@@ -13291,6 +13387,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Event id from GET /events */
+        EventID: string;
         /** @description ID from /ssh-connections */
         ConnectionID: string;
         PeerID: string;
