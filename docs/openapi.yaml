@@ -3636,204 +3636,6 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /ipam/stats:
-    get:
-      tags: [ipam]
-      summary: Get summary stats
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /ipam/subnets:
-    get:
-      tags: [ipam]
-      summary: List subnets
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    post:
-      tags: [ipam]
-      summary: Create subnet
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /ipam/subnets/scan-all:
-    post:
-      tags: [ipam]
-      summary: Scan all subnets
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /ipam/subnets/{id}:
-    get:
-      tags: [ipam]
-      summary: Get subnet
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    put:
-      tags: [ipam]
-      summary: Update subnet
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    delete:
-      tags: [ipam]
-      summary: Delete subnet
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /ipam/subnets/{id}/scan:
-    post:
-      tags: [ipam]
-      summary: Trigger scan
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /ipam/subnets/{id}/next-available:
-    get:
-      tags: [ipam]
-      summary: Get next available i p
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /ipam/subnets/{id}/logs:
-    get:
-      tags: [ipam]
-      summary: List scan logs
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 10
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /ipam/addresses:
-    post:
-      tags: [ipam]
-      summary: Save address
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /ipam/addresses/{id}:
-    put:
-      tags: [ipam]
-      summary: Update address
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    delete:
-      tags: [ipam]
-      summary: Delete address
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /ipam/addresses/ping:
-    post:
-      tags: [ipam]
-      summary: Ping i p
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/health:
     get:
       tags: [opensearch]
@@ -6378,6 +6180,294 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /ipam/stats:
+    get:
+      tags: [ipam]
+      summary: Subnet and address totals for the dashboard
+      responses:
+        '200':
+          description: Summary counters
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/IpamSummaryStats' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /ipam/subnets:
+    get:
+      tags: [ipam]
+      summary: List subnets
+      responses:
+        '200':
+          description: Every subnet with its used and unused counts
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/IpamSubnet' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [ipam]
+      summary: Create a subnet
+      description: The CIDR is parsed and its host addresses seeded as unused entries.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IpamSubnetInput' }
+      responses:
+        '201':
+          description: The stored subnet
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/IpamSubnet' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /ipam/subnets/scan-all:
+    post:
+      tags: [ipam]
+      summary: Scan every subnet now
+      responses:
+        '200':
+          description: Per-subnet results plus the errors that prevented a scan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/IpamScanAllResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /ipam/subnets/{id}:
+    get:
+      tags: [ipam]
+      summary: Read one subnet and its addresses
+      parameters:
+        - $ref: '#/components/parameters/IpamSubnetID'
+      responses:
+        '200':
+          description: The subnet plus every address in it
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/IpamSubnet' }
+                      addresses:
+                        type: array
+                        items: { $ref: '#/components/schemas/IpamAddress' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [ipam]
+      summary: Update a subnet
+      description: The CIDR cannot be changed; only the descriptive fields are accepted.
+      parameters:
+        - $ref: '#/components/parameters/IpamSubnetID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IpamSubnetUpdate' }
+      responses:
+        '200':
+          description: The updated subnet
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/IpamSubnet' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [ipam]
+      summary: Delete a subnet and its addresses
+      parameters:
+        - $ref: '#/components/parameters/IpamSubnetID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /ipam/subnets/{id}/scan:
+    post:
+      tags: [ipam]
+      summary: Scan one subnet now
+      parameters:
+        - $ref: '#/components/parameters/IpamSubnetID'
+      responses:
+        '200':
+          description: The scan log
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/IpamScanLog' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /ipam/subnets/{id}/next-available:
+    get:
+      tags: [ipam]
+      summary: First free address in the subnet
+      parameters:
+        - $ref: '#/components/parameters/IpamSubnetID'
+      responses:
+        '200':
+          description: The address, or a 404 when the subnet is full
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      available: { type: string, example: 10.20.3.57 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /ipam/subnets/{id}/logs:
+    get:
+      tags: [ipam]
+      summary: Scan history of a subnet
+      parameters:
+        - $ref: '#/components/parameters/IpamSubnetID'
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10, minimum: 1, maximum: 100 }
+      responses:
+        '200':
+          description: Newest scans first
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/IpamScanLog' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /ipam/addresses:
+    post:
+      tags: [ipam]
+      summary: Record an address in a subnet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IpamAddressInput' }
+      responses:
+        '200':
+          description: The stored address
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/IpamAddress' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /ipam/addresses/{id}:
+    put:
+      tags: [ipam]
+      summary: Update the descriptive fields of an address
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IpamAddressUpdate' }
+      responses:
+        '200':
+          description: The updated address
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/IpamAddress' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [ipam]
+      summary: Release an address
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /ipam/addresses/ping:
+    post:
+      tags: [ipam]
+      summary: Ping one address from the panel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ip]
+              properties:
+                ip: { type: string, example: 10.20.3.6 }
+      responses:
+        '200':
+          description: Reachability and round trip
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      reachable: { type: boolean }
+                      latencyMs: { type: number }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -6389,6 +6479,12 @@ components:
       scheme: bearer
       description: Session token issued by /auth/login
   parameters:
+    IpamSubnetID:
+      name: id
+      in: path
+      required: true
+      description: Subnet id from GET /ipam/subnets
+      schema: { type: string }
     StatusPageID:
       name: id
       in: path
@@ -7579,3 +7675,126 @@ components:
         sharedBy: { type: integer, nullable: true }
         sharedByUsername: { type: string }
         createdAt: { type: string, format: date-time }
+    IpamSubnet:
+      type: object
+      required: [id, name, cidr, ipVersion, gateway, vlanId, vrf, description, scanInterval, lastScannedAt, nextScanAt, totalIps, totalUsedIps, totalUnusedIps, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        cidr: { type: string, example: 10.20.3.0/24 }
+        ipVersion: { type: string, enum: [ipv4, ipv6] }
+        gateway: { type: string }
+        vlanId: { type: integer }
+        vrf: { type: string }
+        description: { type: string }
+        scanInterval: { type: string, enum: [manual, 6h, 12h, 1d, 3d] }
+        lastScannedAt: { type: string, format: date-time, nullable: true }
+        nextScanAt: { type: string, format: date-time, nullable: true }
+        totalIps: { type: integer }
+        totalUsedIps: { type: integer }
+        totalUnusedIps: { type: integer }
+        userId: { type: integer, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    IpamSubnetInput:
+      type: object
+      required: [name, cidr]
+      properties:
+        name: { type: string }
+        cidr: { type: string, example: 10.20.3.0/24 }
+        ipVersion: { type: string, enum: [ipv4, ipv6] }
+        gateway: { type: string }
+        vlanId: { type: integer }
+        vrf: { type: string }
+        description: { type: string }
+        scanInterval: { type: string, enum: [manual, 6h, 12h, 1d, 3d] }
+    IpamSubnetUpdate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        gateway: { type: string }
+        vlanId: { type: integer }
+        vrf: { type: string }
+        description: { type: string }
+        scanInterval: { type: string, enum: [manual, 6h, 12h, 1d, 3d] }
+    IpamAddress:
+      type: object
+      required: [id, subnetId, ipAddress, ipVersion, status, hostname, macAddress, macVendor, osFamily, deviceType, isOnline, responseTimeMs, lastSeenAt, notes, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        subnetId: { type: string }
+        ipAddress: { type: string }
+        ipVersion: { type: string, enum: [ipv4, ipv6] }
+        status: { type: string, enum: [active, reserved, discovered, offline] }
+        hostname: { type: string }
+        macAddress: { type: string }
+        macVendor: { type: string }
+        osFamily: { type: string }
+        deviceType: { type: string }
+        isOnline: { type: boolean }
+        responseTimeMs: { type: integer }
+        lastSeenAt: { type: string, format: date-time, nullable: true }
+        notes: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    IpamAddressInput:
+      type: object
+      required: [subnetId, ipAddress]
+      properties:
+        subnetId: { type: string }
+        ipAddress: { type: string }
+        ipVersion: { type: string, enum: [ipv4, ipv6] }
+        status: { type: string, enum: [active, reserved, discovered, offline] }
+        hostname: { type: string }
+        macAddress: { type: string }
+        macVendor: { type: string }
+        osFamily: { type: string }
+        deviceType: { type: string }
+        notes: { type: string }
+    IpamAddressUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [active, reserved, discovered, offline] }
+        hostname: { type: string }
+        macAddress: { type: string }
+        macVendor: { type: string }
+        osFamily: { type: string }
+        deviceType: { type: string }
+        notes: { type: string }
+    IpamScanLog:
+      type: object
+      required: [id, subnetId, startedAt, finishedAt, durationMs, scannedIps, foundActive, status]
+      properties:
+        id: { type: string }
+        subnetId: { type: string }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        durationMs: { type: integer }
+        scannedIps: { type: integer }
+        foundActive: { type: integer }
+        status: { type: string, enum: [success, failed] }
+        errorMessage: { type: string }
+    IpamSummaryStats:
+      type: object
+      required: [totalSubnets, totalMonitored, totalUsedIps, totalUnusedIps, totalDiscovered, totalOnline]
+      properties:
+        totalSubnets: { type: integer }
+        totalMonitored: { type: integer }
+        totalUsedIps: { type: integer }
+        totalUnusedIps: { type: integer }
+        totalDiscovered: { type: integer }
+        totalOnline: { type: integer }
+    IpamScanAllResponse:
+      type: object
+      required: [totalSubnets, scannedCount, totalActive, results, errors]
+      properties:
+        totalSubnets: { type: integer }
+        scannedCount: { type: integer }
+        totalActive: { type: integer }
+        results:
+          type: array
+          items: { $ref: '#/components/schemas/IpamScanLog' }
+        errors:
+          type: array
+          items: { type: string }
