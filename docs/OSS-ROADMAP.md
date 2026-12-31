@@ -36,12 +36,15 @@ multi-step refactor; each has a concrete next action.
 - `web/src/types/api.ts` is generated from the spec by `npm run gen:api`, CI
   fails when it is stale, and the HAProxy and WireGuard views use the generated
   connection type instead of a local copy.
+- `web/src/components/ConfirmDialog.vue` is the shared confirmation modal; the
+  WireGuard and HAProxy views use it instead of their own copy.
 
 ## Deferred (with plan)
 
-1. **Extract shared UI components** (`Modal`, `ConfirmDialog`, `DataTable`,
-   `EmptyState`, `Toast`) and migrate views. Start with the WireGuard view, then
-   HAProxy, then the four 5k-line views.
+1. **Extract shared UI components** (`Modal`, `DataTable`, `EmptyState`,
+   `Toast`) and migrate views. `ConfirmDialog` is done and adopted by the
+   WireGuard and HAProxy views; the next step is the same for the four 5k-line
+   views, one view per PR.
 2. **Split oversized views/services** (`RemoteHostView` 6.2k lines,
    `OpenSearchClusterView` 5k, `monitoring_instance_service.go` 3.4k). One
    extraction per PR; no behaviour change.

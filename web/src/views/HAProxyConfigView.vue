@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import axios from '@/lib/api';
 import { useAuthStore } from '../stores/auth';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
 import InfoButton from '../components/InfoButton.vue';
 import {
   AlertCircle,
@@ -604,40 +605,15 @@ onMounted(async () => {
       </template>
     </template>
 
-    <div
-      v-if="deleteTarget"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm"
-      @click.self="deleteTarget = null"
+    <ConfirmDialog
+      :open="!!deleteTarget"
+      :title="`Delete ${deleteTarget?.kind}?`"
+      @cancel="deleteTarget = null"
+      @confirm="confirmDelete"
     >
-      <div
-        class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] p-5 space-y-4 shadow-2xl text-center"
-      >
-        <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
-          <Trash2 class="w-6 h-6" />
-        </div>
-        <div class="space-y-1">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete {{ deleteTarget.kind }}?</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">
-            Are you sure you want to remove
-            <strong class="text-slate-800 dark:text-slate-200">{{ deleteTarget.label }}</strong>? This is removed from
-            the form; Save and apply to update the server.
-          </p>
-        </div>
-        <div class="flex items-center justify-center gap-2 pt-2">
-          <button
-            @click="deleteTarget = null"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-          >
-            Cancel
-          </button>
-          <button
-            @click="confirmDelete"
-            class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold"
-          >
-            Confirm Delete
-          </button>
-        </div>
-      </div>
-    </div>
+      Are you sure you want to remove
+      <strong class="text-slate-800 dark:text-slate-200">{{ deleteTarget?.label }}</strong>? This is removed from the
+      form; Save and apply to update the server.
+    </ConfirmDialog>
   </div>
 </template>
