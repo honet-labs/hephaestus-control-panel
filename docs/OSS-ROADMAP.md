@@ -50,20 +50,21 @@ multi-step refactor; each has a concrete next action.
    `DataTable` were dropped on purpose: each dialog and table differs enough that
    a wrapper would only add indirection.
 2. **Split oversized views/services.** `monitoring_instance_service.go` is
-   split into instance CRUD, polling/collection and history; `RemoteHostView`
-   lost its protocol rules, terminal appearance and session persistence to
-   `lib/`, and `OpenSearchClusterView` lost its share-link builder. Still
-   oversized:
-   `RemoteHostView` and `OpenSearchClusterView` (~6.8k lines each) and
-   `monitoring_polling.go` (2k, one metric collector). One extraction per PR;
-   no behaviour change.
+   split into instance CRUD, polling, Docker polling, Prometheus queries, live
+   metrics, remote polling and history; `RemoteHostView` lost its protocol
+   rules, terminal appearance, session persistence, reconnect pacing and
+   firewall presets to `lib/`, and `OpenSearchClusterView` lost its share-link
+   and shard helpers. Still oversized: `RemoteHostView` and
+   `OpenSearchClusterView` (~6.6k and ~5.6k lines). One extraction per PR; no
+   behaviour change.
 3. **Widen test coverage.** Middleware, the fail-closed credential path, the SSH
-   connection routes and the SSH connection repository are covered; most
-   handlers and repositories are not. Next: handler tests for the monitoring and
-   Docker routes (both need a seeded instance or host).
-4. **TypeScript API types** in the remaining views. Generation is wired and two
-   views use it; the other views keep ad-hoc interfaces until the spec covers
-   the routes they call, so this follows the per-module expansion below.
+   connection routes and repository, and the monitoring-instance and Docker
+   connection CRUD routes are covered; most other handlers and repositories are
+   not. Next: a repository suite per module, then the remaining handler routes.
+4. **TypeScript API types** in the remaining views. Generation is wired and the
+   HAProxy, WireGuard and Events views use it; the other views keep ad-hoc
+   interfaces until the spec covers the routes they call, so this follows the
+   per-module expansion below.
 5. **Extend `docs/openapi.yaml`** beyond the fully typed modules. Every
    registered route is now listed (IPAM, OpenSearch, Prometheus, inventory,
    topology, status pages, integration, events, settings, remote hosts,
