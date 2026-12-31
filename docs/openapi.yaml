@@ -3890,49 +3890,74 @@ paths:
   /remote-host:
     get:
       tags: [remote-hosts]
-      summary: List
+      summary: List the hosts the session may use
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: Hosts with owner, effective access and share count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/RemoteHost' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [remote-hosts]
-      summary: Save
+      summary: Create or update a host
+      description: |
+        Credentials are write-only. An empty or masked password/key on an
+        existing host keeps the stored one.
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema: { $ref: '#/components/schemas/RemoteHostInput' }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The stored host, without credentials
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/RemoteHost' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /remote-host/{id}:
     get:
       tags: [remote-hosts]
-      summary: Get by i d
+      summary: Read one host
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/RemoteHostID'
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The host, without credentials
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/RemoteHost' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
     delete:
       tags: [remote-hosts]
-      summary: Delete
+      summary: Delete a host and its shares
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/RemoteHostID'
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '200': { $ref: '#/components/responses/SuccessOnly' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /remote-host/batch-group:
@@ -3951,13 +3976,22 @@ paths:
   /remote-host/test:
     post:
       tags: [remote-hosts]
-      summary: Test connection
+      summary: Test a host before saving it
+      description: |
+        SSH hosts get a real handshake. RDP, VNC and Telnet only have their TCP
+        port dialled, because there is no protocol handshake to do here. A host
+        that fails is reported with HTTP 200 and `success: false`.
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema: { $ref: '#/components/schemas/RemoteHostInput' }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: Reachability and, on failure, why
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RemoteHostTestResult' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -4251,40 +4285,60 @@ paths:
   /remote-host/users:
     get:
       tags: [remote-hosts]
-      summary: List available users
+      summary: Users a host can be shared with
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: Candidate users
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/ShareUserOption' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /remote-host/{id}/shares:
     get:
       tags: [remote-hosts]
-      summary: List shares
+      summary: List who a host is shared with
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/RemoteHostID'
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: Shares of the host
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/RemoteHostShare' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [remote-hosts]
-      summary: Add share
+      summary: Share a host with a user
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/RemoteHostID'
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: integer }
+                permission: { type: string, enum: [read, manage], default: read }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200': { $ref: '#/components/responses/SuccessOnly' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -6597,6 +6651,12 @@ components:
       scheme: bearer
       description: Session token issued by /auth/login
   parameters:
+    RemoteHostID:
+      name: id
+      in: path
+      required: true
+      description: Host id from GET /remote-host
+      schema: { type: string }
     TopologySheetID:
       name: id
       in: path
@@ -8021,3 +8081,61 @@ components:
         meta:
           type: object
           additionalProperties: true
+    RemoteHost:
+      type: object
+      required: [id, name, host, port, username, authType, groupName, tags, protocol, deviceType, isOwner, sharesCount, createdAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        host: { type: string }
+        port: { type: integer, default: 22 }
+        username: { type: string }
+        authType: { type: string, enum: [password, key] }
+        groupName: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        protocol: { type: string, enum: [ssh, rdp, vnc, telnet] }
+        deviceType: { type: string, example: vm-linux }
+        userId: { type: integer, nullable: true }
+        ownerUsername: { type: string }
+        isOwner: { type: boolean }
+        sharedAccess: { type: string, enum: [owner, admin, read, manage] }
+        sharesCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+    RemoteHostInput:
+      type: object
+      required: [name, host, username]
+      properties:
+        id: { type: string, description: Set on update; omit to create }
+        name: { type: string }
+        host: { type: string, description: 'Hostname, IP or host:port' }
+        port: { type: integer, default: 22 }
+        username: { type: string }
+        authType: { type: string, enum: [password, key], default: password }
+        password: { type: string, description: Write-only; empty keeps the stored one }
+        sshKey: { type: string, description: Write-only; empty keeps the stored one }
+        groupName: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        protocol: { type: string, enum: [ssh, rdp, vnc, telnet], default: ssh }
+        deviceType: { type: string, example: vm-linux }
+    RemoteHostTestResult:
+      type: object
+      required: [success, message]
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+    RemoteHostShare:
+      type: object
+      required: [id, hostId, userId, permission, createdAt]
+      properties:
+        id: { type: string }
+        hostId: { type: string }
+        userId: { type: integer }
+        username: { type: string }
+        permission: { type: string, enum: [read, manage] }
+        sharedBy: { type: integer, nullable: true }
+        sharedByUsername: { type: string }
+        createdAt: { type: string, format: date-time }

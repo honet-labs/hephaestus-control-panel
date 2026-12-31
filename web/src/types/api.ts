@@ -7752,7 +7752,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List */
+        /** List the hosts the session may use */
         get: {
             parameters: {
                 query?: never;
@@ -7762,13 +7762,27 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description Hosts with owner, effective access and share count */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["RemoteHost"][];
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
         };
         put?: never;
-        /** Save */
+        /**
+         * Create or update a host
+         * @description Credentials are write-only. An empty or masked password/key on an
+         *     existing host keeps the stored one.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -7776,15 +7790,23 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["RemoteHostInput"];
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The stored host, without credentials */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["RemoteHost"];
+                        };
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -7803,39 +7825,51 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get by i d */
+        /** Read one host */
         get: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Host id from GET /remote-host */
+                    id: components["parameters"]["RemoteHostID"];
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The host, without credentials */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["RemoteHost"];
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
             };
         };
         put?: never;
         post?: never;
-        /** Delete */
+        /** Delete a host and its shares */
         delete: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Host id from GET /remote-host */
+                    id: components["parameters"]["RemoteHostID"];
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
-                400: components["responses"]["BadRequest"];
+                200: components["responses"]["SuccessOnly"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -7891,7 +7925,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Test connection */
+        /**
+         * Test a host before saving it
+         * @description SSH hosts get a real handshake. RDP, VNC and Telnet only have their TCP
+         *     port dialled, because there is no protocol handshake to do here. A host
+         *     that fails is reported with HTTP 200 and `success: false`.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -7899,15 +7938,21 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["RemoteHostInput"];
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description Reachability and, on failure, why */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RemoteHostTestResult"];
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -8521,7 +8566,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List available users */
+        /** Users a host can be shared with */
         get: {
             parameters: {
                 query?: never;
@@ -8531,7 +8576,17 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description Candidate users */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["ShareUserOption"][];
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -8551,43 +8606,60 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List shares */
+        /** List who a host is shared with */
         get: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Host id from GET /remote-host */
+                    id: components["parameters"]["RemoteHostID"];
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description Shares of the host */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["RemoteHostShare"][];
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
         };
         put?: never;
-        /** Add share */
+        /** Share a host with a user */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Host id from GET /remote-host */
+                    id: components["parameters"]["RemoteHostID"];
                 };
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        userId: number;
+                        /**
+                         * @default read
+                         * @enum {string}
+                         */
+                        permission?: "read" | "manage";
                     };
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                200: components["responses"]["SuccessOnly"];
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -14339,6 +14411,74 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        RemoteHost: {
+            id: string;
+            name: string;
+            host: string;
+            /** @default 22 */
+            port: number;
+            username: string;
+            /** @enum {string} */
+            authType: "password" | "key";
+            groupName: string;
+            tags: string[];
+            /** @enum {string} */
+            protocol: "ssh" | "rdp" | "vnc" | "telnet";
+            /** @example vm-linux */
+            deviceType: string;
+            userId?: number | null;
+            ownerUsername?: string;
+            isOwner: boolean;
+            /** @enum {string} */
+            sharedAccess?: "owner" | "admin" | "read" | "manage";
+            sharesCount: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RemoteHostInput: {
+            /** @description Set on update; omit to create */
+            id?: string;
+            name: string;
+            /** @description Hostname, IP or host:port */
+            host: string;
+            /** @default 22 */
+            port: number;
+            username: string;
+            /**
+             * @default password
+             * @enum {string}
+             */
+            authType: "password" | "key";
+            /** @description Write-only; empty keeps the stored one */
+            password?: string;
+            /** @description Write-only; empty keeps the stored one */
+            sshKey?: string;
+            groupName?: string;
+            tags?: string[];
+            /**
+             * @default ssh
+             * @enum {string}
+             */
+            protocol: "ssh" | "rdp" | "vnc" | "telnet";
+            /** @example vm-linux */
+            deviceType?: string;
+        };
+        RemoteHostTestResult: {
+            success: boolean;
+            message: string;
+        };
+        RemoteHostShare: {
+            id: string;
+            hostId: string;
+            userId: number;
+            username?: string;
+            /** @enum {string} */
+            permission: "read" | "manage";
+            sharedBy?: number | null;
+            sharedByUsername?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
     };
     responses: {
         /** @description The record does not exist or is not visible to this session */
@@ -14402,6 +14542,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Host id from GET /remote-host */
+        RemoteHostID: string;
         /** @description Sheet id from GET /topology/sheets */
         TopologySheetID: number;
         /** @description Subnet id from GET /ipam/subnets */
