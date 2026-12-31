@@ -15,6 +15,27 @@ import (
 
 type RemoteHostRepository struct{}
 
+var remoteProtocols = map[string]bool{"ssh": true, "rdp": true, "vnc": true, "telnet": true}
+var remoteDeviceTypes = map[string]bool{"vm-linux": true, "vm-windows": true, "router": true, "switch": true}
+
+// Unknown values fall back to the SSH / Linux defaults so a stale client or an
+// empty field cannot store a protocol the UI has no way to render.
+func normalizeRemoteProtocol(value string) string {
+	value = strings.ToLower(strings.TrimSpace(value))
+	if remoteProtocols[value] {
+		return value
+	}
+	return "ssh"
+}
+
+func normalizeRemoteDeviceType(value string) string {
+	value = strings.ToLower(strings.TrimSpace(value))
+	if remoteDeviceTypes[value] {
+		return value
+	}
+	return "vm-linux"
+}
+
 func NewRemoteHostRepository() *RemoteHostRepository {
 	return &RemoteHostRepository{}
 }
@@ -30,7 +51,8 @@ func (r *RemoteHostRepository) List(ctx context.Context, userID int, userRole st
 	if domain.IsAdminRole(userRole) {
 		query = `
 			SELECT 
-				r.id, r.name, r.host, r.port, r.username, r.auth_type, r.group_name, r.tags, r.user_id, r.created_at,
+				r.id, r.name, r.host, r.port, r.username, r.auth_type, r.group_name, r.tags,
+				r.protocol, r.device_type, r.user_id, r.created_at,
 				COALESCE(u.username, 'Admin') AS owner_username,
 				(r.user_id = $1 OR r.user_id IS NULL) AS is_owner,
 				CASE WHEN (r.user_id = $1 OR r.user_id IS NULL) THEN 'owner' ELSE 'admin' END AS shared_access,
@@ -42,7 +64,8 @@ func (r *RemoteHostRepository) List(ctx context.Context, userID int, userRole st
 	} else {
 		query = `
 			SELECT 
-				r.id, r.name, r.host, r.port, r.username, r.auth_type, r.group_name, r.tags, r.user_id, r.created_at,
+				r.id, r.name, r.host, r.port, r.username, r.auth_type, r.group_name, r.tags,
+				r.protocol, r.device_type, r.user_id, r.created_at,
 				COALESCE(u.username, 'System') AS owner_username,
 				(r.user_id = $1) AS is_owner,
 				CASE 
@@ -69,7 +92,8 @@ func (r *RemoteHostRepository) List(ctx context.Context, userID int, userRole st
 	for rows.Next() {
 		var c domain.RemoteHostConfig
 		if err := rows.Scan(
-			&c.ID, &c.Name, &c.Host, &c.Port, &c.Username, &c.AuthType, &c.GroupName, &c.Tags, &c.UserID, &c.CreatedAt,
+			&c.ID, &c.Name, &c.Host, &c.Port, &c.Username, &c.AuthType, &c.GroupName, &c.Tags,
+			&c.Protocol, &c.DeviceType, &c.UserID, &c.CreatedAt,
 			&c.OwnerUsername, &c.IsOwner, &c.SharedAccess, &c.SharesCount,
 		); err != nil {
 			return nil, err
@@ -99,7 +123,8 @@ func (r *RemoteHostRepository) GetByID(ctx context.Context, id string, userID in
 	if domain.IsAdminRole(userRole) {
 		query = `
 			SELECT 
-				r.id, r.name, r.host, r.port, r.username, r.auth_type, r.group_name, r.tags, r.user_id, r.created_at,
+				r.id, r.name, r.host, r.port, r.username, r.auth_type, r.group_name, r.tags,
+				r.protocol, r.device_type, r.user_id, r.created_at,
 				COALESCE(u.username, 'Admin') AS owner_username,
 				(r.user_id = $2 OR r.user_id IS NULL) AS is_owner,
 				CASE WHEN (r.user_id = $2 OR r.user_id IS NULL) THEN 'owner' ELSE 'admin' END AS shared_access,
@@ -109,13 +134,15 @@ func (r *RemoteHostRepository) GetByID(ctx context.Context, id string, userID in
 			WHERE r.id = $1
 		`
 		err = pool.QueryRow(ctx, query, id, userID).Scan(
-			&c.ID, &c.Name, &c.Host, &c.Port, &c.Username, &c.AuthType, &c.GroupName, &c.Tags, &c.UserID, &c.CreatedAt,
+			&c.ID, &c.Name, &c.Host, &c.Port, &c.Username, &c.AuthType, &c.GroupName, &c.Tags,
+			&c.Protocol, &c.DeviceType, &c.UserID, &c.CreatedAt,
 			&c.OwnerUsername, &c.IsOwner, &c.SharedAccess, &c.SharesCount,
 		)
 	} else {
 		query = `
 			SELECT 
-				r.id, r.name, r.host, r.port, r.username, r.auth_type, r.group_name, r.tags, r.user_id, r.created_at,
+				r.id, r.name, r.host, r.port, r.username, r.auth_type, r.group_name, r.tags,
+				r.protocol, r.device_type, r.user_id, r.created_at,
 				COALESCE(u.username, 'System') AS owner_username,
 				(r.user_id = $2) AS is_owner,
 				CASE 
@@ -129,7 +156,8 @@ func (r *RemoteHostRepository) GetByID(ctx context.Context, id string, userID in
 			WHERE r.id = $1 AND (r.user_id = $2 OR rhs.user_id = $2)
 		`
 		err = pool.QueryRow(ctx, query, id, userID).Scan(
-			&c.ID, &c.Name, &c.Host, &c.Port, &c.Username, &c.AuthType, &c.GroupName, &c.Tags, &c.UserID, &c.CreatedAt,
+			&c.ID, &c.Name, &c.Host, &c.Port, &c.Username, &c.AuthType, &c.GroupName, &c.Tags,
+			&c.Protocol, &c.DeviceType, &c.UserID, &c.CreatedAt,
 			&c.OwnerUsername, &c.IsOwner, &c.SharedAccess, &c.SharesCount,
 		)
 	}
@@ -149,10 +177,10 @@ func (r *RemoteHostRepository) GetRawByID(ctx context.Context, id string) (*doma
 		return nil, err
 	}
 
-	query := `SELECT id, name, host, port, username, auth_type, password, ssh_key, group_name, tags, user_id, created_at 
+	query := `SELECT id, name, host, port, username, auth_type, password, ssh_key, group_name, tags, protocol, device_type, user_id, created_at 
               FROM remote_host_configs WHERE id = $1`
 	var c domain.RemoteHostConfig
-	err = pool.QueryRow(ctx, query, id).Scan(&c.ID, &c.Name, &c.Host, &c.Port, &c.Username, &c.AuthType, &c.Password, &c.SSHKey, &c.GroupName, &c.Tags, &c.UserID, &c.CreatedAt)
+	err = pool.QueryRow(ctx, query, id).Scan(&c.ID, &c.Name, &c.Host, &c.Port, &c.Username, &c.AuthType, &c.Password, &c.SSHKey, &c.GroupName, &c.Tags, &c.Protocol, &c.DeviceType, &c.UserID, &c.CreatedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -220,6 +248,8 @@ func (r *RemoteHostRepository) Save(ctx context.Context, cfg domain.RemoteHostCo
 	cfg.Username = strings.TrimSpace(cfg.Username)
 	cfg.Name = strings.TrimSpace(cfg.Name)
 	cfg.GroupName = strings.TrimSpace(cfg.GroupName)
+	cfg.Protocol = normalizeRemoteProtocol(cfg.Protocol)
+	cfg.DeviceType = normalizeRemoteDeviceType(cfg.DeviceType)
 
 	pool, err := database.GetPool()
 	if err != nil {
@@ -254,17 +284,18 @@ func (r *RemoteHostRepository) Save(ctx context.Context, cfg domain.RemoteHostCo
 		encKey = &enc
 	}
 
-	query := `INSERT INTO remote_host_configs (id, name, host, port, username, auth_type, password, ssh_key, group_name, tags, user_id)
-              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+	query := `INSERT INTO remote_host_configs (id, name, host, port, username, auth_type, password, ssh_key, group_name, tags, protocol, device_type, user_id)
+              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
               ON CONFLICT (id) DO UPDATE SET
                 name = EXCLUDED.name, host = EXCLUDED.host, port = EXCLUDED.port, username = EXCLUDED.username,
                 auth_type = EXCLUDED.auth_type,
                 password = COALESCE($7, remote_host_configs.password),
                 ssh_key = COALESCE($8, remote_host_configs.ssh_key),
                 group_name = EXCLUDED.group_name, tags = EXCLUDED.tags,
+                protocol = EXCLUDED.protocol, device_type = EXCLUDED.device_type,
                 user_id = COALESCE(remote_host_configs.user_id, EXCLUDED.user_id)`
 
-	_, err = pool.Exec(ctx, query, cfg.ID, cfg.Name, cfg.Host, cfg.Port, cfg.Username, cfg.AuthType, encPassword, encKey, cfg.GroupName, cfg.Tags, userID)
+	_, err = pool.Exec(ctx, query, cfg.ID, cfg.Name, cfg.Host, cfg.Port, cfg.Username, cfg.AuthType, encPassword, encKey, cfg.GroupName, cfg.Tags, cfg.Protocol, cfg.DeviceType, userID)
 	return err
 }
 

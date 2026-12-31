@@ -315,14 +315,8 @@ func isWindowsRemoteHost(cfg *domain.RemoteHostConfig) bool {
 	if cfg == nil {
 		return false
 	}
-	if cfg.Port == 3389 {
+	if cfg.Protocol == "rdp" || cfg.DeviceType == "vm-windows" || cfg.Port == 3389 {
 		return true
-	}
-	for _, tag := range cfg.Tags {
-		lower := strings.ToLower(tag)
-		if lower == "rdp" || lower == "windows" || lower == "win" {
-			return true
-		}
 	}
 	lowerName := strings.ToLower(cfg.Name)
 	if strings.Contains(lowerName, "windows") || strings.Contains(lowerName, "win10") ||

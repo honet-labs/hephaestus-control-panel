@@ -383,6 +383,8 @@ type RemoteHostConfig struct {
 	SSHKey        *string   `json:"sshKey,omitempty"`
 	GroupName     string    `json:"groupName"`
 	Tags          []string  `json:"tags"`
+	Protocol      string    `json:"protocol"`   // ssh, rdp, vnc, telnet
+	DeviceType    string    `json:"deviceType"` // vm-linux, vm-windows, router, switch
 	UserID        *int      `json:"userId,omitempty"`
 	OwnerUsername string    `json:"ownerUsername,omitempty"`
 	IsOwner       bool      `json:"isOwner"`

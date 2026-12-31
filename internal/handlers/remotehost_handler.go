@@ -273,16 +273,13 @@ func (h *RemoteHostHandler) TestConnection(c *gin.Context) {
 		req.Port = 22
 	}
 
-	isRdpOrVnc := req.Port == 3389 || req.Port == 5900
-	for _, tag := range req.Tags {
-		t := strings.ToLower(tag)
-		if t == "rdp" || t == "vnc" {
-			isRdpOrVnc = true
-			break
-		}
-	}
+	// RDP, VNC and Telnet have no SSH handshake, so testing them means checking
+	// that the TCP port answers. Port checks stay for hosts saved before the
+	// protocol field existed.
+	tcpOnly := req.Protocol == "rdp" || req.Protocol == "vnc" || req.Protocol == "telnet" ||
+		req.Port == 3389 || req.Port == 5900 || req.Port == 23
 
-	if isRdpOrVnc {
+	if tcpOnly {
 		targetAddr := net.JoinHostPort(req.Host, strconv.Itoa(req.Port))
 		conn, err := net.DialTimeout("tcp", targetAddr, 7*time.Second)
 		if err != nil {
@@ -298,8 +295,11 @@ func (h *RemoteHostHandler) TestConnection(c *gin.Context) {
 		}
 		_ = conn.Close()
 		protoName := "Remote Desktop (RDP)"
-		if req.Port == 5900 {
+		switch {
+		case req.Protocol == "vnc" || req.Port == 5900:
 			protoName = "VNC"
+		case req.Protocol == "telnet" || req.Port == 23:
+			protoName = "Telnet"
 		}
 		c.JSON(http.StatusOK, gin.H{
 			"success": true,

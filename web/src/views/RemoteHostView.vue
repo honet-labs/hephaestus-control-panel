@@ -120,6 +120,8 @@ interface RemoteHost {
   authType: string;
   groupName: string;
   tags: string[];
+  protocol?: string;
+  deviceType?: string;
   userId?: number;
   ownerUsername?: string;
   isOwner?: boolean;
@@ -281,11 +283,59 @@ const toggleSelectAllHostsForGroup = () => {
   }
 };
 
-// Protocol Preset ('ssh' | 'rdp')
-const selectedProtocolPreset = ref<'ssh' | 'rdp'>('ssh');
+// Protocol is how the panel reaches the host; device type is what the host is.
+// They are independent fields.
+const PROTOCOLS = [
+  {
+    value: 'ssh',
+    label: 'SSH',
+    port: 22,
+    username: 'root',
+    hint: 'Secure Shell CLI for Linux hosts and network equipment (port 22).',
+  },
+  {
+    value: 'rdp',
+    label: 'RDP',
+    port: 3389,
+    username: 'Administrator',
+    hint: 'Remote Desktop for Windows hosts (port 3389). A native .rdp file is offered when connecting.',
+  },
+  {
+    value: 'vnc',
+    label: 'VNC',
+    port: 5900,
+    username: '',
+    hint: 'VNC is checked by opening the TCP port (default 5900). No embedded viewer yet.',
+  },
+  {
+    value: 'telnet',
+    label: 'Telnet',
+    port: 23,
+    username: '',
+    hint: 'Telnet is checked by opening the TCP port (default 23). Plain text; prefer SSH when possible.',
+  },
+] as const;
 
-const isRdpHost = (h: RemoteHost) =>
-  h.port === 3389 || h.tags?.some((t: string) => t.toLowerCase() === 'rdp') || (h as any).protocol === 'rdp';
+const DEVICE_TYPES = [
+  { value: 'vm-linux', label: 'VM Linux' },
+  { value: 'vm-windows', label: 'VM Windows' },
+  { value: 'router', label: 'Router' },
+  { value: 'switch', label: 'Switch' },
+] as const;
+
+type RemoteProtocol = (typeof PROTOCOLS)[number]['value'];
+
+const protocolMeta = (value?: string) => PROTOCOLS.find((p) => p.value === value) ?? PROTOCOLS[0];
+const deviceTypeLabel = (value?: string) => DEVICE_TYPES.find((d) => d.value === value)?.label ?? DEVICE_TYPES[0].label;
+
+// Hosts saved before the protocol column existed kept it in tags and port.
+const inferProtocol = (h: RemoteHost): RemoteProtocol => {
+  if (h.protocol) return h.protocol as RemoteProtocol;
+  if (h.port === 3389 || h.tags?.includes('rdp')) return 'rdp';
+  if (h.port === 5900 || h.tags?.includes('vnc')) return 'vnc';
+  if (h.port === 23 || h.tags?.includes('telnet')) return 'telnet';
+  return 'ssh';
+};
 
 // New Host Form
 const hostForm = ref<any>({
@@ -299,32 +349,23 @@ const hostForm = ref<any>({
   sshKey: '',
   groupName: 'Default',
   tags: [],
+  protocol: 'ssh',
+  deviceType: 'vm-linux',
 });
 
-const selectProtocolPreset = (preset: 'ssh' | 'rdp') => {
-  selectedProtocolPreset.value = preset;
-  if (!hostForm.value.tags) hostForm.value.tags = [];
-  if (preset === 'rdp') {
-    if (hostForm.value.port === 22) {
-      hostForm.value.port = 3389;
-    }
-    if (hostForm.value.username === 'root' || !hostForm.value.username) {
-      hostForm.value.username = 'Administrator';
-    }
-    if (!hostForm.value.tags.includes('rdp')) {
-      hostForm.value.tags = hostForm.value.tags.filter((t: string) => t !== 'ssh');
-      hostForm.value.tags.push('rdp');
-    }
-    hostForm.value.authType = 'password';
-  } else {
-    if (hostForm.value.port === 3389) {
-      hostForm.value.port = 22;
-    }
-    if (hostForm.value.username === 'Administrator' || !hostForm.value.username) {
-      hostForm.value.username = 'root';
-    }
-    hostForm.value.tags = hostForm.value.tags.filter((t: string) => t !== 'rdp');
+// Only replace the port/username when they still hold another protocol's
+// default, so a custom value typed by the user survives a protocol change.
+const selectProtocol = (protocol: RemoteProtocol) => {
+  const next = protocolMeta(protocol);
+  const defaultPorts: number[] = PROTOCOLS.map((p) => p.port);
+  if (!hostForm.value.port || defaultPorts.includes(Number(hostForm.value.port))) {
+    hostForm.value.port = next.port;
   }
+  if (!hostForm.value.username || PROTOCOLS.some((p) => p.username === hostForm.value.username)) {
+    hostForm.value.username = next.username;
+  }
+  hostForm.value.protocol = protocol;
+  if (protocol !== 'ssh') hostForm.value.authType = 'password';
 };
 
 const isTestingConnection = ref(false);
@@ -359,12 +400,14 @@ const handleTestConnection = async () => {
       id: hostForm.value.id || '',
       name: (hostForm.value.name || '').trim() || 'Test Host',
       host: cleanHost,
-      port: Number(hostForm.value.port) || (selectedProtocolPreset.value === 'rdp' ? 3389 : 22),
+      port: Number(hostForm.value.port) || protocolMeta(hostForm.value.protocol).port,
       username: cleanUsername,
       authType: hostForm.value.authType || 'password',
       password: hostForm.value.password || '',
       sshKey: hostForm.value.sshKey || '',
-      tags: selectedProtocolPreset.value === 'rdp' ? ['rdp'] : hostForm.value.tags || [],
+      tags: hostForm.value.tags || [],
+      protocol: hostForm.value.protocol || 'ssh',
+      deviceType: hostForm.value.deviceType || 'vm-linux',
     };
     const res = await axios.post('/api/v1/remote-host/test', payload);
     if (res.data) {
@@ -383,20 +426,22 @@ const handleTestConnection = async () => {
   }
 };
 
-const openAddHostModal = (preset: 'ssh' | 'rdp' = 'ssh') => {
-  selectedProtocolPreset.value = preset;
+const openAddHostModal = (preset: RemoteProtocol = 'ssh') => {
+  const meta = protocolMeta(preset);
   testResult.value = null;
   hostForm.value = {
     id: '',
     name: '',
     host: '',
-    port: preset === 'rdp' ? 3389 : 22,
-    username: preset === 'rdp' ? 'Administrator' : 'root',
+    port: meta.port,
+    username: meta.username,
     authType: 'password',
     password: '',
     sshKey: '',
     groupName: 'Default',
-    tags: preset === 'rdp' ? ['rdp'] : [],
+    tags: [],
+    protocol: preset,
+    deviceType: preset === 'rdp' ? 'vm-windows' : 'vm-linux',
   };
   isHostModalOpen.value = true;
 };
@@ -633,8 +678,15 @@ const fetchHosts = async () => {
 // MULTI-SESSION & DUPLICATE TABS SUPPORT
 // =================================================================
 const connectHost = async (host: RemoteHost, forceNew = false, defaultGroupId?: string) => {
-  if (isRdpHost(host)) {
+  const protocol = inferProtocol(host);
+  if (protocol === 'rdp') {
     downloadRdpFile(host);
+    return;
+  }
+  // Only SSH has an in-panel client; opening the SSH terminal for VNC or Telnet
+  // would just fail the handshake.
+  if (protocol !== 'ssh') {
+    showNotice(`${protocolMeta(protocol).label} sessions have no in-panel client yet.`, 'error');
     return;
   }
 
@@ -2753,6 +2805,8 @@ const handleSaveHost = async () => {
       host: (hostForm.value.host || '').trim(),
       username: (hostForm.value.username || '').trim(),
       groupName: (hostForm.value.groupName || '').trim() || 'Default',
+      protocol: hostForm.value.protocol || 'ssh',
+      deviceType: hostForm.value.deviceType || 'vm-linux',
     };
     const res = await axios.post('/api/v1/remote-host', payload);
     if (res.data.success) {
@@ -2769,8 +2823,9 @@ const handleSaveHost = async () => {
         sshKey: '',
         groupName: 'Default',
         tags: [],
+        protocol: 'ssh',
+        deviceType: 'vm-linux',
       };
-      selectedProtocolPreset.value = 'ssh';
       await fetchHosts();
       if (isNew && savedHost) {
         const targetHost = hosts.value.find((h) => h.id === savedHost.id) || savedHost;
@@ -2861,7 +2916,6 @@ const handleRevokeShare = async (targetUserId: number) => {
 
 const openEditHostModal = (host: RemoteHost, event?: MouseEvent) => {
   if (event) event.stopPropagation();
-  selectedProtocolPreset.value = isRdpHost(host) ? 'rdp' : 'ssh';
   testResult.value = null;
   hostForm.value = {
     id: host.id,
@@ -2874,6 +2928,8 @@ const openEditHostModal = (host: RemoteHost, event?: MouseEvent) => {
     sshKey: '',
     groupName: host.groupName || 'Default',
     tags: host.tags || [],
+    protocol: inferProtocol(host),
+    deviceType: host.deviceType || (inferProtocol(host) === 'rdp' ? 'vm-windows' : 'vm-linux'),
   };
   isHostModalOpen.value = true;
 };
@@ -2916,7 +2972,6 @@ const handleCreateGroup = async () => {
 
   if (groupCreationMode.value === 'new') {
     isGroupModalOpen.value = false;
-    selectedProtocolPreset.value = 'ssh';
     hostForm.value = {
       id: '',
       name: '',
@@ -2928,6 +2983,8 @@ const handleCreateGroup = async () => {
       sshKey: '',
       groupName: gName,
       tags: [],
+      protocol: 'ssh',
+      deviceType: 'vm-linux',
     };
     isHostModalOpen.value = true;
     newGroupName.value = '';
@@ -3580,6 +3637,7 @@ onUnmounted(() => {
                     <th class="py-3 px-4">Server Name</th>
                     <th class="py-3 px-4">IP Server</th>
                     <th class="py-3 px-4">Protocol</th>
+                    <th class="py-3 px-4">Device Type</th>
                     <th class="py-3 px-4">Group</th>
                     <th class="py-3 px-4">Ownership</th>
                     <th class="py-3 px-4 text-right">Action</th>
@@ -3617,23 +3675,28 @@ onUnmounted(() => {
                     <!-- Protocol -->
                     <td class="py-3 px-4 whitespace-nowrap">
                       <span
-                        v-if="isRdpHost(host)"
-                        class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/50"
-                      >
-                        <Monitor class="w-3 h-3 text-blue-600 dark:text-blue-400" />
-                        <span>Windows RDP</span>
-                      </span>
-                      <span
-                        v-else
                         class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
                       >
-                        <SquareTerminal class="w-3 h-3 text-slate-500 dark:text-slate-400" />
-                        <span>Linux SSH</span>
+                        <Monitor
+                          v-if="inferProtocol(host) === 'rdp' || inferProtocol(host) === 'vnc'"
+                          class="w-3 h-3 text-slate-500 dark:text-slate-400"
+                        />
+                        <SquareTerminal v-else class="w-3 h-3 text-slate-500 dark:text-slate-400" />
+                        <span>{{ protocolMeta(inferProtocol(host)).label }}</span>
                         <span
-                          v-if="host.authType === 'key'"
+                          v-if="host.authType === 'key' && inferProtocol(host) === 'ssh'"
                           class="text-[10px] text-slate-500 dark:text-slate-400 font-mono"
                           >· Key</span
                         >
+                      </span>
+                    </td>
+
+                    <!-- Device Type -->
+                    <td class="py-3 px-4 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
+                      >
+                        {{ deviceTypeLabel(host.deviceType) }}
                       </span>
                     </td>
 
@@ -3682,7 +3745,7 @@ onUnmounted(() => {
                       <div class="flex items-center justify-end gap-1.5">
                         <!-- Connect / RDP Action -->
                         <button
-                          v-if="isRdpHost(host)"
+                          v-if="inferProtocol(host) === 'rdp'"
                           @click.stop="downloadRdpFile(host)"
                           title="Download .RDP configuration file for native Windows Remote Desktop client"
                           class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs"
@@ -3691,13 +3754,22 @@ onUnmounted(() => {
                           <span>RDP File</span>
                         </button>
                         <button
-                          v-else
+                          v-else-if="inferProtocol(host) === 'ssh'"
                           @click.stop="connectHost(host)"
                           title="Open Interactive SSH Terminal session"
                           class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs"
                         >
                           <SquareTerminal class="w-3.5 h-3.5" />
                           <span>Connect</span>
+                        </button>
+                        <button
+                          v-else
+                          disabled
+                          :title="`${protocolMeta(inferProtocol(host)).label} viewer is not built into the panel yet`"
+                          class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 cursor-not-allowed"
+                        >
+                          <SquareTerminal class="w-3.5 h-3.5" />
+                          <span>Unavailable</span>
                         </button>
 
                         <!-- Share Button (Only Owner or Admin) -->
@@ -5715,47 +5787,31 @@ onUnmounted(() => {
         </div>
 
         <form @submit.prevent="handleSaveHost" class="space-y-3.5 text-xs">
-          <!-- Protocol & Server Type Selector -->
-          <div>
-            <label class="block text-slate-600 dark:text-slate-400 mb-1.5 font-medium">Server Type & Protocol</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                @click="selectProtocolPreset('ssh')"
-                :class="[
-                  'flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg border text-xs font-semibold transition cursor-pointer',
-                  selectedProtocolPreset === 'ssh'
-                    ? 'bg-blue-600 border-blue-500 text-white shadow-xs'
-                    : 'bg-slate-50 dark:bg-[#14161b] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white',
-                ]"
+          <!-- Protocol and Device Type are separate fields -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Protocol</label>
+              <select
+                :value="hostForm.protocol || 'ssh'"
+                @change="selectProtocol(($event.target as HTMLSelectElement).value as RemoteProtocol)"
+                class="w-full bg-slate-50 dark:bg-[#14161b] border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer"
               >
-                <SquareTerminal class="w-3.5 h-3.5" />
-                <span>Linux (SSH)</span>
-              </button>
-              <button
-                type="button"
-                @click="selectProtocolPreset('rdp')"
-                :class="[
-                  'flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg border text-xs font-semibold transition cursor-pointer',
-                  selectedProtocolPreset === 'rdp'
-                    ? 'bg-blue-600 border-blue-500 text-white shadow-xs'
-                    : 'bg-slate-50 dark:bg-[#14161b] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white',
-                ]"
-              >
-                <Monitor class="w-3.5 h-3.5" />
-                <span>Windows (RDP)</span>
-              </button>
+                <option v-for="p in PROTOCOLS" :key="p.value" :value="p.value">{{ p.label }}</option>
+              </select>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-              <span v-if="selectedProtocolPreset === 'ssh'"
-                >Secure Shell CLI for Linux VPS, Ubuntu/Debian/CentOS, and networking equipment (Port 22).</span
+            <div>
+              <label class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Device Type</label>
+              <select
+                v-model="hostForm.deviceType"
+                class="w-full bg-slate-50 dark:bg-[#14161b] border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer"
               >
-              <span v-else
-                >Remote Desktop Protocol for Windows Server and Windows 10/11 Pro (Port 3389). Standard .rdp file is
-                provided for high-performance native connection.</span
-              >
-            </p>
+                <option v-for="d in DEVICE_TYPES" :key="d.value" :value="d.value">{{ d.label }}</option>
+              </select>
+            </div>
           </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            {{ protocolMeta(hostForm.protocol).hint }}
+          </p>
 
           <div>
             <label class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Server Name / Identifier</label>
@@ -5764,7 +5820,11 @@ onUnmounted(() => {
               required
               class="w-full bg-slate-50 dark:bg-[#14161b] border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
               :placeholder="
-                selectedProtocolPreset === 'rdp' ? 'e.g. Windows Server 2022 / Workstation' : 'e.g. Server - Bifrost'
+                hostForm.protocol === 'rdp'
+                  ? 'e.g. Windows Server 2022 / Workstation'
+                  : hostForm.deviceType === 'router' || hostForm.deviceType === 'switch'
+                    ? 'e.g. Core Router - Jakarta'
+                    : 'e.g. Server - Bifrost'
               "
             />
           </div>
@@ -5797,7 +5857,7 @@ onUnmounted(() => {
                 v-model.trim="hostForm.username"
                 required
                 class="w-full bg-slate-50 dark:bg-[#14161b] border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-                :placeholder="selectedProtocolPreset === 'rdp' ? 'Administrator' : 'root'"
+                :placeholder="protocolMeta(hostForm.protocol).username || 'username'"
               />
             </div>
             <div>
@@ -5816,7 +5876,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Authentication Method Toggle (SSH Only) -->
-          <div v-if="selectedProtocolPreset === 'ssh'">
+          <div v-if="hostForm.protocol === 'ssh'">
             <label class="block text-slate-600 dark:text-slate-400 mb-1.5 font-medium">Authentication Method</label>
             <div class="grid grid-cols-2 gap-2">
               <button
@@ -5848,8 +5908,8 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <!-- Password Field (RDP or SSH Password Mode) -->
-          <div v-if="selectedProtocolPreset === 'rdp' || hostForm.authType === 'password'">
+          <!-- Password Field (every protocol but SSH-key mode) -->
+          <div v-if="hostForm.protocol !== 'ssh' || hostForm.authType === 'password'">
             <label class="block text-slate-600 dark:text-slate-400 mb-1 font-medium">
               <span class="flex items-center gap-1.5">
                 <Lock class="w-3.5 h-3.5 text-slate-400" />
@@ -5862,7 +5922,7 @@ onUnmounted(() => {
               class="w-full bg-slate-50 dark:bg-[#14161b] border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-blue-500"
               placeholder="••••••••"
             />
-            <p v-if="selectedProtocolPreset === 'rdp'" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+            <p v-if="hostForm.protocol !== 'ssh'" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
               Password can be saved to facilitate Windows Remote Desktop (RDP) connections.
             </p>
             <p v-else-if="hostForm.id" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
@@ -5871,7 +5931,7 @@ onUnmounted(() => {
           </div>
 
           <!-- SSH Key Section (SSH Key Mode) -->
-          <div v-if="selectedProtocolPreset === 'ssh' && hostForm.authType === 'key'" class="space-y-3">
+          <div v-if="hostForm.protocol === 'ssh' && hostForm.authType === 'key'" class="space-y-3">
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label class="block text-slate-600 dark:text-slate-400 font-medium">
