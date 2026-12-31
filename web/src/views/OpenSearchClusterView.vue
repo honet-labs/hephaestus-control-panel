@@ -44,6 +44,7 @@ import type { components } from '../types/api';
 import { useAuthStore } from '../stores/auth';
 import { buildIframeCode, buildShareUrl } from '../lib/shareEmbed';
 import { parseBytesString, shardBadgeLabel, shardColorClass } from '../lib/openSearchShards';
+import { indicesCsv, selectIndices } from '../lib/openSearchIndices';
 
 const router = useRouter();
 const route = useRoute();
@@ -371,89 +372,20 @@ const sortSelectValue = computed({
 });
 
 // Filtered and sorted indices (with Health Filter tab & Size/Docs/Name Sort support)
-const filteredIndices = computed(() => {
-  let list = indicesList.value.slice();
-  if (indexHealthFilter.value === 'unhealthy') {
-    list = list.filter(
-      (idx) => (idx.health || '').toLowerCase() === 'yellow' || (idx.health || '').toLowerCase() === 'red',
-    );
-  } else if (indexHealthFilter.value === 'green') {
-    list = list.filter((idx) => (idx.health || '').toLowerCase() === 'green');
-  }
-
-  if (indexSearch.value) {
-    const q = indexSearch.value.toLowerCase();
-    list = list.filter((idx) => (idx.index || idx.name || '').toLowerCase().includes(q));
-  }
-
-  if (indexSortKey.value === 'default') {
-    return list;
-  }
-
-  return list.sort((a, b) => {
-    let valA = 0;
-    let valB = 0;
-
-    if (indexSortKey.value === 'storeSize') {
-      valA = parseBytesString(a['store.size'] || a.storeSize || 0);
-      valB = parseBytesString(b['store.size'] || b.storeSize || 0);
-    } else if (indexSortKey.value === 'priStoreSize') {
-      valA = parseBytesString(a['pri.store.size'] || a.priStoreSize || 0);
-      valB = parseBytesString(b['pri.store.size'] || b.priStoreSize || 0);
-    } else if (indexSortKey.value === 'docs') {
-      valA = Number(a['docs.count'] || a.docsCount || 0);
-      valB = Number(b['docs.count'] || b.docsCount || 0);
-    } else if (indexSortKey.value === 'name') {
-      const nameA = (a.index || a.name || '').toLowerCase();
-      const nameB = (b.index || b.name || '').toLowerCase();
-      return indexSortOrder.value === 'asc' ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
-    }
-
-    if (indexSortOrder.value === 'asc') {
-      return valA - valB;
-    } else {
-      return valB - valA;
-    }
-  });
-});
+const filteredIndices = computed(() =>
+  selectIndices(indicesList.value, {
+    healthFilter: indexHealthFilter.value,
+    search: indexSearch.value,
+    sortKey: indexSortKey.value,
+    sortOrder: indexSortOrder.value,
+  }),
+);
 
 // Export filtered & sorted indices to CSV
 const exportIndicesToCsv = () => {
   if (filteredIndices.value.length === 0) return;
 
-  const headers = [
-    'Health',
-    'Status',
-    'Index',
-    'UUID',
-    'Primary',
-    'Replica',
-    'Docs Count',
-    'Docs Deleted',
-    'Store Size',
-    'Primary Size',
-  ];
-
-  const escapeCsv = (val: any): string => {
-    if (val === null || val === undefined) return '""';
-    const s = String(val).replace(/"/g, '""');
-    return `"${s}"`;
-  };
-
-  const rows = filteredIndices.value.map((idx) => [
-    escapeCsv(idx.health || 'green'),
-    escapeCsv(idx.status || 'open'),
-    escapeCsv(idx.index || idx.name || ''),
-    escapeCsv(idx.uuid || ''),
-    escapeCsv(idx.pri || idx.primary || 1),
-    escapeCsv(idx.rep || idx.replica || 0),
-    escapeCsv(idx['docs.count'] || idx.docsCount || 0),
-    escapeCsv(idx['docs.deleted'] || idx.docsDeleted || 0),
-    escapeCsv(idx['store.size'] || idx.storeSize || '0b'),
-    escapeCsv(idx['pri.store.size'] || idx.priStoreSize || '0b'),
-  ]);
-
-  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+  const csvContent = indicesCsv(filteredIndices.value);
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

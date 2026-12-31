@@ -19,6 +19,9 @@ multi-step refactor; each has a concrete next action.
   image is unprivileged apart from that group membership.
 - Vendor MIB tree removed from git; the image downloads the pack from
   `honet-labs/hephaestus-mibs` (`MIB_PACK_URL`).
+- The initial schema carries the MFA, e-mail and `email_tokens` columns, so a
+  database created from scratch no longer misses them until the pre-migration
+  upgrade runs.
 - Router split: `cmd/server/main.go` is wiring only, one `internal/router/*.go`
   file per module.
 - Numbered migrations (`upgrade_NNNNNN_*.sql`), applied in filename order, so
@@ -59,13 +62,13 @@ multi-step refactor; each has a concrete next action.
    metrics, remote polling and history; `RemoteHostView` lost its protocol
    rules, terminal appearance, session persistence, reconnect pacing, tab
    clustering and firewall presets to `lib/`, and `OpenSearchClusterView` lost
-   its share-link and shard helpers. Still oversized: `RemoteHostView` and
-   `OpenSearchClusterView` (~6.6k and ~5.6k lines). One extraction per PR; no
-   behaviour change.
+   its share-link, shard and index-table helpers (filter, sort, CSV). Still
+   oversized: `RemoteHostView`, `OpenSearchClusterView` and `BackupView` (~6.6k,
+   ~5.6k and ~5.4k lines). One extraction per PR; no behaviour change.
 3. **Widen test coverage.** Middleware, the fail-closed credential path, the SSH
    connection routes and repository, and the monitoring-instance, Docker
-   connection and topology-sheet CRUD routes are covered; most other handlers
-   and repositories are not. Next: a repository suite per module, then the
+   connection, topology-sheet and settings user/role CRUD routes are covered;
+   most other handlers and repositories are not. Next: a repository suite per module, then the
    remaining handler routes.
 4. **TypeScript API types** in the remaining views. Generation is wired and the
    HAProxy, WireGuard, Events, Status Pages, Vaultwarden, container-management,
