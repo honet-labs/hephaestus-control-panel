@@ -5,15 +5,14 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"net/url"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
-	"go-hephaestus/internal/config"
 	"go-hephaestus/internal/core/domain"
 	"go-hephaestus/internal/logger"
+	"go-hephaestus/internal/middleware"
 	"go-hephaestus/internal/repository"
 	"go-hephaestus/internal/services"
 
@@ -27,57 +26,15 @@ var upgrader = websocket.Upgrader{
 	ReadBufferSize:  64 * 1024,
 	WriteBufferSize: 64 * 1024,
 	CheckOrigin: func(r *http.Request) bool {
-		origin := strings.TrimSpace(r.Header.Get("Origin"))
-		if origin == "" {
-			return true // Non-browser clients or direct same-origin
+		allowed := middleware.IsAllowedOrigin(r.Header.Get("Origin"), r.Host)
+		if !allowed {
+			// A rejected upgrade only reaches the browser as code 1006, so
+			// record what was compared; "every terminal drops instantly"
+			// starts here.
+			logger.Warn("WS", fmt.Sprintf("WebSocket upgrade rejected: origin %q does not match host %q", r.Header.Get("Origin"), r.Host), nil)
 		}
-		u, err := url.Parse(origin)
-		if err != nil {
-			return false
-		}
-		// Allow if Origin host matches request Host (same origin)
-		if strings.EqualFold(u.Host, r.Host) {
-			return true
-		}
-		// Proxies may forward Host without the port the browser used. Comparing
-		// hostnames keeps the browser on https://host:8443 working; a page on a
-		// foreign host is still rejected.
-		if strings.EqualFold(u.Hostname(), hostWithoutPort(r.Host)) {
-			return true
-		}
-		// Check explicitly configured allowed origins
-		cfg := config.GetConfig()
-		if cfg != nil {
-			for _, allowed := range cfg.AllowedOrigins {
-				trimmed := strings.TrimSpace(allowed)
-				if trimmed == "" {
-					continue
-				}
-				if strings.EqualFold(origin, trimmed) {
-					return true
-				}
-			}
-			if cfg.Env != "production" {
-				if origin == "http://localhost:5173" || origin == "http://127.0.0.1:5173" ||
-					origin == "http://localhost:3000" || origin == "http://127.0.0.1:3000" {
-					return true
-				}
-			}
-		}
-		// A rejected upgrade only reaches the browser as code 1006, so record
-		// what was compared; "every terminal drops instantly" starts here.
-		logger.Warn("WS", fmt.Sprintf("WebSocket upgrade rejected: origin %q does not match host %q", origin, r.Host), nil)
-		return false
+		return allowed
 	},
-}
-
-// hostWithoutPort strips a trailing :port so a proxied Host header can be
-// compared with a browser Origin.
-func hostWithoutPort(host string) string {
-	if h, _, err := net.SplitHostPort(host); err == nil {
-		return h
-	}
-	return strings.Trim(host, "[]")
 }
 
 type RemoteHostHandler struct {

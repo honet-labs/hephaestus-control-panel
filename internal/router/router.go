@@ -2,7 +2,6 @@ package router
 
 import (
 	"net/http"
-	"strings"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -84,23 +83,8 @@ func New(d Deps) *gin.Engine {
 	})
 
 	corsConfig := cors.DefaultConfig()
-	corsConfig.AllowOriginFunc = func(origin string) bool {
-		origin = strings.TrimSpace(origin)
-		if origin == "" {
-			return true
-		}
-		for _, allowed := range cfg.AllowedOrigins {
-			if strings.EqualFold(origin, strings.TrimSpace(allowed)) {
-				return true
-			}
-		}
-		if cfg.Env != "production" && gin.Mode() != gin.ReleaseMode {
-			if origin == "http://localhost:5173" || origin == "http://127.0.0.1:5173" ||
-				origin == "http://localhost:3000" || origin == "http://127.0.0.1:3000" {
-				return true
-			}
-		}
-		return false
+	corsConfig.AllowOriginWithContextFunc = func(c *gin.Context, origin string) bool {
+		return middleware.IsAllowedOrigin(origin, c.Request.Host)
 	}
 	corsConfig.AllowCredentials = true
 	corsConfig.AllowHeaders = []string{"Origin", "Content-Type", "Accept", "Authorization", "X-Request-ID", "X-Requested-With"}
