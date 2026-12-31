@@ -11,6 +11,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { handleTerminalClipboardShortcut } from '../lib/terminalClipboard';
 import { parseSessionsState, serializeSessionsState, sessionsStorageKey } from '../lib/remoteSessions';
+import { reconnectDelay } from '../lib/terminalReconnect';
 import {
   DEFAULT_TERMINAL_FONT_SIZE,
   clampFontSize,
@@ -1053,7 +1054,8 @@ const connectWsTerminal = (session: OpenSession, isReconnect: boolean = false, f
     // Normal foreground reconnect with controlled attempts and backoff
     session.reconnectAttempts = (session.reconnectAttempts || 0) + 1;
     if (session.reconnectAttempts <= 5) {
-      const delay = Math.min(1500 * Math.pow(1.5, session.reconnectAttempts - 1), 6000);
+      // Cloudflare/Tunnel cuts are routine, so the first attempt is immediate.
+      const delay = reconnectDelay(session.reconnectAttempts);
       setTimeout(() => {
         if (!session.connected && session.term && session.ws === ws && !document.hidden) {
           reconnectTerminal(session, false);
