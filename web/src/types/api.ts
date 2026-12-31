@@ -12424,10 +12424,13 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete every resolved event */
+        /** Delete resolved events older than a number of days */
         delete: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Keep resolved events newer than this many days */
+                    olderThanDays?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -13251,87 +13254,87 @@ export interface components {
         };
         SystemEvent: {
             /** @example evt-4f1c */
-            id?: string;
+            id: string;
             /** @enum {string} */
-            sourceType?: "instance" | "container" | "opensearch" | "backup";
-            sourceId?: string;
-            sourceName?: string;
+            sourceType: "instance" | "container" | "opensearch" | "backup";
+            sourceId: string;
+            sourceName: string;
             /**
              * @description What tripped: `cpu_threshold`, `mem_threshold`, `disk_threshold`,
              *     `host_offline`, `container_stopped`, `cluster_health` or `backup_failed`.
              * @example cpu_threshold
              */
-            eventType?: string;
+            eventType: string;
             /** @enum {string} */
-            severity?: "critical" | "warning" | "info";
-            title?: string;
-            message?: string;
+            severity: "critical" | "warning" | "info";
+            title: string;
+            message: string;
             metadata?: {
                 [key: string]: unknown;
             };
             /** @enum {string} */
-            status?: "active" | "acknowledged" | "resolved";
+            status: "active" | "acknowledged" | "resolved";
             /** Format: date-time */
-            startedAt?: string;
+            startedAt: string;
             /** Format: date-time */
             resolvedAt?: string | null;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         EventSummary: {
-            totalActive?: number;
-            criticalCount?: number;
-            warningCount?: number;
-            infoCount?: number;
-            statusCounts?: components["schemas"]["EventStatusCounts"];
-            instances?: components["schemas"]["InstanceEventStats"];
-            containers?: components["schemas"]["ContainerEventStats"];
-            openSearch?: components["schemas"]["OpenSearchEventStats"];
-            backups?: components["schemas"]["BackupEventStats"];
-            activeEvents?: components["schemas"]["SystemEvent"][];
+            totalActive: number;
+            criticalCount: number;
+            warningCount: number;
+            infoCount: number;
+            statusCounts: components["schemas"]["EventStatusCounts"];
+            instances: components["schemas"]["InstanceEventStats"];
+            containers: components["schemas"]["ContainerEventStats"];
+            openSearch: components["schemas"]["OpenSearchEventStats"];
+            backups: components["schemas"]["BackupEventStats"];
+            activeEvents: components["schemas"]["SystemEvent"][];
             /** Format: date-time */
-            lastCheckedAt?: string;
+            lastCheckedAt: string;
         };
         EventStatusCounts: {
-            total?: number;
-            active?: number;
-            acknowledged?: number;
-            resolved?: number;
-            activeCritical?: number;
-            acknowledgedCritical?: number;
-            resolvedCritical?: number;
-            activeWarning?: number;
-            acknowledgedWarning?: number;
-            resolvedWarning?: number;
+            total: number;
+            active: number;
+            acknowledged: number;
+            resolved: number;
+            activeCritical: number;
+            acknowledgedCritical: number;
+            resolvedCritical: number;
+            activeWarning: number;
+            acknowledgedWarning: number;
+            resolvedWarning: number;
         };
         InstanceEventStats: {
-            total?: number;
-            critical?: number;
-            warning?: number;
-            healthy?: number;
-            offline?: number;
+            total: number;
+            critical: number;
+            warning: number;
+            healthy: number;
+            offline: number;
         };
         ContainerEventStats: {
-            total?: number;
-            critical?: number;
-            warning?: number;
-            healthy?: number;
-            stopped?: number;
+            total: number;
+            critical: number;
+            warning: number;
+            healthy: number;
+            stopped: number;
         };
         OpenSearchEventStats: {
             /** @enum {string} */
-            status?: "green" | "yellow" | "red" | "offline" | "unconfigured";
-            clusterName?: string;
-            activeNodes?: number;
-            unassignedShards?: number;
+            status: "green" | "yellow" | "red" | "offline" | "unconfigured";
+            clusterName: string;
+            activeNodes: number;
+            unassignedShards: number;
         };
         BackupEventStats: {
-            total24h?: number;
-            failed24h?: number;
-            success24h?: number;
-            running?: number;
+            total24h: number;
+            failed24h: number;
+            success24h: number;
+            running: number;
         };
     };
     responses: {

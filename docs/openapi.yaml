@@ -6114,7 +6114,12 @@ paths:
   /events/resolved:
     delete:
       tags: [events]
-      summary: Delete every resolved event
+      summary: Delete resolved events older than a number of days
+      parameters:
+        - name: olderThanDays
+          in: query
+          description: Keep resolved events newer than this many days
+          schema: { type: integer, default: 1, minimum: 0 }
       responses:
         '200': { $ref: '#/components/responses/SuccessOnly' }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -6964,6 +6969,7 @@ components:
         sshKey: { type: string, description: Write-only }
     SystemEvent:
       type: object
+      required: [id, sourceType, sourceId, sourceName, eventType, severity, title, message, status, startedAt, createdAt, updatedAt]
       properties:
         id: { type: string, example: evt-4f1c }
         sourceType: { type: string, enum: [instance, container, opensearch, backup] }
@@ -6988,6 +6994,7 @@ components:
         updatedAt: { type: string, format: date-time }
     EventSummary:
       type: object
+      required: [totalActive, criticalCount, warningCount, infoCount, statusCounts, instances, containers, openSearch, backups, activeEvents, lastCheckedAt]
       properties:
         totalActive: { type: integer }
         criticalCount: { type: integer }
@@ -7004,6 +7011,7 @@ components:
         lastCheckedAt: { type: string, format: date-time }
     EventStatusCounts:
       type: object
+      required: [total, active, acknowledged, resolved, activeCritical, acknowledgedCritical, resolvedCritical, activeWarning, acknowledgedWarning, resolvedWarning]
       properties:
         total: { type: integer }
         active: { type: integer }
@@ -7017,6 +7025,7 @@ components:
         resolvedWarning: { type: integer }
     InstanceEventStats:
       type: object
+      required: [total, critical, warning, healthy, offline]
       properties:
         total: { type: integer }
         critical: { type: integer }
@@ -7025,6 +7034,7 @@ components:
         offline: { type: integer }
     ContainerEventStats:
       type: object
+      required: [total, critical, warning, healthy, stopped]
       properties:
         total: { type: integer }
         critical: { type: integer }
@@ -7033,6 +7043,7 @@ components:
         stopped: { type: integer }
     OpenSearchEventStats:
       type: object
+      required: [status, clusterName, activeNodes, unassignedShards]
       properties:
         status: { type: string, enum: [green, yellow, red, offline, unconfigured] }
         clusterName: { type: string }
@@ -7040,6 +7051,7 @@ components:
         unassignedShards: { type: integer }
     BackupEventStats:
       type: object
+      required: [total24h, failed24h, success24h, running]
       properties:
         total24h: { type: integer }
         failed24h: { type: integer }
