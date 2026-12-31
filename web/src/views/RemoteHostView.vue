@@ -8,6 +8,7 @@ import ThemeToggle from '../components/ThemeToggle.vue';
 import InfoButton from '../components/InfoButton.vue';
 import Toast from '../components/Toast.vue';
 import EmptyState from '../components/EmptyState.vue';
+import { APPLICATION_TYPES, applyFirewallPreset } from '../lib/firewallPresets';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
@@ -1790,28 +1791,8 @@ const isFirewallToggling = ref(false);
 const firewallSearch = ref('');
 const firewallAppType = ref('Custom');
 
-const APPLICATION_TYPES: Record<string, { protocol: string; port: string; desc: string }> = {
-  Custom: { protocol: 'TCP', port: '', desc: '' },
-  SSH: { protocol: 'TCP', port: '22', desc: 'Allow SSH' },
-  TELNET: { protocol: 'TCP', port: '23', desc: 'Allow Telnet' },
-  MySQL: { protocol: 'TCP', port: '3306', desc: 'Allow MySQL' },
-  'SQL Server': { protocol: 'TCP', port: '1433', desc: 'Allow SQL Server' },
-  HTTP: { protocol: 'TCP', port: '80', desc: 'Allow HTTP' },
-  HTTPS: { protocol: 'TCP', port: '443', desc: 'Allow HTTPS' },
-  'All TCP': { protocol: 'TCP', port: 'ALL', desc: 'Allow All TCP' },
-  'All UDP': { protocol: 'UDP', port: 'ALL', desc: 'Allow All UDP' },
-  ALL: { protocol: 'ALL', port: 'ALL', desc: 'Allow All Request' },
-};
-
 const handleAppTypeChange = () => {
-  const preset = APPLICATION_TYPES[firewallAppType.value];
-  if (preset) {
-    firewallForm.value.protocol = preset.protocol;
-    firewallForm.value.portRange = preset.port;
-    if (preset.desc) {
-      firewallForm.value.description = preset.desc;
-    }
-  }
+  applyFirewallPreset(firewallAppType.value, firewallForm.value);
 };
 
 const firewallForm = ref({
@@ -6330,16 +6311,7 @@ onUnmounted(() => {
               @change="handleAppTypeChange"
               class="w-full bg-[#13161f] border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500 font-sans text-xs"
             >
-              <option value="Custom">Custom</option>
-              <option value="SSH">SSH</option>
-              <option value="TELNET">TELNET</option>
-              <option value="MySQL">MySQL</option>
-              <option value="SQL Server">SQL Server</option>
-              <option value="HTTP">HTTP</option>
-              <option value="HTTPS">HTTPS</option>
-              <option value="All TCP">All TCP</option>
-              <option value="All UDP">All UDP</option>
-              <option value="ALL">ALL</option>
+              <option v-for="app in Object.keys(APPLICATION_TYPES)" :key="app" :value="app">{{ app }}</option>
             </select>
           </div>
 
