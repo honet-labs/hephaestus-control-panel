@@ -82,7 +82,7 @@ paths:
                   - $ref: '#/components/schemas/Success'
                   - type: object
                     properties:
-                      data: { $ref: '#/components/schemas/AdminUser' }
+                      data: { $ref: '#/components/schemas/User' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { description: Login rate limit reached }
   /auth/logout:
@@ -105,7 +105,7 @@ paths:
                   - $ref: '#/components/schemas/Success'
                   - type: object
                     properties:
-                      data: { $ref: '#/components/schemas/AdminUser' }
+                      data: { $ref: '#/components/schemas/User' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /ssh-connections:
@@ -3704,251 +3704,413 @@ paths:
   /opensearch/health:
     get:
       tags: [opensearch]
-      summary: Get health
+      summary: Cluster health, straight from the cluster
+      description: 'The `data` payload is the OpenSearch `_cluster/health` body, passed through unchanged.'
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: 'The upstream body, or `success: false` when the cluster is unreachable'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        additionalProperties: true
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/nodes:
     get:
       tags: [opensearch]
-      summary: Get nodes stats
+      summary: Node stats, straight from the cluster
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The upstream `_nodes/stats` body
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        additionalProperties: true
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/nodes/info:
     get:
       tags: [opensearch]
-      summary: Get nodes info
+      summary: Node info, straight from the cluster
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The upstream `_nodes` body
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        additionalProperties: true
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/indices:
     get:
       tags: [opensearch]
-      summary: Get indices
+      summary: Indices, straight from the cluster
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The upstream `_cat/indices` rows
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/shards:
     get:
       tags: [opensearch]
-      summary: Get shards
+      summary: Shards, straight from the cluster
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The upstream `_cat/shards` rows
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/recovery:
     get:
       tags: [opensearch]
-      summary: Get recovery
+      summary: Shard recovery, straight from the cluster
+      description: 'An unreachable cluster still answers 200 with `success: false` and an empty `data` list.'
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The upstream `_recovery` entries
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/query:
     post:
       tags: [opensearch]
-      summary: Execute query
+      summary: Send an arbitrary request to the cluster
+      description: The panel proxies the request and returns status, latency and the raw body it got back.
       parameters:
         - name: configId
           in: query
-          schema:
-            type: string
+          schema: { type: string }
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema:
+              type: object
+              required: [method, endpoint]
+              properties:
+                method: { type: string, enum: [GET, POST, PUT, DELETE, HEAD] }
+                endpoint: { type: string, example: /_cluster/health }
+                body:
+                  type: object
+                  additionalProperties: true
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The upstream answer, including a non-2xx status in `statusCode`
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/OpenSearchQueryResult' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/config:
     get:
       tags: [opensearch]
-      summary: Get config
+      summary: Read one connection, or the active one
+      description: The stored password is replaced by a fixed mask before it leaves the panel.
+      parameters:
+        - name: configId
+          in: query
+          schema: { type: string }
+        - name: X-OpenSearch-Config-Id
+          in: header
+          schema: { type: string }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: 'The connection, or `data: null` when none is configured'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/OpenSearchConfig' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [opensearch]
-      summary: Save config
+      summary: Create or update a connection
+      description: An empty name becomes "OpenSearch Cluster" and port 0 becomes 9200.
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema: { $ref: '#/components/schemas/OpenSearchConfigInput' }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The stored connection, password masked
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/OpenSearchConfig' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
     delete:
       tags: [opensearch]
-      summary: Delete config
+      summary: Delete the active connection
       parameters:
         - name: id
           in: query
-          schema:
-            type: string
+          schema: { type: string }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '200': { $ref: '#/components/responses/SuccessOnly' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/configs:
     get:
       tags: [opensearch]
-      summary: List configs
+      summary: List the connections the session may see
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: Connections with owner, visibility and share count, passwords masked
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/OpenSearchConfig' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/configs/{id}/activate:
     post:
       tags: [opensearch]
-      summary: Activate config
+      summary: Make a connection active
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/OpenSearchConfigID'
         - name: id
           in: query
-          schema:
-            type: string
+          description: Same value as the path; used when the path form is not routed
+          schema: { type: string }
       requestBody:
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema:
+              type: object
+              properties:
+                id: { type: string }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The activated connection, password masked
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/OpenSearchConfig' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/activate:
     post:
       tags: [opensearch]
-      summary: Activate config
+      summary: Make a connection active, id in the query
       parameters:
         - name: id
           in: query
-          schema:
-            type: string
+          schema: { type: string }
       requestBody:
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema:
+              type: object
+              properties:
+                id: { type: string }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The activated connection, password masked
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/OpenSearchConfig' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/config/{id}:
     delete:
       tags: [opensearch]
-      summary: Delete config
+      summary: Delete a connection by id
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: id
-          in: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/OpenSearchConfigID'
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '200': { $ref: '#/components/responses/SuccessOnly' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/test:
     post:
       tags: [opensearch]
-      summary: Test connection
+      summary: 'Reach the cluster `_cluster/health` before saving'
+      description: |
+        A masked or empty password is replaced by the stored one, but only if the
+        destination and TLS settings did not change. A failed attempt answers with
+        the reason in `error` instead of a 200 body.
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema: { $ref: '#/components/schemas/OpenSearchTestInput' }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The upstream health body
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        additionalProperties: true
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/configs/{id}/shares:
     get:
       tags: [opensearch]
-      summary: List shares
+      summary: List who a connection is shared with
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/OpenSearchConfigID'
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: Shares of the connection
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/ConnectionShare' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [opensearch]
-      summary: Add share
+      summary: Share a connection with a user
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/OpenSearchConfigID'
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: integer }
+                permission: { type: string, enum: [read, manage], default: read }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200': { $ref: '#/components/responses/SuccessOnly' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/configs/{id}/shares/{userId}:
     delete:
       tags: [opensearch]
-      summary: Delete share
+      summary: Revoke a share
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/OpenSearchConfigID'
         - name: userId
           in: path
           required: true
-          schema:
-            type: string
+          schema: { type: integer }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200': { $ref: '#/components/responses/SuccessOnly' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/configs/{id}/visibility:
     post:
       tags: [opensearch]
-      summary: Update visibility
+      summary: Make a connection private or public
+      description: Only the owner can change this; administrators are not enough.
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/OpenSearchConfigID'
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema:
+              type: object
+              required: [visibility]
+              properties:
+                visibility: { type: string, enum: [private, public] }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200': { $ref: '#/components/responses/SuccessOnly' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -6768,6 +6930,12 @@ components:
       scheme: bearer
       description: Session token issued by /auth/login
   parameters:
+    OpenSearchConfigID:
+      name: id
+      in: path
+      required: true
+      description: Connection id from GET /opensearch/configs
+      schema: { type: string }
     UserId:
       name: id
       in: path
@@ -8397,3 +8565,59 @@ components:
         permissions:
           type: object
           additionalProperties: { type: string }
+    OpenSearchConfig:
+      type: object
+      required: [id, name, host, port, useSsl, verifySsl, isActive, visibility, isOwner, sharesCount, createdAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        host: { type: string }
+        port: { type: integer, default: 9200 }
+        username: { type: string }
+        password: { type: string, description: Always masked in responses }
+        useSsl: { type: boolean }
+        verifySsl: { type: boolean }
+        isActive: { type: boolean }
+        userId: { type: integer, nullable: true }
+        ownerUsername: { type: string }
+        visibility: { type: string, enum: [private, public] }
+        isOwner: { type: boolean }
+        userPermission: { type: string, enum: [read, manage] }
+        sharesCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+    OpenSearchConfigInput:
+      type: object
+      required: [host]
+      properties:
+        id: { type: string, description: Set on update; omit to create }
+        name: { type: string }
+        host: { type: string }
+        port: { type: integer, default: 9200 }
+        username: { type: string }
+        password: { type: string, description: Masked or empty keeps the stored one }
+        useSsl: { type: boolean }
+        verifySsl: { type: boolean }
+        isActive: { type: boolean }
+    OpenSearchTestInput:
+      type: object
+      required: [host]
+      properties:
+        id: { type: string, description: Lets a masked password reuse the stored one }
+        host: { type: string }
+        port: { type: integer }
+        username: { type: string }
+        password: { type: string }
+        useSsl: { type: boolean }
+        verifySsl: { type: boolean }
+    OpenSearchQueryResult:
+      type: object
+      required: [statusCode, statusText, latencyMs, raw]
+      properties:
+        statusCode: { type: integer, description: 'Upstream status, not necessarily 200' }
+        statusText: { type: string }
+        latencyMs: { type: integer }
+        headers:
+          type: object
+          additionalProperties: { type: string }
+        data: { description: 'Parsed upstream body, untouched' }
+        raw: { type: string }

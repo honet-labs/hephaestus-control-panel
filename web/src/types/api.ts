@@ -42,7 +42,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Success"] & {
-                            data?: components["schemas"]["AdminUser"];
+                            data?: components["schemas"]["User"];
                         };
                     };
                 };
@@ -114,7 +114,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Success"] & {
-                            data?: components["schemas"]["AdminUser"];
+                            data?: components["schemas"]["User"];
                         };
                     };
                 };
@@ -7247,7 +7247,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get health */
+        /**
+         * Cluster health, straight from the cluster
+         * @description The `data` payload is the OpenSearch `_cluster/health` body, passed through unchanged.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -7257,7 +7260,19 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The upstream body, or `success: false` when the cluster is unreachable */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -7277,7 +7292,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get nodes stats */
+        /** Node stats, straight from the cluster */
         get: {
             parameters: {
                 query?: never;
@@ -7287,7 +7302,19 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The upstream `_nodes/stats` body */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -7307,7 +7334,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get nodes info */
+        /** Node info, straight from the cluster */
         get: {
             parameters: {
                 query?: never;
@@ -7317,7 +7344,19 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The upstream `_nodes` body */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -7337,7 +7376,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get indices */
+        /** Indices, straight from the cluster */
         get: {
             parameters: {
                 query?: never;
@@ -7347,7 +7386,19 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The upstream `_cat/indices` rows */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: {
+                                [key: string]: unknown;
+                            }[];
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -7367,7 +7418,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get shards */
+        /** Shards, straight from the cluster */
         get: {
             parameters: {
                 query?: never;
@@ -7377,7 +7428,19 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The upstream `_cat/shards` rows */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: {
+                                [key: string]: unknown;
+                            }[];
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -7397,7 +7460,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get recovery */
+        /**
+         * Shard recovery, straight from the cluster
+         * @description An unreachable cluster still answers 200 with `success: false` and an empty `data` list.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -7407,7 +7473,19 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The upstream `_recovery` entries */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: {
+                                [key: string]: unknown;
+                            }[];
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -7429,7 +7507,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Execute query */
+        /**
+         * Send an arbitrary request to the cluster
+         * @description The panel proxies the request and returns status, latency and the raw body it got back.
+         */
         post: {
             parameters: {
                 query?: {
@@ -7439,15 +7520,31 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        /** @enum {string} */
+                        method: "GET" | "POST" | "PUT" | "DELETE" | "HEAD";
+                        /** @example /_cluster/health */
+                        endpoint: string;
+                        body?: {
+                            [key: string]: unknown;
+                        };
                     };
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The upstream answer, including a non-2xx status in `statusCode` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["OpenSearchQueryResult"];
+                        };
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -7466,23 +7563,43 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get config */
+        /**
+         * Read one connection, or the active one
+         * @description The stored password is replaced by a fixed mask before it leaves the panel.
+         */
         get: {
             parameters: {
-                query?: never;
-                header?: never;
+                query?: {
+                    configId?: string;
+                };
+                header?: {
+                    "X-OpenSearch-Config-Id"?: string;
+                };
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The connection, or `data: null` when none is configured */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["OpenSearchConfig"];
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
         };
         put?: never;
-        /** Save config */
+        /**
+         * Create or update a connection
+         * @description An empty name becomes "OpenSearch Cluster" and port 0 becomes 9200.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -7490,21 +7607,29 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["OpenSearchConfigInput"];
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The stored connection, password masked */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["OpenSearchConfig"];
+                        };
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
         };
-        /** Delete config */
+        /** Delete the active connection */
         delete: {
             parameters: {
                 query?: {
@@ -7516,8 +7641,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
-                400: components["responses"]["BadRequest"];
+                200: components["responses"]["SuccessOnly"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -7534,7 +7658,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List configs */
+        /** List the connections the session may see */
         get: {
             parameters: {
                 query?: never;
@@ -7544,7 +7668,17 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description Connections with owner, visibility and share count, passwords masked */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["OpenSearchConfig"][];
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -7566,27 +7700,39 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Activate config */
+        /** Make a connection active */
         post: {
             parameters: {
                 query?: {
+                    /** @description Same value as the path; used when the path form is not routed */
                     id?: string;
                 };
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Connection id from GET /opensearch/configs */
+                    id: components["parameters"]["OpenSearchConfigID"];
                 };
                 cookie?: never;
             };
             requestBody?: {
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        id?: string;
                     };
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The activated connection, password masked */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["OpenSearchConfig"];
+                        };
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -7607,7 +7753,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Activate config */
+        /** Make a connection active, id in the query */
         post: {
             parameters: {
                 query?: {
@@ -7620,12 +7766,22 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        id?: string;
                     };
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The activated connection, password masked */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["OpenSearchConfig"];
+                        };
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -7647,22 +7803,20 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete config */
+        /** Delete a connection by id */
         delete: {
             parameters: {
-                query?: {
-                    id?: string;
-                };
+                query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Connection id from GET /opensearch/configs */
+                    id: components["parameters"]["OpenSearchConfigID"];
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
-                400: components["responses"]["BadRequest"];
+                200: components["responses"]["SuccessOnly"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -7681,7 +7835,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Test connection */
+        /**
+         * Reach the cluster `_cluster/health` before saving
+         * @description A masked or empty password is replaced by the stored one, but only if the
+         *     destination and TLS settings did not change. A failed attempt answers with
+         *     the reason in `error` instead of a 200 body.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -7689,15 +7848,25 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["OpenSearchTestInput"];
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The upstream health body */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -7716,43 +7885,61 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List shares */
+        /** List who a connection is shared with */
         get: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Connection id from GET /opensearch/configs */
+                    id: components["parameters"]["OpenSearchConfigID"];
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description Shares of the connection */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["ConnectionShare"][];
+                        };
+                    };
+                };
+                400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
         };
         put?: never;
-        /** Add share */
+        /** Share a connection with a user */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Connection id from GET /opensearch/configs */
+                    id: components["parameters"]["OpenSearchConfigID"];
                 };
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        userId: number;
+                        /**
+                         * @default read
+                         * @enum {string}
+                         */
+                        permission?: "read" | "manage";
                     };
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                200: components["responses"]["SuccessOnly"];
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -7774,20 +7961,21 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete share */
+        /** Revoke a share */
         delete: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
-                    userId: string;
+                    /** @description Connection id from GET /opensearch/configs */
+                    id: components["parameters"]["OpenSearchConfigID"];
+                    userId: number;
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                200: components["responses"]["SuccessOnly"];
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -7807,25 +7995,30 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Update visibility */
+        /**
+         * Make a connection private or public
+         * @description Only the owner can change this; administrators are not enough.
+         */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Connection id from GET /opensearch/configs */
+                    id: components["parameters"]["OpenSearchConfigID"];
                 };
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        /** @enum {string} */
+                        visibility: "private" | "public";
                     };
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                200: components["responses"]["SuccessOnly"];
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -14758,6 +14951,65 @@ export interface components {
                 [key: string]: string;
             };
         };
+        OpenSearchConfig: {
+            id: string;
+            name: string;
+            host: string;
+            /** @default 9200 */
+            port: number;
+            username?: string;
+            /** @description Always masked in responses */
+            password?: string;
+            useSsl: boolean;
+            verifySsl: boolean;
+            isActive: boolean;
+            userId?: number | null;
+            ownerUsername?: string;
+            /** @enum {string} */
+            visibility: "private" | "public";
+            isOwner: boolean;
+            /** @enum {string} */
+            userPermission?: "read" | "manage";
+            sharesCount: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        OpenSearchConfigInput: {
+            /** @description Set on update; omit to create */
+            id?: string;
+            name?: string;
+            host: string;
+            /** @default 9200 */
+            port: number;
+            username?: string;
+            /** @description Masked or empty keeps the stored one */
+            password?: string;
+            useSsl?: boolean;
+            verifySsl?: boolean;
+            isActive?: boolean;
+        };
+        OpenSearchTestInput: {
+            /** @description Lets a masked password reuse the stored one */
+            id?: string;
+            host: string;
+            port?: number;
+            username?: string;
+            password?: string;
+            useSsl?: boolean;
+            verifySsl?: boolean;
+        };
+        OpenSearchQueryResult: {
+            /** @description Upstream status, not necessarily 200 */
+            statusCode: number;
+            statusText: string;
+            latencyMs: number;
+            headers?: {
+                [key: string]: string;
+            };
+            /** @description Parsed upstream body, untouched */
+            data?: unknown;
+            raw: string;
+        };
     };
     responses: {
         /** @description The record does not exist or is not visible to this session */
@@ -14821,6 +15073,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Connection id from GET /opensearch/configs */
+        OpenSearchConfigID: string;
         /** @description Account id from GET /settings/users */
         UserId: number;
         /** @description Host id from GET /remote-host */

@@ -33,12 +33,13 @@ multi-step refactor; each has a concrete next action.
   and a PostgreSQL repository test for the fail-closed credential path.
 - `docs/openapi.yaml` also covers Docker, monitoring instances, visual reports,
   SNMP, backups, Prometheus, events, status pages, Vaultwarden, IPAM, topology,
-  remote hosts, server inventory and the user/role settings with real per-field
-  schemas, and lists
+  remote hosts, server inventory, the user/role settings and OpenSearch
+  connections with real per-field schemas, and lists
   every remaining route through the `ModuleResult` envelope; the spec lint runs
   on every PR. Events, status pages, Vaultwarden, container management,
-  monitoring instances, IPAM, topology, remote hosts, server inventory and the
-  user/role settings read their types from the generated file.
+  monitoring instances, IPAM, topology, remote hosts, server inventory, the
+  user/role settings and the OpenSearch connection form read their types from
+  the generated file.
 - `web/src/types/api.ts` is generated from the spec by `npm run gen:api`, CI
   fails when it is stale, and the HAProxy and WireGuard views use the generated
   connection type instead of a local copy.
@@ -69,15 +70,18 @@ multi-step refactor; each has a concrete next action.
 4. **TypeScript API types** in the remaining views. Generation is wired and the
    HAProxy, WireGuard, Events, Status Pages, Vaultwarden, container-management,
    IPAM, topology, remote-host, inventory, settings, status-page and
-   monitoring-instance views use it. `ConnectionsView` and
-   `OpenSearchClusterView` still have ad-hoc shapes because the connection and
-   OpenSearch modules are only envelope-typed so far, so this follows the
-   per-module expansion below. A view is migrated only once its module is typed,
-   so the generated file never has to be bypassed.
+   monitoring-instance views use it, and the OpenSearch view takes its
+   connection and query-result shapes from it. `ConnectionsView` keeps ad-hoc
+   shapes because it merges seven heterogeneous modules into one registry, so a
+   single generated type would not describe it. A view is migrated only once its
+   module is typed, so the generated file never has to be bypassed.
 5. **Extend `docs/openapi.yaml`** beyond the fully typed modules. Every
    registered route is now listed with method, path and query parameters. The
    Docker, monitoring, reports, SNMP, backups, Prometheus, events, status pages,
-   Vaultwarden, IPAM, topology, remote host, inventory and settings payloads have
-   real schemas. OpenSearch, connection sharing and the auth extras still use the
-   `ModuleResult` envelope; a per-field schema is added there when a view starts
-   reading those fields, so the spec never describes shapes nobody consumes.
+   Vaultwarden, IPAM, topology, remote host, inventory, settings and the
+   OpenSearch connection payloads have real schemas; the OpenSearch cluster
+   health, node, index, shard and recovery bodies stay pass-through because they
+   are the upstream JSON. Connection sharing for Grafana, Prometheus, Zabbix,
+   Docker and SSH still uses the `ModuleResult` envelope; a per-field schema is
+   added there when a view starts reading those fields, so the spec never
+   describes shapes nobody consumes.
