@@ -14,6 +14,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-vue-next';
+import type { components } from '../types/api';
 
 interface Frontend {
   name: string;
@@ -40,11 +41,8 @@ interface HAProxyConfig {
   raw: string;
   updatedAt?: string;
 }
-interface RemoteHost {
-  id: string;
-  name: string;
-  host: string;
-}
+// Shape of GET /ssh-connections, generated from docs/openapi.yaml.
+type RemoteHost = components['schemas']['SSHConnection'];
 
 const authStore = useAuthStore();
 const canManage = computed(() => authStore.can('haproxy_config', 'manage'));
@@ -105,7 +103,7 @@ const confirmDelete = () => {
 const loadHosts = async () => {
   const res = await axios.get('/api/v1/ssh-connections');
   hosts.value = res.data.data || [];
-  if (!selectedHostId.value && hosts.value.length) selectedHostId.value = hosts.value[0].id;
+  if (!selectedHostId.value && hosts.value.length) selectedHostId.value = hosts.value[0].id ?? '';
 };
 
 const loadConfig = async () => {

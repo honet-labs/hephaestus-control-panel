@@ -18,6 +18,7 @@ import {
   Upload,
   X,
 } from 'lucide-vue-next';
+import type { components } from '../types/api';
 
 interface Peer {
   id: string;
@@ -52,11 +53,8 @@ interface WireGuardConfig {
   active: boolean;
   statusMessage?: string;
 }
-interface RemoteHost {
-  id: string;
-  name: string;
-  host: string;
-}
+// Shape of GET /ssh-connections, generated from docs/openapi.yaml.
+type RemoteHost = components['schemas']['SSHConnection'];
 
 const authStore = useAuthStore();
 const canRead = computed(() => authStore.can('wireguard_vpn', 'read'));
@@ -107,7 +105,7 @@ const notify = (type: 'success' | 'error', message: string) => {
 const loadHosts = async () => {
   const res = await axios.get('/api/v1/ssh-connections');
   hosts.value = res.data.data || [];
-  if (!selectedHostId.value && hosts.value.length) selectedHostId.value = hosts.value[0].id;
+  if (!selectedHostId.value && hosts.value.length) selectedHostId.value = hosts.value[0].id ?? '';
 };
 
 const load = async () => {

@@ -33,6 +33,9 @@ multi-step refactor; each has a concrete next action.
   and a PostgreSQL repository test for the fail-closed credential path.
 - `docs/openapi.yaml` also covers Docker, monitoring instances, visual reports,
   SNMP and backups; the spec lint runs on every PR.
+- `web/src/types/api.ts` is generated from the spec by `npm run gen:api`, CI
+  fails when it is stale, and the HAProxy and WireGuard views use the generated
+  connection type instead of a local copy.
 
 ## Deferred (with plan)
 
@@ -46,9 +49,9 @@ multi-step refactor; each has a concrete next action.
    SSH connection routes are covered; most handlers and repositories are not.
    Next: a repository suite per module, then handler tests for the monitoring
    and Docker routes (both need a seeded instance or host).
-4. **TypeScript API types** generated from `docs/openapi.yaml` instead of
-   ad-hoc interfaces in each view. Needs the spec to cover every route the views
-   call, so it follows the per-module expansion below.
+4. **TypeScript API types** in the remaining views. Generation is wired and two
+   views use it; the other views keep ad-hoc interfaces until the spec covers
+   the routes they call, so this follows the per-module expansion below.
 5. **Extend `docs/openapi.yaml`** to the remaining modules (IPAM, OpenSearch,
    Prometheus settings, topology, status pages, integration, events, inventory,
    remote hosts). Do one module per PR; the spec is validated in CI.

@@ -110,6 +110,10 @@ jobs:
       - name: Validate OpenAPI spec
         run: npx --yes @redocly/cli@1 lint docs/openapi.yaml
 
+      - name: Generated API types are current
+        working-directory: ./web
+        run: npm run gen:api && git diff --exit-code -- src/types/api.ts
+
       - name: Check formatting (Prettier)
         working-directory: ./web
         run: npm run format:check
