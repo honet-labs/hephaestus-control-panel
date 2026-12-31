@@ -2948,19 +2948,6 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /settings/prometheus/test:
-    post:
-      tags: [connections]
-      summary: Test connection
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
   /settings/prometheus/{id}/shares:
     get:
       tags: [connections]
@@ -4184,65 +4171,6 @@ paths:
           required: true
           schema:
             type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /prometheus/query:
-    get:
-      tags: [prometheus]
-      summary: Query
-      parameters:
-        - name: query
-          in: query
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /prometheus/reload:
-    post:
-      tags: [prometheus]
-      summary: Reload
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /prometheus/config:
-    get:
-      tags: [prometheus]
-      summary: Get config
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    post:
-      tags: [prometheus]
-      summary: Save config
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /prometheus/validate:
-    post:
-      tags: [prometheus]
-      summary: Validate config
       requestBody:
         content:
           application/json:
@@ -6084,6 +6012,122 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /prometheus/query:
+    get:
+      tags: [prometheus]
+      summary: Run a PromQL query
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema: { type: string, example: up }
+      responses:
+        '200':
+          description: Prometheus result passed through unchanged
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/PrometheusQueryResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /prometheus/reload:
+    post:
+      tags: [prometheus]
+      summary: Ask the configured Prometheus to reload its file
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /prometheus/config:
+    get:
+      tags: [prometheus]
+      summary: Read prometheus.yml from the configured Prometheus
+      description: Without `instanceId` the active configuration is used.
+      parameters:
+        - name: instanceId
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: File content plus where it came from
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/PrometheusConfigFile' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [prometheus]
+      summary: Write prometheus.yml and optionally reload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrometheusSaveRequest' }
+      responses:
+        '200':
+          description: Save result, including whether the reload worked
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/PrometheusSaveResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /prometheus/validate:
+    post:
+      tags: [prometheus]
+      summary: Validate a prometheus.yml without writing it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrometheusValidateRequest' }
+      responses:
+        '200':
+          description: Validity plus the issues found
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      valid: { type: boolean }
+                      issues:
+                        type: array
+                        items: { $ref: '#/components/schemas/PrometheusValidationIssue' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /settings/prometheus/test:
+    post:
+      tags: [prometheus]
+      summary: Open the submitted Prometheus connection and read its version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrometheusConnectionInput' }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -6854,3 +6898,69 @@ components:
       properties:
         userId: { type: integer }
         permission: { type: string, enum: [read, manage], default: read }
+    PrometheusQueryResult:
+      type: object
+      properties:
+        status: { type: string, enum: [success, error] }
+        data:
+          type: object
+          properties:
+            resultType: { type: string, enum: [matrix, vector, scalar, string] }
+            result:
+              type: array
+              items: { type: object, additionalProperties: true }
+        error: { type: string }
+    PrometheusConfigFile:
+      type: object
+      properties:
+        instanceId: { type: string }
+        instanceName: { type: string }
+        path: { type: string }
+        mode: { type: string, enum: [ssh, docker, url, file] }
+        content: { type: string, description: Raw prometheus.yml }
+    PrometheusSaveRequest:
+      type: object
+      required: [yaml]
+      properties:
+        instanceId: { type: string, description: Empty means the active configuration }
+        yaml: { type: string }
+        reload: { type: boolean, description: Reload after writing }
+    PrometheusValidateRequest:
+      type: object
+      required: [yaml]
+      properties:
+        instanceId: { type: string }
+        yaml: { type: string }
+    PrometheusValidationIssue:
+      type: object
+      properties:
+        type: { type: string, enum: [error, warning, info] }
+        message: { type: string }
+        line: { type: integer }
+    PrometheusSaveResult:
+      type: object
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        path: { type: string }
+        restart: { $ref: '#/components/schemas/ServiceRestartResult' }
+    ServiceRestartResult:
+      type: object
+      properties:
+        attempted: { type: boolean }
+        success: { type: boolean }
+        output: { type: string }
+        error: { type: string }
+    PrometheusConnectionInput:
+      type: object
+      properties:
+        name: { type: string }
+        mode: { type: string, enum: [ssh, docker, url, file] }
+        path: { type: string }
+        reloadUrl: { type: string }
+        sshHost: { type: string }
+        sshPort: { type: integer }
+        sshUser: { type: string }
+        sshAuth: { type: string, enum: [password, key] }
+        sshPassword: { type: string, description: Write-only }
+        sshKey: { type: string, description: Write-only }
