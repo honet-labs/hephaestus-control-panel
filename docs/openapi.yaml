@@ -7074,7 +7074,7 @@ components:
         value: { type: number }
     DockerConnection:
       type: object
-      required: [name, driver]
+      required: [id, name, hostType, driver, socketPath, isActive, isDefault, visibility, isOwner, sharesCount, createdAt, updatedAt]
       properties:
         id: { type: string, description: Omit to create }
         name: { type: string }
@@ -7098,8 +7098,17 @@ components:
         userPermission: { type: string }
         sharesCount: { type: integer }
         createdAt: { type: string, format: date-time }
+    DockerPort:
+      type: object
+      required: [privatePort, type]
+      properties:
+        ip: { type: string }
+        privatePort: { type: integer }
+        publicPort: { type: integer }
+        type: { type: string, example: tcp }
     DockerContainer:
       type: object
+      required: [id, names, name, image, imageId, command, created, state, status, ports, visibility, isOwner, sharesCount]
       properties:
         id: { type: string }
         names:
@@ -7114,7 +7123,7 @@ components:
         status: { type: string }
         ports:
           type: array
-          items: { type: object, additionalProperties: true }
+          items: { $ref: '#/components/schemas/DockerPort' }
         networks:
           type: array
           items: { type: string }

@@ -63,8 +63,8 @@ multi-step refactor; each has a concrete next action.
    connection CRUD routes are covered; most other handlers and repositories are
    not. Next: a repository suite per module, then the remaining handler routes.
 4. **TypeScript API types** in the remaining views. Generation is wired and the
-   HAProxy, WireGuard, Events, Status Pages, Vaultwarden and monitoring-instance
-   views use it; the other views keep ad-hoc interfaces until the spec covers the
+   HAProxy, WireGuard, Events, Status Pages, Vaultwarden, container-management
+   and monitoring-instance views use it; the other views keep ad-hoc interfaces until the spec covers the
    routes they call, so this follows the per-module expansion below. A view is
    migrated only once its module is typed, so the generated file never has to be
    bypassed.

@@ -13380,14 +13380,14 @@ export interface components {
         };
         DockerConnection: {
             /** @description Omit to create */
-            id?: string;
+            id: string;
             name: string;
             /** @enum {string} */
-            hostType?: "local" | "ssh" | "tcp";
+            hostType: "local" | "ssh" | "tcp";
             /** @enum {string} */
             driver: "socket" | "ssh" | "tcp";
             /** @example /var/run/docker.sock */
-            socketPath?: string;
+            socketPath: string;
             /** @example tcp://10.20.3.6:2376 */
             tcpUrl?: string;
             /** @description Saved SSH connection used for driver `ssh` */
@@ -13402,33 +13402,38 @@ export interface components {
             sshPassword?: string;
             /** @description Write-only */
             sshKey?: string;
-            isActive?: boolean;
-            isDefault?: boolean;
+            isActive: boolean;
+            isDefault: boolean;
             /** @enum {string} */
-            visibility?: "public" | "private";
+            visibility: "public" | "private";
             userId?: number;
             ownerUsername?: string;
-            isOwner?: boolean;
+            isOwner: boolean;
             userPermission?: string;
-            sharesCount?: number;
+            sharesCount: number;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
+        };
+        DockerPort: {
+            ip?: string;
+            privatePort: number;
+            publicPort?: number;
+            /** @example tcp */
+            type: string;
         };
         DockerContainer: {
-            id?: string;
-            names?: string[];
-            name?: string;
-            image?: string;
-            imageId?: string;
-            command?: string;
+            id: string;
+            names: string[];
+            name: string;
+            image: string;
+            imageId: string;
+            command: string;
             /** @description Unix seconds */
-            created?: number;
+            created: number;
             /** @enum {string} */
-            state?: "running" | "exited" | "paused" | "restarting" | "created" | "dead";
-            status?: string;
-            ports?: {
-                [key: string]: unknown;
-            }[];
+            state: "running" | "exited" | "paused" | "restarting" | "created" | "dead";
+            status: string;
+            ports: components["schemas"]["DockerPort"][];
             networks?: string[];
             ipAddress?: string;
             labels?: {
@@ -13437,10 +13442,10 @@ export interface components {
             userId?: number;
             ownerUsername?: string;
             /** @enum {string} */
-            visibility?: "public" | "private";
-            isOwner?: boolean;
+            visibility: "public" | "private";
+            isOwner: boolean;
             userPermission?: string;
-            sharesCount?: number;
+            sharesCount: number;
         };
         DockerDeployRequest: {
             name?: string;
