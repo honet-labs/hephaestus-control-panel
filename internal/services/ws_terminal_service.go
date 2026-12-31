@@ -109,6 +109,7 @@ func (p *persistentSSHSession) closeSessionAtDetach(epoch uint64) {
 
 	p.wsMu.Lock()
 	if p.activeWs != nil {
+		_ = p.activeWs.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseGoingAway, "shell closed"), time.Now().Add(2*time.Second))
 		_ = p.activeWs.Close()
 	}
 	p.activeWs = nil
@@ -384,6 +385,13 @@ func (s *WsTerminalService) HandleWebSocketSession(ws *websocket.Conn, cfg *doma
 
 func (s *WsTerminalService) runWsReadLoop(p *persistentSSHSession, ws *websocket.Conn) {
 	defer ws.Close()
+	started := time.Now()
+	defer func() {
+		// The browser only sees 1006, so the reason has to be recorded here:
+		// a proxy timeout, a sleeping laptop and an SSH shell that exited all
+		// look identical from the client.
+		logger.Info("SSH", fmt.Sprintf("Terminal WebSocket read loop ended after %s: %s", time.Since(started).Round(time.Second), p.key))
+	}()
 
 	// Use generous 24-hour read deadline and 10MB read limit for large scripts/pastes
 	const generousIdle = 24 * time.Hour
@@ -407,6 +415,9 @@ func (s *WsTerminalService) runWsReadLoop(p *persistentSSHSession, ws *websocket
 	for {
 		_, message, err := ws.ReadMessage()
 		if err != nil {
+			if websocket.IsUnexpectedCloseError(err, websocket.CloseNormalClosure, websocket.CloseGoingAway) {
+				logger.Warn("SSH", fmt.Sprintf("Terminal WebSocket lost (%v) after %s: %s", err, time.Since(started).Round(time.Second), p.key))
+			}
 			break
 		}
 		_ = ws.SetReadDeadline(time.Now().Add(generousIdle))
@@ -477,6 +488,7 @@ func (p *persistentSSHSession) attach(ws *websocket.Conn, after uint64) bool {
 	p.wsMu.Lock()
 	defer p.wsMu.Unlock()
 	if p.activeWs != nil && p.activeWs != ws {
+		_ = p.activeWs.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseNormalClosure, "replaced by a newer connection"), time.Now().Add(2*time.Second))
 		_ = p.activeWs.Close()
 	}
 	p.activeWs = ws

@@ -10,6 +10,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { handleTerminalClipboardShortcut } from '../lib/terminalClipboard';
+import { parseSessionsState, serializeSessionsState, sessionsStorageKey } from '../lib/remoteSessions';
 import {
   DEFAULT_TERMINAL_FONT_SIZE,
   clampFontSize,
@@ -478,20 +479,13 @@ const udpPortsCount = computed(() => {
 const saveSessionsState = () => {
   try {
     if (openSessions.value.length === 0) {
-      localStorage.removeItem('hcp_remote_sessions_state');
+      localStorage.removeItem(sessionsStorageKey);
       return;
     }
-    const state = {
-      sessions: openSessions.value.map((s) => ({
-        hostId: s.host.id,
-        displayName: s.displayName,
-        activeView: s.activeView || 'terminal',
-        groupId: s.groupId,
-      })),
-      groups: tabGroups.value,
-      activeSessionIndex: activeSessionIndex.value,
-    };
-    localStorage.setItem('hcp_remote_sessions_state', JSON.stringify(state));
+    localStorage.setItem(
+      sessionsStorageKey,
+      serializeSessionsState(openSessions.value, tabGroups.value, activeSessionIndex.value),
+    );
   } catch (e) {}
 };
 
@@ -510,65 +504,41 @@ const restorePersistedSessions = async () => {
     }
   }
 
-  const saved = localStorage.getItem('hcp_remote_sessions_state');
-  if (!saved) return;
-  try {
-    const parsed = JSON.parse(saved);
-    if (!parsed) return;
+  const state = parseSessionsState(localStorage.getItem(sessionsStorageKey));
+  if (!state) return;
 
-    if (Array.isArray(parsed.groups)) {
-      tabGroups.value = parsed.groups;
-    }
-
-    if (!Array.isArray(parsed.sessions) || parsed.sessions.length === 0) return;
-
-    // Deduplicate sessions by hostId to clean up any past corrupted storage
-    const seenHostIds = new Set<string>();
-    for (const sInfo of parsed.sessions) {
-      if (seenHostIds.has(sInfo.hostId)) continue;
-      seenHostIds.add(sInfo.hostId);
-      const host = hosts.value.find((h) => h.id === sInfo.hostId);
-      if (host) {
-        const resolvedView: any = sInfo.activeView || 'terminal';
-        const session: OpenSession = reactive({
-          id: `session-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-          host,
-          displayName: sInfo.displayName || host.name,
-          activeView: resolvedView,
-          connected: false,
-          connecting: false,
-          groupId: sInfo.groupId,
-        });
-        openSessions.value.push(session);
-      }
-    }
-
-    if (openSessions.value.length > 0) {
-      let targetIdx = -1;
-      if (
-        typeof parsed.activeSessionIndex === 'number' &&
-        parsed.activeSessionIndex >= -1 &&
-        parsed.activeSessionIndex < openSessions.value.length
-      ) {
-        targetIdx = parsed.activeSessionIndex;
-      }
-      activeSessionIndex.value = targetIdx;
-
-      if (targetIdx >= 0 && openSessions.value[targetIdx]) {
-        await nextTick();
-        const activeS = openSessions.value[targetIdx];
-        if (activeS.activeView === 'terminal') {
-          await ensureTerminalReady(activeS);
-          fetchHostTelemetry(activeS);
-        } else {
-          fetchHostTelemetry(activeS);
-        }
-      }
-    }
-    saveSessionsState();
-  } catch (e) {
-    console.error('Failed to restore sessions:', e);
+  if (state.groups.length) {
+    tabGroups.value = state.groups as typeof tabGroups.value;
   }
+
+  for (const sInfo of state.sessions) {
+    const host = hosts.value.find((h) => h.id === sInfo.hostId);
+    if (!host) continue;
+    const session: OpenSession = reactive({
+      id: `session-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      host,
+      displayName: sInfo.displayName || host.name,
+      activeView: sInfo.activeView as OpenSession['activeView'],
+      connected: false,
+      connecting: false,
+      groupId: sInfo.groupId,
+    });
+    openSessions.value.push(session);
+  }
+  if (openSessions.value.length === 0) return;
+
+  const targetIdx = Math.min(state.activeSessionIndex, openSessions.value.length - 1);
+  activeSessionIndex.value = targetIdx;
+
+  if (targetIdx >= 0 && openSessions.value[targetIdx]) {
+    await nextTick();
+    const activeS = openSessions.value[targetIdx];
+    if (activeS.activeView === 'terminal') {
+      await ensureTerminalReady(activeS);
+    }
+    fetchHostTelemetry(activeS);
+  }
+  saveSessionsState();
 };
 
 // Fetch Hosts List
@@ -1064,7 +1034,17 @@ const connectWsTerminal = (session: OpenSession, isReconnect: boolean = false, f
     }
     const reason = ev.reason ? ` (${ev.code}: ${ev.reason})` : ` (code ${ev.code})`;
     const attempts = session.reconnectAttempts || 0;
-    if (attempts === 0) {
+    // Kept for support: the terminal only shows codes, the console has the cause.
+    console.warn('[terminal] websocket closed', {
+      code: ev.code,
+      reason: ev.reason,
+      host: session.host.id,
+      uptimeMs: session.openedAt ? Date.now() - session.openedAt : 0,
+      hidden: document.hidden,
+    });
+    // A re-attach usually succeeds within a second, so only mention the drop
+    // once a reconnect has already failed.
+    if (attempts === 1) {
       session.term?.write(`\r\n\x1b[33m[Connection lost${reason} - reconnecting]\x1b[0m\r\n`);
     } else if (attempts >= 2) {
       session.term?.write(`\r\n\x1b[33m[Connection lost${reason}]\x1b[0m\r\n`);
