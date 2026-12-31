@@ -42,7 +42,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Success"] & {
-                            data?: components["schemas"]["User"];
+                            data?: components["schemas"]["AdminUser"];
                         };
                     };
                 };
@@ -114,7 +114,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Success"] & {
-                            data?: components["schemas"]["User"];
+                            data?: components["schemas"]["AdminUser"];
                         };
                     };
                 };
@@ -9660,13 +9660,26 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description Every account, admins included */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["AdminUser"][];
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
         };
         put?: never;
-        /** Create user */
+        /**
+         * Create a user
+         * @description Passwords must be at least 10 characters. A failed verification mail is reported in `warning` while the account is still created.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -9674,15 +9687,25 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["UserCreateInput"];
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The created user, without secrets */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            message?: string;
+                            warning?: string;
+                            data?: components["schemas"]["AdminUser"];
+                        };
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -9702,44 +9725,63 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Update user */
+        /**
+         * Update a user
+         * @description An empty password keeps the stored one. You cannot strip ADMIN from your own account.
+         */
         put: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Account id from GET /settings/users */
+                    id: components["parameters"]["UserId"];
                 };
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["UserUpdateInput"];
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The updated user, without secrets */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            message?: string;
+                            warning?: string;
+                            data?: components["schemas"]["AdminUser"];
+                        };
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
             };
         };
         post?: never;
-        /** Delete user */
+        /**
+         * Delete a user
+         * @description You cannot delete your own account.
+         */
         delete: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Account id from GET /settings/users */
+                    id: components["parameters"]["UserId"];
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                200: components["responses"]["SuccessOnly"];
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -9758,25 +9800,26 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Update user role */
+        /** Change a user role without touching the rest of the account */
         put: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    /** @description Account id from GET /settings/users */
+                    id: components["parameters"]["UserId"];
                 };
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        role: string;
                     };
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                200: components["responses"]["SuccessOnly"];
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -10013,7 +10056,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List roles */
+        /** List roles with their permission maps */
         get: {
             parameters: {
                 query?: never;
@@ -10023,13 +10066,23 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description Every role */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["SystemRole"][];
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
         };
         put?: never;
-        /** Save role */
+        /** Create or update a role */
         post: {
             parameters: {
                 query?: never;
@@ -10037,15 +10090,23 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SystemRoleInput"];
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The stored role */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ack"] & {
+                            data?: components["schemas"]["SystemRole"];
+                        };
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -10067,19 +10128,19 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete role */
+        /** Delete a role */
         delete: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id: string;
+                    id: number;
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                200: components["responses"]["SuccessOnly"];
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -14644,6 +14705,59 @@ export interface components {
             syncedFailed: number;
             errors: string[];
         };
+        AdminUser: {
+            id: number;
+            username: string;
+            role: string;
+            permissions: {
+                [key: string]: "none" | "read" | "manage";
+            };
+            forcePasswordChange: boolean;
+            /** Format: email */
+            email: string;
+            emailVerified: boolean;
+            mfaEnabled: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        UserCreateInput: {
+            username: string;
+            password: string;
+            /** Format: email */
+            email?: string;
+            /** @default VIEWER */
+            role: string;
+            forcePasswordChange?: boolean;
+        };
+        UserUpdateInput: {
+            username?: string;
+            /** @description Empty keeps the stored one; otherwise at least 10 characters */
+            password?: string;
+            /** Format: email */
+            email?: string;
+            role?: string;
+            forcePasswordChange?: boolean | null;
+        };
+        SystemRole: {
+            id: number;
+            name: string;
+            description: string;
+            permissions: {
+                [key: string]: string;
+            };
+            isDefault: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SystemRoleInput: {
+            /** @description Omit to create */
+            id?: number;
+            name: string;
+            description?: string;
+            permissions?: {
+                [key: string]: string;
+            };
+        };
     };
     responses: {
         /** @description The record does not exist or is not visible to this session */
@@ -14707,6 +14821,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Account id from GET /settings/users */
+        UserId: number;
         /** @description Host id from GET /remote-host */
         RemoteHostID: string;
         /** @description Sheet id from GET /topology/sheets */

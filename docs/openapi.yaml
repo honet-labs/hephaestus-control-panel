@@ -82,7 +82,7 @@ paths:
                   - $ref: '#/components/schemas/Success'
                   - type: object
                     properties:
-                      data: { $ref: '#/components/schemas/User' }
+                      data: { $ref: '#/components/schemas/AdminUser' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { description: Login rate limit reached }
   /auth/logout:
@@ -105,7 +105,7 @@ paths:
                   - $ref: '#/components/schemas/Success'
                   - type: object
                     properties:
-                      data: { $ref: '#/components/schemas/User' }
+                      data: { $ref: '#/components/schemas/AdminUser' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /ssh-connections:
@@ -4846,70 +4846,102 @@ paths:
       tags: [settings]
       summary: List users
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: Every account, admins included
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/AdminUser' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [settings]
-      summary: Create user
+      summary: Create a user
+      description: Passwords must be at least 10 characters. A failed verification mail is reported in `warning` while the account is still created.
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema: { $ref: '#/components/schemas/UserCreateInput' }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The created user, without secrets
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      message: { type: string }
+                      warning: { type: string }
+                      data: { $ref: '#/components/schemas/AdminUser' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /settings/users/{id}:
     put:
       tags: [settings]
-      summary: Update user
+      summary: Update a user
+      description: An empty password keeps the stored one. You cannot strip ADMIN from your own account.
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/UserId'
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema: { $ref: '#/components/schemas/UserUpdateInput' }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The updated user, without secrets
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      message: { type: string }
+                      warning: { type: string }
+                      data: { $ref: '#/components/schemas/AdminUser' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
     delete:
       tags: [settings]
-      summary: Delete user
+      summary: Delete a user
+      description: You cannot delete your own account.
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/UserId'
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200': { $ref: '#/components/responses/SuccessOnly' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /settings/users/{id}/role:
     put:
       tags: [settings]
-      summary: Update user role
+      summary: Change a user role without touching the rest of the account
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/UserId'
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200': { $ref: '#/components/responses/SuccessOnly' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -5007,35 +5039,55 @@ paths:
   /settings/roles:
     get:
       tags: [settings]
-      summary: List roles
+      summary: List roles with their permission maps
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: Every role
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/SystemRole' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [settings]
-      summary: Save role
+      summary: Create or update a role
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema: { $ref: '#/components/schemas/SystemRoleInput' }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The stored role
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/SystemRole' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /settings/roles/{id}:
     delete:
       tags: [settings]
-      summary: Delete role
+      summary: Delete a role
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: string
+          schema: { type: integer }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200': { $ref: '#/components/responses/SuccessOnly' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -6716,6 +6768,12 @@ components:
       scheme: bearer
       description: Session token issued by /auth/login
   parameters:
+    UserId:
+      name: id
+      in: path
+      required: true
+      description: Account id from GET /settings/users
+      schema: { type: integer }
     RemoteHostID:
       name: id
       in: path
@@ -8285,3 +8343,57 @@ components:
         errors:
           type: array
           items: { type: string }
+    AdminUser:
+      type: object
+      required: [id, username, role, permissions, forcePasswordChange, email, emailVerified, mfaEnabled, createdAt]
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        role: { type: string }
+        permissions:
+          type: object
+          additionalProperties: { type: string, enum: [none, read, manage] }
+        forcePasswordChange: { type: boolean }
+        email: { type: string, format: email }
+        emailVerified: { type: boolean }
+        mfaEnabled: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    UserCreateInput:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string }
+        password: { type: string, minLength: 10 }
+        email: { type: string, format: email }
+        role: { type: string, default: VIEWER }
+        forcePasswordChange: { type: boolean }
+    UserUpdateInput:
+      type: object
+      properties:
+        username: { type: string }
+        password: { type: string, description: Empty keeps the stored one; otherwise at least 10 characters }
+        email: { type: string, format: email }
+        role: { type: string }
+        forcePasswordChange: { type: boolean, nullable: true }
+    SystemRole:
+      type: object
+      required: [id, name, description, permissions, isDefault, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        permissions:
+          type: object
+          additionalProperties: { type: string }
+        isDefault: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    SystemRoleInput:
+      type: object
+      required: [name]
+      properties:
+        id: { type: integer, description: Omit to create }
+        name: { type: string }
+        description: { type: string }
+        permissions:
+          type: object
+          additionalProperties: { type: string }
