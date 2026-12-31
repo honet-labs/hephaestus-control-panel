@@ -41,6 +41,7 @@ import {
 import ThemeToggle from '../components/ThemeToggle.vue';
 import InfoButton from '../components/InfoButton.vue';
 import { useAuthStore } from '../stores/auth';
+import { buildIframeCode, buildShareUrl } from '../lib/shareEmbed';
 
 const router = useRouter();
 const route = useRoute();
@@ -65,34 +66,18 @@ const shareRefreshSec = ref(30);
 const copiedUrl = ref(false);
 const copiedIframe = ref(false);
 
-const generatedShareUrl = computed(() => {
-  const origin = window.location.origin;
-  const params = new URLSearchParams();
-  params.set('tab', 'overview');
-  if (shareEmbedMode.value) {
-    params.set('embed', 'true');
-  }
-  if (shareHideHeader.value) {
-    params.set('header', 'false');
-  }
-  if (shareTheme.value !== 'auto') {
-    params.set('theme', shareTheme.value);
-  }
-  if (shareRefreshSec.value !== 30 && shareRefreshSec.value > 0) {
-    params.set('refresh', shareRefreshSec.value.toString());
-  }
-  if (shareIncludeToken.value) {
-    const token = authStore.token || sessionStorage.getItem('hcp_session');
-    if (token) {
-      params.set('token', token);
-    }
-  }
-  return `${origin}/opensearch-cluster?${params.toString()}`;
-});
+const generatedShareUrl = computed(() =>
+  buildShareUrl('/opensearch-cluster', {
+    origin: window.location.origin,
+    embed: shareEmbedMode.value,
+    hideHeader: shareHideHeader.value,
+    theme: shareTheme.value,
+    refreshSec: shareRefreshSec.value,
+    token: shareIncludeToken.value ? authStore.token || sessionStorage.getItem('hcp_session') : null,
+  }),
+);
 
-const generatedIframeCode = computed(() => {
-  return `<iframe src="${generatedShareUrl.value}" width="100%" height="850" frameborder="0" allowfullscreen style="border: 0; border-radius: 8px;"></iframe>`;
-});
+const generatedIframeCode = computed(() => buildIframeCode(generatedShareUrl.value));
 
 const copyShareUrl = async () => {
   try {
