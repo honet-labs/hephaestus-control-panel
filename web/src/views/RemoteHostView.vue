@@ -10,6 +10,14 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { handleTerminalClipboardShortcut } from '../lib/terminalClipboard';
+import {
+  DEFAULT_TERMINAL_FONT_SIZE,
+  clampFontSize,
+  darkTerminalTheme,
+  lightTerminalTheme,
+  loadFontSize,
+  saveFontSize,
+} from '../lib/terminalAppearance';
 import '@xterm/xterm/css/xterm.css';
 import {
   DEVICE_TYPES,
@@ -73,52 +81,6 @@ const route = useRoute();
 const authStore = useAuthStore();
 const themeStore = useThemeStore();
 const canManage = computed(() => authStore.can('remote_servers', 'manage'));
-
-const darkTerminalTheme = {
-  background: '#090d16',
-  foreground: '#e2e8f0',
-  cursor: '#38bdf8',
-  selectionBackground: '#1e293b',
-  black: '#000000',
-  red: '#ef4444',
-  green: '#22c55e',
-  yellow: '#eab308',
-  blue: '#3b82f6',
-  magenta: '#a855f7',
-  cyan: '#06b6d4',
-  white: '#ffffff',
-  brightBlack: '#64748b',
-  brightRed: '#f87171',
-  brightGreen: '#4ade80',
-  brightYellow: '#fde047',
-  brightBlue: '#60a5fa',
-  brightMagenta: '#c084fc',
-  brightCyan: '#22d3ee',
-  brightWhite: '#ffffff',
-};
-
-const lightTerminalTheme = {
-  background: '#f8fafc',
-  foreground: '#1e293b',
-  cursor: '#293681',
-  selectionBackground: '#D0E7E6',
-  black: '#0f172a',
-  red: '#dc2626',
-  green: '#16a34a',
-  yellow: '#ca8a04',
-  blue: '#2563eb',
-  magenta: '#9333ea',
-  cyan: '#0891b2',
-  white: '#ffffff',
-  brightBlack: '#94a3b8',
-  brightRed: '#ef4444',
-  brightGreen: '#22c55e',
-  brightYellow: '#eab308',
-  brightBlue: '#3b82f6',
-  brightMagenta: '#a855f7',
-  brightCyan: '#06b6d4',
-  brightWhite: '#f1f5f9',
-};
 
 interface RemoteHost {
   id: string;
@@ -811,30 +773,7 @@ const clearTerminal = (session: OpenSession) => {
   }
 };
 
-// Terminal Font Size & Zoom Controls
-const DEFAULT_TERMINAL_FONT_SIZE = 15;
-const MIN_TERMINAL_FONT_SIZE = 9;
-const MAX_TERMINAL_FONT_SIZE = 28;
-
-const loadTerminalFontSize = (): number => {
-  try {
-    const saved = localStorage.getItem('hcp_terminal_font_size');
-    if (saved) {
-      const parsed = parseInt(saved, 10);
-      if (!isNaN(parsed) && parsed >= MIN_TERMINAL_FONT_SIZE && parsed <= MAX_TERMINAL_FONT_SIZE) {
-        // Automatically migrate users from older default (13px or 14px) to the new 15px default
-        if (parsed === 13 || parsed === 14) {
-          localStorage.setItem('hcp_terminal_font_size', String(DEFAULT_TERMINAL_FONT_SIZE));
-          return DEFAULT_TERMINAL_FONT_SIZE;
-        }
-        return parsed;
-      }
-    }
-  } catch (e) {}
-  return DEFAULT_TERMINAL_FONT_SIZE;
-};
-
-const terminalFontSize = ref<number>(loadTerminalFontSize());
+const terminalFontSize = ref<number>(loadFontSize(localStorage));
 const zoomHudMessage = ref<string>('');
 let zoomHudTimer: any = null;
 
@@ -847,11 +786,9 @@ const showZoomHud = (size: number) => {
 };
 
 const setTerminalFontSize = (size: number) => {
-  const clamped = Math.min(MAX_TERMINAL_FONT_SIZE, Math.max(MIN_TERMINAL_FONT_SIZE, size));
+  const clamped = clampFontSize(size);
   terminalFontSize.value = clamped;
-  try {
-    localStorage.setItem('hcp_terminal_font_size', String(clamped));
-  } catch (e) {}
+  saveFontSize(localStorage, clamped);
 
   showZoomHud(clamped);
 
