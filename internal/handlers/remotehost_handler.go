@@ -39,6 +39,12 @@ var upgrader = websocket.Upgrader{
 		if strings.EqualFold(u.Host, r.Host) {
 			return true
 		}
+		// Proxies may forward Host without the port the browser used. Comparing
+		// hostnames keeps the browser on https://host:8443 working; a page on a
+		// foreign host is still rejected.
+		if strings.EqualFold(u.Hostname(), hostWithoutPort(r.Host)) {
+			return true
+		}
 		// Check explicitly configured allowed origins
 		cfg := config.GetConfig()
 		if cfg != nil {
@@ -58,8 +64,20 @@ var upgrader = websocket.Upgrader{
 				}
 			}
 		}
+		// A rejected upgrade only reaches the browser as code 1006, so record
+		// what was compared; "every terminal drops instantly" starts here.
+		logger.Warn("WS", fmt.Sprintf("WebSocket upgrade rejected: origin %q does not match host %q", origin, r.Host), nil)
 		return false
 	},
+}
+
+// hostWithoutPort strips a trailing :port so a proxied Host header can be
+// compared with a browser Origin.
+func hostWithoutPort(host string) string {
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		return h
+	}
+	return strings.Trim(host, "[]")
 }
 
 type RemoteHostHandler struct {
