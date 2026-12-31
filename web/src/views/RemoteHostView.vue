@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router';
 import axios from '@/lib/api';
 import { useAuthStore } from '../stores/auth';
 import type { components } from '../types/api';
+import { groupTabClusters } from '../lib/terminalTabs';
 import { useThemeStore } from '../stores/theme';
 import ThemeToggle from '../components/ThemeToggle.vue';
 import InfoButton from '../components/InfoButton.vue';
@@ -1317,60 +1318,10 @@ const groupMenu = ref<{
   editingName: '',
 });
 
-interface TabItemCluster {
-  type: 'group';
-  group: TabGroup;
-  sessions: { session: OpenSession; globalIndex: number }[];
-}
-
-interface UngroupedCluster {
-  type: 'ungrouped';
-  session: OpenSession;
-  globalIndex: number;
-}
-
-type TabCluster = TabItemCluster | UngroupedCluster;
+type TabCluster = ReturnType<typeof groupTabClusters<OpenSession, TabGroup>>[number];
 
 // Clusters for rendering tabs seamlessly like Google Chrome
-const tabClusters = computed<TabCluster[]>(() => {
-  const result: TabCluster[] = [];
-  const processedGroupIds = new Set<string>();
-
-  openSessions.value.forEach((session, idx) => {
-    if (session.groupId) {
-      if (processedGroupIds.has(session.groupId)) return;
-      processedGroupIds.add(session.groupId);
-      const grp = tabGroups.value.find((g) => g.id === session.groupId);
-      if (grp) {
-        const memberSessions: { session: OpenSession; globalIndex: number }[] = [];
-        openSessions.value.forEach((s, sIdx) => {
-          if (s.groupId === grp.id) {
-            memberSessions.push({ session: s, globalIndex: sIdx });
-          }
-        });
-        result.push({
-          type: 'group',
-          group: grp,
-          sessions: memberSessions,
-        });
-      } else {
-        result.push({
-          type: 'ungrouped',
-          session,
-          globalIndex: idx,
-        });
-      }
-    } else {
-      result.push({
-        type: 'ungrouped',
-        session,
-        globalIndex: idx,
-      });
-    }
-  });
-
-  return result;
-});
+const tabClusters = computed<TabCluster[]>(() => groupTabClusters(openSessions.value, tabGroups.value));
 
 // Drag and drop handlers
 const handleTabDragStart = (e: DragEvent, globalIndex: number) => {
