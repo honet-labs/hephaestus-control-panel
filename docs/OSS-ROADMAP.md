@@ -38,13 +38,15 @@ multi-step refactor; each has a concrete next action.
   connection type instead of a local copy.
 - `web/src/components/ConfirmDialog.vue` is the shared confirmation modal; the
   WireGuard and HAProxy views use it instead of their own copy.
+- `web/src/components/Toast.vue` and `EmptyState.vue` are the shared notice and
+  empty-list surfaces; the RemoteHost and WireGuard views use them.
 
 ## Deferred (with plan)
 
-1. **Extract shared UI components** (`Modal`, `DataTable`, `EmptyState`,
-   `Toast`) and migrate views. `ConfirmDialog` is done and adopted by the
-   WireGuard and HAProxy views; the next step is the same for the four 5k-line
-   views, one view per PR.
+1. **Extract shared UI components.** `ConfirmDialog`, `Toast` and `EmptyState`
+   exist and are adopted by the views that had copies. A generic `Modal` and
+   `DataTable` were dropped on purpose: each dialog and table differs enough that
+   a wrapper would only add indirection.
 2. **Split oversized views/services.** `monitoring_instance_service.go` is
    split into instance CRUD, polling/collection and history; `RemoteHostView`
    lost its protocol rules to `lib/remoteHostProtocol.ts`. Still oversized:

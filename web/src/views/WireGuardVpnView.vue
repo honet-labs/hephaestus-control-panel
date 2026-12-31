@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import axios from '@/lib/api';
 import { useAuthStore } from '../stores/auth';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
+import EmptyState from '../components/EmptyState.vue';
 import InfoButton from '../components/InfoButton.vue';
 import {
   AlertCircle,
@@ -593,7 +594,9 @@ onMounted(async () => {
               <Plus class="w-3.5 h-3.5" /> Add VPN user
             </button>
           </div>
-          <div v-if="!cfg.peers?.length" class="p-6 text-xs text-slate-500 dark:text-slate-400">No peers yet.</div>
+          <EmptyState v-if="!cfg.peers?.length" compact title="No VPN users yet">
+            Add a VPN user to generate a client config with an address and keys.
+          </EmptyState>
           <div v-else class="overflow-x-auto">
             <table class="min-w-full text-xs">
               <thead class="text-slate-500 dark:text-slate-400">

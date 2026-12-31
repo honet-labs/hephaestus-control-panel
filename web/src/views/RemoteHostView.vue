@@ -6,6 +6,8 @@ import { useAuthStore } from '../stores/auth';
 import { useThemeStore } from '../stores/theme';
 import ThemeToggle from '../components/ThemeToggle.vue';
 import InfoButton from '../components/InfoButton.vue';
+import Toast from '../components/Toast.vue';
+import EmptyState from '../components/EmptyState.vue';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
@@ -3359,21 +3361,11 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div
-          v-if="hosts.length === 0"
-          class="p-12 bg-white dark:bg-[#1b1e26] border border-slate-200 dark:border-slate-800/80 rounded-xl text-center space-y-3 shadow-sm"
-        >
-          <div
-            class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mx-auto"
-          >
-            <Server class="w-6 h-6" />
-          </div>
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">No Remote Servers Configured</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            Add your first SSH server or VPS to manage interactive terminal sessions, telemetry metrics, and system
-            services.
-          </p>
-        </div>
+        <EmptyState v-if="hosts.length === 0" title="No Remote Servers Configured">
+          <template #icon><Server class="w-6 h-6" /></template>
+          Add your first SSH server or VPS to manage interactive terminal sessions, telemetry metrics, and system
+          services.
+        </EmptyState>
 
         <!-- Groups Section -->
         <div v-if="hosts.length > 0" class="space-y-2">
@@ -6659,33 +6651,8 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <!-- Notification Toast (Teleported to body) -->
     <Teleport to="body">
-      <transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="opacity-0 -translate-y-2 scale-95"
-        enter-to-class="opacity-100 translate-y-0 scale-100"
-        leave-active-class="transition duration-150 ease-in"
-        leave-from-class="opacity-100 translate-y-0 scale-100"
-        leave-to-class="opacity-0 -translate-y-2 scale-95"
-      >
-        <div
-          v-if="notification"
-          class="fixed top-5 right-5 z-[9999] flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold border pointer-events-auto"
-          :class="
-            notification.type === 'success'
-              ? 'bg-emerald-50 dark:bg-[#0a2318] border-emerald-500/40 text-emerald-800 dark:text-emerald-300 shadow-emerald-950/10'
-              : 'bg-rose-50 dark:bg-[#250d12] border-rose-500/40 text-rose-800 dark:text-rose-300 shadow-rose-950/10'
-          "
-        >
-          <Check
-            v-if="notification.type === 'success'"
-            class="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-          />
-          <AlertCircle v-else class="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
-          <span>{{ notification.text }}</span>
-        </div>
-      </transition>
+      <Toast v-if="notification" :text="notification.text" :type="notification.type" />
     </Teleport>
   </div>
 </template>
