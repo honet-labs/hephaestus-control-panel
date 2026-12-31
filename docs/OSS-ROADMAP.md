@@ -31,6 +31,8 @@ multi-step refactor; each has a concrete next action.
   WireGuard) and is linted in CI.
 - Table-driven tests for `RequirePermission`/`RequireAnyPermission`/`RequireRole`
   and a PostgreSQL repository test for the fail-closed credential path.
+- `docs/openapi.yaml` also covers Docker, monitoring instances, visual reports,
+  SNMP and backups; the spec lint runs on every PR.
 
 ## Deferred (with plan)
 
@@ -46,5 +48,6 @@ multi-step refactor; each has a concrete next action.
 4. **TypeScript API types** generated from `docs/openapi.yaml` instead of
    ad-hoc interfaces in each view. Needs the spec to cover every route the views
    call, so it follows the per-module expansion below.
-5. **Extend `docs/openapi.yaml`** to the remaining modules (Docker, monitoring,
-   reports, SNMP, backups). Do one module per PR; the spec is validated in CI.
+5. **Extend `docs/openapi.yaml`** to the remaining modules (IPAM, OpenSearch,
+   Prometheus settings, topology, status pages, integration, events, inventory,
+   remote hosts). Do one module per PR; the spec is validated in CI.

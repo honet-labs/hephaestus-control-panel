@@ -3,14 +3,14 @@ info:
   title: Hephaestus Control Panel API (core)
   version: 2.0.0
   description: |
-    Stable core of the HCP API: authentication, the SSH connection registry, and
-    the HAProxy and WireGuard modules. These are the routes whose contract is
-    frozen for external clients.
+    Documented surface of the HCP API: authentication, the connection registry,
+    HAProxy, WireGuard, SNMP, backups, monitoring, reports and Docker.
 
     Every response is JSON. Successful responses carry `success: true` plus
     `data` and/or `message`; failures carry `success: false` and `error`.
-    Endpoints outside this file exist (Docker, monitoring, reports, ...) but
-    their shape may still change; see `docs/03-api-reference.md`.
+    Endpoints outside this file exist (IPAM, OpenSearch, Prometheus settings,
+    topology, status pages, integration, events) but their shape may still
+    change; see `docs/03-api-reference.md`.
 
     Authentication uses the `hephaestus_session` cookie set by `/auth/login`.
     CLI clients may instead send `Authorization: Bearer <session-token>`.
@@ -29,6 +29,11 @@ tags:
   - name: connections
   - name: haproxy
   - name: wireguard
+  - name: snmp
+  - name: backup
+  - name: monitoring
+  - name: reports
+  - name: docker
 security:
   - cookieAuth: []
   - bearerAuth: []
@@ -395,6 +400,2190 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/SuccessOnly' }
 
+  /snmp/discover:
+    post:
+      tags: [snmp]
+      summary: Poll one device over SNMP and return its identity and sensors
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [host]
+              properties:
+                host: { type: string, example: 10.20.3.6 }
+                port: { type: integer, default: 161 }
+                version: { type: string, enum: ['1', '2c', '3'], default: '2c' }
+                community: { type: string, default: public }
+                profile: { type: string, description: Profile id from /snmp/profiles; `auto` sniffs the vendor }
+                timeout: { type: integer, description: 'Seconds per request, default 3' }
+                retries: { type: integer, default: 1 }
+      responses:
+        '200':
+          description: Discovery result; `error` inside `data` means the device answered but nothing was parsed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/SnmpDiscoveryResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /snmp/profiles:
+    get:
+      tags: [snmp]
+      summary: List the built-in discovery profiles
+      responses:
+        '200':
+          description: Profiles
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/SnmpProfile' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /snmp/subnet-scan:
+    post:
+      tags: [snmp]
+      summary: Probe a CIDR or an address range and report which hosts answer
+      description: |
+        Each address is probed in parallel; a host counts as active when SNMP
+        answers. Large ranges take as long as the timeout allows, so keep the
+        range under a /22 for an interactive request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnmpSubnetScanRequest' }
+      responses:
+        '200':
+          description: Scan result
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/SnmpSubnetScanResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /snmp/query:
+    post:
+      tags: [snmp]
+      summary: Run an SNMP get or walk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [host]
+              properties:
+                host: { type: string }
+                port: { type: integer, default: 161 }
+                version: { type: string, enum: ['1', '2c', '3'], default: '2c' }
+                community: { type: string, default: public }
+                oid: { type: string, default: '*', description: OID or subtree; `*` walks from the root }
+                operation: { type: string, enum: [get, walk], default: walk }
+                timeout: { type: integer, default: 3 }
+                retries: { type: integer, default: 1 }
+      responses:
+        '200':
+          description: OID/value pairs
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/SnmpQueryResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /snmp/mibs:
+    get:
+      tags: [snmp]
+      summary: List imported MIB files
+      responses:
+        '200':
+          description: Imported MIBs
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/ImportedMib' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [snmp]
+      summary: Import a MIB
+      description: |
+        Two bodies are accepted: `multipart/form-data` with a `file` field, or
+        JSON with `name` and `content`. The MIB is parsed and its OIDs are added
+        to the name registry used by /snmp/translate.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+          application/json:
+            schema:
+              type: object
+              required: [name, content]
+              properties:
+                name: { type: string, example: MY-MIB.txt }
+                content: { type: string, description: Full MIB text }
+      responses:
+        '200':
+          description: Import result
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/ImportedMib' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /snmp/mibs/{name}:
+    delete:
+      tags: [snmp]
+      summary: Delete an imported MIB and its OIDs
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, example: IF-MIB.txt }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /snmp/translate:
+    get:
+      tags: [snmp]
+      summary: Translate an OID to its name and MIB
+      parameters:
+        - name: oid
+          in: query
+          required: true
+          schema: { type: string, example: 1.3.6.1.2.1.1.3.0 }
+      responses:
+        '200':
+          description: Translation; `name` is empty when the OID is unknown
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          oid: { type: string }
+                          name: { type: string }
+                          info: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /backup/databases:
+    get:
+      tags: [backup]
+      summary: List database backup sources
+      responses:
+        '200':
+          description: Configured sources
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/BackupDbConfig' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [backup]
+      summary: Create or update a database backup source
+      description: |
+        The port defaults from `dbType` (postgresql 5432, mysql/mariadb 3306,
+        sqlserver 1433). The response never echoes the stored password.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BackupDbConfig' }
+      responses:
+        '200':
+          description: Saved source
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/BackupDbConfig' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/databases/test:
+    post:
+      tags: [backup]
+      summary: Open and close a connection to a database source
+      description: Send the same body as `POST /backup/databases`; when `id` is set, stored credentials are reused if the request omits them.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BackupDbConfig' }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/databases/{id}:
+    delete:
+      tags: [backup]
+      summary: Delete a database backup source
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, example: bdc-1a2b3c4d }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/destinations:
+    get:
+      tags: [backup]
+      summary: List storage destinations
+      responses:
+        '200':
+          description: Destinations
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/BackupDestination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [backup]
+      summary: Create or update a storage destination
+      description: |
+        `config` is destination specific: `local` and `nas` use `path`; `s3`
+        and `r2` use `endpoint`, `bucket`, `region`, `accessKey`,
+        `secretKey`; `gdrive` uses the OAuth service account JSON.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BackupDestination' }
+      responses:
+        '200':
+          description: Saved destination
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/BackupDestination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/destinations/test:
+    post:
+      tags: [backup]
+      summary: Verify a destination accepts a write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BackupDestination' }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/destinations/{id}:
+    delete:
+      tags: [backup]
+      summary: Delete a destination
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/schedules:
+    get:
+      tags: [backup]
+      summary: List cron schedules
+      responses:
+        '200':
+          description: Schedules
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/BackupSchedule' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [backup]
+      summary: Create or update a schedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BackupSchedule' }
+      responses:
+        '200':
+          description: Saved schedule
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/BackupSchedule' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/schedules/{id}:
+    delete:
+      tags: [backup]
+      summary: Delete a schedule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/run:
+    post:
+      tags: [backup]
+      summary: Queue a database backup now
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dbConfigId, destinationId]
+              properties:
+                dbConfigId: { type: string }
+                destinationId: { type: string }
+      responses:
+        '202':
+          description: Queued; poll `/backup/history/{id}/logs` with the returned `jobId`
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          jobId: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/history:
+    get:
+      tags: [backup]
+      summary: List database backup runs
+      description: Stuck `running` rows are reconciled against the files on disk before the list is returned.
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0 }
+      responses:
+        '200':
+          description: Runs and the total row count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          history:
+                            type: array
+                            items: { $ref: '#/components/schemas/BackupHistoryEntry' }
+                          total: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/history/{id}/logs:
+    get:
+      tags: [backup]
+      summary: Read the log of one run
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Log lines; `running` is true while the job is still in memory
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          id: { type: string }
+                          running: { type: boolean }
+                          status: { type: string, enum: [running, success, failed, cancelled] }
+                          logs:
+                            type: array
+                            items: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: No such run }
+  /backup/history/{id}/download:
+    get:
+      tags: [backup]
+      summary: Download the dump of a finished run
+      description: Only a run with status `success` has a file left on disk.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Dump file
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Row or file is gone }
+  /backup/history/{id}:
+    delete:
+      tags: [backup]
+      summary: Delete a run and its dump
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/containers:
+    get:
+      tags: [backup]
+      summary: List container backup archives
+      responses:
+        '200':
+          description: Archives
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/ContainerBackupMetadata' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/containers/run:
+    post:
+      tags: [backup]
+      summary: Back up a container and wait for the result
+      description: |
+        The archive captures the image reference, ports, volumes, environment,
+        restart policy and limits so it can be restored on another Docker host.
+        This call blocks for the whole export; use `/run-stream` for progress.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContainerBackupRunRequest' }
+      responses:
+        '200':
+          description: Archive metadata
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/ContainerBackupMetadata' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/containers/run-stream:
+    post:
+      tags: [backup]
+      summary: Back up a container and stream the log
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContainerBackupRunRequest' }
+      responses:
+        '200':
+          description: Server-sent events carrying log lines until the task ends
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/containers/{filename}/inspect:
+    get:
+      tags: [backup]
+      summary: Read the metadata stored beside an archive
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Metadata
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/ContainerBackupMetadata' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Archive not found }
+  /backup/containers/restore:
+    post:
+      tags: [backup]
+      summary: Restore an archive and wait for the result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContainerRestoreRequest' }
+      responses:
+        '200':
+          description: The recreated container
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { type: object, additionalProperties: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/containers/restore-stream:
+    post:
+      tags: [backup]
+      summary: Restore an archive and stream the log
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContainerRestoreRequest' }
+      responses:
+        '200':
+          description: Server-sent events carrying log lines until the task ends
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /backup/containers/{filename}/download:
+    get:
+      tags: [backup]
+      summary: Download a container archive
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Gzipped archive
+          content:
+            application/gzip:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Archive not found }
+  /backup/containers/{filename}:
+    delete:
+      tags: [backup]
+      summary: Delete a container archive
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /monitoring/instances:
+    get:
+      tags: [monitoring]
+      summary: List monitoring instances with their latest metrics
+      description: |
+        Visibility rules apply: a non-admin sees public instances, its own, and
+        the ones shared with it. Access is recorded per instance in
+        `isOwner`/`userPermission`.
+      parameters:
+        - name: group
+          in: query
+          schema: { type: string }
+        - name: tag
+          in: query
+          schema: { type: string }
+        - name: metrics
+          in: query
+          description: Set `false` to skip the live metrics lookup
+          schema: { type: boolean, default: true }
+      responses:
+        '200':
+          description: Instances
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/MonitoringInstance' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [monitoring]
+      summary: Add a monitoring instance
+      description: |
+        `metricSource` picks how metrics are read: `ssh` (the panel pulls them
+        over an SSH connection) or `prometheus` (the instance is scraped by
+        Prometheus and the panel queries it).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MonitoringInstanceInput' }
+      responses:
+        '201':
+          description: Created instance
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MonitoringInstance' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/instances/groups:
+    get:
+      tags: [monitoring]
+      summary: List the distinct groups of the visible instances
+      responses:
+        '200':
+          description: Group names
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/instances/engine/status:
+    get:
+      tags: [monitoring]
+      summary: Read the metric polling engine state
+      responses:
+        '200':
+          description: Engine state
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MonitoringEngineStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/instances/engine/interval:
+    post:
+      tags: [monitoring]
+      summary: Change the polling interval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [interval]
+              properties:
+                interval:
+                  type: string
+                  example: 1m
+                  description: Go duration, minimum 5s; `30s`, `1m` and `5m` are the usual values
+      responses:
+        '200':
+          description: New interval and engine state
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MonitoringEngineStatus' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/instances/poll-now:
+    post:
+      tags: [monitoring]
+      summary: Poll every visible instance once and return the fresh list
+      parameters:
+        - name: group
+          in: query
+          schema: { type: string }
+        - name: tag
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Instances after the poll
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/MonitoringInstance' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/instances/sync-remote-hosts:
+    post:
+      tags: [monitoring]
+      summary: Turn SSH connections into monitoring instances
+      description: The body is optional; without `hostIds` every connection that is not yet monitored is imported.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hostIds:
+                  type: array
+                  items: { type: string }
+      responses:
+        '200':
+          description: Number of imported instances
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          synced: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/instances/{id}:
+    get:
+      tags: [monitoring]
+      summary: Read one instance with metrics
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Instance
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MonitoringInstance' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Not found or not visible to this user }
+    put:
+      tags: [monitoring]
+      summary: Update an instance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MonitoringInstanceInput' }
+      responses:
+        '200':
+          description: Updated instance
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MonitoringInstance' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [monitoring]
+      summary: Delete an instance and its history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/instances/{id}/alert:
+    put:
+      tags: [monitoring]
+      summary: Enable or disable alerting for an instance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [alertEnabled]
+              properties:
+                alertEnabled: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/instances/{id}/history:
+    get:
+      tags: [monitoring]
+      summary: Read the metric history of an instance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: range
+          in: query
+          schema: { type: string, enum: [1h, 6h, 24h, 7d], default: 24h }
+      responses:
+        '200':
+          description: History series
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MonitoringHistory' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/instances/{id}/shares:
+    get:
+      tags: [monitoring]
+      summary: List who an instance is shared with
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Shares
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/MonitoringInstanceShare' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [monitoring]
+      summary: Share an instance with a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId, permission]
+              properties:
+                userId: { type: integer }
+                permission: { type: string, enum: [read, manage] }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/instances/{id}/shares/{userId}:
+    delete:
+      tags: [monitoring]
+      summary: Revoke a share
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/instances/{id}/fetch-ssh:
+    post:
+      tags: [monitoring]
+      summary: Pull metrics over SSH right now
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Fresh metrics
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/LiveMetrics' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/containers:
+    get:
+      tags: [monitoring]
+      summary: List monitored Docker containers
+      parameters:
+        - name: host
+          in: query
+          description: Docker host; empty means the local socket
+          schema: { type: string }
+      responses:
+        '200':
+          description: Containers
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/containers/history:
+    get:
+      tags: [monitoring]
+      summary: Metric history of one container
+      parameters:
+        - name: containerId
+          in: query
+          schema: { type: string }
+        - name: containerName
+          in: query
+          schema: { type: string }
+        - name: hostname
+          in: query
+          schema: { type: string }
+        - name: ipAddress
+          in: query
+          schema: { type: string }
+        - name: range
+          in: query
+          schema: { type: string, enum: [1h, 6h, 24h, 7d], default: 24h }
+      responses:
+        '200':
+          description: History series
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MonitoringHistory' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /monitoring/zabbix/hosts:
+    get:
+      tags: [monitoring]
+      summary: List Zabbix hosts from the configured connection
+      description: 'A missing connection returns `success: false` with an empty `data` array and HTTP 200, so the view can show "not configured".'
+      parameters:
+        - name: id
+          in: query
+          description: Zabbix connection id; the default connection is used when omitted
+          schema: { type: string }
+      responses:
+        '200':
+          description: Hosts
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /reports:
+    get:
+      tags: [reports]
+      summary: List visual reports
+      responses:
+        '200':
+          description: Reports, without their widgets
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/VisualReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [reports]
+      summary: Create a report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VisualReportInput' }
+      responses:
+        '200':
+          description: Created report
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/VisualReport' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /reports/{id}:
+    get:
+      tags: [reports]
+      summary: Read a report with its widgets
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Report
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/VisualReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Report not found }
+    put:
+      tags: [reports]
+      summary: Update report metadata and page header
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VisualReportInput' }
+      responses:
+        '200':
+          description: Updated report
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/VisualReport' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [reports]
+      summary: Delete a report and its widgets
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /reports/{id}/widgets:
+    post:
+      tags: [reports]
+      summary: Add a widget to a report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReportWidgetInput' }
+      responses:
+        '200':
+          description: Created widget
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/ReportWidget' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /reports/widgets:
+    post:
+      tags: [reports]
+      summary: Add a widget, taking the report id from the body
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReportWidgetInput' }
+      responses:
+        '200':
+          description: Created widget
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/ReportWidget' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /reports/widgets/{widgetId}:
+    put:
+      tags: [reports]
+      summary: Update a widget
+      parameters:
+        - name: widgetId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReportWidgetInput' }
+      responses:
+        '200':
+          description: Updated widget
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/ReportWidget' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [reports]
+      summary: Delete a widget
+      parameters:
+        - name: widgetId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /reports/query-data:
+    post:
+      tags: [reports]
+      summary: Run the query behind a widget
+      description: |
+        `sourceType` selects the backend: `opensearch` runs the configured
+        query against OpenSearch, `grafana` proxies the widget's Grafana panel.
+        A reachable backend returns `isConnected: true`; otherwise `message`
+        explains why the widget is empty.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sourceType]
+              properties:
+                sourceType: { type: string, enum: [opensearch, grafana] }
+                sourceConfig:
+                  type: object
+                  additionalProperties: true
+                timeRange: { type: string, enum: [1h, 24h, 7d, 30d] }
+                metricKey: { type: string }
+      responses:
+        '200':
+          description: Data for the widget
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/ReportQueryData' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /reports/zabbix/hosts:
+    get:
+      tags: [reports]
+      summary: List Zabbix hosts for widget sources
+      parameters:
+        - name: id
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: 'Hosts; an unconfigured connection returns `success: false` and an empty array'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /reports/zabbix/items:
+    get:
+      tags: [reports]
+      summary: List the numeric Zabbix items of a host
+      parameters:
+        - name: hostId
+          in: query
+          required: true
+          schema: { type: string }
+        - name: id
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Items
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { type: object, additionalProperties: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /docker/connections:
+    get:
+      tags: [docker]
+      summary: List Docker hosts
+      responses:
+        '200':
+          description: Docker hosts visible to the caller
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/DockerConnection' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [docker]
+      summary: Create or update a Docker host
+      description: |
+        `driver` selects how the socket is reached: `socket` (path on this
+        host), `ssh` (through a saved SSH connection) or `tcp` (TLS endpoint).
+        Credentials are write-only and never returned.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DockerConnection' }
+      responses:
+        '200':
+          description: Saved host
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/DockerConnection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/connections/test:
+    post:
+      tags: [docker]
+      summary: Open a connection to a Docker host and read its version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DockerConnection' }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/connections/{id}:
+    delete:
+      tags: [docker]
+      summary: Delete a Docker host
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/connections/{id}/shares:
+    get:
+      tags: [docker]
+      summary: List who a Docker host is shared with
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Shares
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/DockerShare' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [docker]
+      summary: Share a Docker host with a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DockerShareInput' }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/connections/{id}/shares/{userId}:
+    delete:
+      tags: [docker]
+      summary: Revoke a Docker host share
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/connections/{id}/visibility:
+    post:
+      tags: [docker]
+      summary: Make a Docker host public or private
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [visibility]
+              properties:
+                visibility: { type: string, enum: [public, private] }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers:
+    get:
+      tags: [docker]
+      summary: List containers across the Docker hosts the caller can see
+      parameters:
+        - $ref: '#/components/parameters/DockerConnectionID'
+        - name: all
+          in: query
+          description: Include stopped containers
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Containers
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/DockerContainer' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/deploy:
+    post:
+      tags: [docker]
+      summary: Create and start a container
+      parameters:
+        - $ref: '#/components/parameters/DockerConnectionID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DockerDeployRequest' }
+      responses:
+        '200':
+          description: Created container id
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      containerId: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/deploy-stream:
+    post:
+      tags: [docker]
+      summary: Create and start a container, streaming the log
+      parameters:
+        - $ref: '#/components/parameters/DockerConnectionID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DockerDeployRequest' }
+      responses:
+        '200':
+          description: Server-sent events with pull/create/start progress
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}:
+    get:
+      tags: [docker]
+      summary: Read one container
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200':
+          description: Container
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/DockerContainer' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Not found or not visible to this user }
+    put:
+      tags: [docker]
+      summary: Recreate a container with a new configuration
+      description: The old container is removed and recreated from the stored image and the submitted overrides.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DockerDeployRequest' }
+      responses:
+        '200':
+          description: Recreated; `containerId` is the new id
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      containerId: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [docker]
+      summary: Remove a container
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+        - name: force
+          in: query
+          description: Kill a running container instead of refusing
+          schema: { type: boolean, default: false }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/inspect:
+    get:
+      tags: [docker]
+      summary: Raw `docker inspect` of a container
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200':
+          description: Inspect payload as Docker returns it
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/edit:
+    post:
+      tags: [docker]
+      summary: Alias of `PUT /docker/containers/{id}`
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DockerDeployRequest' }
+      responses:
+        '200':
+          description: Recreated; `containerId` is the new id
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      containerId: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/start:
+    post:
+      tags: [docker]
+      summary: Start a container
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/stop:
+    post:
+      tags: [docker]
+      summary: Stop a container
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/restart:
+    post:
+      tags: [docker]
+      summary: Restart a container
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/pause:
+    post:
+      tags: [docker]
+      summary: Pause a container
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/unpause:
+    post:
+      tags: [docker]
+      summary: Unpause a container
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/logs:
+    get:
+      tags: [docker]
+      summary: Read the last log lines of a container
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+        - name: tail
+          in: query
+          schema: { type: integer, default: 200 }
+      responses:
+        '200':
+          description: Log text
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/stats:
+    get:
+      tags: [docker]
+      summary: Read one resource sample of a container
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200':
+          description: CPU, memory, network and block IO counters
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/upload:
+    post:
+      tags: [docker]
+      summary: Copy one file into a container directory
+      description: |
+        The file is read from the `file` field and written as a single tar
+        entry into `path`. The path must be absolute and must not contain `..`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+        - name: path
+          in: query
+          description: Absolute directory inside the container
+          schema: { type: string, default: /tmp }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/visibility:
+    post:
+      tags: [docker]
+      summary: Make a container public or private
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [visibility]
+              properties:
+                visibility: { type: string, enum: [public, private] }
+                name: { type: string, description: 'Container name, used when the id is ambiguous' }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/shares:
+    get:
+      tags: [docker]
+      summary: List who a container is shared with
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200':
+          description: Shares
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/DockerShare' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [docker]
+      summary: Share a container with a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DockerShareInput' }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/containers/{id}/shares/{userId}:
+    delete:
+      tags: [docker]
+      summary: Revoke a container share
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/users:
+    get:
+      tags: [docker]
+      summary: List users that containers can be shared with
+      responses:
+        '200':
+          description: Users
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: { type: integer }
+                            username: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/images:
+    get:
+      tags: [docker]
+      summary: List images on a Docker host
+      parameters:
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200':
+          description: Images
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/images/pull:
+    post:
+      tags: [docker]
+      summary: Pull an image
+      parameters:
+        - $ref: '#/components/parameters/DockerConnectionID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: { type: string, example: nginx:latest }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/images/{id}:
+    delete:
+      tags: [docker]
+      summary: Delete an image
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/networks:
+    get:
+      tags: [docker]
+      summary: List networks on a Docker host
+      parameters:
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200':
+          description: Networks
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [docker]
+      summary: Create a network
+      parameters:
+        - $ref: '#/components/parameters/DockerConnectionID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                driver: { type: string, default: bridge }
+                subnet: { type: string, example: 172.30.0.0/16 }
+                gateway: { type: string }
+                internal: { type: boolean }
+                enableIPv6: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/networks/{id}:
+    delete:
+      tags: [docker]
+      summary: Delete a network
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /docker/system/info:
+    get:
+      tags: [docker]
+      summary: Read the daemon info of a Docker host
+      parameters:
+        - $ref: '#/components/parameters/DockerConnectionID'
+      responses:
+        '200':
+          description: Output of `docker info`
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -416,6 +2605,11 @@ components:
       name: peerId
       in: path
       required: true
+      schema: { type: string }
+    DockerConnectionID:
+      name: connectionId
+      in: query
+      description: Docker host id from /docker/connections; empty means the default host
       schema: { type: string }
   responses:
     SuccessOnly:
@@ -557,3 +2751,593 @@ components:
         id: { type: string }
         name: { type: string }
         createdAt: { type: string, format: date-time }
+    SnmpProfile:
+      type: object
+      properties:
+        id: { type: string, example: huawei }
+        name: { type: string }
+        description: { type: string }
+        modules:
+          type: array
+          items: { type: string }
+    SnmpDiscoveryResult:
+      type: object
+      properties:
+        device: { $ref: '#/components/schemas/SnmpDeviceIdentity' }
+        vendor: { type: string }
+        profile: { type: string }
+        sensors:
+          type: array
+          items: { $ref: '#/components/schemas/SnmpSensor' }
+        sensorCount: { type: integer }
+        durationSec: { type: number }
+        error: { type: string, description: Set when the device answered but nothing could be parsed }
+    SnmpDeviceIdentity:
+      type: object
+      properties:
+        ipAddress: { type: string }
+        hostname: { type: string }
+        vendor: { type: string }
+        sysObjectId: { type: string }
+        sysDescr: { type: string }
+        sysUptime: { type: string }
+        sysContact: { type: string }
+        sysLocation: { type: string }
+        version: { type: string }
+        port: { type: integer }
+        status: { type: string, enum: [online, unreachable, error] }
+    SnmpSensor:
+      type: object
+      properties:
+        sensorClass:
+          type: string
+          enum: [system, processor, memory, interface, optical_dom, temperature, voltage, fan, power, gpon, storage, printer, rectifier, misc]
+        sensorName: { type: string }
+        sensorType: { type: string, example: rx_power }
+        interfaceIndex: { type: integer }
+        interfaceName: { type: string }
+        entityIndex: { type: integer }
+        oid: { type: string }
+        oidName: { type: string }
+        rawValue: { type: string }
+        normalizedValue: { type: number }
+        unit: { type: string, example: dBm }
+        status: { type: string, enum: [ok, warning, critical, up, down] }
+        metadata:
+          type: object
+          additionalProperties: true
+    SnmpQueryResult:
+      type: object
+      properties:
+        oid: { type: string }
+        name: { type: string }
+        value: { type: string }
+        type: { type: string }
+    SnmpSubnetScanRequest:
+      type: object
+      required: [subnet]
+      properties:
+        subnet:
+          type: string
+          description: CIDR or an inclusive address range
+          example: 192.168.1.0/24
+        community: { type: string, default: public }
+        version: { type: string, enum: ['1', '2c', '3'], default: '2c' }
+        port: { type: integer, default: 161 }
+        timeout: { type: integer, description: Seconds per probe }
+        retries: { type: integer }
+    SnmpSubnetScanResult:
+      type: object
+      properties:
+        subnet: { type: string }
+        totalIps: { type: integer }
+        scannedIps: { type: integer }
+        activeHosts: { type: integer }
+        durationSec: { type: number }
+        hosts:
+          type: array
+          items:
+            type: object
+            properties:
+              ipAddress: { type: string }
+              reachable: { type: boolean }
+              hostname: { type: string }
+              vendor: { type: string }
+              sysDescr: { type: string }
+              sysUptime: { type: string }
+              latencyMs: { type: number }
+              error: { type: string }
+    ImportedMib:
+      type: object
+      properties:
+        name: { type: string }
+        nodeCount: { type: integer }
+        importedAt: { type: string, format: date-time }
+    BackupDbConfig:
+      type: object
+      required: [name, dbType, host, username, databaseName]
+      properties:
+        id: { type: string, description: Omit to create, example: bdc-1a2b3c4d }
+        name: { type: string }
+        dbType: { type: string, enum: [postgresql, mysql, mariadb, sqlserver] }
+        host: { type: string }
+        port: { type: integer, description: Defaults from dbType when omitted or zero }
+        username: { type: string }
+        password: { type: string, description: Write-only; never returned }
+        databaseName: { type: string }
+        sshHost: { type: string, description: Tunnel through this host when the database is not reachable directly }
+        sshPort: { type: integer, default: 22 }
+        sshUser: { type: string }
+        sshAuth: { type: string, enum: [password, key] }
+        sshPassword: { type: string, description: Write-only }
+        sshKey: { type: string, description: Write-only }
+        createdAt: { type: string, format: date-time }
+    BackupDestination:
+      type: object
+      required: [name, destType, config]
+      properties:
+        id: { type: string, description: Omit to create }
+        name: { type: string }
+        destType: { type: string, enum: [local, r2, s3, gdrive, nas] }
+        config:
+          type: object
+          additionalProperties: true
+          description: Destination specific; see the operation notes
+        isActive: { type: boolean, default: true }
+        createdAt: { type: string, format: date-time }
+    BackupSchedule:
+      type: object
+      required: [name, scheduleType, cronExpression, destinationId]
+      properties:
+        id: { type: string, description: Omit to create }
+        name: { type: string }
+        scheduleType: { type: string, enum: [database, container] }
+        dbConfigId: { type: string, description: Single database source (legacy field) }
+        dbConfigIds:
+          type: array
+          items: { type: string }
+        dockerConnectionId: { type: string, description: Docker host for container schedules }
+        containerIds:
+          type: array
+          items: { type: string }
+        stopDuringBackup: { type: boolean }
+        destinationId: { type: string }
+        cronExpression: { type: string, example: "0 2 * * *" }
+        isActive: { type: boolean, default: true }
+        lastRun: { type: string, format: date-time }
+        nextRun: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+    BackupHistoryEntry:
+      type: object
+      properties:
+        id: { type: string }
+        dbConfigId: { type: string }
+        destinationId: { type: string }
+        dbName: { type: string }
+        dbType: { type: string }
+        destType: { type: string }
+        filename: { type: string }
+        fileSize: { type: integer }
+        status: { type: string, enum: [running, success, failed, cancelled] }
+        errorMessage: { type: string }
+        startedAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time }
+    ContainerBackupRunRequest:
+      type: object
+      required: [containerId]
+      properties:
+        connectionId: { type: string, description: Docker host; empty means the local socket }
+        containerId: { type: string }
+        containerName: { type: string, description: Used when the ID alone is ambiguous }
+        customName: { type: string }
+        backupName: { type: string }
+        stopDuringBackup: { type: boolean, description: Stop the container while its volumes are copied }
+    ContainerRestoreRequest:
+      type: object
+      required: [filename]
+      properties:
+        filename: { type: string }
+        targetConnectionId: { type: string }
+        containerName: { type: string }
+        newContainerName: { type: string, description: Restore under a different name to keep the original running }
+        ports:
+          type: array
+          items: { type: object, additionalProperties: true }
+        portBindings:
+          type: object
+          additionalProperties: { type: string }
+        env:
+          type: array
+          items: { type: object, additionalProperties: true }
+        envStrings:
+          type: array
+          items: { type: string }
+        volumes:
+          type: array
+          items: { type: object, additionalProperties: true }
+        restartPolicy: { type: string }
+        startAfter: { type: boolean }
+        startAfterRestore: { type: boolean }
+        replaceExisting: { type: boolean }
+    ContainerBackupMetadata:
+      type: object
+      properties:
+        id: { type: string }
+        containerId: { type: string }
+        containerName: { type: string }
+        image: { type: string }
+        backupTag: { type: string }
+        sourceConnectionId: { type: string }
+        sourceConnectionName: { type: string }
+        filename: { type: string }
+        filePath: { type: string }
+        fileSize: { type: integer }
+        status: { type: string, enum: [success, failed] }
+        createdAt: { type: string, format: date-time }
+        ports:
+          type: array
+          items: { type: object, additionalProperties: true }
+        volumes:
+          type: array
+          items: { type: object, additionalProperties: true }
+        env:
+          type: array
+          items: { type: object, additionalProperties: true }
+        restartPolicy: { type: string }
+        networkMode: { type: string }
+        command: { type: string }
+        cpuLimit: { type: number }
+        memoryLimitMb: { type: integer }
+    MonitoringInstance:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        host: { type: string, description: Address the panel uses to reach the instance }
+        ipAddress: { type: string }
+        hostname: { type: string }
+        port: { type: integer }
+        instanceType: { type: string, enum: [vm, docker, server] }
+        groupName: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        prometheusTarget: { type: string }
+        remoteHostId: { type: string }
+        metricSource: { type: string, enum: [ssh, prometheus] }
+        lastMetricsAt: { type: string, format: date-time }
+        userId: { type: integer }
+        ownerUsername: { type: string }
+        visibility: { type: string, enum: [public, private] }
+        alertEnabled: { type: boolean }
+        notes: { type: string }
+        isOwner: { type: boolean }
+        userPermission: { type: string, enum: [read, manage] }
+        sharesCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        liveMetrics: { $ref: '#/components/schemas/LiveMetrics' }
+    MonitoringInstanceInput:
+      type: object
+      required: [name, host]
+      properties:
+        name: { type: string }
+        host: { type: string }
+        ipAddress: { type: string }
+        hostname: { type: string }
+        port: { type: integer }
+        instanceType: { type: string, enum: [vm, docker, server] }
+        groupName: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        prometheusTarget: { type: string }
+        remoteHostId: { type: string }
+        metricSource: { type: string, enum: [ssh, prometheus] }
+        visibility: { type: string, enum: [public, private] }
+        alertEnabled: { type: boolean }
+        notes: { type: string }
+        sshPort: { type: integer }
+        sshUsername: { type: string }
+        sshAuthType: { type: string, enum: [password, key] }
+        sshPassword: { type: string, description: Write-only }
+        sshKey: { type: string, description: Write-only }
+    LiveMetrics:
+      type: object
+      description: Latest sample; the numeric fields are null until the first successful poll.
+      properties:
+        isOnline: { type: boolean }
+        detectedHostname: { type: string }
+        agentVersion: { type: string }
+        hasOtel: { type: boolean }
+        cpuPct: { type: number, nullable: true }
+        cpuCount: { type: integer }
+        cpuPhysicalCount: { type: integer }
+        cpuLoad1m: { type: number, nullable: true }
+        cpuLoad5m: { type: number, nullable: true }
+        cpuLoad15m: { type: number, nullable: true }
+        memPct: { type: number, nullable: true }
+        memUsedBytes: { type: number }
+        memFreeBytes: { type: number }
+        memTotalBytes: { type: number }
+        diskPct: { type: number, nullable: true }
+        diskUsedBytes: { type: number }
+        diskFreeBytes: { type: number }
+        diskTotalBytes: { type: number }
+        disks:
+          type: array
+          items: { $ref: '#/components/schemas/DiskMetric' }
+        netDownloadMb: { type: number, description: MB/s }
+        netUploadMb: { type: number, description: MB/s }
+        netTotalMb: { type: number, description: MB/s }
+        uptimeSeconds: { type: number, nullable: true }
+        uptimeHuman: { type: string }
+        osVersion: { type: string }
+        temperature: { type: number, nullable: true }
+        gpuUsagePct: { type: number, nullable: true }
+        lastUpdated: { type: string, format: date-time }
+    DiskMetric:
+      type: object
+      properties:
+        mountpoint: { type: string }
+        device: { type: string }
+        fsType: { type: string }
+        usagePct: { type: number }
+        usedBytes: { type: number }
+        totalBytes: { type: number }
+        freeBytes: { type: number }
+        usageHuman: { type: string }
+    MonitoringHistory:
+      type: object
+      properties:
+        instanceId: { type: string }
+        timeRange: { type: string, enum: [1h, 6h, 24h, 7d] }
+        cpu:
+          type: array
+          items: { $ref: '#/components/schemas/HistoryPoint' }
+        memory:
+          type: array
+          items: { $ref: '#/components/schemas/HistoryPoint' }
+        disk:
+          type: array
+          items: { $ref: '#/components/schemas/HistoryPoint' }
+        netIn:
+          type: array
+          items: { $ref: '#/components/schemas/HistoryPoint' }
+        netOut:
+          type: array
+          items: { $ref: '#/components/schemas/HistoryPoint' }
+    HistoryPoint:
+      type: object
+      properties:
+        timestamp: { type: integer, description: Unix seconds }
+        value: { type: number }
+    MonitoringInstanceShare:
+      type: object
+      properties:
+        id: { type: string }
+        instanceId: { type: string }
+        userId: { type: integer }
+        username: { type: string }
+        permission: { type: string, enum: [read, manage] }
+        sharedBy: { type: integer }
+        sharedByUsername: { type: string }
+        createdAt: { type: string, format: date-time }
+    MonitoringEngineStatus:
+      type: object
+      properties:
+        lastPolledAt: { type: string, format: date-time }
+        pollIntervalSeconds: { type: integer }
+        isPolling: { type: boolean }
+        cachedInstances: { type: integer }
+        cachedContainers: { type: integer }
+        dockerLastPolledAt: { type: string, format: date-time }
+    VisualReport:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        mode: { type: string, enum: [document, grid] }
+        pageOrientation: { type: string, enum: [portrait, landscape] }
+        headerConfig: { $ref: '#/components/schemas/ReportHeaderConfig' }
+        userId: { type: integer }
+        widgets:
+          type: array
+          items: { $ref: '#/components/schemas/ReportWidget' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    VisualReportInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        mode: { type: string, enum: [document, grid], default: document }
+        pageOrientation: { type: string, enum: [portrait, landscape], default: portrait }
+        headerConfig: { $ref: '#/components/schemas/ReportHeaderConfig' }
+    ReportHeaderConfig:
+      type: object
+      properties:
+        title: { type: string }
+        subtitle: { type: string }
+        showDate: { type: boolean }
+        logoText: { type: string }
+        totalPages: { type: integer }
+    ReportWidget:
+      type: object
+      properties:
+        id: { type: string }
+        reportId: { type: string }
+        pageNumber: { type: integer }
+        title: { type: string }
+        chartType: { type: string, enum: [line, bar, area, gauge, table, metric_card] }
+        sourceType: { type: string, enum: [opensearch, grafana] }
+        sourceConfig:
+          type: object
+          additionalProperties: true
+        timeRange: { type: string, enum: [1h, 24h, 7d, 30d] }
+        theme: { type: string }
+        widthPercent: { type: integer, enum: [50, 100] }
+        sortOrder: { type: integer }
+        createdAt: { type: string, format: date-time }
+    ReportWidgetInput:
+      type: object
+      required: [reportId, chartType, sourceType]
+      properties:
+        reportId:
+          type: string
+          description: Not needed on the `/reports/{id}/widgets` route
+        pageNumber: { type: integer, default: 1 }
+        title: { type: string, default: Metrics Trend Chart }
+        chartType: { type: string, enum: [line, bar, area, gauge, table, metric_card] }
+        sourceType: { type: string, enum: [opensearch, grafana] }
+        sourceConfig:
+          type: object
+          additionalProperties: true
+        timeRange: { type: string, enum: [1h, 24h, 7d, 30d] }
+        theme: { type: string }
+        widthPercent: { type: integer, enum: [50, 100] }
+        sortOrder: { type: integer }
+    ReportQueryData:
+      type: object
+      properties:
+        title: { type: string }
+        sourceType: { type: string }
+        points:
+          type: array
+          items: { $ref: '#/components/schemas/ReportDataPoint' }
+        summary:
+          type: object
+          properties:
+            min: { type: number }
+            max: { type: number }
+            avg: { type: number }
+            current: { type: number }
+            total: { type: number }
+            count: { type: integer }
+            unit: { type: string }
+            peakTime: { type: string }
+        series:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              host: { type: string }
+              points:
+                type: array
+                items: { $ref: '#/components/schemas/ReportDataPoint' }
+        categories:
+          type: array
+          items: { type: string }
+        tableRows:
+          type: array
+          items: { type: object, additionalProperties: true }
+        isConnected: { type: boolean }
+        message: { type: string, description: Why the widget is empty when the backend is unreachable }
+    ReportDataPoint:
+      type: object
+      properties:
+        timestamp: { type: string }
+        label: { type: string }
+        value: { type: number }
+    DockerConnection:
+      type: object
+      required: [name, driver]
+      properties:
+        id: { type: string, description: Omit to create }
+        name: { type: string }
+        hostType: { type: string, enum: [local, ssh, tcp] }
+        driver: { type: string, enum: [socket, ssh, tcp] }
+        socketPath: { type: string, example: /var/run/docker.sock }
+        tcpUrl: { type: string, example: tcp://10.20.3.6:2376 }
+        remoteHostId: { type: string, description: Saved SSH connection used for driver `ssh` }
+        sshHost: { type: string }
+        sshPort: { type: integer, default: 22 }
+        sshUser: { type: string }
+        sshAuth: { type: string, enum: [password, key] }
+        sshPassword: { type: string, description: Write-only }
+        sshKey: { type: string, description: Write-only }
+        isActive: { type: boolean }
+        isDefault: { type: boolean }
+        visibility: { type: string, enum: [public, private] }
+        userId: { type: integer }
+        ownerUsername: { type: string }
+        isOwner: { type: boolean }
+        userPermission: { type: string }
+        sharesCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+    DockerContainer:
+      type: object
+      properties:
+        id: { type: string }
+        names:
+          type: array
+          items: { type: string }
+        name: { type: string }
+        image: { type: string }
+        imageId: { type: string }
+        command: { type: string }
+        created: { type: integer, description: Unix seconds }
+        state: { type: string, enum: [running, exited, paused, restarting, created, dead] }
+        status: { type: string }
+        ports:
+          type: array
+          items: { type: object, additionalProperties: true }
+        networks:
+          type: array
+          items: { type: string }
+        ipAddress: { type: string }
+        labels:
+          type: object
+          additionalProperties: { type: string }
+        userId: { type: integer }
+        ownerUsername: { type: string }
+        visibility: { type: string, enum: [public, private] }
+        isOwner: { type: boolean }
+        userPermission: { type: string }
+        sharesCount: { type: integer }
+    DockerDeployRequest:
+      type: object
+      required: [image]
+      properties:
+        name: { type: string }
+        image: { type: string }
+        portBindings:
+          type: array
+          description: "host:container pairs"
+          items: { type: string, example: 8080:80 }
+        volumeBindings:
+          type: array
+          description: "host:container[:ro] bindings"
+          items: { type: string, example: /data:/app/data }
+        envVars:
+          type: array
+          items: { type: string, example: FOO=BAR }
+        restartPolicy: { type: string, enum: [always, unless-stopped, no] }
+        command: { type: string, description: 'Shell-like argv line, split quote-aware' }
+        commandArgs:
+          type: array
+          description: Explicit argv; wins over `command`
+          items: { type: string }
+        networkMode: { type: string }
+        cpuLimit: { type: number, description: Cores; 0 means unlimited }
+        memoryLimitMb: { type: integer, description: 0 means unlimited }
+        autoRemove: { type: boolean }
+        startAfter: { type: boolean, default: true }
+        visibility: { type: string, enum: [public, private] }
+    DockerShare:
+      type: object
+      properties:
+        userId: { type: integer }
+        username: { type: string }
+        permission: { type: string, enum: [read, manage] }
+        sharedBy: { type: integer }
+        createdAt: { type: string, format: date-time }
+    DockerShareInput:
+      type: object
+      required: [userId]
+      properties:
+        userId: { type: integer }
+        permission: { type: string, enum: [read, manage], default: read }
