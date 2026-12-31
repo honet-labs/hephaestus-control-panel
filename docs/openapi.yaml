@@ -5456,277 +5456,6 @@ paths:
         '200': { $ref: '#/components/responses/ModuleResult' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /vaultwarden/config:
-    get:
-      tags: [vaultwarden]
-      summary: Get config
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    post:
-      tags: [vaultwarden]
-      summary: Save config
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    delete:
-      tags: [vaultwarden]
-      summary: Delete config
-      parameters:
-        - name: id
-          in: query
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /vaultwarden/configs:
-    get:
-      tags: [vaultwarden]
-      summary: List configs
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /vaultwarden/test:
-    post:
-      tags: [vaultwarden]
-      summary: Test connection
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /vaultwarden/ciphers:
-    get:
-      tags: [vaultwarden]
-      summary: Get ciphers
-      parameters:
-        - name: id
-          in: query
-          schema:
-            type: string
-        - name: keyword
-          in: query
-          schema:
-            type: string
-        - name: folder
-          in: query
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    post:
-      tags: [vaultwarden]
-      summary: Create cipher
-      parameters:
-        - name: id
-          in: query
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /vaultwarden/ciphers/{id}:
-    put:
-      tags: [vaultwarden]
-      summary: Update cipher
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: id
-          in: query
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    delete:
-      tags: [vaultwarden]
-      summary: Delete cipher
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: id
-          in: query
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /vaultwarden/sync:
-    post:
-      tags: [vaultwarden]
-      summary: Sync vault
-      parameters:
-        - name: id
-          in: query
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /vaultwarden/folders:
-    get:
-      tags: [vaultwarden]
-      summary: Get folders
-      parameters:
-        - name: id
-          in: query
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    post:
-      tags: [vaultwarden]
-      summary: Create folder
-      parameters:
-        - name: id
-          in: query
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /vaultwarden/folders/{id}:
-    put:
-      tags: [vaultwarden]
-      summary: Update folder
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: id
-          in: query
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    delete:
-      tags: [vaultwarden]
-      summary: Delete folder
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: id
-          in: query
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /vaultwarden/shares:
-    get:
-      tags: [vaultwarden]
-      summary: List shares
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    post:
-      tags: [vaultwarden]
-      summary: Add share
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /vaultwarden/shares/{userId}:
-    delete:
-      tags: [vaultwarden]
-      summary: Delete share
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /vaultwarden/visibility:
-    post:
-      tags: [vaultwarden]
-      summary: Update visibility
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-
   /prometheus/query:
     get:
       tags: [prometheus]
@@ -6227,6 +5956,425 @@ paths:
           schema: { type: string }
       responses:
         '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /vaultwarden/config:
+    get:
+      tags: [vaultwarden]
+      summary: Read the Vaultwarden connection in use
+      parameters:
+        - name: id
+          in: query
+          description: Configuration id; empty means the active one
+          schema: { type: string }
+      responses:
+        '200':
+          description: 'The connection, or `data: null` when none is configured'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      configured: { type: boolean }
+                      data: { $ref: '#/components/schemas/VaultwardenConfig' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [vaultwarden]
+      summary: Create or update a connection
+      description: |
+        The master password is write-only. An empty password on an existing
+        connection keeps the stored one; `autoSync` starts a background sync when
+        a password was supplied.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VaultwardenConfigInput' }
+      responses:
+        '200':
+          description: The stored connection, without the master password
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/VaultwardenConfig' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [vaultwarden]
+      summary: Disconnect and delete a connection
+      parameters:
+        - name: id
+          in: query
+          description: Configuration id; empty or `active` means the active one
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /vaultwarden/configs:
+    get:
+      tags: [vaultwarden]
+      summary: List connections visible to the session
+      responses:
+        '200':
+          description: Connections with owner, visibility and share count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/VaultwardenConfig' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /vaultwarden/test:
+    post:
+      tags: [vaultwarden]
+      summary: Log in to the vault and count its items
+      description: |
+        A failed login is reported with HTTP 200 and `success: false`, because the
+        panel is reachable and only the vault credentials are wrong.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VaultwardenTestInput' }
+      responses:
+        '200':
+          description: Login result
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      totalItems: { type: integer }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /vaultwarden/sync:
+    post:
+      tags: [vaultwarden]
+      summary: Pull the vault into the local cache
+      parameters:
+        - name: id
+          in: query
+          description: Configuration id; empty means the active one
+          schema: { type: string }
+      responses:
+        '200':
+          description: 'Sync summary, or `success: false` with the vault error'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/VaultSyncResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /vaultwarden/ciphers:
+    get:
+      tags: [vaultwarden]
+      summary: List decrypted credentials
+      description: Decryption happens in the panel; the response holds plaintext, so it is a `read` action on a `security` feature.
+      parameters:
+        - name: id
+          in: query
+          schema: { type: string }
+        - name: keyword
+          in: query
+          schema: { type: string }
+        - name: folder
+          in: query
+          description: Folder name
+          schema: { type: string }
+      responses:
+        '200':
+          description: Matching credentials
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      totalItems: { type: integer }
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/VaultCredentialItem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [vaultwarden]
+      summary: Create a credential in the vault
+      parameters:
+        - name: id
+          in: query
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VaultCipherInput' }
+      responses:
+        '200':
+          description: The created and cached credential
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/VaultCredentialItem' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /vaultwarden/ciphers/{cipherId}:
+    put:
+      tags: [vaultwarden]
+      summary: Update a credential in the vault
+      parameters:
+        - name: cipherId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: id
+          in: query
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VaultCipherInput' }
+      responses:
+        '200':
+          description: The updated and cached credential
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/VaultCredentialItem' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [vaultwarden]
+      summary: Delete a credential from the vault
+      parameters:
+        - name: cipherId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: id
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /vaultwarden/folders:
+    get:
+      tags: [vaultwarden]
+      summary: List vault folders
+      parameters:
+        - name: id
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Folders in the vault
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/VaultFolder' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [vaultwarden]
+      summary: Create a folder
+      parameters:
+        - name: id
+          in: query
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+      responses:
+        '201':
+          description: The created folder
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/VaultFolder' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /vaultwarden/folders/{folderId}:
+    put:
+      tags: [vaultwarden]
+      summary: Rename a folder
+      parameters:
+        - name: folderId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: id
+          in: query
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+      responses:
+        '200':
+          description: The updated folder
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/VaultFolder' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [vaultwarden]
+      summary: Delete a folder
+      parameters:
+        - name: folderId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: id
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /vaultwarden/shares:
+    get:
+      tags: [vaultwarden]
+      summary: List who a connection is shared with
+      parameters:
+        - name: configId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Shares of the connection
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/ConnectionShare' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [vaultwarden]
+      summary: Share a connection with a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [configId, userId]
+              properties:
+                configId: { type: string }
+                userId: { type: integer }
+                permission: { type: string, enum: [read, manage], default: read }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /vaultwarden/shares/{userId}:
+    delete:
+      tags: [vaultwarden]
+      summary: Revoke a share
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: configId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /vaultwarden/visibility:
+    post:
+      tags: [vaultwarden]
+      summary: Make a connection private or public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [configId, visibility]
+              properties:
+                configId: { type: string }
+                visibility: { type: string, enum: [private, public] }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -7317,3 +7465,102 @@ components:
           type: array
           items: { $ref: '#/components/schemas/StatusItemLiveResult' }
         lastChecked: { type: string, format: date-time }
+    VaultwardenConfig:
+      type: object
+      required: [id, name, serverUrl, email, isActive, visibility, isOwner, sharesCount, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        serverUrl: { type: string, format: uri }
+        email: { type: string, format: email }
+        isActive: { type: boolean }
+        lastSyncedAt: { type: string, format: date-time, nullable: true }
+        userId: { type: integer, nullable: true }
+        ownerUsername: { type: string }
+        visibility: { type: string, enum: [private, public] }
+        isOwner: { type: boolean }
+        userPermission: { type: string, enum: [read, manage] }
+        sharesCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      description: The master password is never part of this payload.
+    VaultwardenConfigInput:
+      type: object
+      required: [serverUrl, email]
+      properties:
+        id: { type: string, description: Set on update; ignored on create }
+        name: { type: string }
+        serverUrl: { type: string, format: uri }
+        email: { type: string, format: email }
+        masterPassword: { type: string, description: Write-only; empty keeps the stored one }
+        visibility: { type: string, enum: [private, public] }
+        isActive: { type: boolean }
+        autoSync: { type: boolean, description: Start a background sync after saving }
+    VaultwardenTestInput:
+      type: object
+      required: [serverUrl, email]
+      properties:
+        configId: { type: string, description: Lets an empty master password reuse the stored one }
+        serverUrl: { type: string }
+        email: { type: string }
+        masterPassword: { type: string }
+    VaultCredentialItem:
+      type: object
+      required: [id, name, type, typeLabel, username, password, revisionDate]
+      properties:
+        id: { type: string }
+        folderId: { type: string, nullable: true }
+        folderName: { type: string }
+        name: { type: string }
+        type: { type: integer, enum: [1, 2, 3, 4], description: '1 login, 2 note, 3 card, 4 identity' }
+        typeLabel: { type: string }
+        username: { type: string }
+        password: { type: string, description: 'Decrypted in the panel, not by the browser' }
+        notes: { type: string }
+        uris:
+          type: array
+          items: { type: string }
+        totp: { type: string }
+        revisionDate: { type: string, format: date-time }
+    VaultCipherInput:
+      type: object
+      required: [name]
+      properties:
+        type: { type: integer, enum: [1, 2] }
+        name: { type: string }
+        username: { type: string }
+        password: { type: string }
+        uri: { type: string }
+        notes: { type: string }
+        folderId: { type: string, nullable: true }
+    VaultSyncResponse:
+      type: object
+      required: [success, message, totalItems, loginsCount, notesCount, lastSyncedAt, items]
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        totalItems: { type: integer }
+        loginsCount: { type: integer }
+        notesCount: { type: integer }
+        lastSyncedAt: { type: string, format: date-time }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/VaultCredentialItem' }
+    VaultFolder:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+    ConnectionShare:
+      type: object
+      required: [id, configId, userId, permission, createdAt]
+      properties:
+        id: { type: string }
+        configId: { type: string }
+        userId: { type: integer }
+        username: { type: string }
+        permission: { type: string, enum: [read, manage] }
+        sharedBy: { type: integer, nullable: true }
+        sharedByUsername: { type: string }
+        createdAt: { type: string, format: date-time }
