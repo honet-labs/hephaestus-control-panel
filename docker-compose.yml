@@ -103,13 +103,15 @@ services:
     command:
       - "postgres"
       - "-c"
-      - "shared_buffers=${POSTGRES_SHARED_BUFFERS:-128MB}"
+      - "shared_buffers=${POSTGRES_SHARED_BUFFERS:-512MB}"
       - "-c"
       - "work_mem=${POSTGRES_WORK_MEM:-8MB}"
       - "-c"
-      - "maintenance_work_mem=${POSTGRES_MAINTENANCE_WORK_MEM:-32MB}"
+      - "maintenance_work_mem=${POSTGRES_MAINTENANCE_WORK_MEM:-64MB}"
       - "-c"
       - "max_connections=${POSTGRES_MAX_CONNECTIONS:-100}"
+      - "-c"
+      - "effective_cache_size=${POSTGRES_EFFECTIVE_CACHE_SIZE:-3GB}"
       - "-c"
       - "wal_buffers=${POSTGRES_WAL_BUFFERS:-8MB}"
     environment:

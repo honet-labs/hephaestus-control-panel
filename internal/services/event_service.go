@@ -25,6 +25,15 @@ type EventService struct {
 	activeEventsMap   map[string]*domain.SystemEvent // key: sourceType + ":" + sourceId + ":" + eventType
 	resolvedEventsMap map[string]time.Time           // key: sourceType + ":" + sourceId + ":" + eventType -> resolved timestamp
 	stopChan          chan struct{}
+
+	// Cluster health is polled far less often than the 20s evaluation cycle:
+	// the evaluator only needs to know red/yellow/offline, not a fresh socket
+	// to the cluster every time.
+	osHealthMu      sync.Mutex
+	osHealthCluster string
+	osHealth        map[string]interface{}
+	osHealthErr     error
+	osHealthAt      time.Time
 }
 
 func NewEventService(
@@ -77,6 +86,26 @@ func (s *EventService) StartBackgroundEngine() {
 
 func (s *EventService) Stop() {
 	close(s.stopChan)
+}
+
+// clusterHealth caches the cluster answer for a minute. The evaluator runs
+// every 20s, so without this the cluster health endpoint is hit three times a
+// minute for a red/yellow decision that cannot change faster than the poll.
+func (s *EventService) clusterHealth(ctx context.Context, clusterID string) (map[string]interface{}, error) {
+	s.osHealthMu.Lock()
+	if s.osHealthCluster == clusterID && time.Since(s.osHealthAt) < time.Minute {
+		health, err := s.osHealth, s.osHealthErr
+		s.osHealthMu.Unlock()
+		return health, err
+	}
+	s.osHealthMu.Unlock()
+
+	health, err := s.openSearchService.GetClusterHealth(ctx)
+
+	s.osHealthMu.Lock()
+	s.osHealthCluster, s.osHealth, s.osHealthErr, s.osHealthAt = clusterID, health, err, time.Now()
+	s.osHealthMu.Unlock()
+	return health, err
 }
 
 // warmup loads active and acknowledged events from DB into memory cache
@@ -252,7 +281,7 @@ func (s *EventService) EvaluateAll(ctx context.Context) {
 		activeOS, err := s.openSearchService.GetActiveConfig(ctx)
 		if err == nil && activeOS != nil {
 			osStats.ClusterName = activeOS.Name
-			health, errHealth := s.openSearchService.GetClusterHealth(ctx)
+			health, errHealth := s.clusterHealth(ctx, activeOS.ID)
 			if errHealth != nil {
 				osStats.Status = "offline"
 				critCount++

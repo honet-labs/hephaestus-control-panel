@@ -803,10 +803,10 @@ const toggleAutoRefresh = () => {
   if (autoRefreshSystemLogs.value) {
     if (systemLogTimer.value) clearInterval(systemLogTimer.value);
     systemLogTimer.value = setInterval(() => {
-      if (activeTab.value === 'audit' && logViewMode.value === 'system') {
+      if (activeTab.value === 'audit' && logViewMode.value === 'system' && !document.hidden) {
         fetchSystemLogs();
       }
-    }, 4000);
+    }, 5000);
   } else {
     if (systemLogTimer.value) {
       clearInterval(systemLogTimer.value);
@@ -1558,10 +1558,10 @@ onMounted(() => {
 
   // Auto-poll services every 3 seconds for real-time daemon queue & thread tracking
   servicesPollTimer.value = setInterval(() => {
-    if (activeTab.value === 'services') {
+    if (activeTab.value === 'services' && !document.hidden) {
       fetchServices();
     }
-  }, 3000);
+  }, 5000);
 });
 
 const fetchServices = async (isManual = false) => {

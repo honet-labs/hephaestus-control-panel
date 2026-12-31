@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"math/rand/v2"
 	"os/exec"
 	"regexp"
 	"runtime"
@@ -69,6 +70,14 @@ func (s *IcmpPingService) HandlePingCycleJob(ctx context.Context, job *domain.Jo
 			defer wg.Done()
 			semaphore <- struct{}{}
 			defer func() { <-semaphore }()
+
+			// Spread the sweep over the first second so a large inventory does
+			// not fire every ICMP packet at the same instant.
+			select {
+			case <-time.After(time.Duration(rand.IntN(1000)) * time.Millisecond):
+			case <-ctx.Done():
+				return
+			}
 
 			reachable, latency := pingHost(ctx, d.IPAddress)
 			results[idx] = domain.DevicePingResult{

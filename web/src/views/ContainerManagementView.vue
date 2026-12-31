@@ -897,7 +897,9 @@ const fetchLogs = async () => {
 
 watch(autoRefreshLogs, (val) => {
   if (val) {
-    logsInterval = setInterval(fetchLogs, 3000);
+    logsInterval = setInterval(() => {
+      if (!document.hidden) fetchLogs();
+    }, 5000);
   } else if (logsInterval) {
     clearInterval(logsInterval);
     logsInterval = null;
@@ -911,7 +913,9 @@ const openStatsModal = async (container: DockerContainer) => {
   liveStats.value = null;
   await fetchStats();
   if (statsInterval) clearInterval(statsInterval);
-  statsInterval = setInterval(fetchStats, 3000);
+  statsInterval = setInterval(() => {
+    if (!document.hidden) fetchStats();
+  }, 5000);
 };
 
 const fetchStats = async () => {

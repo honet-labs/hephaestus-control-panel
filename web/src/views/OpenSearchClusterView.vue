@@ -2484,6 +2484,7 @@ const startTimer = () => {
   if (refreshIntervalSec.value <= 0) return;
 
   timer.value = setInterval(() => {
+    if (document.hidden) return;
     if (countdown.value > 1) {
       countdown.value--;
     } else {

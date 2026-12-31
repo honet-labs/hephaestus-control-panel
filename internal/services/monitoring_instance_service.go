@@ -60,7 +60,7 @@ func NewMonitoringInstanceService(
 		zabbixSvc:       zabbixSvc,
 		metricsCache:    make(map[string]*domain.InstanceLiveMetrics),
 		dockerCache:     make([]*domain.DockerContainerMetric, 0),
-		pollInterval:    30 * time.Second, // default 30s as requested
+		pollInterval:    60 * time.Second, // default 60s; the admin can still pick 30s
 		stopChan:        make(chan struct{}),
 		pollTriggerChan: make(chan struct{}, 1),
 	}
@@ -86,7 +86,7 @@ func (s *MonitoringInstanceService) StartBackgroundEngine() {
 		s.cacheMu.RUnlock()
 
 		if interval <= 0 {
-			interval = 30 * time.Second
+			interval = 60 * time.Second
 		}
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
@@ -112,7 +112,7 @@ func (s *MonitoringInstanceService) StartBackgroundEngine() {
 			}
 		}
 	}()
-	logger.Info("MonitoringEngine", "Background Prometheus metric polling engine started (Default: 30s)")
+	logger.Info("MonitoringEngine", "Background Prometheus metric polling engine started (Default: 60s)")
 }
 
 func (s *MonitoringInstanceService) Stop() {

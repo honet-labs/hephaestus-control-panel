@@ -22,7 +22,6 @@ func (s *MonitoringInstanceService) pollDockerContainersOnce(ctx context.Context
 	}
 
 	jobs := []qJob{
-		{"cpu_util", "container_cpu_utilization_ratio"},
 		{"cpu_ns", "container_cpu_usage_nanoseconds_total"},
 		{"cpu_kernel_ns", "container_cpu_usage_kernelmode_nanoseconds_total"},
 		{"cpu_user_ns", "container_cpu_usage_usermode_nanoseconds_total"},
@@ -40,7 +39,19 @@ func (s *MonitoringInstanceService) pollDockerContainersOnce(ctx context.Context
 		{"block_io_rate", "rate(container_blockio_io_service_bytes_recursive_total[2m])"},
 	}
 
-	results := make(map[string]*promVectorResponse)
+	// Probe the cheapest series first. Without container metrics in Prometheus
+	// there is nothing to fill in, so the other fifteen queries would be wasted
+	// on every cycle.
+	probe, probeErr := s.executeInstantQuery(ctx, "container_cpu_utilization_ratio")
+	if probeErr != nil || probe == nil || len(probe.Data.Result) == 0 {
+		s.dockerCacheMu.Lock()
+		s.dockerCache = nil
+		s.dockerLastPolled = time.Now()
+		s.dockerCacheMu.Unlock()
+		return
+	}
+
+	results := map[string]*promVectorResponse{"cpu_util": probe}
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 

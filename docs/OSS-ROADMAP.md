@@ -22,6 +22,11 @@ multi-step refactor; each has a concrete next action.
 - The initial schema carries the MFA, e-mail and `email_tokens` columns, so a
   database created from scratch no longer misses them until the pre-migration
   upgrade runs.
+- Background load is bounded: the engine skips container queries when Prometheus
+  has no container series, polls every 60s by default, asks OpenSearch for
+  cluster health once a minute instead of every 20s evaluation, resolves OIDs
+  through indexed ancestor lookups instead of a 300k-row scan, and public status
+  pages are cached for 10s. UI pollers pause in hidden tabs.
 - Router split: `cmd/server/main.go` is wiring only, one `internal/router/*.go`
   file per module.
 - Numbered migrations (`upgrade_NNNNNN_*.sql`), applied in filename order, so

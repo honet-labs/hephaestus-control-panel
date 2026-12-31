@@ -167,6 +167,7 @@ const totalOperationalCount = computed(() => {
 
 const startCountdownTimer = () => {
   timerId = setInterval(() => {
+    if (document.hidden) return;
     if (countdown.value > 1) {
       countdown.value--;
     } else {

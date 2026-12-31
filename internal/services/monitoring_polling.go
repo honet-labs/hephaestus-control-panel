@@ -120,7 +120,7 @@ func (s *MonitoringInstanceService) pollAllMetricsOnce(ctx context.Context) {
 		}
 		s.lastPolledAt = time.Now()
 		s.pollCycleCount++
-		// Run DB pruning once every 120 polling cycles (~1 hour if 30s interval)
+		// Run DB pruning once every 120 polling cycles (~2 hours at the 60s default)
 		if s.pollCycleCount%120 == 0 {
 			go func() {
 				pruneCtx, pruneCancel := context.WithTimeout(context.Background(), 30*time.Second)

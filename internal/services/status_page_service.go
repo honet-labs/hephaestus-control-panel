@@ -24,6 +24,16 @@ type StatusPageService struct {
 	promService       *PrometheusService
 	sshService        *SSHService
 	httpClient        *http.Client
+
+	// Public pages are refreshed by visitors every minute or so. A short cache
+	// keeps a popular page from re-evaluating every item per request.
+	reportMu    sync.Mutex
+	reportCache map[string]cachedLiveReport
+}
+
+type cachedLiveReport struct {
+	report  *domain.StatusPageLiveReport
+	expires time.Time
 }
 
 func NewStatusPageService(
@@ -54,6 +64,7 @@ func NewStatusPageService(
 			Transport:     tr,
 			Timeout:       4 * time.Second,
 		},
+		reportCache: make(map[string]cachedLiveReport),
 	}
 }
 
@@ -266,6 +277,14 @@ func (s *StatusPageService) GetSourceOptions(ctx context.Context) ([]domain.Stat
 // -----------------------------------------------------------------------------
 
 func (s *StatusPageService) GetLiveReport(ctx context.Context, slugOrID string, isSlug bool) (*domain.StatusPageLiveReport, error) {
+	cacheKey := "id:" + slugOrID
+	if isSlug {
+		cacheKey = "slug:" + slugOrID
+	}
+	if report, ok := s.cachedReport(cacheKey); ok {
+		return report, nil
+	}
+
 	var page *domain.StatusPage
 	var err error
 
@@ -380,7 +399,7 @@ func (s *StatusPageService) GetLiveReport(ctx context.Context, slugOrID string, 
 		overallMsg = "Scheduled Maintenance in Progress"
 	}
 
-	return &domain.StatusPageLiveReport{
+	report := &domain.StatusPageLiveReport{
 		PageID:          page.ID,
 		Title:           page.Title,
 		Slug:            page.Slug,
@@ -395,7 +414,33 @@ func (s *StatusPageService) GetLiveReport(ctx context.Context, slugOrID string, 
 		Groups:          orderedGroups,
 		UngroupedItems:  ungroupedItems,
 		LastChecked:     time.Now().UTC(),
-	}, nil
+	}
+	s.storeReport(cacheKey, report)
+	return report, nil
+}
+
+// cachedReport returns a report younger than the cache TTL. Kept short because
+// the page content and incidents can change at any moment.
+func (s *StatusPageService) cachedReport(key string) (*domain.StatusPageLiveReport, bool) {
+	s.reportMu.Lock()
+	defer s.reportMu.Unlock()
+	entry, ok := s.reportCache[key]
+	if !ok || time.Now().After(entry.expires) {
+		if ok {
+			delete(s.reportCache, key)
+		}
+		return nil, false
+	}
+	return entry.report, true
+}
+
+func (s *StatusPageService) storeReport(key string, report *domain.StatusPageLiveReport) {
+	s.reportMu.Lock()
+	defer s.reportMu.Unlock()
+	if len(s.reportCache) > 100 {
+		s.reportCache = make(map[string]cachedLiveReport)
+	}
+	s.reportCache[key] = cachedLiveReport{report: report, expires: time.Now().Add(10 * time.Second)}
 }
 
 func (s *StatusPageService) evaluateItem(ctx context.Context, item domain.StatusPageItem) domain.StatusItemLiveResult {

@@ -372,7 +372,7 @@ const isSshInstance = (inst: MonitoringInstance): boolean => {
 onMounted(async () => {
   await refreshData(false);
   pollTimer = setInterval(() => {
-    refreshData(true);
+    if (!document.hidden) refreshData(true);
   }, refreshIntervalSec.value * 1000);
 });
 

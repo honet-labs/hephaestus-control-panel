@@ -261,16 +261,19 @@ func (r *SnmpRepository) TranslateOid(ctx context.Context, numericOid string) (s
 	}
 	r.cacheMu.RUnlock()
 
-	// 4. Fallback: Direct PostgreSQL query with strict dot-boundary condition
+	// 4. Fallback: ask only for the OID itself and its ancestors. The previous
+	// `$1 LIKE oid || '.%'` could not use the primary key and scanned all MIB
+	// rows (~120ms on a 300k registry); at most a handful of equality probes
+	// stay on the index.
 	pool, poolErr := database.GetPool()
 	if poolErr == nil {
 		query := `SELECT oid, name, mib_name, syntax, access, description, created_at
 	              FROM oid_registry
-	              WHERE oid = $1 OR $1 LIKE oid || '.%'
+	              WHERE oid = ANY($1)
 	              ORDER BY length(oid) DESC LIMIT 1`
 
 		var o domain.OidRegistry
-		row := pool.QueryRow(ctx, query, cleanOid)
+		row := pool.QueryRow(ctx, query, oidAncestors(cleanOid))
 		if err := row.Scan(&o.OID, &o.Name, &o.MibName, &o.Syntax, &o.Access, &o.Description, &o.CreatedAt); err == nil {
 			var displayName string
 			if cleanOid == o.OID {
@@ -307,9 +310,32 @@ func (r *SnmpRepository) TranslateOid(ctx context.Context, numericOid string) (s
 func (r *SnmpRepository) recordMemo(cleanOid, name string) {
 	r.cacheMu.Lock()
 	if r.memoNames != nil {
+		// OIDs seen in a walk are effectively unbounded (one per interface, per
+		// counter). Keep the fast path small instead of growing until the
+		// process hits GOMEMLIMIT.
+		if len(r.memoNames) >= maxOidMemoEntries {
+			r.memoNames = make(map[string]string, maxOidMemoEntries/2)
+		}
 		r.memoNames[cleanOid] = name
 	}
 	r.cacheMu.Unlock()
+}
+
+const maxOidMemoEntries = 20000
+
+// oidAncestors returns the OID and every numeric prefix of it, so a longest
+// prefix lookup becomes a set of primary-key equality checks.
+func oidAncestors(oid string) []string {
+	clean := strings.Trim(strings.TrimSpace(oid), ".")
+	if clean == "" {
+		return nil
+	}
+	parts := strings.Split(clean, ".")
+	ancestors := make([]string, 0, len(parts))
+	for i := 1; i <= len(parts); i++ {
+		ancestors = append(ancestors, strings.Join(parts[:i], "."))
+	}
+	return ancestors
 }
 
 // standardPrefixes contains standard RFC and vendor MIB symbols ordered from longest to shortest

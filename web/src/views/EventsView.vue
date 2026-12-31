@@ -874,7 +874,7 @@ const toggleAutoRefresh = () => {
 const startAutoRefresh = () => {
   if (autoRefreshTimer) clearInterval(autoRefreshTimer);
   autoRefreshTimer = setInterval(() => {
-    fetchData();
+    if (!document.hidden) fetchData();
   }, 15000);
 };
 

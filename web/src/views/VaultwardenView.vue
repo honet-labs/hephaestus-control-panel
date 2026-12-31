@@ -554,7 +554,7 @@ const startAutoSync = () => {
   }
   if (autoSyncInterval.value > 0) {
     autoSyncTimer = setInterval(() => {
-      if (isConfigured.value) {
+      if (isConfigured.value && !document.hidden) {
         syncNow(true);
       }
     }, autoSyncInterval.value * 1000);
