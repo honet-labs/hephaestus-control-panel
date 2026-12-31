@@ -6829,23 +6829,38 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List */
+        /**
+         * List servers
+         * @description Unlike the other modules this route returns the bare array, with no `success` envelope.
+         */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    search?: string;
+                    status?: "active" | "maintenance" | "offline";
+                    osType?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description Matching servers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServerInventoryItem"][];
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
         };
         put?: never;
-        /** Create */
+        /** Add a server by hand */
         post: {
             parameters: {
                 query?: never;
@@ -6853,15 +6868,21 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ServerInventoryInput"];
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The stored server */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServerInventoryItem"];
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -6880,7 +6901,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get stats */
+        /** Counters for the dashboard cards */
         get: {
             parameters: {
                 query?: never;
@@ -6890,7 +6911,15 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The counters, bare and without an envelope */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServerInventoryStats"];
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -6910,7 +6939,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Download template */
+        /** Download an empty import template */
         get: {
             parameters: {
                 query?: never;
@@ -6920,7 +6949,15 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description A CSV file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/csv": string;
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -6940,7 +6977,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Export c s v */
+        /** Export every server as CSV */
         get: {
             parameters: {
                 query?: never;
@@ -6950,7 +6987,15 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description A CSV file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/csv": string;
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -6972,7 +7017,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Import c s v */
+        /**
+         * Import servers from a CSV file
+         * @description Matches on server name and IP, creating or updating each row. Files over 10 MB are refused.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -6980,15 +7028,24 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file: string;
                     };
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description Per-row counters */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServerInventoryImportResult"];
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -7009,7 +7066,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sync all remote hosts */
+        /** Probe every saved remote host */
         post: {
             parameters: {
                 query?: never;
@@ -7017,16 +7074,17 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
+            requestBody?: never;
+            responses: {
+                /** @description Per-host counters and the unreachable ones */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServerInventorySyncAllResult"];
                     };
                 };
-            };
-            responses: {
-                200: components["responses"]["ModuleResult"];
-                400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -7046,7 +7104,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sync from remote host */
+        /**
+         * Probe one saved remote host
+         * @description The server is enrolled even when the probe fails; the reply then carries
+         *     `message` with the probe error and the untouched `item`.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -7056,15 +7118,20 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
+            requestBody?: never;
+            responses: {
+                /** @description The stored server and a note on how the probe went */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                            item: components["schemas"]["ServerInventoryItem"];
+                        };
                     };
                 };
-            };
-            responses: {
-                200: components["responses"]["ModuleResult"];
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
@@ -7083,7 +7150,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get by i d */
+        /** Read one server */
         get: {
             parameters: {
                 query?: never;
@@ -7095,12 +7162,21 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The server, bare and without an envelope */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServerInventoryItem"];
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
             };
         };
-        /** Update */
+        /** Update a server */
         put: {
             parameters: {
                 query?: never;
@@ -7110,22 +7186,28 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ServerInventoryInput"];
                 };
             };
             responses: {
-                200: components["responses"]["ModuleResult"];
+                /** @description The updated server */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServerInventoryItem"];
+                    };
+                };
                 400: components["responses"]["BadRequest"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
         };
         post?: never;
-        /** Delete */
+        /** Delete a server */
         delete: {
             parameters: {
                 query?: never;
@@ -7137,8 +7219,18 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                200: components["responses"]["ModuleResult"];
-                400: components["responses"]["BadRequest"];
+                /** @description The deleted id */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                            id: string;
+                        };
+                    };
+                };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -14478,6 +14570,79 @@ export interface components {
             sharedByUsername?: string;
             /** Format: date-time */
             createdAt: string;
+        };
+        ServerInventoryItem: {
+            id: string;
+            remoteHostId?: string | null;
+            remoteHostName?: string | null;
+            serverName: string;
+            ipAddress: string;
+            osVersion: string;
+            osType: string;
+            architectureType: string;
+            processorModel: string;
+            /** @description Free text, not a number */
+            totalCore: string;
+            totalMemory: string;
+            totalDimmMemory: string;
+            totalStorageSize: string;
+            totalDiskCount: string;
+            totalNetworkInterfaces: string;
+            gpuModel: string;
+            gpuType: string;
+            totalVram: string;
+            /** @enum {string} */
+            status: "active" | "maintenance" | "offline";
+            notes: string;
+            userId?: number | null;
+            ownerUsername?: string | null;
+            /** Format: date-time */
+            lastSyncedAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ServerInventoryInput: {
+            remoteHostId?: string | null;
+            serverName: string;
+            ipAddress: string;
+            osVersion?: string;
+            osType?: string;
+            architectureType?: string;
+            processorModel?: string;
+            totalCore?: string;
+            totalMemory?: string;
+            totalDimmMemory?: string;
+            totalStorageSize?: string;
+            totalDiskCount?: string;
+            totalNetworkInterfaces?: string;
+            gpuModel?: string;
+            gpuType?: string;
+            totalVram?: string;
+            /** @enum {string} */
+            status?: "active" | "maintenance" | "offline";
+            notes?: string;
+        };
+        ServerInventoryStats: {
+            totalServers: number;
+            activeServers: number;
+            syncedFromRemote: number;
+            manualServers: number;
+            withGpuCount: number;
+        };
+        ServerInventoryImportResult: {
+            totalProcessed: number;
+            createdCount: number;
+            updatedCount: number;
+            failedCount: number;
+            errors: string[];
+        };
+        ServerInventorySyncAllResult: {
+            totalHosts: number;
+            syncedSuccess: number;
+            syncedFailed: number;
+            errors: string[];
         };
     };
     responses: {

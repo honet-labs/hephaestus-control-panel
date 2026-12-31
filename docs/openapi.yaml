@@ -3504,136 +3504,201 @@ paths:
   /inventory/servers:
     get:
       tags: [inventory]
-      summary: List
+      summary: List servers
+      description: Unlike the other modules this route returns the bare array, with no `success` envelope.
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, maintenance, offline] }
+        - name: osType
+          in: query
+          schema: { type: string }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: Matching servers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ServerInventoryItem' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [inventory]
-      summary: Create
+      summary: Add a server by hand
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema: { $ref: '#/components/schemas/ServerInventoryInput' }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '201':
+          description: The stored server
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServerInventoryItem' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /inventory/servers/stats:
     get:
       tags: [inventory]
-      summary: Get stats
+      summary: Counters for the dashboard cards
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The counters, bare and without an envelope
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServerInventoryStats' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /inventory/servers/template:
     get:
       tags: [inventory]
-      summary: Download template
+      summary: Download an empty import template
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: A CSV file
+          content:
+            text/csv:
+              schema: { type: string }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /inventory/servers/export:
     get:
       tags: [inventory]
-      summary: Export c s v
+      summary: Export every server as CSV
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: A CSV file
+          content:
+            text/csv:
+              schema: { type: string }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /inventory/servers/import:
     post:
       tags: [inventory]
-      summary: Import c s v
+      summary: Import servers from a CSV file
+      description: Matches on server name and IP, creating or updating each row. Files over 10 MB are refused.
       requestBody:
+        required: true
         content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: Per-row counters
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServerInventoryImportResult' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /inventory/servers/sync-all:
     post:
       tags: [inventory]
-      summary: Sync all remote hosts
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
+      summary: Probe every saved remote host
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '200':
+          description: Per-host counters and the unreachable ones
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServerInventorySyncAllResult' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /inventory/servers/sync-remote/{remoteHostId}:
     post:
       tags: [inventory]
-      summary: Sync from remote host
+      summary: Probe one saved remote host
+      description: |
+        The server is enrolled even when the probe fails; the reply then carries
+        `message` with the probe error and the untouched `item`.
       parameters:
         - name: remoteHostId
           in: path
           required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
+          schema: { type: string }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The stored server and a note on how the probe went
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, item]
+                properties:
+                  message: { type: string }
+                  item: { $ref: '#/components/schemas/ServerInventoryItem' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /inventory/servers/{id}:
     get:
       tags: [inventory]
-      summary: Get by i d
+      summary: Read one server
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: string
+          schema: { type: string }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The server, bare and without an envelope
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServerInventoryItem' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
     put:
       tags: [inventory]
-      summary: Update
+      summary: Update a server
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: string
+          schema: { type: string }
       requestBody:
+        required: true
         content:
           application/json:
-            schema: { type: object, additionalProperties: true }
+            schema: { $ref: '#/components/schemas/ServerInventoryInput' }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
+        '200':
+          description: The updated server
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServerInventoryItem' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
     delete:
       tags: [inventory]
-      summary: Delete
+      summary: Delete a server
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: string
+          schema: { type: string }
       responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '200':
+          description: The deleted id
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, id]
+                properties:
+                  message: { type: string }
+                  id: { type: string }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/health:
@@ -8139,3 +8204,84 @@ components:
         sharedBy: { type: integer, nullable: true }
         sharedByUsername: { type: string }
         createdAt: { type: string, format: date-time }
+    ServerInventoryItem:
+      type: object
+      required: [id, serverName, ipAddress, osVersion, osType, architectureType, processorModel, totalCore, totalMemory, totalDimmMemory, totalStorageSize, totalDiskCount, totalNetworkInterfaces, gpuModel, gpuType, totalVram, status, notes, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        remoteHostId: { type: string, nullable: true }
+        remoteHostName: { type: string, nullable: true }
+        serverName: { type: string }
+        ipAddress: { type: string }
+        osVersion: { type: string }
+        osType: { type: string }
+        architectureType: { type: string }
+        processorModel: { type: string }
+        totalCore: { type: string, description: 'Free text, not a number' }
+        totalMemory: { type: string }
+        totalDimmMemory: { type: string }
+        totalStorageSize: { type: string }
+        totalDiskCount: { type: string }
+        totalNetworkInterfaces: { type: string }
+        gpuModel: { type: string }
+        gpuType: { type: string }
+        totalVram: { type: string }
+        status: { type: string, enum: [active, maintenance, offline] }
+        notes: { type: string }
+        userId: { type: integer, nullable: true }
+        ownerUsername: { type: string, nullable: true }
+        lastSyncedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ServerInventoryInput:
+      type: object
+      required: [serverName, ipAddress]
+      properties:
+        remoteHostId: { type: string, nullable: true }
+        serverName: { type: string }
+        ipAddress: { type: string }
+        osVersion: { type: string }
+        osType: { type: string }
+        architectureType: { type: string }
+        processorModel: { type: string }
+        totalCore: { type: string }
+        totalMemory: { type: string }
+        totalDimmMemory: { type: string }
+        totalStorageSize: { type: string }
+        totalDiskCount: { type: string }
+        totalNetworkInterfaces: { type: string }
+        gpuModel: { type: string }
+        gpuType: { type: string }
+        totalVram: { type: string }
+        status: { type: string, enum: [active, maintenance, offline] }
+        notes: { type: string }
+    ServerInventoryStats:
+      type: object
+      required: [totalServers, activeServers, syncedFromRemote, manualServers, withGpuCount]
+      properties:
+        totalServers: { type: integer }
+        activeServers: { type: integer }
+        syncedFromRemote: { type: integer }
+        manualServers: { type: integer }
+        withGpuCount: { type: integer }
+    ServerInventoryImportResult:
+      type: object
+      required: [totalProcessed, createdCount, updatedCount, failedCount, errors]
+      properties:
+        totalProcessed: { type: integer }
+        createdCount: { type: integer }
+        updatedCount: { type: integer }
+        failedCount: { type: integer }
+        errors:
+          type: array
+          items: { type: string }
+    ServerInventorySyncAllResult:
+      type: object
+      required: [totalHosts, syncedSuccess, syncedFailed, errors]
+      properties:
+        totalHosts: { type: integer }
+        syncedSuccess: { type: integer }
+        syncedFailed: { type: integer }
+        errors:
+          type: array
+          items: { type: string }

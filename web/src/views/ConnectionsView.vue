@@ -193,8 +193,10 @@ const handleGrantConnectionShare = async () => {
 
 const handleRevokeConnectionShare = async (shareId: string) => {
   if (!selectedItemForShare.value) return;
+  const share = connectionShares.value.find((s) => s.id === shareId);
+  if (!share) return;
   try {
-    const url = getShareApiPath(selectedItemForShare.value, shareId);
+    const url = getShareApiPath(selectedItemForShare.value, String(share.userId));
     const res = await axios.delete(url);
     if (res.data?.success) {
       showToast('Access revoked successfully', 'success');
