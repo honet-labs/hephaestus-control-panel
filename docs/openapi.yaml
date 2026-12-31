@@ -5153,196 +5153,6 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages:
-    get:
-      tags: [status-pages]
-      summary: List pages
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    post:
-      tags: [status-pages]
-      summary: Create page
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/sources:
-    get:
-      tags: [status-pages]
-      summary: Get source options
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/{id}:
-    get:
-      tags: [status-pages]
-      summary: Get page
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    put:
-      tags: [status-pages]
-      summary: Update page
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-    delete:
-      tags: [status-pages]
-      summary: Delete page
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/{id}/live:
-    get:
-      tags: [status-pages]
-      summary: Get live report admin
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/{id}/groups:
-    post:
-      tags: [status-pages]
-      summary: Save group
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/groups/{groupId}:
-    delete:
-      tags: [status-pages]
-      summary: Delete group
-      parameters:
-        - name: groupId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/{id}/items:
-    post:
-      tags: [status-pages]
-      summary: Save item
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/items/{itemId}:
-    delete:
-      tags: [status-pages]
-      summary: Delete item
-      parameters:
-        - name: itemId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/{id}/incidents:
-    post:
-      tags: [status-pages]
-      summary: Save incident
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema: { type: object, additionalProperties: true }
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/incidents/{incidentId}:
-    delete:
-      tags: [status-pages]
-      summary: Delete incident
-      parameters:
-        - name: incidentId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200': { $ref: '#/components/responses/ModuleResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
   /topology:
     get:
       tags: [topology]
@@ -6125,6 +5935,301 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /status-pages/public/{slug}:
+    get:
+      tags: [public]
+      summary: Public status page report
+      description: |
+        No session is needed for a public page. A private page requires a session
+        cookie, a `Bearer` header or the `token` query parameter, and answers 401
+        with `requiresAuth` when none is valid.
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+        - name: token
+          in: query
+          description: Session token for a private page
+          schema: { type: string }
+      responses:
+        '200':
+          description: Live health of every item on the page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/StatusPageLiveReport' }
+        '401':
+          description: Private page and no valid session
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Error'
+                  - type: object
+                    properties:
+                      requiresAuth: { type: boolean }
+                      title: { type: string }
+                      slug: { type: string }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          description: No status page with that slug
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /status-pages:
+    get:
+      tags: [status-pages]
+      summary: List status pages
+      responses:
+        '200':
+          description: Every status page with its groups, items and incidents
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/StatusPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [status-pages]
+      summary: Create a status page
+      description: A missing slug is derived from the title.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusPageInput' }
+      responses:
+        '200':
+          description: The stored page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/StatusPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /status-pages/sources:
+    get:
+      tags: [status-pages]
+      summary: Candidate data sources for a page item
+      description: Ids come from Topology, OpenSearch, Prometheus, Grafana and the remote servers.
+      responses:
+        '200':
+          description: Selectable sources
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/StatusPageSourceOption' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /status-pages/{id}:
+    get:
+      tags: [status-pages]
+      summary: Read one status page
+      parameters:
+        - $ref: '#/components/parameters/StatusPageID'
+      responses:
+        '200':
+          description: The page with its groups, items and incidents
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/StatusPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [status-pages]
+      summary: Update a status page
+      parameters:
+        - $ref: '#/components/parameters/StatusPageID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusPageInput' }
+      responses:
+        '200':
+          description: The updated page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/StatusPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [status-pages]
+      summary: Delete a status page
+      parameters:
+        - $ref: '#/components/parameters/StatusPageID'
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /status-pages/{id}/live:
+    get:
+      tags: [status-pages]
+      summary: Live health report for the admin view
+      parameters:
+        - $ref: '#/components/parameters/StatusPageID'
+      responses:
+        '200':
+          description: Current health of every item on the page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/StatusPageLiveReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /status-pages/{id}/groups:
+    post:
+      tags: [status-pages]
+      summary: Create or update a group on the page
+      parameters:
+        - $ref: '#/components/parameters/StatusPageID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusPageGroup' }
+      responses:
+        '200':
+          description: The stored group
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/StatusPageGroup' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /status-pages/groups/{groupId}:
+    delete:
+      tags: [status-pages]
+      summary: Delete a group
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /status-pages/{id}/items:
+    post:
+      tags: [status-pages]
+      summary: Create or update an item on the page
+      parameters:
+        - $ref: '#/components/parameters/StatusPageID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusPageItem' }
+      responses:
+        '200':
+          description: The stored item
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/StatusPageItem' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /status-pages/items/{itemId}:
+    delete:
+      tags: [status-pages]
+      summary: Delete an item
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /status-pages/{id}/incidents:
+    post:
+      tags: [status-pages]
+      summary: Create or update an incident on the page
+      parameters:
+        - $ref: '#/components/parameters/StatusPageID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusPageIncident' }
+      responses:
+        '200':
+          description: The stored incident
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Ack'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/StatusPageIncident' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /status-pages/incidents/{incidentId}:
+    delete:
+      tags: [status-pages]
+      summary: Delete an incident
+      parameters:
+        - name: incidentId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/SuccessOnly' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -6136,6 +6241,12 @@ components:
       scheme: bearer
       description: Session token issued by /auth/login
   parameters:
+    StatusPageID:
+      name: id
+      in: path
+      required: true
+      description: Status page id from GET /status-pages
+      schema: { type: string, example: sp-1730000000 }
     EventID:
       name: id
       in: path
@@ -6159,6 +6270,11 @@ components:
       description: Docker host id from /docker/connections; empty means the default host
       schema: { type: string }
   responses:
+    NotFound:
+      description: The record does not exist or is not visible to this session
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ModuleResult:
       description: The handler returned its module payload under `data`.
       content:
@@ -7057,3 +7173,147 @@ components:
         failed24h: { type: integer }
         success24h: { type: integer }
         running: { type: integer }
+    StatusPage:
+      type: object
+      required: [id, title, slug, description, footerText, theme, refreshInterval, isPublic, isPublished, showTags, customCss, createdAt, updatedAt]
+      properties:
+        id: { type: string, example: sp-1730000000 }
+        title: { type: string }
+        slug: { type: string, description: Used by the public report route }
+        description: { type: string }
+        footerText: { type: string }
+        theme: { type: string, enum: [auto, dark, light] }
+        refreshInterval: { type: integer, description: Seconds between public refreshes, example: 60 }
+        isPublic: { type: boolean }
+        isPublished: { type: boolean }
+        showTags: { type: boolean }
+        customCss: { type: string }
+        userId: { type: integer, nullable: true }
+        groups:
+          type: array
+          items: { $ref: '#/components/schemas/StatusPageGroup' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/StatusPageItem' }
+        incidents:
+          type: array
+          items: { $ref: '#/components/schemas/StatusPageIncident' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    StatusPageInput:
+      type: object
+      required: [title]
+      properties:
+        id: { type: string, description: Set on update; ignored on create }
+        title: { type: string }
+        slug: { type: string, description: Derived from the title when empty }
+        description: { type: string }
+        footerText: { type: string }
+        theme: { type: string, enum: [auto, dark, light] }
+        refreshInterval: { type: integer }
+        isPublic: { type: boolean }
+        isPublished: { type: boolean }
+        showTags: { type: boolean }
+        customCss: { type: string }
+    StatusPageGroup:
+      type: object
+      required: [id, pageId, name, sortOrder, createdAt]
+      properties:
+        id: { type: string, description: Generated when empty }
+        pageId: { type: string, description: Taken from the path }
+        name: { type: string }
+        sortOrder: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/StatusPageItem' }
+        createdAt: { type: string, format: date-time }
+    StatusPageItem:
+      type: object
+      required: [id, pageId, name, sourceType, sourceConfig, description, sortOrder, createdAt]
+      properties:
+        id: { type: string }
+        pageId: { type: string }
+        groupId: { type: string, nullable: true }
+        name: { type: string }
+        sourceType: { type: string, enum: [topology, opensearch, prometheus, grafana, remote_server] }
+        sourceId: { type: string, nullable: true }
+        sourceConfig:
+          type: object
+          additionalProperties: true
+        description: { type: string }
+        sortOrder: { type: integer }
+        createdAt: { type: string, format: date-time }
+    StatusPageIncident:
+      type: object
+      required: [id, pageId, title, status, severity, message, isActive, createdAt, updatedAt]
+      properties:
+        id: { type: string, description: Generated when empty }
+        pageId: { type: string, description: Taken from the path }
+        title: { type: string }
+        status: { type: string, enum: [investigating, identified, monitoring, resolved, maintenance] }
+        severity: { type: string, enum: [info, minor, major, critical] }
+        message: { type: string }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    StatusPageSourceOption:
+      type: object
+      required: [id, name, sourceType]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        sourceType: { type: string, enum: [topology, opensearch, prometheus, grafana, remote_server] }
+        detail: { type: string }
+        ipOrHost: { type: string }
+        status: { type: string }
+    StatusItemLiveResult:
+      type: object
+      required: [itemId, name, sourceType, status, checkedAt]
+      properties:
+        itemId: { type: string }
+        name: { type: string }
+        groupId: { type: string, nullable: true }
+        sourceType: { type: string }
+        sourceId: { type: string, nullable: true }
+        status: { type: string, enum: [operational, degraded, down, maintenance, unknown] }
+        latencyMs: { type: number, nullable: true }
+        message: { type: string }
+        description: { type: string }
+        details:
+          type: object
+          additionalProperties: true
+        checkedAt: { type: string, format: date-time }
+    StatusPageGroupReport:
+      type: object
+      required: [id, name, sortOrder, items]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        sortOrder: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/StatusItemLiveResult' }
+    StatusPageLiveReport:
+      type: object
+      required: [pageId, title, slug, theme, refreshInterval, isPublic, overallStatus, activeIncidents, groups, lastChecked]
+      properties:
+        pageId: { type: string }
+        title: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        footerText: { type: string }
+        theme: { type: string }
+        refreshInterval: { type: integer }
+        isPublic: { type: boolean }
+        overallStatus: { type: string, enum: [operational, partial_outage, major_outage, maintenance] }
+        overallMessage: { type: string }
+        activeIncidents:
+          type: array
+          items: { $ref: '#/components/schemas/StatusPageIncident' }
+        groups:
+          type: array
+          items: { $ref: '#/components/schemas/StatusPageGroupReport' }
+        ungroupedItems:
+          type: array
+          items: { $ref: '#/components/schemas/StatusItemLiveResult' }
+        lastChecked: { type: string, format: date-time }

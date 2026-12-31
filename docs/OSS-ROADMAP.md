@@ -32,7 +32,8 @@ multi-step refactor; each has a concrete next action.
 - Table-driven tests for `RequirePermission`/`RequireAnyPermission`/`RequireRole`
   and a PostgreSQL repository test for the fail-closed credential path.
 - `docs/openapi.yaml` also covers Docker, monitoring instances, visual reports,
-  SNMP, backups, Prometheus and events with real per-field schemas, and lists
+  SNMP, backups, Prometheus, events and status pages with real per-field schemas,
+  and lists
   every remaining route through the `ModuleResult` envelope; the spec lint runs
   on every PR. `EventsView` reads its types from the generated file.
 - `web/src/types/api.ts` is generated from the spec by `npm run gen:api`, CI
