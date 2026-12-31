@@ -12,6 +12,15 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import { handleTerminalClipboardShortcut } from '../lib/terminalClipboard';
 import '@xterm/xterm/css/xterm.css';
 import {
+  DEVICE_TYPES,
+  PROTOCOLS,
+  deviceTypeLabel,
+  inferProtocol,
+  protocolDefaults,
+  protocolMeta,
+  type RemoteProtocol,
+} from '../lib/remoteHostProtocol';
+import {
   Server,
   Folder,
   Upload,
@@ -283,60 +292,6 @@ const toggleSelectAllHostsForGroup = () => {
   }
 };
 
-// Protocol is how the panel reaches the host; device type is what the host is.
-// They are independent fields.
-const PROTOCOLS = [
-  {
-    value: 'ssh',
-    label: 'SSH',
-    port: 22,
-    username: 'root',
-    hint: 'Secure Shell CLI for Linux hosts and network equipment (port 22).',
-  },
-  {
-    value: 'rdp',
-    label: 'RDP',
-    port: 3389,
-    username: 'Administrator',
-    hint: 'Remote Desktop for Windows hosts (port 3389). A native .rdp file is offered when connecting.',
-  },
-  {
-    value: 'vnc',
-    label: 'VNC',
-    port: 5900,
-    username: '',
-    hint: 'VNC is checked by opening the TCP port (default 5900). No embedded viewer yet.',
-  },
-  {
-    value: 'telnet',
-    label: 'Telnet',
-    port: 23,
-    username: '',
-    hint: 'Telnet is checked by opening the TCP port (default 23). Plain text; prefer SSH when possible.',
-  },
-] as const;
-
-const DEVICE_TYPES = [
-  { value: 'vm-linux', label: 'VM Linux' },
-  { value: 'vm-windows', label: 'VM Windows' },
-  { value: 'router', label: 'Router' },
-  { value: 'switch', label: 'Switch' },
-] as const;
-
-type RemoteProtocol = (typeof PROTOCOLS)[number]['value'];
-
-const protocolMeta = (value?: string) => PROTOCOLS.find((p) => p.value === value) ?? PROTOCOLS[0];
-const deviceTypeLabel = (value?: string) => DEVICE_TYPES.find((d) => d.value === value)?.label ?? DEVICE_TYPES[0].label;
-
-// Hosts saved before the protocol column existed kept it in tags and port.
-const inferProtocol = (h: RemoteHost): RemoteProtocol => {
-  if (h.protocol) return h.protocol as RemoteProtocol;
-  if (h.port === 3389 || h.tags?.includes('rdp')) return 'rdp';
-  if (h.port === 5900 || h.tags?.includes('vnc')) return 'vnc';
-  if (h.port === 23 || h.tags?.includes('telnet')) return 'telnet';
-  return 'ssh';
-};
-
 // New Host Form
 const hostForm = ref<any>({
   id: '',
@@ -356,14 +311,9 @@ const hostForm = ref<any>({
 // Only replace the port/username when they still hold another protocol's
 // default, so a custom value typed by the user survives a protocol change.
 const selectProtocol = (protocol: RemoteProtocol) => {
-  const next = protocolMeta(protocol);
-  const defaultPorts: number[] = PROTOCOLS.map((p) => p.port);
-  if (!hostForm.value.port || defaultPorts.includes(Number(hostForm.value.port))) {
-    hostForm.value.port = next.port;
-  }
-  if (!hostForm.value.username || PROTOCOLS.some((p) => p.username === hostForm.value.username)) {
-    hostForm.value.username = next.username;
-  }
+  const defaults = protocolDefaults(protocol, { port: hostForm.value.port, username: hostForm.value.username });
+  hostForm.value.port = defaults.port;
+  hostForm.value.username = defaults.username;
   hostForm.value.protocol = protocol;
   if (protocol !== 'ssh') hostForm.value.authType = 'password';
 };
