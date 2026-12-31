@@ -181,17 +181,29 @@ func defaultWireGuardConfig(hostCfg *domain.RemoteHostConfig) *domain.WireGuardC
 	if hostCfg.Port != 0 && hostCfg.Port != 22 {
 		endpoint = hostCfg.Host
 	}
-	return &domain.WireGuardConfig{
-		HostID:           hostCfg.ID,
-		Interface:        "wg0",
-		Address:          "10.8.0.1/24",
-		ListenPort:       51820,
-		Endpoint:         fmt.Sprintf("%s:51820", endpoint),
-		DNS:              "1.1.1.1",
-		NatInterface:     "eth0",
-		ClientAllowedIPs: "0.0.0.0/0, ::/0",
-		Keepalive:        25,
+	cfg := &domain.WireGuardConfig{
+		HostID:       hostCfg.ID,
+		Interface:    "wg0",
+		Address:      "10.8.0.1/24",
+		ListenPort:   51820,
+		Endpoint:     fmt.Sprintf("%s:51820", endpoint),
+		DNS:          "1.1.1.1",
+		NatInterface: "eth0",
+		Keepalive:    25,
 	}
+	cfg.ClientAllowedIPs = clientAllowedIPsFromAddress(cfg.Address)
+	return cfg
+}
+
+// clientAllowedIPsFromAddress defaults a client config to the VPN subnet only,
+// so joining the VPN is not the same as routing all internet traffic through it.
+// A full tunnel (0.0.0.0/0, ::/0) has to be typed in explicitly.
+func clientAllowedIPsFromAddress(address string) string {
+	_, ipnet, err := net.ParseCIDR(strings.TrimSpace(address))
+	if err != nil {
+		return "0.0.0.0/0, ::/0"
+	}
+	return ipnet.String()
 }
 
 // importWireGuardConfig reads the running /etc/wireguard/<iface>.conf when the
@@ -335,6 +347,9 @@ func parseWireGuardConfig(raw, iface string, hostCfg *domain.RemoteHostConfig) *
 	if cfg.Address == "" {
 		cfg.Address = "10.8.0.1/24"
 	}
+	// wg-quick server files have no client-route setting, so derive it from the
+	// imported server address instead of inheriting the old full-tunnel default.
+	cfg.ClientAllowedIPs = clientAllowedIPsFromAddress(cfg.Address)
 	return cfg
 }
 
@@ -708,7 +723,7 @@ func (s *WireGuardService) SaveServer(ctx context.Context, hostID string, req do
 	cfg.MTU = req.MTU
 	cfg.ClientAllowedIPs = strings.TrimSpace(req.ClientAllowedIPs)
 	if cfg.ClientAllowedIPs == "" {
-		cfg.ClientAllowedIPs = "0.0.0.0/0, ::/0"
+		cfg.ClientAllowedIPs = clientAllowedIPsFromAddress(cfg.Address)
 	}
 	cfg.Keepalive = req.Keepalive
 	if ifaceChanged && len(cfg.Peers) > 0 {
@@ -1100,7 +1115,7 @@ func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID stri
 		}
 		allowed := cfg.ClientAllowedIPs
 		if allowed == "" {
-			allowed = "0.0.0.0/0, ::/0"
+			allowed = clientAllowedIPsFromAddress(cfg.Address)
 		}
 		keepalive := cfg.Keepalive
 		if keepalive <= 0 {

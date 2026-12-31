@@ -534,9 +534,13 @@ onMounted(async () => {
             <input
               v-model="cfg.clientAllowedIPs"
               :disabled="!canManage"
-              placeholder="0.0.0.0/0, ::/0"
+              placeholder="10.8.0.0/24"
               class="mt-1 w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono dark:text-slate-200"
             />
+            <span class="mt-1 block text-[10px] text-slate-400"
+              >Kosong = subnet VPN server. Isi 0.0.0.0/0, ::/0 hanya kalau klien harus jadi
+              exit node (semua trafik lewat VPN).</span
+            >
           </label>
           <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
             <input type="checkbox" v-model="cfg.natEnabled" :disabled="!canManage" class="rounded border-slate-300" />

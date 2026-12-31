@@ -7097,7 +7097,7 @@ components:
         address: { type: string, example: 10.8.0.2/32 }
         allowedIps:
           type: string
-          default: "0.0.0.0/0, ::/0"
+          default: "10.8.0.2/32"
         publicKey: { type: string, description: Provide to import a peer without its private key }
         privateKey: { type: string }
         presharedKey: { type: string }

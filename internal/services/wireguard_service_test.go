@@ -199,3 +199,19 @@ func TestPrivateEndpointHost(t *testing.T) {
 		}
 	}
 }
+
+func TestClientAllowedIPsDefaultToVpnSubnet(t *testing.T) {
+	if got := clientAllowedIPsFromAddress("10.20.3.6/24"); got != "10.20.3.0/24" {
+		t.Errorf("client allowed IPs = %q, want the server subnet", got)
+	}
+	if got := clientAllowedIPsFromAddress("bogus"); got != "0.0.0.0/0, ::/0" {
+		t.Errorf("unparsable address = %q, want full tunnel fallback", got)
+	}
+	// A wg-quick server file carries no client route, so the import must not
+	// leave the old full-tunnel default behind.
+	raw := "[Interface]\nAddress = 10.20.3.1/24\nListenPort = 24998\nPrivateKey = AAAA\n"
+	cfg := parseWireGuardConfig(raw, "wg0", &domain.RemoteHostConfig{})
+	if cfg.ClientAllowedIPs != "10.20.3.0/24" {
+		t.Errorf("imported client allowed IPs = %q, want 10.20.3.0/24", cfg.ClientAllowedIPs)
+	}
+}

@@ -13482,7 +13482,7 @@ export interface components {
             name: string;
             /** @example 10.8.0.2/32 */
             address?: string;
-            /** @default 0.0.0.0/0, ::/0 */
+            /** @default 10.8.0.2/32 */
             allowedIps: string;
             /** @description Provide to import a peer without its private key */
             publicKey?: string;
