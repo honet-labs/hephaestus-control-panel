@@ -2130,26 +2130,28 @@ watch(selectedConnectionId, () => {
                       class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
                       >Container Name</span
                     >
-                    <span class="font-bold text-slate-900 dark:text-white">
-                      {{ getCleanContainerName(c) }}
-                    </span>
-
-                    <div class="flex items-center gap-2 text-[10px] text-slate-400 font-mono mt-0.5">
-                      <div class="flex items-center gap-1">
-                        <span>{{ c.id.substring(0, 12) }}</span>
-                        <button
-                          @click="copyToClipboard(c.id, c.id)"
-                          class="hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
-                          title="Copy Container ID"
-                        >
-                          <Check v-if="copiedId === c.id" class="w-3 h-3 text-emerald-500" />
-                          <Copy v-else class="w-3 h-3" />
-                        </button>
-                      </div>
-                      <span v-if="c.ownerUsername">&bull;</span>
-                      <span v-if="c.ownerUsername" class="text-slate-500 dark:text-slate-400">
-                        owner: {{ c.ownerUsername }}
+                    <div class="max-sm:min-w-0">
+                      <span class="font-bold text-slate-900 dark:text-white">
+                        {{ getCleanContainerName(c) }}
                       </span>
+
+                      <div class="flex flex-wrap items-center gap-2 text-[10px] text-slate-400 font-mono mt-0.5">
+                        <div class="flex items-center gap-1">
+                          <span>{{ c.id.substring(0, 12) }}</span>
+                          <button
+                            @click="copyToClipboard(c.id, c.id)"
+                            class="hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
+                            title="Copy Container ID"
+                          >
+                            <Check v-if="copiedId === c.id" class="w-3 h-3 text-emerald-500" />
+                            <Copy v-else class="w-3 h-3" />
+                          </button>
+                        </div>
+                        <span v-if="c.ownerUsername">&bull;</span>
+                        <span v-if="c.ownerUsername" class="text-slate-500 dark:text-slate-400">
+                          owner: {{ c.ownerUsername }}
+                        </span>
+                      </div>
                     </div>
                   </td>
 
