@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
 import axios from '@/lib/api';
+import {
+  buildExecutionLogText,
+  formatDateTime,
+  formatFileSize,
+  getContainerDisplayName,
+  getContainerRawName,
+  getDockerConnectionLabel,
+  getVisiblePages,
+} from '@/lib/backupFormat';
+import { parseRestoreEnv, parseRestorePorts, pickRestoreConnectionId } from '@/lib/backupRestore';
 import { useAuthStore } from '../stores/auth';
 import InfoButton from '../components/InfoButton.vue';
 import {
@@ -104,43 +114,6 @@ const filteredDatabaseBackups = computed(() => {
       b.destType?.toLowerCase().includes(q),
   );
 });
-
-const formatFileSize = (bytes: number) => {
-  if (!bytes || bytes <= 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(1024));
-  return `${(bytes / Math.pow(1024, i)).toFixed(2)} ${units[i]}`;
-};
-
-const formatDateTime = (dateStr: string) => {
-  if (!dateStr) return '-';
-  try {
-    const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? dateStr : d.toLocaleString();
-  } catch {
-    return dateStr;
-  }
-};
-
-// Generic Pagination Helper
-const getVisiblePages = (current: number, total: number) => {
-  const delta = 2;
-  const range: number[] = [];
-  for (let i = Math.max(2, current - delta); i <= Math.min(total - 1, current + delta); i++) {
-    range.push(i);
-  }
-  if (current - delta > 2) {
-    range.unshift(-1);
-  }
-  if (current + delta < total - 1) {
-    range.push(-2);
-  }
-  range.unshift(1);
-  if (total > 1 && !range.includes(total)) {
-    range.push(total);
-  }
-  return range;
-};
 
 // 1. History Pagination (15 rows per page)
 const historyPage = ref(1);
@@ -440,15 +413,6 @@ const scheduleForm = ref({
   isActive: true,
 });
 
-const getContainerRawName = (c: any) => {
-  if (!c) return '';
-  let name = c.name;
-  if (!name && Array.isArray(c.names) && c.names.length > 0) {
-    name = c.names[0].replace(/^\//, '');
-  }
-  return (name || (c.id ? c.id.slice(0, 12) : 'container')).replace(/^\//, '');
-};
-
 const scheduleContainerSearch = ref('');
 const scheduleDatabaseSearch = ref('');
 
@@ -644,27 +608,6 @@ const fetchDockerConnections = async () => {
   }
 };
 
-const getDockerConnectionLabel = (conn: any) => {
-  if (!conn) return 'Local Docker Engine (Local Socket)';
-  const name = conn.name || 'Docker Engine';
-  let details = '';
-  if (conn.sshHost) {
-    const user = conn.sshUser || 'root';
-    const port = conn.sshPort || 22;
-    details = `SSH: ${user}@${conn.sshHost}:${port}`;
-  } else if (conn.tcpUrl) {
-    details = `TCP: ${conn.tcpUrl}`;
-  } else if (conn.socketPath) {
-    details = `Socket: ${conn.socketPath}`;
-  } else if (conn.hostType === 'local') {
-    details = 'Local Socket';
-  } else {
-    details = conn.driver || conn.hostType || 'Remote Host';
-  }
-  const isDef = conn.isDefault ? ' (Default)' : '';
-  return `${name} — ${details}${isDef}`;
-};
-
 const runBackupTargetType = ref<'database' | 'container'>('database');
 
 // Backup Container Form State
@@ -785,16 +728,6 @@ const fetchAvailableContainers = async (connectionId?: string) => {
   } finally {
     loadingDockerContainers.value = false;
   }
-};
-
-const getContainerDisplayName = (c: any) => {
-  let name = c.name;
-  if (!name && Array.isArray(c.names) && c.names.length > 0) {
-    name = c.names[0].replace(/^\//, '');
-  }
-  const image = c.image || 'unknown';
-  const state = c.state || (c.status?.includes('Up') ? 'running' : 'stopped');
-  return `${name || c.id.slice(0, 12)} (${image}) - [${state}]`;
 };
 
 const onBackupConnectionChange = () => {
@@ -964,57 +897,10 @@ const openRestoreContainerModal = async (b: any) => {
       await fetchDockerConnections();
     }
 
-    // Safely extract port bindings
-    const portsList: { host: string; container: string }[] = [];
-    if (Array.isArray(b.ports)) {
-      for (const p of b.ports) {
-        if (typeof p === 'object' && p !== null) {
-          const h = p.hostPort || p.host || '';
-          const c = p.containerPort || p.container || '';
-          if (h || c) {
-            portsList.push({ host: String(h), container: String(c) });
-          }
-        } else if (typeof p === 'string') {
-          const parts = p.split(':');
-          if (parts.length === 2) {
-            portsList.push({ host: parts[0], container: parts[1] });
-          }
-        }
-      }
-    } else if (b.portBindings && typeof b.portBindings === 'object') {
-      for (const [containerPort, hostPort] of Object.entries(b.portBindings)) {
-        portsList.push({ host: String(hostPort), container: String(containerPort) });
-      }
-    }
-
-    // Safely extract environment variables
-    const envList: { key: string; value: string }[] = [];
-    if (Array.isArray(b.env)) {
-      for (const item of b.env) {
-        if (typeof item === 'object' && item !== null) {
-          if (item.key !== undefined) {
-            envList.push({ key: String(item.key), value: String(item.value || '') });
-          }
-        } else if (typeof item === 'string') {
-          const idx = item.indexOf('=');
-          if (idx !== -1) {
-            envList.push({ key: item.slice(0, idx), value: item.slice(idx + 1) });
-          } else {
-            envList.push({ key: item, value: '' });
-          }
-        }
-      }
-    }
-
-    // Determine target connection default
-    let defaultConnId = '';
-    const srcId = b.sourceConnectionId || b.sourceConnectionID;
-    if (srcId && dockerConnections.value.some((c: any) => c.id === srcId)) {
-      defaultConnId = srcId;
-    } else if (dockerConnections.value.length > 0) {
-      const defConn = dockerConnections.value.find((c: any) => c.isDefault);
-      defaultConnId = defConn ? defConn.id : dockerConnections.value[0]?.id || '';
-    }
+    // Archived records carry ports in several shapes; the parser flattens them.
+    const portsList = parseRestorePorts(b.ports, b.portBindings);
+    const envList = parseRestoreEnv(b.env);
+    const defaultConnId = pickRestoreConnectionId(b, dockerConnections.value);
 
     restoreForm.value = {
       filename: b.filename,
@@ -1733,45 +1619,7 @@ const rerunFromHistory = async (h: any) => {
   }
 };
 
-const generateLogText = (h: any) => {
-  if (!h) return '';
-  if (selectedHistoryLogs.value && selectedHistoryLogs.value.length > 0) {
-    return selectedHistoryLogs.value
-      .map((l) => `[${l.timestamp}] [${(l.step || 'INFO').toUpperCase()}] ${l.message}`)
-      .join('\n');
-  }
-
-  const started = h.startedAt ? new Date(h.startedAt).toLocaleString() : 'N/A';
-  const completed = h.completedAt ? new Date(h.completedAt).toLocaleString() : 'N/A';
-  const duration =
-    h.startedAt && h.completedAt
-      ? `${((new Date(h.completedAt).getTime() - new Date(h.startedAt).getTime()) / 1000).toFixed(2)}s`
-      : 'N/A';
-
-  let log = `=======================================================\n`;
-  log += ` HEPHAESTUS BACKUP EXECUTION REPORT\n`;
-  log += `=======================================================\n`;
-  log += `Job ID       : ${h.id}\n`;
-  log += `Target       : ${h.dbName} (${h.dbType})\n`;
-  log += `Destination  : ${h.destType}\n`;
-  log += `File Archive : ${h.filename}\n`;
-  log += `Status       : ${h.status.toUpperCase()}\n`;
-  log += `Started At   : ${started}\n`;
-  log += `Completed At : ${completed}\n`;
-  log += `Duration     : ${duration}\n`;
-  log += `Archive Size : ${(h.fileSize / 1024 / 1024).toFixed(2)} MB (${h.fileSize} bytes)\n\n`;
-
-  log += `----------------- EXECUTION LOGS ----------------------\n`;
-  if (h.errorMessage) {
-    log += `${h.errorMessage}\n`;
-  } else if (h.status === 'running') {
-    log += `[...] Process is currently in progress on background worker...\n`;
-  } else {
-    log += `[${completed}] Process completed successfully.\n`;
-  }
-  log += `=======================================================`;
-  return log;
-};
+const generateLogText = (h: any) => buildExecutionLogText(h, selectedHistoryLogs.value);
 
 onMounted(() => {
   if (canRead.value) {
