@@ -1620,7 +1620,7 @@ watch(selectedConnectionId, () => {
   >
     <!-- Top Bar Navigation Header -->
     <header
-      class="min-h-14 md:min-h-16 bg-white dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] px-3.5 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30 shadow-xs"
+      class="min-h-14 md:min-h-16 bg-white dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] px-3.5 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 md:sticky md:top-0 z-30 shadow-xs"
     >
       <div class="flex items-center gap-3">
         <a
@@ -1632,9 +1632,9 @@ watch(selectedConnectionId, () => {
           <span class="hidden sm:inline">Back to Dashboard</span>
         </a>
 
-        <div class="h-4 w-px bg-slate-200 dark:bg-[#1b2234]"></div>
+        <div class="hidden sm:block h-4 w-px bg-slate-200 dark:bg-[#1b2234]"></div>
 
-        <div class="flex items-center gap-2">
+        <div class="hidden sm:flex items-center gap-2">
           <span class="font-bold text-xs tracking-wider text-slate-900 dark:text-white uppercase">DOCKER ENGINE</span>
           <span
             class="hidden lg:inline text-[10px] font-mono px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-[#1b2234] font-semibold"
@@ -1680,7 +1680,9 @@ watch(selectedConnectionId, () => {
           <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': refreshing }" />
         </button>
 
-        <ThemeToggle />
+        <div class="hidden sm:block">
+          <ThemeToggle />
+        </div>
       </div>
     </header>
 

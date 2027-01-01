@@ -2900,7 +2900,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="h-screen w-screen bg-slate-100 dark:bg-[#14161b] text-slate-800 dark:text-slate-200 font-sans flex flex-col overflow-hidden selection:bg-brand-500/30"
+    class="h-dvh w-full bg-slate-100 dark:bg-[#14161b] text-slate-800 dark:text-slate-200 font-sans flex flex-col overflow-hidden selection:bg-brand-500/30"
   >
     <!-- Top Header Bar -->
     <header
@@ -2912,17 +2912,20 @@ onUnmounted(() => {
           title="Remote Server"
           description="Manage SSH and SFTP remote servers, terminal, firewall, and services."
         />
-        <h1 class="text-xs font-semibold text-slate-900 dark:text-white tracking-wide">Remote Server (SSH & SFTP)</h1>
+        <h1 class="hidden sm:block text-xs font-semibold text-slate-900 dark:text-white tracking-wide">
+          Remote Server (SSH &amp; SFTP)
+        </h1>
       </div>
 
       <div class="flex items-center gap-2">
         <ThemeToggle variant="button" />
         <button
           @click="handleBackToPortal"
-          class="flex items-center gap-1.5 px-3 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#242833] border border-slate-300 dark:border-slate-700/60 text-xs text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-500 transition font-medium shadow-sm"
+          aria-label="Back to Portal"
+          class="flex items-center justify-center gap-1.5 px-3 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#242833] border border-slate-300 dark:border-slate-700/60 text-xs text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-500 transition font-medium shadow-sm"
         >
           <ArrowLeft class="w-3.5 h-3.5" />
-          <span>Back to Portal</span>
+          <span class="hidden sm:inline">Back to Portal</span>
         </button>
       </div>
     </header>

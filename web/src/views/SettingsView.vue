@@ -1757,7 +1757,7 @@ onUnmounted(() => {
     <!-- TAB 1: SERVICE DAEMONS (4 Core Columns + View Log Modal) -->
     <!-- ============================================================= -->
     <div v-if="activeTab === 'services'" class="space-y-4 animate-in fade-in duration-150">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-center gap-2">
           <div class="w-2.5 h-2.5 rounded-[2px] bg-emerald-500"></div>
           <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
@@ -1792,7 +1792,7 @@ onUnmounted(() => {
           </button>
 
           <!-- Search input daemon -->
-          <div class="relative w-64">
+          <div class="relative min-w-0 flex-1 sm:flex-none sm:w-64">
             <Search class="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-500 dark:text-slate-400" />
             <input
               v-model="servicesSearch"
