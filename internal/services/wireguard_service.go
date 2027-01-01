@@ -1125,9 +1125,7 @@ func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID stri
 		b.WriteString("[Interface]\n")
 		b.WriteString("PrivateKey = " + privateLine + "\n")
 		b.WriteString("Address = " + p.Address + "\n")
-		if cfg.DNS != "" {
-			b.WriteString("DNS = " + cfg.DNS + "\n")
-		}
+		b.WriteString(wireGuardClientDNSLine(cfg.DNS, allowed))
 		b.WriteString("\n[Peer]\n")
 		b.WriteString("PublicKey = " + cfg.ServerPublicKey + "\n")
 		if p.PresharedKey != "" {
@@ -1139,6 +1137,21 @@ func (s *WireGuardService) ClientConfig(ctx context.Context, hostID, peerID stri
 		return b.String(), p.PublicKey, template, nil
 	}
 	return "", "", false, fmt.Errorf("peer not found")
+}
+
+func wireGuardClientDNSLine(dns, allowed string) string {
+	if dns == "" {
+		return ""
+	}
+	for _, route := range strings.Split(allowed, ",") {
+		_, network, err := net.ParseCIDR(strings.TrimSpace(route))
+		if err == nil {
+			if prefix, _ := network.Mask.Size(); prefix == 0 {
+				return "DNS = " + dns + "\n"
+			}
+		}
+	}
+	return ""
 }
 
 func renderWireGuardConfig(cfg *domain.WireGuardConfig) string {

@@ -200,6 +200,19 @@ func TestPrivateEndpointHost(t *testing.T) {
 	}
 }
 
+func TestWireGuardClientDNSLine(t *testing.T) {
+	for _, tc := range []struct{ allowed, dns, want string }{
+		{"10.20.3.0/24, fd00::/64", "1.1.1.1", ""},
+		{"10.20.3.0/24, 0.0.0.0/0", "1.1.1.1", "DNS = 1.1.1.1\n"},
+		{"::/0", "1.1.1.1", "DNS = 1.1.1.1\n"},
+		{"0.0.0.0/0, ::/0", "", ""},
+	} {
+		if got := wireGuardClientDNSLine(tc.dns, tc.allowed); got != tc.want {
+			t.Errorf("routes %q, DNS %q: got %q, want %q", tc.allowed, tc.dns, got, tc.want)
+		}
+	}
+}
+
 func TestClientAllowedIPsDefaultToVpnSubnet(t *testing.T) {
 	if got := clientAllowedIPsFromAddress("10.20.3.6/24"); got != "10.20.3.0/24" {
 		t.Errorf("client allowed IPs = %q, want the server subnet", got)
