@@ -4814,247 +4814,251 @@ onUnmounted(() => {
             <!-- Pane 1 Table Body -->
             <div class="flex-1 overflow-y-auto select-text font-sans">
               <!-- Local Staging Table -->
-              <table v-if="sftpMode === 'local-remote'" class="w-full text-left text-xs border-collapse">
-                <thead
-                  class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
-                >
-                  <tr>
-                    <th
-                      @click="toggleLocalSort('name')"
-                      class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
-                    >
-                      <div class="flex items-center gap-1">
-                        <span>Name</span>
-                        <ChevronUp
-                          v-if="localSortKey === 'name' && localSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                        <ChevronDown
-                          v-else-if="localSortKey === 'name' && !localSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                      </div>
-                    </th>
-                    <th
-                      @click="toggleLocalSort('size')"
-                      class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
-                    >
-                      <div class="flex items-center justify-end gap-1">
-                        <span>Size</span>
-                        <ChevronUp
-                          v-if="localSortKey === 'size' && localSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                        <ChevronDown
-                          v-else-if="localSortKey === 'size' && !localSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                      </div>
-                    </th>
-                    <th
-                      @click="toggleLocalSort('modified')"
-                      class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
-                    >
-                      <div class="flex items-center gap-1">
-                        <span>Modified</span>
-                        <ChevronUp
-                          v-if="localSortKey === 'modified' && localSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                        <ChevronDown
-                          v-else-if="localSortKey === 'modified' && !localSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                      </div>
-                    </th>
-                    <th class="py-2 px-3 w-20">Kind</th>
-                    <th class="py-2 px-3 w-16 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody
-                  class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
-                >
-                  <tr
-                    v-for="staged in sortedLocalFiles"
-                    :key="staged.id"
-                    @click="selectedLocalId = staged.id"
-                    @dblclick="uploadStagedFile(staged)"
-                    :class="[
-                      'cursor-pointer transition',
-                      selectedLocalId === staged.id
-                        ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 font-medium'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
-                    ]"
+              <div v-if="sftpMode === 'local-remote'" class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead
+                    class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
                   >
-                    <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
-                      <File class="w-4 h-4 text-slate-400 shrink-0" />
-                      <span class="truncate">{{ staged.name }}</span>
-                    </td>
-                    <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
-                      {{ formatFileSize(staged.size) }}
-                    </td>
-                    <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                      {{ formatSftpDate(staged.lastModified) }}
-                    </td>
-                    <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                      {{ staged.type || 'File' }}
-                    </td>
-                    <td class="py-2 px-3 text-right whitespace-nowrap">
-                      <button
-                        @click.stop="removeLocalStagedFile(staged.id)"
-                        class="p-1 rounded text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                        title="Remove from staging"
+                    <tr>
+                      <th
+                        @click="toggleLocalSort('name')"
+                        class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
                       >
-                        <Trash2 class="w-3.5 h-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                  <!-- Empty Staging State -->
-                  <tr v-if="sortedLocalFiles.length === 0">
-                    <td colspan="5" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
-                      <div
-                        class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/60 flex items-center justify-center mx-auto mb-2 text-slate-400"
+                        <div class="flex items-center gap-1">
+                          <span>Name</span>
+                          <ChevronUp
+                            v-if="localSortKey === 'name' && localSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                          <ChevronDown
+                            v-else-if="localSortKey === 'name' && !localSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                        </div>
+                      </th>
+                      <th
+                        @click="toggleLocalSort('size')"
+                        class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
                       >
-                        <Upload class="w-6 h-6" />
-                      </div>
-                      <p class="font-medium text-slate-700 dark:text-slate-300">Local Staging Area</p>
-                      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
-                        Click "Browse" or drag & drop files here to upload.
-                      </p>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+                        <div class="flex items-center justify-end gap-1">
+                          <span>Size</span>
+                          <ChevronUp
+                            v-if="localSortKey === 'size' && localSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                          <ChevronDown
+                            v-else-if="localSortKey === 'size' && !localSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                        </div>
+                      </th>
+                      <th
+                        @click="toggleLocalSort('modified')"
+                        class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                      >
+                        <div class="flex items-center gap-1">
+                          <span>Modified</span>
+                          <ChevronUp
+                            v-if="localSortKey === 'modified' && localSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                          <ChevronDown
+                            v-else-if="localSortKey === 'modified' && !localSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                        </div>
+                      </th>
+                      <th class="py-2 px-3 w-20">Kind</th>
+                      <th class="py-2 px-3 w-16 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
+                  >
+                    <tr
+                      v-for="staged in sortedLocalFiles"
+                      :key="staged.id"
+                      @click="selectedLocalId = staged.id"
+                      @dblclick="uploadStagedFile(staged)"
+                      :class="[
+                        'cursor-pointer transition',
+                        selectedLocalId === staged.id
+                          ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 font-medium'
+                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
+                      ]"
+                    >
+                      <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
+                        <File class="w-4 h-4 text-slate-400 shrink-0" />
+                        <span class="truncate">{{ staged.name }}</span>
+                      </td>
+                      <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
+                        {{ formatFileSize(staged.size) }}
+                      </td>
+                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
+                        {{ formatSftpDate(staged.lastModified) }}
+                      </td>
+                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
+                        {{ staged.type || 'File' }}
+                      </td>
+                      <td class="py-2 px-3 text-right whitespace-nowrap">
+                        <button
+                          @click.stop="removeLocalStagedFile(staged.id)"
+                          class="p-1 rounded text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                          title="Remove from staging"
+                        >
+                          <Trash2 class="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                    <!-- Empty Staging State -->
+                    <tr v-if="sortedLocalFiles.length === 0">
+                      <td colspan="5" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
+                        <div
+                          class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/60 flex items-center justify-center mx-auto mb-2 text-slate-400"
+                        >
+                          <Upload class="w-6 h-6" />
+                        </div>
+                        <p class="font-medium text-slate-700 dark:text-slate-300">Local Staging Area</p>
+                        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                          Click "Browse" or drag & drop files here to upload.
+                        </p>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
 
               <!-- Server Source Table (FXP Mode) -->
-              <table v-else class="w-full text-left text-xs border-collapse">
-                <thead
-                  class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
-                >
-                  <tr>
-                    <th
-                      @click="toggleSourceSort('name')"
-                      class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
-                    >
-                      <div class="flex items-center gap-1">
-                        <span>Name</span>
-                        <ChevronUp
-                          v-if="sourceSortKey === 'name' && sourceSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                        <ChevronDown
-                          v-else-if="sourceSortKey === 'name' && !sourceSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                      </div>
-                    </th>
-                    <th
-                      @click="toggleSourceSort('size')"
-                      class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
-                    >
-                      <div class="flex items-center justify-end gap-1">
-                        <span>Size</span>
-                        <ChevronUp
-                          v-if="sourceSortKey === 'size' && sourceSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                        <ChevronDown
-                          v-else-if="sourceSortKey === 'size' && !sourceSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                      </div>
-                    </th>
-                    <th
-                      @click="toggleSourceSort('modTime')"
-                      class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
-                    >
-                      <div class="flex items-center gap-1">
-                        <span>Modified</span>
-                        <ChevronUp
-                          v-if="sourceSortKey === 'modTime' && sourceSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                        <ChevronDown
-                          v-else-if="sourceSortKey === 'modTime' && !sourceSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                      </div>
-                    </th>
-                    <th class="py-2 px-3 w-20">Kind</th>
-                    <th class="py-2 px-3 w-16 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody
-                  class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
-                >
-                  <!-- Parent Directory row -->
-                  <tr
-                    v-if="sftpSourceCurrentPath !== '/'"
-                    @dblclick="navigateSourceParent"
-                    class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+              <div v-else class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead
+                    class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
                   >
-                    <td
-                      colspan="5"
-                      class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400"
-                    >
-                      <Folder class="w-4 h-4 text-amber-500 shrink-0" />
-                      <span>..</span>
-                    </td>
-                  </tr>
-                  <tr
-                    v-for="file in sortedSourceFiles"
-                    :key="file.name"
-                    @click="selectedSourceFile = file"
-                    @dblclick="
-                      file.isDir
-                        ? fetchSourceSftpFiles(
-                            `${sftpSourceCurrentPath === '/' ? '' : sftpSourceCurrentPath}/${file.name}`,
-                          )
-                        : transferSourceFileToDest(file.name)
-                    "
-                    :class="[
-                      'cursor-pointer transition',
-                      selectedSourceFile?.name === file.name
-                        ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 font-medium'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
-                    ]"
+                    <tr>
+                      <th
+                        @click="toggleSourceSort('name')"
+                        class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                      >
+                        <div class="flex items-center gap-1">
+                          <span>Name</span>
+                          <ChevronUp
+                            v-if="sourceSortKey === 'name' && sourceSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                          <ChevronDown
+                            v-else-if="sourceSortKey === 'name' && !sourceSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                        </div>
+                      </th>
+                      <th
+                        @click="toggleSourceSort('size')"
+                        class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                      >
+                        <div class="flex items-center justify-end gap-1">
+                          <span>Size</span>
+                          <ChevronUp
+                            v-if="sourceSortKey === 'size' && sourceSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                          <ChevronDown
+                            v-else-if="sourceSortKey === 'size' && !sourceSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                        </div>
+                      </th>
+                      <th
+                        @click="toggleSourceSort('modTime')"
+                        class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                      >
+                        <div class="flex items-center gap-1">
+                          <span>Modified</span>
+                          <ChevronUp
+                            v-if="sourceSortKey === 'modTime' && sourceSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                          <ChevronDown
+                            v-else-if="sourceSortKey === 'modTime' && !sourceSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                        </div>
+                      </th>
+                      <th class="py-2 px-3 w-20">Kind</th>
+                      <th class="py-2 px-3 w-16 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
                   >
-                    <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
-                      <Folder v-if="file.isDir" class="w-4 h-4 text-amber-500 shrink-0" />
-                      <File v-else class="w-4 h-4 text-slate-400 shrink-0" />
-                      <span
-                        class="truncate"
-                        :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''"
-                        >{{ file.name }}</span
+                    <!-- Parent Directory row -->
+                    <tr
+                      v-if="sftpSourceCurrentPath !== '/'"
+                      @dblclick="navigateSourceParent"
+                      class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+                    >
+                      <td
+                        colspan="5"
+                        class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400"
                       >
-                    </td>
-                    <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
-                      {{ file.isDir ? '-' : formatFileSize(file.size) }}
-                    </td>
-                    <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                      {{ formatSftpDate(file.modTime) }}
-                    </td>
-                    <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                      {{ getFileTypeLabel(file.name, file.isDir) }}
-                    </td>
-                    <td class="py-2 px-3 text-right whitespace-nowrap">
-                      <button
-                        v-if="!file.isDir"
-                        @click.stop="transferSourceFileToDest(file.name)"
-                        class="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                        title="Transfer to destination"
-                      >
-                        <ArrowRight class="w-3.5 h-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                  <tr v-if="sortedSourceFiles.length === 0 && !sftpSourceLoading">
-                    <td colspan="5" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
-                      Directory is empty
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+                        <Folder class="w-4 h-4 text-amber-500 shrink-0" />
+                        <span>..</span>
+                      </td>
+                    </tr>
+                    <tr
+                      v-for="file in sortedSourceFiles"
+                      :key="file.name"
+                      @click="selectedSourceFile = file"
+                      @dblclick="
+                        file.isDir
+                          ? fetchSourceSftpFiles(
+                              `${sftpSourceCurrentPath === '/' ? '' : sftpSourceCurrentPath}/${file.name}`,
+                            )
+                          : transferSourceFileToDest(file.name)
+                      "
+                      :class="[
+                        'cursor-pointer transition',
+                        selectedSourceFile?.name === file.name
+                          ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 font-medium'
+                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
+                      ]"
+                    >
+                      <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
+                        <Folder v-if="file.isDir" class="w-4 h-4 text-amber-500 shrink-0" />
+                        <File v-else class="w-4 h-4 text-slate-400 shrink-0" />
+                        <span
+                          class="truncate"
+                          :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''"
+                          >{{ file.name }}</span
+                        >
+                      </td>
+                      <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
+                        {{ file.isDir ? '-' : formatFileSize(file.size) }}
+                      </td>
+                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
+                        {{ formatSftpDate(file.modTime) }}
+                      </td>
+                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
+                        {{ getFileTypeLabel(file.name, file.isDir) }}
+                      </td>
+                      <td class="py-2 px-3 text-right whitespace-nowrap">
+                        <button
+                          v-if="!file.isDir"
+                          @click.stop="transferSourceFileToDest(file.name)"
+                          class="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                          title="Transfer to destination"
+                        >
+                          <ArrowRight class="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                    <tr v-if="sortedSourceFiles.length === 0 && !sftpSourceLoading">
+                      <td colspan="5" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
+                        Directory is empty
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
@@ -5213,149 +5217,151 @@ onUnmounted(() => {
               </div>
 
               <!-- When Connected: Remote Files Table -->
-              <table v-else class="w-full text-left text-xs border-collapse">
-                <thead
-                  class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
-                >
-                  <tr>
-                    <th
-                      @click="toggleDestSort('name')"
-                      class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
-                    >
-                      <div class="flex items-center gap-1">
-                        <span>Name</span>
-                        <ChevronUp
-                          v-if="destSortKey === 'name' && destSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                        <ChevronDown
-                          v-else-if="destSortKey === 'name' && !destSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                      </div>
-                    </th>
-                    <th
-                      @click="toggleDestSort('size')"
-                      class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
-                    >
-                      <div class="flex items-center justify-end gap-1">
-                        <span>Size</span>
-                        <ChevronUp
-                          v-if="destSortKey === 'size' && destSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                        <ChevronDown
-                          v-else-if="destSortKey === 'size' && !destSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                      </div>
-                    </th>
-                    <th
-                      @click="toggleDestSort('modTime')"
-                      class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
-                    >
-                      <div class="flex items-center gap-1">
-                        <span>Modified</span>
-                        <ChevronUp
-                          v-if="destSortKey === 'modTime' && destSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                        <ChevronDown
-                          v-else-if="destSortKey === 'modTime' && !destSortAsc"
-                          class="w-3 h-3 text-slate-700 dark:text-slate-300"
-                        />
-                      </div>
-                    </th>
-                    <th class="py-2 px-3 w-20">Kind</th>
-                    <th class="py-2 px-3 w-24 font-mono">Perms</th>
-                    <th class="py-2 px-3 w-20 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody
-                  class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
-                >
-                  <!-- Parent Directory row -->
-                  <tr
-                    v-if="sftpDestCurrentPath !== '/'"
-                    @dblclick="navigateDestParent"
-                    class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+              <div v-else class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead
+                    class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
                   >
-                    <td
-                      colspan="6"
-                      class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400"
-                    >
-                      <Folder class="w-4 h-4 text-amber-500 shrink-0" />
-                      <span>..</span>
-                    </td>
-                  </tr>
-
-                  <!-- Directory and File Rows -->
-                  <tr
-                    v-for="file in sortedDestFiles"
-                    :key="file.name"
-                    @click="selectedRemoteFile = file"
-                    @dblclick="
-                      file.isDir
-                        ? fetchDestSftpFiles(`${sftpDestCurrentPath === '/' ? '' : sftpDestCurrentPath}/${file.name}`)
-                        : downloadRemoteFile(file)
-                    "
-                    :class="[
-                      'cursor-pointer transition',
-                      selectedRemoteFile?.name === file.name
-                        ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 font-medium'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
-                    ]"
-                  >
-                    <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
-                      <Folder v-if="file.isDir" class="w-4 h-4 text-amber-500 shrink-0" />
-                      <File v-else class="w-4 h-4 text-slate-400 shrink-0" />
-                      <span
-                        class="truncate"
-                        :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''"
-                        >{{ file.name }}</span
+                    <tr>
+                      <th
+                        @click="toggleDestSort('name')"
+                        class="py-2 px-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
                       >
-                    </td>
-                    <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
-                      {{ file.isDir ? '-' : formatFileSize(file.size) }}
-                    </td>
-                    <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                      {{ formatSftpDate(file.modTime) }}
-                    </td>
-                    <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                      {{ getFileTypeLabel(file.name, file.isDir) }}
-                    </td>
-                    <td class="py-2 px-3 font-mono text-[10px] text-slate-400">
-                      {{ getFilePermissions(file) }}
-                    </td>
-                    <td class="py-2 px-3 text-right whitespace-nowrap">
-                      <div class="flex items-center justify-end gap-1">
-                        <button
-                          v-if="!file.isDir"
-                          @click.stop="downloadRemoteFile(file)"
-                          class="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                          title="Download file"
-                        >
-                          <Download class="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          @click.stop="confirmDeleteRemoteItem(file)"
-                          class="p-1 rounded text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                          title="Delete item"
-                        >
-                          <Trash2 class="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+                        <div class="flex items-center gap-1">
+                          <span>Name</span>
+                          <ChevronUp
+                            v-if="destSortKey === 'name' && destSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                          <ChevronDown
+                            v-else-if="destSortKey === 'name' && !destSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                        </div>
+                      </th>
+                      <th
+                        @click="toggleDestSort('size')"
+                        class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                      >
+                        <div class="flex items-center justify-end gap-1">
+                          <span>Size</span>
+                          <ChevronUp
+                            v-if="destSortKey === 'size' && destSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                          <ChevronDown
+                            v-else-if="destSortKey === 'size' && !destSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                        </div>
+                      </th>
+                      <th
+                        @click="toggleDestSort('modTime')"
+                        class="py-2 px-3 w-36 cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                      >
+                        <div class="flex items-center gap-1">
+                          <span>Modified</span>
+                          <ChevronUp
+                            v-if="destSortKey === 'modTime' && destSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                          <ChevronDown
+                            v-else-if="destSortKey === 'modTime' && !destSortAsc"
+                            class="w-3 h-3 text-slate-700 dark:text-slate-300"
+                          />
+                        </div>
+                      </th>
+                      <th class="py-2 px-3 w-20">Kind</th>
+                      <th class="py-2 px-3 w-24 font-mono">Perms</th>
+                      <th class="py-2 px-3 w-20 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
+                  >
+                    <!-- Parent Directory row -->
+                    <tr
+                      v-if="sftpDestCurrentPath !== '/'"
+                      @dblclick="navigateDestParent"
+                      class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+                    >
+                      <td
+                        colspan="6"
+                        class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400"
+                      >
+                        <Folder class="w-4 h-4 text-amber-500 shrink-0" />
+                        <span>..</span>
+                      </td>
+                    </tr>
 
-                  <!-- Empty Directory State -->
-                  <tr v-if="sortedDestFiles.length === 0 && !sftpDestLoading">
-                    <td colspan="6" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
-                      Directory is empty
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+                    <!-- Directory and File Rows -->
+                    <tr
+                      v-for="file in sortedDestFiles"
+                      :key="file.name"
+                      @click="selectedRemoteFile = file"
+                      @dblclick="
+                        file.isDir
+                          ? fetchDestSftpFiles(`${sftpDestCurrentPath === '/' ? '' : sftpDestCurrentPath}/${file.name}`)
+                          : downloadRemoteFile(file)
+                      "
+                      :class="[
+                        'cursor-pointer transition',
+                        selectedRemoteFile?.name === file.name
+                          ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 font-medium'
+                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
+                      ]"
+                    >
+                      <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
+                        <Folder v-if="file.isDir" class="w-4 h-4 text-amber-500 shrink-0" />
+                        <File v-else class="w-4 h-4 text-slate-400 shrink-0" />
+                        <span
+                          class="truncate"
+                          :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''"
+                          >{{ file.name }}</span
+                        >
+                      </td>
+                      <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
+                        {{ file.isDir ? '-' : formatFileSize(file.size) }}
+                      </td>
+                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
+                        {{ formatSftpDate(file.modTime) }}
+                      </td>
+                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
+                        {{ getFileTypeLabel(file.name, file.isDir) }}
+                      </td>
+                      <td class="py-2 px-3 font-mono text-[10px] text-slate-400">
+                        {{ getFilePermissions(file) }}
+                      </td>
+                      <td class="py-2 px-3 text-right whitespace-nowrap">
+                        <div class="flex items-center justify-end gap-1">
+                          <button
+                            v-if="!file.isDir"
+                            @click.stop="downloadRemoteFile(file)"
+                            class="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                            title="Download file"
+                          >
+                            <Download class="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            @click.stop="confirmDeleteRemoteItem(file)"
+                            class="p-1 rounded text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                            title="Delete item"
+                          >
+                            <Trash2 class="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <!-- Empty Directory State -->
+                    <tr v-if="sortedDestFiles.length === 0 && !sftpDestLoading">
+                      <td colspan="6" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
+                        Directory is empty
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>

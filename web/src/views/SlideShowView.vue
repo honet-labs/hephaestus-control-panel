@@ -619,12 +619,13 @@ onUnmounted(() => {
         <!-- Full Screen Button -->
         <button
           @click="toggleFullscreen"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold transition shadow cursor-pointer"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold transition shadow cursor-pointer"
           :title="isFullscreen ? 'Exit Full Screen' : 'Toggle Full Screen (F11)'"
+          :aria-label="isFullscreen ? 'Exit' : 'Full Screen'"
         >
           <Maximize2 v-if="!isFullscreen" class="w-3.5 h-3.5" />
           <Minimize2 v-else class="w-3.5 h-3.5" />
-          <span>{{ isFullscreen ? 'Exit' : 'Full Screen' }}</span>
+          <span class="hidden sm:inline">{{ isFullscreen ? 'Exit' : 'Full Screen' }}</span>
         </button>
       </div>
 
@@ -634,16 +635,18 @@ onUnmounted(() => {
           @click="fetchEmbeds"
           class="p-2 rounded-lg bg-[#20242e] hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
           title="Refresh List"
+          aria-label="Refresh List"
         >
           <RotateCw class="w-4 h-4" :class="{ 'animate-spin': loading }" />
         </button>
 
         <button
           @click="openAddModal"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg transition"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg transition"
+          aria-label="ADD EMBED URL"
         >
           <Plus class="w-3.5 h-3.5" />
-          <span>ADD EMBED URL</span>
+          <span class="hidden sm:inline">ADD EMBED URL</span>
         </button>
       </div>
     </div>
@@ -773,10 +776,11 @@ onUnmounted(() => {
         <button
           v-if="canManage"
           @click="openAddModal"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow transition"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow transition"
+          aria-label="Add Embed URL"
         >
           <Plus class="w-3.5 h-3.5" />
-          <span>Add Embed URL</span>
+          <span class="hidden sm:inline">Add Embed URL</span>
         </button>
       </div>
 

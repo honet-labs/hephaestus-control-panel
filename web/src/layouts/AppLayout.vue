@@ -936,6 +936,7 @@ onUnmounted(() => {
               @click="handleLogout"
               class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition"
               title="Sign Out"
+              aria-label="Sign Out"
             >
               <LogOut class="w-4 h-4" />
             </button>
@@ -995,6 +996,7 @@ onUnmounted(() => {
             @click="isAppLibraryOpen = true"
             class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#151b2a] rounded-lg border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
             title="App Library"
+            aria-label="App Library"
           >
             <Boxes class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
             <span class="hidden sm:inline text-[11px]">App Library</span>
@@ -1005,6 +1007,7 @@ onUnmounted(() => {
             @click="triggerSearch"
             class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#151b2a] rounded-lg border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
             title="Quick Search (Ctrl+K)"
+            aria-label="Quick Search"
           >
             <Search class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
             <span class="hidden sm:inline text-[11px]">Quick Search</span>
@@ -1022,6 +1025,7 @@ onUnmounted(() => {
             @click="handleLogout"
             class="xl:hidden p-2.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
             title="Sign Out"
+            aria-label="Sign Out"
           >
             <LogOut class="w-4 h-4" />
           </button>

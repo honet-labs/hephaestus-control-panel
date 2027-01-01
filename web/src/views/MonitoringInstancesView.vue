@@ -1975,52 +1975,57 @@ onUnmounted(() => {
         <!-- Monitoring Settings (Global: Auto-refresh & Alert Thresholds) -->
         <button
           @click="openSettingsModal"
-          class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#161c2d] text-slate-700 dark:text-slate-300 text-xs font-medium rounded-lg transition cursor-pointer"
+          aria-label="Settings"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#161c2d] text-slate-700 dark:text-slate-300 text-xs font-medium rounded-lg transition cursor-pointer"
           title="Configure auto-refresh polling rate and alert thresholds"
         >
           <Settings class="w-3.5 h-3.5 text-slate-400" />
-          <span>Settings</span>
+          <span class="hidden sm:inline">Settings</span>
         </button>
 
         <!-- Refresh Button (Instant queue trigger) -->
         <button
           @click="triggerPollNow"
           :disabled="loading || refreshing"
-          class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#161c2d] text-slate-700 dark:text-slate-300 text-xs font-medium rounded-lg transition cursor-pointer disabled:opacity-50"
+          aria-label="Refresh"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#161c2d] text-slate-700 dark:text-slate-300 text-xs font-medium rounded-lg transition cursor-pointer disabled:opacity-50"
           title="Queue Prometheus metric poll now"
         >
           <RefreshCw class="w-3.5 h-3.5 text-slate-400" :class="{ 'animate-spin': refreshing || loading }" />
-          <span>{{ refreshing ? 'Polling...' : 'Refresh' }}</span>
+          <span class="hidden sm:inline">{{ refreshing ? 'Polling...' : 'Refresh' }}</span>
         </button>
 
         <!-- Sync Remote Hosts -->
         <button
           v-if="activeTab === 'servers' && authStore.can('monitoring_instances', 'manage')"
           @click="openSyncModal"
-          class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#161c2d] text-slate-700 dark:text-slate-300 text-xs font-medium rounded-lg transition cursor-pointer"
+          aria-label="Sync Remote Hosts"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#161c2d] text-slate-700 dark:text-slate-300 text-xs font-medium rounded-lg transition cursor-pointer"
         >
           <Server class="w-3.5 h-3.5 text-slate-400" />
-          <span>Sync Remote Hosts</span>
+          <span class="hidden sm:inline">Sync Remote Hosts</span>
         </button>
 
         <!-- Share / Wallboard Embed URL -->
         <button
           @click="openEmbedModal"
-          class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#161c2d] text-slate-700 dark:text-slate-300 text-xs font-medium rounded-lg transition cursor-pointer"
+          aria-label="Share View"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] hover:bg-slate-50 dark:hover:bg-[#161c2d] text-slate-700 dark:text-slate-300 text-xs font-medium rounded-lg transition cursor-pointer"
           title="Share customizable wallboard view or add to Slide Show"
         >
           <Share2 class="w-3.5 h-3.5 text-slate-400" />
-          <span>Share View</span>
+          <span class="hidden sm:inline">Share View</span>
         </button>
 
         <!-- Add Manual Host -->
         <button
           v-if="activeTab === 'servers' && authStore.can('monitoring_instances', 'manage')"
           @click="openCreateModal"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg shadow-sm transition cursor-pointer"
+          aria-label="Add Host"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg shadow-sm transition cursor-pointer"
         >
           <Plus class="w-3.5 h-3.5" />
-          <span>Add Host</span>
+          <span class="hidden sm:inline">Add Host</span>
         </button>
       </div>
     </div>
@@ -2141,6 +2146,7 @@ onUnmounted(() => {
               "
               class="p-1 rounded cursor-pointer transition"
               title="Grid View"
+              aria-label="Grid View"
             >
               <LayoutGrid class="w-3.5 h-3.5" />
             </button>
@@ -2153,6 +2159,7 @@ onUnmounted(() => {
               "
               class="p-1 rounded cursor-pointer transition"
               title="List View"
+              aria-label="List View"
             >
               <List class="w-3.5 h-3.5" />
             </button>

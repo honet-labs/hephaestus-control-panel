@@ -486,42 +486,47 @@ onMounted(() => {
         <button
           v-if="canManage"
           @click="openSyncModal"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-[#141824] hover:bg-slate-200 dark:hover:bg-[#1a2336] border border-slate-300 dark:border-[#222c42] transition cursor-pointer"
+          aria-label="Sync Remote Hosts"
+          class="inline-flex items-center justify-center gap-1.5 min-w-10 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-[#141824] hover:bg-slate-200 dark:hover:bg-[#1a2336] border border-slate-300 dark:border-[#222c42] transition cursor-pointer"
         >
           <Radio class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-          <span>Sync Remote Hosts</span>
+          <span class="hidden sm:inline">Sync Remote Hosts</span>
         </button>
 
         <button
           v-if="canManage"
           @click="showImportModal = true"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-[#141824] hover:bg-slate-200 dark:hover:bg-[#1a2336] border border-slate-300 dark:border-[#222c42] transition cursor-pointer"
+          aria-label="Bulk Import"
+          class="inline-flex items-center justify-center gap-1.5 min-w-10 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-[#141824] hover:bg-slate-200 dark:hover:bg-[#1a2336] border border-slate-300 dark:border-[#222c42] transition cursor-pointer"
         >
           <Upload class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-          <span>Bulk Import</span>
+          <span class="hidden sm:inline">Bulk Import</span>
         </button>
 
         <button
           @click="exportCSV"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-[#141824] hover:bg-slate-200 dark:hover:bg-[#1a2336] border border-slate-300 dark:border-[#222c42] transition cursor-pointer"
+          aria-label="Export CSV"
+          class="inline-flex items-center justify-center gap-1.5 min-w-10 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-[#141824] hover:bg-slate-200 dark:hover:bg-[#1a2336] border border-slate-300 dark:border-[#222c42] transition cursor-pointer"
           title="Export current inventory list as CSV"
         >
           <Download class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-          <span>Export CSV</span>
+          <span class="hidden sm:inline">Export CSV</span>
         </button>
 
         <button
           v-if="canManage"
           @click="openAddModal"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-[#293681] dark:hover:bg-[#3446a8] border border-blue-500/30 transition shadow-sm cursor-pointer"
+          aria-label="Add Server"
+          class="inline-flex items-center justify-center gap-1.5 min-w-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-[#293681] dark:hover:bg-[#3446a8] border border-blue-500/30 transition shadow-sm cursor-pointer"
         >
           <Plus class="w-3.5 h-3.5" />
-          <span>Add Server</span>
+          <span class="hidden sm:inline">Add Server</span>
         </button>
 
         <button
           @click="fetchData"
           :disabled="loading"
+          aria-label="Refresh Inventory"
           class="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#141824] hover:bg-slate-200 dark:hover:bg-[#1a2336] border border-slate-300 dark:border-[#222c42] transition cursor-pointer disabled:opacity-50"
           title="Refresh Inventory"
         >

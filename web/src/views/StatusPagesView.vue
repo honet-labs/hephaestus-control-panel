@@ -459,18 +459,20 @@ onMounted(() => {
         <button
           @click="fetchPages"
           :disabled="loading"
-          class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition cursor-pointer disabled:opacity-50"
+          aria-label="Refresh"
+          class="flex items-center justify-center min-w-10 gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition cursor-pointer disabled:opacity-50"
         >
           <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
-          <span>Refresh</span>
+          <span class="hidden sm:inline">Refresh</span>
         </button>
         <button
           v-if="canManage"
           @click="openCreateModal"
-          class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer shadow-xs"
+          aria-label="New Status Page"
+          class="flex items-center justify-center min-w-10 gap-2 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer shadow-xs"
         >
           <Plus class="w-3.5 h-3.5" />
-          <span>New Status Page</span>
+          <span class="hidden sm:inline">New Status Page</span>
         </button>
       </div>
     </div>

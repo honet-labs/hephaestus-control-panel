@@ -1578,10 +1578,11 @@ onBeforeUnmount(() => {
           <button
             v-if="canManage"
             @click="openCreateReportModal"
-            class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+            aria-label="Create Report"
+            class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center justify-center min-w-10 gap-1.5 cursor-pointer"
           >
             <Plus class="w-3.5 h-3.5" />
-            <span>Create Report</span>
+            <span class="hidden sm:inline">Create Report</span>
           </button>
         </div>
       </div>
@@ -1604,6 +1605,7 @@ onBeforeUnmount(() => {
           :disabled="loading"
           class="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 border border-slate-200 dark:border-[#1f283d] rounded-lg hover:bg-slate-50 dark:hover:bg-[#151c2e] transition cursor-pointer"
           title="Refresh"
+          aria-label="Refresh"
         >
           <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
         </button>
@@ -1708,6 +1710,7 @@ onBeforeUnmount(() => {
               @click="currentView = 'list'"
               class="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-[#151c2e] transition cursor-pointer"
               title="Back to All Reports"
+              aria-label="Back to All Reports"
             >
               <ArrowLeft class="w-4 h-4" />
             </button>
@@ -1731,33 +1734,37 @@ onBeforeUnmount(() => {
           <button
             v-if="canManage"
             @click="openEditReportModal(activeReport)"
-            class="px-3 py-1.5 border border-slate-200 dark:border-[#1f283d] rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#151c2e] transition cursor-pointer flex items-center gap-1.5"
+            aria-label="Edit Report"
+            class="px-3 py-1.5 border border-slate-200 dark:border-[#1f283d] rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#151c2e] transition cursor-pointer flex items-center justify-center min-w-10 gap-1.5"
             title="Edit Report Details"
           >
             <Edit3 class="w-3.5 h-3.5 text-slate-400" />
-            <span>Edit Report</span>
+            <span class="hidden sm:inline">Edit Report</span>
           </button>
           <button
             v-if="canManage"
             @click="openAddPanelModal('cpu')"
-            class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+            aria-label="Add Panel"
+            class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center justify-center min-w-10 gap-1.5 cursor-pointer"
           >
             <Plus class="w-3.5 h-3.5" />
-            <span>Add Panel</span>
+            <span class="hidden sm:inline">Add Panel</span>
           </button>
           <button
             @click="refreshAllPanels"
             :disabled="loading"
-            class="px-3 py-1.5 border border-slate-200 dark:border-[#1f283d] rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#151c2e] transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+            aria-label="Refresh Data"
+            class="px-3 py-1.5 border border-slate-200 dark:border-[#1f283d] rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#151c2e] transition cursor-pointer flex items-center justify-center min-w-10 gap-1.5 disabled:opacity-50"
           >
             <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
-            <span>Refresh Data</span>
+            <span class="hidden sm:inline">Refresh Data</span>
           </button>
           <button
             v-if="canManage"
             @click="confirmDeleteReport(activeReport)"
             class="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg border border-rose-200 dark:border-rose-900/50 transition cursor-pointer"
             title="Delete Report"
+            aria-label="Delete Report"
           >
             <Trash2 class="w-3.5 h-3.5" />
           </button>
@@ -1851,99 +1858,103 @@ onBeforeUnmount(() => {
             <div
               class="w-full h-56 overflow-y-auto border border-slate-200/80 dark:border-[#1f283d] rounded-xl bg-slate-50/40 dark:bg-[#0c101a]/60"
             >
-              <table class="w-full text-left border-collapse text-xs">
-                <thead
-                  class="sticky top-0 bg-slate-100/90 dark:bg-[#151c2e] border-b border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 z-10 backdrop-blur-xs select-none"
-                >
-                  <tr>
-                    <th
-                      @click="toggleTableSort(widget, 'time')"
-                      class="py-2 px-3 font-semibold text-[11px] cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
-                      title="Click to toggle time sort (newest/oldest)"
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead
+                    class="sticky top-0 bg-slate-100/90 dark:bg-[#151c2e] border-b border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 z-10 backdrop-blur-xs select-none"
+                  >
+                    <tr>
+                      <th
+                        @click="toggleTableSort(widget, 'time')"
+                        class="py-2 px-3 font-semibold text-[11px] cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                        title="Click to toggle time sort (newest/oldest)"
+                      >
+                        <div class="flex items-center gap-1">
+                          <span>Time</span>
+                          <span
+                            v-if="(widget.tableSortBy || 'time') === 'time'"
+                            class="text-[10px] text-blue-500 font-mono"
+                          >
+                            {{ (widget.tableSortOrder || 'desc') === 'asc' ? '▲' : '▼' }}
+                          </span>
+                        </div>
+                      </th>
+                      <th class="py-2 px-3 font-semibold text-[11px]">Host / Target</th>
+                      <th
+                        @click="toggleTableSort(widget, 'value')"
+                        class="py-2 px-3 font-semibold text-[11px] text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
+                        title="Click to sort by value (highest to lowest)"
+                      >
+                        <div class="flex items-center justify-end gap-1">
+                          <span>Value</span>
+                          <span v-if="widget.tableSortBy === 'value'" class="text-[10px] text-blue-500 font-mono">
+                            {{ (widget.tableSortOrder || 'desc') === 'asc' ? '▲' : '▼' }}
+                          </span>
+                        </div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-[#1b2234]">
+                    <tr
+                      v-for="(pt, pIdx) in getProcessedTablePoints(widget)"
+                      :key="pIdx"
+                      :class="[
+                        pt.value === widget.summary?.max && pt.value > (widget.summary?.avg || 0) * 1.5
+                          ? 'bg-amber-500/10 dark:bg-amber-500/15'
+                          : 'hover:bg-blue-50/30 dark:hover:bg-blue-950/20',
+                        'transition-colors',
+                      ]"
                     >
-                      <div class="flex items-center gap-1">
-                        <span>Time</span>
+                      <td class="py-2 px-3 text-slate-700 dark:text-slate-300 font-mono text-[11px]">
+                        {{ formatPointLocalTooltip(pt) || formatPointLocalLabel(pt, widget.timeRange) }}
+                      </td>
+                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[11px] truncate max-w-[130px]">
+                        {{
+                          pt.host ||
+                          (widget.sourceConfig?.targetHost && widget.sourceConfig.targetHost !== 'all'
+                            ? widget.sourceConfig.targetHost
+                            : pt.label || widget.title)
+                        }}
+                      </td>
+                      <td class="py-2 px-3 text-right font-semibold text-slate-900 dark:text-white text-[11px]">
                         <span
-                          v-if="(widget.tableSortBy || 'time') === 'time'"
-                          class="text-[10px] text-blue-500 font-mono"
+                          :class="[
+                            widget.sourceConfig?.colorPalette === 'blue'
+                              ? 'text-blue-600 dark:text-blue-400'
+                              : widget.sourceConfig?.colorPalette === 'amber'
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : widget.sourceConfig?.colorPalette === 'purple'
+                                  ? 'text-purple-600 dark:text-purple-400'
+                                  : 'text-emerald-600 dark:text-emerald-400',
+                          ]"
                         >
-                          {{ (widget.tableSortOrder || 'desc') === 'asc' ? '▲' : '▼' }}
+                          {{ pt.value }}
                         </span>
-                      </div>
-                    </th>
-                    <th class="py-2 px-3 font-semibold text-[11px]">Host / Target</th>
-                    <th
-                      @click="toggleTableSort(widget, 'value')"
-                      class="py-2 px-3 font-semibold text-[11px] text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
-                      title="Click to sort by value (highest to lowest)"
+                        <span class="text-[10px] text-slate-400 ml-1 font-normal">{{ widget.summary?.unit }}</span>
+                        <span
+                          v-if="pt.value === widget.summary?.max && pt.value > (widget.summary?.avg || 0) * 1.5"
+                          class="text-[9px] px-1 py-0.2 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold ml-1.5 uppercase tracking-wider"
+                        >
+                          PEAK
+                        </span>
+                      </td>
+                    </tr>
+                    <tr
+                      v-if="
+                        !widget.points || widget.points.length === 0 || getProcessedTablePoints(widget).length === 0
+                      "
                     >
-                      <div class="flex items-center justify-end gap-1">
-                        <span>Value</span>
-                        <span v-if="widget.tableSortBy === 'value'" class="text-[10px] text-blue-500 font-mono">
-                          {{ (widget.tableSortOrder || 'desc') === 'asc' ? '▲' : '▼' }}
-                        </span>
-                      </div>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-[#1b2234]">
-                  <tr
-                    v-for="(pt, pIdx) in getProcessedTablePoints(widget)"
-                    :key="pIdx"
-                    :class="[
-                      pt.value === widget.summary?.max && pt.value > (widget.summary?.avg || 0) * 1.5
-                        ? 'bg-amber-500/10 dark:bg-amber-500/15'
-                        : 'hover:bg-blue-50/30 dark:hover:bg-blue-950/20',
-                      'transition-colors',
-                    ]"
-                  >
-                    <td class="py-2 px-3 text-slate-700 dark:text-slate-300 font-mono text-[11px]">
-                      {{ formatPointLocalTooltip(pt) || formatPointLocalLabel(pt, widget.timeRange) }}
-                    </td>
-                    <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[11px] truncate max-w-[130px]">
-                      {{
-                        pt.host ||
-                        (widget.sourceConfig?.targetHost && widget.sourceConfig.targetHost !== 'all'
-                          ? widget.sourceConfig.targetHost
-                          : pt.label || widget.title)
-                      }}
-                    </td>
-                    <td class="py-2 px-3 text-right font-semibold text-slate-900 dark:text-white text-[11px]">
-                      <span
-                        :class="[
-                          widget.sourceConfig?.colorPalette === 'blue'
-                            ? 'text-blue-600 dark:text-blue-400'
-                            : widget.sourceConfig?.colorPalette === 'amber'
-                              ? 'text-amber-600 dark:text-amber-400'
-                              : widget.sourceConfig?.colorPalette === 'purple'
-                                ? 'text-purple-600 dark:text-purple-400'
-                                : 'text-emerald-600 dark:text-emerald-400',
-                        ]"
-                      >
-                        {{ pt.value }}
-                      </span>
-                      <span class="text-[10px] text-slate-400 ml-1 font-normal">{{ widget.summary?.unit }}</span>
-                      <span
-                        v-if="pt.value === widget.summary?.max && pt.value > (widget.summary?.avg || 0) * 1.5"
-                        class="text-[9px] px-1 py-0.2 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold ml-1.5 uppercase tracking-wider"
-                      >
-                        PEAK
-                      </span>
-                    </td>
-                  </tr>
-                  <tr
-                    v-if="!widget.points || widget.points.length === 0 || getProcessedTablePoints(widget).length === 0"
-                  >
-                    <td colspan="3" class="py-8 text-center text-slate-400 text-xs">
-                      {{
-                        widget.tableSearch
-                          ? 'No records match filter "' + widget.tableSearch + '"'
-                          : 'No telemetry records found for this time range.'
-                      }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+                      <td colspan="3" class="py-8 text-center text-slate-400 text-xs">
+                        {{
+                          widget.tableSearch
+                            ? 'No records match filter "' + widget.tableSearch + '"'
+                            : 'No telemetry records found for this time range.'
+                        }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 

@@ -900,39 +900,43 @@ onMounted(() => {
         <button
           v-if="selectedSubnet"
           @click="selectedSubnet = null"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer"
+          aria-label="All Subnets"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer"
         >
           <ChevronLeft class="w-4 h-4 text-slate-400" />
-          <span>All Subnets</span>
+          <span class="hidden sm:inline">All Subnets</span>
         </button>
 
         <button
           @click="selectedSubnet ? refreshCurrentSubnet() : fetchSubnets()"
           :disabled="loading || loadingAddresses"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+          aria-label="Refresh"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
         >
           <RotateCw class="w-3.5 h-3.5 text-slate-400" :class="{ 'animate-spin': loading || loadingAddresses }" />
-          <span>Refresh</span>
+          <span class="hidden sm:inline">Refresh</span>
         </button>
 
         <button
           v-if="!selectedSubnet && canManage"
           @click="triggerScanAllSubnets"
           :disabled="scanningAll || loading"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer disabled:opacity-50 border border-slate-200 dark:border-slate-800"
+          aria-label="Scan All Subnets"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer disabled:opacity-50 border border-slate-200 dark:border-slate-800"
           title="Scan all registered subnets in parallel"
         >
           <Radio class="w-3.5 h-3.5 text-slate-400" :class="{ 'animate-pulse text-blue-500': scanningAll }" />
-          <span>{{ scanningAll ? 'Scanning All...' : 'Scan All Subnets' }}</span>
+          <span class="hidden sm:inline">{{ scanningAll ? 'Scanning All...' : 'Scan All Subnets' }}</span>
         </button>
 
         <button
           v-if="!selectedSubnet && canManage"
           @click="openAddSubnetModal"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-sm cursor-pointer"
+          aria-label="Add Subnet"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-sm cursor-pointer"
         >
           <Plus class="w-3.5 h-3.5" />
-          <span>Add Subnet</span>
+          <span class="hidden sm:inline">Add Subnet</span>
         </button>
       </div>
     </div>
@@ -1196,46 +1200,53 @@ onMounted(() => {
             <button
               @click="runSubnetScan(selectedSubnet.id)"
               :disabled="scanningSubnetId === selectedSubnet.id"
-              class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
+              aria-label="Scan Subnet Now"
+              class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center justify-center min-w-10 gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
             >
               <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': scanningSubnetId === selectedSubnet.id }" />
-              <span>{{ scanningSubnetId === selectedSubnet.id ? 'Scanning...' : 'Scan Subnet Now' }}</span>
+              <span class="hidden sm:inline">{{
+                scanningSubnetId === selectedSubnet.id ? 'Scanning...' : 'Scan Subnet Now'
+              }}</span>
             </button>
 
             <button
               v-if="canManage"
               @click="openEditSubnetModal(selectedSubnet)"
-              class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
+              aria-label="Edit Subnet"
+              class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center justify-center min-w-10 gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
               title="Edit Subnet & Scan Schedule"
             >
               <Edit2 class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
-              <span>Edit Subnet</span>
+              <span class="hidden sm:inline">Edit Subnet</span>
             </button>
 
             <button
               v-if="canManage"
               @click="findNextAvailableIP"
-              class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
+              aria-label="Next Available IP"
+              class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center justify-center min-w-10 gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
             >
               <Sparkles class="w-3.5 h-3.5 text-amber-500" />
-              <span>Next Available IP</span>
+              <span class="hidden sm:inline">Next Available IP</span>
             </button>
 
             <button
               v-if="canManage"
               @click="openAddAddressModal()"
-              class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
+              aria-label="Assign IP"
+              class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center justify-center min-w-10 gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
             >
               <Plus class="w-3.5 h-3.5 text-slate-400" />
-              <span>Assign IP</span>
+              <span class="hidden sm:inline">Assign IP</span>
             </button>
 
             <button
               @click="openScanLogsModal"
-              class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
+              aria-label="Scan Logs"
+              class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center justify-center min-w-10 gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
             >
               <History class="w-3.5 h-3.5 text-slate-400" />
-              <span>Scan Logs</span>
+              <span class="hidden sm:inline">Scan Logs</span>
             </button>
           </div>
         </div>

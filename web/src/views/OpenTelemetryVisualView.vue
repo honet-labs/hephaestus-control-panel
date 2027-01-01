@@ -1859,6 +1859,7 @@ onMounted(async () => {
           @click="handleRefresh"
           :disabled="loadingHosts || loadingConfig"
           title="Refresh Fleet Status"
+          aria-label="Refresh Fleet Status"
           class="p-1.5 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer disabled:opacity-50"
         >
           <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loadingHosts || loadingConfig }" />
@@ -1868,7 +1869,8 @@ onMounted(async () => {
         <button
           @click="showTemplateModal = true"
           title="Load Pipeline Templates"
-          class="flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+          aria-label="Templates"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-2.5 py-1.5 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
         >
           <Sparkles class="w-3.5 h-3.5 text-slate-400" />
           <span class="hidden sm:inline">Templates</span>
@@ -1878,7 +1880,8 @@ onMounted(async () => {
         <button
           @click="openHistory"
           title="Deployment History"
-          class="flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+          aria-label="History"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-2.5 py-1.5 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
         >
           <History class="w-3.5 h-3.5 text-slate-400" />
           <span class="hidden sm:inline">History</span>
@@ -1889,10 +1892,11 @@ onMounted(async () => {
           v-if="canManage"
           @click="validateRemoteConfig"
           :disabled="validating || !selectedHost"
-          class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 transition cursor-pointer disabled:opacity-50"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 transition cursor-pointer disabled:opacity-50"
+          aria-label="Validate"
         >
           <CheckCircle2 class="w-3.5 h-3.5 text-slate-400" :class="{ 'animate-spin': validating }" />
-          <span>{{ validating ? 'Validating...' : 'Validate' }}</span>
+          <span class="hidden sm:inline">{{ validating ? 'Validating...' : 'Validate' }}</span>
         </button>
 
         <!-- Save & Deploy Button -->
@@ -1900,10 +1904,11 @@ onMounted(async () => {
           v-if="canManage"
           @click="deployConfig"
           :disabled="saving || !selectedHost"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+          aria-label="Save & Deploy"
         >
           <Save class="w-3.5 h-3.5" :class="{ 'animate-spin': saving }" />
-          <span>{{ saving ? 'Deploying...' : 'Save & Deploy' }}</span>
+          <span class="hidden sm:inline">{{ saving ? 'Deploying...' : 'Save & Deploy' }}</span>
         </button>
 
         <!-- Restart Service Button -->
@@ -1912,6 +1917,7 @@ onMounted(async () => {
           @click="restartService"
           :disabled="restartingService || !selectedHost"
           title="Restart remote OpenTelemetry collector daemon"
+          aria-label="Restart remote OpenTelemetry collector daemon"
           class="p-1.5 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer disabled:opacity-50"
         >
           <Play class="w-4 h-4" :class="{ 'animate-spin': restartingService }" />
@@ -2058,7 +2064,8 @@ onMounted(async () => {
           <button
             @click="viewMode = 'visual'"
             title="Visual Topology Graph"
-            class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center gap-1"
+            aria-label="Topology"
+            class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center justify-center min-w-10 gap-1"
             :class="
               viewMode === 'visual'
                 ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs'
@@ -2072,7 +2079,8 @@ onMounted(async () => {
           <button
             @click="viewMode = 'split'"
             title="Split: Topology & Code Editor"
-            class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center gap-1"
+            aria-label="Split"
+            class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center justify-center min-w-10 gap-1"
             :class="
               viewMode === 'split'
                 ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs'
@@ -2086,7 +2094,8 @@ onMounted(async () => {
           <button
             @click="viewMode = 'code'"
             title="Raw YAML Code Editor"
-            class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center gap-1"
+            aria-label="YAML Editor"
+            class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center justify-center min-w-10 gap-1"
             :class="
               viewMode === 'code'
                 ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs'
@@ -2618,26 +2627,29 @@ onMounted(async () => {
             <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
               <button
                 @click="showNodeRawYaml = !showNodeRawYaml"
-                class="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 dark:bg-[#1a2336] hover:bg-slate-200 dark:hover:bg-[#25324d] rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer"
+                class="flex items-center justify-center min-w-10 gap-1 px-2.5 py-1.5 bg-slate-100 dark:bg-[#1a2336] hover:bg-slate-200 dark:hover:bg-[#25324d] rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer"
                 :title="showNodeRawYaml ? 'Hide YAML code' : 'Show YAML code'"
+                aria-label="View YAML"
               >
                 <FileCode class="w-3.5 h-3.5 text-slate-400" />
-                <span>{{ showNodeRawYaml ? 'Hide YAML' : 'View YAML' }}</span>
+                <span class="hidden sm:inline">{{ showNodeRawYaml ? 'Hide YAML' : 'View YAML' }}</span>
               </button>
 
               <button
                 @click="copyComponentSnippet"
-                class="flex items-center gap-1 px-3 py-1.5 bg-slate-100 dark:bg-[#1a2336] hover:bg-slate-200 dark:hover:bg-[#25324d] rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer"
+                class="flex items-center justify-center min-w-10 gap-1 px-3 py-1.5 bg-slate-100 dark:bg-[#1a2336] hover:bg-slate-200 dark:hover:bg-[#25324d] rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer"
+                aria-label="Copy YAML"
               >
                 <Check v-if="copiedYaml" class="w-3.5 h-3.5 text-emerald-500" />
                 <Copy v-else class="w-3.5 h-3.5 text-slate-400" />
-                <span>{{ copiedYaml ? 'Copied!' : 'Copy YAML' }}</span>
+                <span class="hidden sm:inline">{{ copiedYaml ? 'Copied!' : 'Copy YAML' }}</span>
               </button>
 
               <button
                 @click="closeInspector"
                 class="p-1.5 hover:bg-slate-100 dark:hover:bg-[#1a2336] rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white transition cursor-pointer"
                 title="Close Inspector"
+                aria-label="Close Inspector"
               >
                 <X class="w-4 h-4" />
               </button>

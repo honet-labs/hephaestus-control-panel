@@ -593,9 +593,10 @@ onMounted(async () => {
             <button
               v-if="canManage"
               @click="openAddPeer"
-              class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              class="inline-flex items-center justify-center min-w-10 gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-label="Add VPN user"
             >
-              <Plus class="w-3.5 h-3.5" /> Add VPN user
+              <Plus class="w-3.5 h-3.5" /> <span class="hidden sm:inline">Add VPN user</span>
             </button>
           </div>
           <EmptyState v-if="!cfg.peers?.length" compact title="No VPN users yet">

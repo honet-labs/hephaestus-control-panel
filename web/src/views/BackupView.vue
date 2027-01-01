@@ -1696,6 +1696,7 @@ onMounted(() => {
           @click="fetchAll"
           class="p-2 rounded-lg bg-white dark:bg-[#20242e] hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition shadow-sm"
           title="Refresh Backup Status"
+          aria-label="Refresh Backup Status"
         >
           <RotateCw class="w-4 h-4" :class="{ 'animate-spin': loading }" />
         </button>
@@ -1703,10 +1704,11 @@ onMounted(() => {
         <button
           v-if="canManage"
           @click="openRunBackupModal"
-          class="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition shadow-sm cursor-pointer"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition shadow-sm cursor-pointer"
+          aria-label="Run Backup Now"
         >
           <Play class="w-3.5 h-3.5" />
-          <span>Run Backup Now</span>
+          <span class="hidden sm:inline">Run Backup Now</span>
         </button>
       </div>
     </div>
@@ -1851,10 +1853,11 @@ onMounted(() => {
           <button
             v-if="canManage"
             @click="openAddDBModal"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold transition shadow-sm cursor-pointer"
+            class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold transition shadow-sm cursor-pointer"
+            aria-label="Add Database"
           >
             <Plus class="w-3.5 h-3.5" />
-            <span>Add Database</span>
+            <span class="hidden sm:inline">Add Database</span>
           </button>
         </div>
 
@@ -2251,10 +2254,11 @@ onMounted(() => {
           <button
             v-if="canManage"
             @click="openBackupContainerModal()"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold transition shadow-sm cursor-pointer shrink-0"
+            class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold transition shadow-sm cursor-pointer shrink-0"
+            aria-label="Backup Container"
           >
             <Plus class="w-3.5 h-3.5" />
-            <span>Backup Container</span>
+            <span class="hidden sm:inline">Backup Container</span>
           </button>
         </div>
       </div>
@@ -2477,10 +2481,11 @@ onMounted(() => {
         <button
           v-if="canManage"
           @click="openAddDestModal"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold transition shadow-sm cursor-pointer"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold transition shadow-sm cursor-pointer"
+          aria-label="Add Destination"
         >
           <Plus class="w-3.5 h-3.5" />
-          <span>Add Destination</span>
+          <span class="hidden sm:inline">Add Destination</span>
         </button>
       </div>
 
@@ -2597,10 +2602,11 @@ onMounted(() => {
         <button
           v-if="canManage"
           @click="openAddScheduleModal"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold transition shadow-sm cursor-pointer"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold transition shadow-sm cursor-pointer"
+          aria-label="Add Schedule"
         >
           <Plus class="w-3.5 h-3.5" />
-          <span>Add Schedule</span>
+          <span class="hidden sm:inline">Add Schedule</span>
         </button>
       </div>
 

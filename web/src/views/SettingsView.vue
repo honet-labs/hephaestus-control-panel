@@ -1769,17 +1769,19 @@ onUnmounted(() => {
           <!-- Tune Threads Modal Button -->
           <button
             @click="openThreadModal"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#1b1e26] hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition shadow-sm text-xs font-semibold cursor-pointer"
+            aria-label="Tune Threads"
+            class="inline-flex items-center justify-center gap-1.5 min-w-10 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#1b1e26] hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition shadow-sm text-xs font-semibold cursor-pointer"
             title="Tune Worker Threads & Concurrency"
           >
             <SlidersHorizontal class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-            <span>Tune Threads</span>
+            <span class="hidden sm:inline">Tune Threads</span>
           </button>
 
           <!-- Refresh button -->
           <button
             @click="fetchServices(true)"
             :disabled="loadingServices"
+            aria-label="Refresh services"
             class="p-1.5 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#1b1e26] hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition shadow-sm cursor-pointer disabled:opacity-50"
             title="Refresh services"
           >
@@ -1803,7 +1805,7 @@ onUnmounted(() => {
 
       <!-- 5 Core Columns Table (including T/Q) -->
       <div
-        class="bg-white dark:bg-[#1b1e26] border border-slate-300 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm"
+        class="bg-white dark:bg-[#1b1e26] border border-slate-300 dark:border-slate-800 rounded-xl overflow-x-auto shadow-sm"
       >
         <table class="w-full text-left text-xs border-collapse">
           <thead
@@ -1931,10 +1933,11 @@ onUnmounted(() => {
               isUserModalOpen = true;
               userErrorMsg = '';
             "
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition shadow-sm self-start sm:self-auto"
+            aria-label="Add User"
+            class="flex items-center justify-center gap-1.5 min-w-10 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition shadow-sm self-start sm:self-auto"
           >
             <UserPlus class="w-3.5 h-3.5" />
-            <span>Add User</span>
+            <span class="hidden sm:inline">Add User</span>
           </button>
         </div>
 
@@ -1968,150 +1971,152 @@ onUnmounted(() => {
             <RotateCw class="w-5 h-5 animate-spin mx-auto mb-2 text-blue-500" />
             Loading user accounts...
           </div>
-          <table v-else class="w-full text-left text-xs">
-            <thead
-              class="bg-slate-50 dark:bg-[#20242e] text-slate-600 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
-            >
-              <tr>
-                <th class="p-3">User</th>
-                <th class="p-3">Assigned Role</th>
-                <th class="p-3">Feature Access Overview</th>
-                <th class="p-3">Created</th>
-                <th class="p-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
-              <tr v-for="u in users" :key="u.id" class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition">
-                <td class="p-3">
-                  <div class="flex items-center gap-2.5">
-                    <div
-                      class="w-7 h-7 rounded-full bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 flex items-center justify-center font-bold text-xs"
-                    >
-                      {{ u.username.substring(0, 2).toUpperCase() }}
-                    </div>
-                    <div>
-                      <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                        <span>{{ u.username }}</span>
-                        <span
-                          v-if="u.id === authStore.user?.id"
-                          class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300"
-                        >
-                          YOU
-                        </span>
-                        <span
-                          v-if="u.forcePasswordChange"
-                          class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400"
-                        >
-                          RESET PENDING
-                        </span>
-                        <span
-                          class="px-1.5 py-0.2 rounded text-[9px] font-bold"
-                          :class="
-                            u.mfaEnabled
-                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400'
-                              : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-                          "
-                        >
-                          {{ u.mfaEnabled ? 'MFA ON' : 'MFA OFF' }}
-                        </span>
-                        <span
-                          v-if="u.email"
-                          class="px-1.5 py-0.2 rounded text-[9px] font-bold"
-                          :class="
-                            u.emailVerified
-                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400'
-                              : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
-                          "
-                        >
-                          {{ u.emailVerified ? 'EMAIL VERIFIED' : 'EMAIL UNVERIFIED' }}
-                        </span>
+          <div v-else class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead
+                class="bg-slate-50 dark:bg-[#20242e] text-slate-600 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
+              >
+                <tr>
+                  <th class="p-3">User</th>
+                  <th class="p-3">Assigned Role</th>
+                  <th class="p-3">Feature Access Overview</th>
+                  <th class="p-3">Created</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
+                <tr v-for="u in users" :key="u.id" class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition">
+                  <td class="p-3">
+                    <div class="flex items-center gap-2.5">
+                      <div
+                        class="w-7 h-7 rounded-full bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 flex items-center justify-center font-bold text-xs"
+                      >
+                        {{ u.username.substring(0, 2).toUpperCase() }}
                       </div>
-                      <span class="text-[10px] text-slate-400 font-mono"
-                        >UID: #{{ u.id }}<template v-if="u.email"> · {{ u.email }}</template></span
+                      <div>
+                        <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <span>{{ u.username }}</span>
+                          <span
+                            v-if="u.id === authStore.user?.id"
+                            class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300"
+                          >
+                            YOU
+                          </span>
+                          <span
+                            v-if="u.forcePasswordChange"
+                            class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400"
+                          >
+                            RESET PENDING
+                          </span>
+                          <span
+                            class="px-1.5 py-0.2 rounded text-[9px] font-bold"
+                            :class="
+                              u.mfaEnabled
+                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400'
+                                : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                            "
+                          >
+                            {{ u.mfaEnabled ? 'MFA ON' : 'MFA OFF' }}
+                          </span>
+                          <span
+                            v-if="u.email"
+                            class="px-1.5 py-0.2 rounded text-[9px] font-bold"
+                            :class="
+                              u.emailVerified
+                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400'
+                                : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
+                            "
+                          >
+                            {{ u.emailVerified ? 'EMAIL VERIFIED' : 'EMAIL UNVERIFIED' }}
+                          </span>
+                        </div>
+                        <span class="text-[10px] text-slate-400 font-mono"
+                          >UID: #{{ u.id }}<template v-if="u.email"> · {{ u.email }}</template></span
+                        >
+                      </div>
+                    </div>
+                  </td>
+                  <td class="p-3">
+                    <div class="flex items-center gap-2">
+                      <select
+                        :value="u.role"
+                        @change="(e: any) => updateUserRole(u, e.target.value)"
+                        :disabled="u.id === authStore.user?.id && u.role === 'ADMIN'"
+                        class="bg-slate-100 dark:bg-[#14161b] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                      >
+                        <option v-for="r in roles" :key="r.id" :value="r.name">
+                          {{ r.name }}
+                        </option>
+                      </select>
+                    </div>
+                  </td>
+                  <td class="p-3">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span
+                        v-if="u.role === 'ADMIN'"
+                        class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700"
+                      >
+                        Full Unrestricted Access (All Features)
+                      </span>
+                      <template v-else>
+                        <span
+                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30"
+                        >
+                          {{ Object.values(u.permissions || {}).filter((p) => p === 'manage').length }} Manage
+                        </span>
+                        <span
+                          class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-500/30"
+                        >
+                          {{ Object.values(u.permissions || {}).filter((p) => p === 'read').length }} Read Only
+                        </span>
+                      </template>
+                    </div>
+                  </td>
+                  <td class="p-3 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
+                    {{ u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '-' }}
+                  </td>
+                  <td class="p-3 text-right">
+                    <div class="flex items-center justify-end gap-1">
+                      <button
+                        @click="openEditUserModal(u)"
+                        class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                        title="Edit User Account"
+                      >
+                        <Edit3 class="w-4 h-4" />
+                      </button>
+                      <button
+                        v-if="u.email && !u.emailVerified"
+                        @click="resendVerification(u)"
+                        class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                        title="Resend verification email"
+                      >
+                        <Mail class="w-4 h-4" />
+                      </button>
+                      <button
+                        v-if="u.mfaEnabled && u.id !== authStore.user?.id"
+                        @click="resetUserMFA(u)"
+                        class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                        title="Reset MFA"
+                      >
+                        <RefreshCw class="w-4 h-4" />
+                      </button>
+                      <button
+                        v-if="u.id !== authStore.user?.id"
+                        @click="openDeleteUserModal(u)"
+                        class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
+                        title="Delete User Account"
+                      >
+                        <Trash2 class="w-4 h-4" />
+                      </button>
+                      <span v-else class="text-[10px] text-slate-400 dark:text-slate-500 italic px-1 select-none"
+                        >Self</span
                       >
                     </div>
-                  </div>
-                </td>
-                <td class="p-3">
-                  <div class="flex items-center gap-2">
-                    <select
-                      :value="u.role"
-                      @change="(e: any) => updateUserRole(u, e.target.value)"
-                      :disabled="u.id === authStore.user?.id && u.role === 'ADMIN'"
-                      class="bg-slate-100 dark:bg-[#14161b] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 transition cursor-pointer"
-                    >
-                      <option v-for="r in roles" :key="r.id" :value="r.name">
-                        {{ r.name }}
-                      </option>
-                    </select>
-                  </div>
-                </td>
-                <td class="p-3">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span
-                      v-if="u.role === 'ADMIN'"
-                      class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700"
-                    >
-                      Full Unrestricted Access (All Features)
-                    </span>
-                    <template v-else>
-                      <span
-                        class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30"
-                      >
-                        {{ Object.values(u.permissions || {}).filter((p) => p === 'manage').length }} Manage
-                      </span>
-                      <span
-                        class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-500/30"
-                      >
-                        {{ Object.values(u.permissions || {}).filter((p) => p === 'read').length }} Read Only
-                      </span>
-                    </template>
-                  </div>
-                </td>
-                <td class="p-3 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
-                  {{ u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '-' }}
-                </td>
-                <td class="p-3 text-right">
-                  <div class="flex items-center justify-end gap-1">
-                    <button
-                      @click="openEditUserModal(u)"
-                      class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                      title="Edit User Account"
-                    >
-                      <Edit3 class="w-4 h-4" />
-                    </button>
-                    <button
-                      v-if="u.email && !u.emailVerified"
-                      @click="resendVerification(u)"
-                      class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                      title="Resend verification email"
-                    >
-                      <Mail class="w-4 h-4" />
-                    </button>
-                    <button
-                      v-if="u.mfaEnabled && u.id !== authStore.user?.id"
-                      @click="resetUserMFA(u)"
-                      class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                      title="Reset MFA"
-                    >
-                      <RefreshCw class="w-4 h-4" />
-                    </button>
-                    <button
-                      v-if="u.id !== authStore.user?.id"
-                      @click="openDeleteUserModal(u)"
-                      class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
-                      title="Delete User Account"
-                    >
-                      <Trash2 class="w-4 h-4" />
-                    </button>
-                    <span v-else class="text-[10px] text-slate-400 dark:text-slate-500 italic px-1 select-none"
-                      >Self</span
-                    >
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -2265,10 +2270,11 @@ onUnmounted(() => {
           </div>
           <button
             @click="openCreateRoleModal"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs transition shadow-sm self-start sm:self-auto"
+            aria-label="New Custom Role"
+            class="flex items-center justify-center gap-1.5 min-w-10 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs transition shadow-sm self-start sm:self-auto"
           >
             <Plus class="w-3.5 h-3.5" />
-            <span>New Custom Role</span>
+            <span class="hidden sm:inline">New Custom Role</span>
           </button>
         </div>
 
@@ -2796,10 +2802,11 @@ onUnmounted(() => {
 
         <button
           @click="refreshCurrentLogs"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition shadow-sm self-start sm:self-auto cursor-pointer"
+          aria-label="Refresh"
+          class="flex items-center justify-center gap-1.5 min-w-10 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition shadow-sm self-start sm:self-auto cursor-pointer"
         >
           <RotateCw class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" :class="{ 'animate-spin': loadingLogs }" />
-          <span>Refresh</span>
+          <span class="hidden sm:inline">Refresh</span>
         </button>
       </div>
 
@@ -2808,80 +2815,82 @@ onUnmounted(() => {
         v-if="logViewMode === 'audit'"
         class="bg-white dark:bg-[#141824] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm"
       >
-        <table class="w-full text-left text-xs">
-          <thead
-            class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
-          >
-            <tr>
-              <th class="p-3 w-44">Timestamp</th>
-              <th class="p-3 w-32">Actor / User</th>
-              <th class="p-3 w-32">Src IP</th>
-              <th class="p-3 w-24">Module</th>
-              <th class="p-3 w-36">Action</th>
-              <th class="p-3">Details</th>
-              <th class="p-3 w-28 text-right">Status</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200">
-            <tr
-              v-for="log in auditLogs"
-              :key="log.id"
-              class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition"
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead
+              class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
             >
-              <td class="p-3 text-slate-500 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap">
-                {{ new Date(log.timestamp).toLocaleString() }}
-              </td>
-              <td class="p-3 font-semibold text-slate-900 dark:text-white">
-                <span
-                  v-if="log.username"
-                  class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-mono text-[11px]"
-                >
-                  {{ log.username }}
-                </span>
-                <span v-else class="text-slate-400 dark:text-slate-500 italic text-[11px]"> Anonymous </span>
-              </td>
-              <td class="p-3 font-mono text-slate-600 dark:text-slate-300 text-[11px] whitespace-nowrap">
-                <span
-                  v-if="log.ipAddress"
-                  class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px]"
-                >
-                  {{ log.ipAddress }}
-                </span>
-                <span v-else class="text-slate-400 dark:text-slate-500 italic text-[11px]">-</span>
-              </td>
-              <td class="p-3">
-                <span
-                  class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px]"
-                >
-                  {{ log.module }}
-                </span>
-              </td>
-              <td class="p-3 font-medium">
-                {{ log.action }}
-              </td>
-              <td class="p-3 text-slate-600 dark:text-slate-300 font-mono text-[11px] break-all">
-                {{ log.details }}
-              </td>
-              <td class="p-3 text-right">
-                <span
-                  class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"
-                  :class="
-                    log.status === 'SUCCESS'
-                      ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'
-                      : 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400'
-                  "
-                >
-                  {{ log.status }}
-                </span>
-              </td>
-            </tr>
-            <tr v-if="auditLogs.length === 0">
-              <td colspan="7" class="p-8 text-center text-slate-400 dark:text-slate-500">
-                No security or user activity logs recorded yet.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              <tr>
+                <th class="p-3 w-44">Timestamp</th>
+                <th class="p-3 w-32">Actor / User</th>
+                <th class="p-3 w-32">Src IP</th>
+                <th class="p-3 w-24">Module</th>
+                <th class="p-3 w-36">Action</th>
+                <th class="p-3">Details</th>
+                <th class="p-3 w-28 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200">
+              <tr
+                v-for="log in auditLogs"
+                :key="log.id"
+                class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition"
+              >
+                <td class="p-3 text-slate-500 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap">
+                  {{ new Date(log.timestamp).toLocaleString() }}
+                </td>
+                <td class="p-3 font-semibold text-slate-900 dark:text-white">
+                  <span
+                    v-if="log.username"
+                    class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-mono text-[11px]"
+                  >
+                    {{ log.username }}
+                  </span>
+                  <span v-else class="text-slate-400 dark:text-slate-500 italic text-[11px]"> Anonymous </span>
+                </td>
+                <td class="p-3 font-mono text-slate-600 dark:text-slate-300 text-[11px] whitespace-nowrap">
+                  <span
+                    v-if="log.ipAddress"
+                    class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px]"
+                  >
+                    {{ log.ipAddress }}
+                  </span>
+                  <span v-else class="text-slate-400 dark:text-slate-500 italic text-[11px]">-</span>
+                </td>
+                <td class="p-3">
+                  <span
+                    class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px]"
+                  >
+                    {{ log.module }}
+                  </span>
+                </td>
+                <td class="p-3 font-medium">
+                  {{ log.action }}
+                </td>
+                <td class="p-3 text-slate-600 dark:text-slate-300 font-mono text-[11px] break-all">
+                  {{ log.details }}
+                </td>
+                <td class="p-3 text-right">
+                  <span
+                    class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"
+                    :class="
+                      log.status === 'SUCCESS'
+                        ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'
+                        : 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400'
+                    "
+                  >
+                    {{ log.status }}
+                  </span>
+                </td>
+              </tr>
+              <tr v-if="auditLogs.length === 0">
+                <td colspan="7" class="p-8 text-center text-slate-400 dark:text-slate-500">
+                  No security or user activity logs recorded yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Table 2: System Console Logs -->
@@ -2988,11 +2997,12 @@ onUnmounted(() => {
             <button
               @click="exportSystemLogs"
               :disabled="systemLogs.length === 0"
-              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition disabled:opacity-50"
+              aria-label="Export"
+              class="flex items-center justify-center gap-1.5 min-w-10 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition disabled:opacity-50"
               title="Export visible logs as JSON"
             >
               <Download class="w-3.5 h-3.5 text-slate-400" />
-              <span>Export</span>
+              <span class="hidden sm:inline">Export</span>
             </button>
           </div>
         </div>
@@ -3001,247 +3011,249 @@ onUnmounted(() => {
         <div
           class="bg-white dark:bg-[#141824] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm"
         >
-          <table class="w-full text-left text-xs font-mono">
-            <thead
-              class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
-            >
-              <tr>
-                <th class="p-3 w-8"></th>
-                <th class="p-3 w-44">Timestamp</th>
-                <th class="p-3 w-20">Level</th>
-                <th class="p-3 w-24">Module</th>
-                <th class="p-3">Log Message & Details</th>
-                <th class="p-3 w-24 text-right font-sans">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200">
-              <template v-for="(log, idx) in systemLogs" :key="idx">
-                <tr
-                  @click="toggleExpandLog(idx)"
-                  class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition cursor-pointer select-text"
-                  :class="{ 'bg-slate-50/60 dark:bg-slate-800/20': expandedLogIndex === idx }"
-                >
-                  <!-- Expand Icon -->
-                  <td class="p-3 text-center">
-                    <ChevronDown v-if="expandedLogIndex === idx" class="w-3.5 h-3.5 text-slate-400" />
-                    <ChevronRight v-else class="w-3.5 h-3.5 text-slate-400" />
-                  </td>
-
-                  <!-- Timestamp -->
-                  <td class="p-3 text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
-                    {{ log.timestamp }}
-                  </td>
-
-                  <!-- Level Badge -->
-                  <td class="p-3">
-                    <span
-                      class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
-                      :class="[
-                        log.level === 'ERROR'
-                          ? 'bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400'
-                          : log.level === 'WARN'
-                            ? 'bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400'
-                            : log.level === 'DEBUG'
-                              ? 'bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
-                              : 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400',
-                      ]"
-                    >
-                      {{ log.level }}
-                    </span>
-                  </td>
-
-                  <!-- Module -->
-                  <td class="p-3">
-                    <span
-                      class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px]"
-                    >
-                      {{ log.module }}
-                    </span>
-                  </td>
-
-                  <!-- Message with contextual pills -->
-                  <td class="p-3 text-slate-800 dark:text-slate-200 break-all leading-relaxed">
-                    <div
-                      class="flex flex-wrap items-center gap-1.5 mb-1"
-                      v-if="log.fields && (log.fields.method || log.fields.status || log.fields.client_ip)"
-                    >
-                      <!-- HTTP Method -->
-                      <span
-                        v-if="log.fields.method"
-                        class="px-1.5 py-0.2 rounded text-[10px] font-bold"
-                        :class="[
-                          log.fields.method === 'GET'
-                            ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
-                            : log.fields.method === 'POST'
-                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                              : log.fields.method === 'DELETE'
-                                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-                                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20',
-                        ]"
-                      >
-                        {{ log.fields.method }}
-                      </span>
-
-                      <!-- HTTP Status Code -->
-                      <span
-                        v-if="log.fields.status"
-                        class="px-1.5 py-0.2 rounded text-[10px] font-bold"
-                        :class="[
-                          log.fields.status >= 500
-                            ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-                            : log.fields.status >= 400
-                              ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-                              : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
-                        ]"
-                      >
-                        {{ log.fields.status }}
-                      </span>
-
-                      <!-- Client IP -->
-                      <span
-                        v-if="log.fields.client_ip"
-                        class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-[10px]"
-                      >
-                        {{ log.fields.client_ip }}
-                      </span>
-
-                      <!-- Latency -->
-                      <span
-                        v-if="log.fields.latency_ms !== undefined"
-                        class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 text-[10px]"
-                      >
-                        {{ log.fields.latency_ms }} ms
-                      </span>
-                    </div>
-
-                    <span class="text-xs font-mono">{{ log.message }}</span>
-                  </td>
-
-                  <!-- Action / Copy -->
-                  <td class="p-3 text-right shrink-0" @click.stop>
-                    <button
-                      @click="copyLogContent(log, idx)"
-                      class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-sans font-medium transition inline-flex items-center gap-1 border border-slate-200 dark:border-slate-700"
-                    >
-                      <Check v-if="copiedLogIndex === idx" class="w-3 h-3 text-emerald-500" />
-                      <Copy v-else class="w-3 h-3 text-slate-400" />
-                      <span>{{ copiedLogIndex === idx ? 'Copied' : 'Copy' }}</span>
-                    </button>
-                  </td>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono">
+              <thead
+                class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800"
+              >
+                <tr>
+                  <th class="p-3 w-8"></th>
+                  <th class="p-3 w-44">Timestamp</th>
+                  <th class="p-3 w-20">Level</th>
+                  <th class="p-3 w-24">Module</th>
+                  <th class="p-3">Log Message & Details</th>
+                  <th class="p-3 w-24 text-right font-sans">Actions</th>
                 </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200">
+                <template v-for="(log, idx) in systemLogs" :key="idx">
+                  <tr
+                    @click="toggleExpandLog(idx)"
+                    class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition cursor-pointer select-text"
+                    :class="{ 'bg-slate-50/60 dark:bg-slate-800/20': expandedLogIndex === idx }"
+                  >
+                    <!-- Expand Icon -->
+                    <td class="p-3 text-center">
+                      <ChevronDown v-if="expandedLogIndex === idx" class="w-3.5 h-3.5 text-slate-400" />
+                      <ChevronRight v-else class="w-3.5 h-3.5 text-slate-400" />
+                    </td>
 
-                <!-- Expanded Details Row -->
-                <tr
-                  v-if="expandedLogIndex === idx"
-                  class="bg-slate-50/90 dark:bg-[#0c0f17] border-y border-slate-200 dark:border-slate-800/80"
-                >
-                  <td colspan="6" class="p-4 space-y-3">
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-sans">
-                      <div
-                        class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
-                      >
-                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
-                          >Timestamp (ISO)</span
-                        >
-                        <span class="font-mono text-slate-800 dark:text-slate-200 text-xs">{{ log.timestamp }}</span>
-                      </div>
-                      <div
-                        class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
-                      >
-                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
-                          >Module / Level</span
-                        >
-                        <span class="font-mono text-slate-800 dark:text-slate-200 text-xs"
-                          >{{ log.module }} • {{ log.level }}</span
-                        >
-                      </div>
-                      <div
-                        v-if="log.fields?.client_ip"
-                        class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
-                      >
-                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
-                          >Client IP / Origin</span
-                        >
-                        <span class="font-mono text-slate-800 dark:text-slate-200 text-xs">{{
-                          log.fields.client_ip
-                        }}</span>
-                      </div>
-                      <div
-                        v-if="log.fields?.latency_ms !== undefined"
-                        class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
-                      >
-                        <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
-                          >Latency / Execution</span
-                        >
-                        <span class="font-mono text-slate-800 dark:text-slate-200 text-xs"
-                          >{{ log.fields.latency_ms }} ms</span
-                        >
-                      </div>
-                    </div>
+                    <!-- Timestamp -->
+                    <td class="p-3 text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+                      {{ log.timestamp }}
+                    </td>
 
-                    <!-- User Agent / Path / Query if available -->
-                    <div
-                      v-if="log.fields?.user_agent || log.fields?.path || log.fields?.query"
-                      class="bg-white dark:bg-[#141824] p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs font-sans"
-                    >
-                      <div v-if="log.fields?.path" class="flex items-center gap-2">
-                        <span class="text-[10px] text-slate-400 uppercase font-bold w-24 shrink-0">Path:</span>
-                        <span class="font-mono text-slate-800 dark:text-slate-200">{{ log.fields.path }}</span>
-                      </div>
-                      <div v-if="log.fields?.query" class="flex items-center gap-2">
-                        <span class="text-[10px] text-slate-400 uppercase font-bold w-24 shrink-0">Query:</span>
-                        <span class="font-mono text-slate-800 dark:text-slate-200">{{ log.fields.query }}</span>
-                      </div>
-                      <div v-if="log.fields?.user_agent" class="flex items-start gap-2">
-                        <span class="text-[10px] text-slate-400 uppercase font-bold w-24 shrink-0 mt-0.5"
-                          >User-Agent:</span
-                        >
-                        <span class="font-mono text-slate-600 dark:text-slate-400 text-[11px] break-all">{{
-                          log.fields.user_agent
-                        }}</span>
-                      </div>
-                      <div
-                        v-if="log.fields?.error"
-                        class="flex items-start gap-2 pt-1 border-t border-slate-100 dark:border-slate-800"
+                    <!-- Level Badge -->
+                    <td class="p-3">
+                      <span
+                        class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
+                        :class="[
+                          log.level === 'ERROR'
+                            ? 'bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400'
+                            : log.level === 'WARN'
+                              ? 'bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400'
+                              : log.level === 'DEBUG'
+                                ? 'bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                                : 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400',
+                        ]"
                       >
-                        <span class="text-[10px] text-rose-500 uppercase font-bold w-24 shrink-0 mt-0.5">Error:</span>
-                        <span class="font-mono text-rose-600 dark:text-rose-400 text-[11px] break-all">{{
-                          log.fields.error
-                        }}</span>
-                      </div>
-                    </div>
+                        {{ log.level }}
+                      </span>
+                    </td>
 
-                    <!-- Raw JSON Payload View -->
-                    <div class="space-y-1">
-                      <div class="flex items-center justify-between">
+                    <!-- Module -->
+                    <td class="p-3">
+                      <span
+                        class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px]"
+                      >
+                        {{ log.module }}
+                      </span>
+                    </td>
+
+                    <!-- Message with contextual pills -->
+                    <td class="p-3 text-slate-800 dark:text-slate-200 break-all leading-relaxed">
+                      <div
+                        class="flex flex-wrap items-center gap-1.5 mb-1"
+                        v-if="log.fields && (log.fields.method || log.fields.status || log.fields.client_ip)"
+                      >
+                        <!-- HTTP Method -->
                         <span
-                          class="text-[10px] text-slate-500 dark:text-slate-400 font-sans uppercase font-bold tracking-wider"
-                          >Raw Entry Payload</span
+                          v-if="log.fields.method"
+                          class="px-1.5 py-0.2 rounded text-[10px] font-bold"
+                          :class="[
+                            log.fields.method === 'GET'
+                              ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
+                              : log.fields.method === 'POST'
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                                : log.fields.method === 'DELETE'
+                                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+                                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20',
+                          ]"
                         >
-                        <button
-                          @click="copyLogContent(log, idx)"
-                          class="text-[10px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-sans inline-flex items-center gap-1"
+                          {{ log.fields.method }}
+                        </span>
+
+                        <!-- HTTP Status Code -->
+                        <span
+                          v-if="log.fields.status"
+                          class="px-1.5 py-0.2 rounded text-[10px] font-bold"
+                          :class="[
+                            log.fields.status >= 500
+                              ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+                              : log.fields.status >= 400
+                                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
+                          ]"
                         >
-                          <Copy class="w-3 h-3 text-slate-400" />
-                          <span>Copy Raw JSON</span>
-                        </button>
+                          {{ log.fields.status }}
+                        </span>
+
+                        <!-- Client IP -->
+                        <span
+                          v-if="log.fields.client_ip"
+                          class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-[10px]"
+                        >
+                          {{ log.fields.client_ip }}
+                        </span>
+
+                        <!-- Latency -->
+                        <span
+                          v-if="log.fields.latency_ms !== undefined"
+                          class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 text-[10px]"
+                        >
+                          {{ log.fields.latency_ms }} ms
+                        </span>
                       </div>
-                      <pre
-                        class="bg-white dark:bg-[#080b11] p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px] text-slate-800 dark:text-slate-300 font-mono overflow-x-auto max-h-48 leading-relaxed"
-                        >{{ JSON.stringify(log, null, 2) }}</pre>
-                    </div>
+
+                      <span class="text-xs font-mono">{{ log.message }}</span>
+                    </td>
+
+                    <!-- Action / Copy -->
+                    <td class="p-3 text-right shrink-0" @click.stop>
+                      <button
+                        @click="copyLogContent(log, idx)"
+                        class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-sans font-medium transition inline-flex items-center gap-1 border border-slate-200 dark:border-slate-700"
+                      >
+                        <Check v-if="copiedLogIndex === idx" class="w-3 h-3 text-emerald-500" />
+                        <Copy v-else class="w-3 h-3 text-slate-400" />
+                        <span>{{ copiedLogIndex === idx ? 'Copied' : 'Copy' }}</span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Expanded Details Row -->
+                  <tr
+                    v-if="expandedLogIndex === idx"
+                    class="bg-slate-50/90 dark:bg-[#0c0f17] border-y border-slate-200 dark:border-slate-800/80"
+                  >
+                    <td colspan="6" class="p-4 space-y-3">
+                      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-sans">
+                        <div
+                          class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
+                        >
+                          <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
+                            >Timestamp (ISO)</span
+                          >
+                          <span class="font-mono text-slate-800 dark:text-slate-200 text-xs">{{ log.timestamp }}</span>
+                        </div>
+                        <div
+                          class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
+                        >
+                          <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
+                            >Module / Level</span
+                          >
+                          <span class="font-mono text-slate-800 dark:text-slate-200 text-xs"
+                            >{{ log.module }} • {{ log.level }}</span
+                          >
+                        </div>
+                        <div
+                          v-if="log.fields?.client_ip"
+                          class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
+                        >
+                          <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
+                            >Client IP / Origin</span
+                          >
+                          <span class="font-mono text-slate-800 dark:text-slate-200 text-xs">{{
+                            log.fields.client_ip
+                          }}</span>
+                        </div>
+                        <div
+                          v-if="log.fields?.latency_ms !== undefined"
+                          class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
+                        >
+                          <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider"
+                            >Latency / Execution</span
+                          >
+                          <span class="font-mono text-slate-800 dark:text-slate-200 text-xs"
+                            >{{ log.fields.latency_ms }} ms</span
+                          >
+                        </div>
+                      </div>
+
+                      <!-- User Agent / Path / Query if available -->
+                      <div
+                        v-if="log.fields?.user_agent || log.fields?.path || log.fields?.query"
+                        class="bg-white dark:bg-[#141824] p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs font-sans"
+                      >
+                        <div v-if="log.fields?.path" class="flex items-center gap-2">
+                          <span class="text-[10px] text-slate-400 uppercase font-bold w-24 shrink-0">Path:</span>
+                          <span class="font-mono text-slate-800 dark:text-slate-200">{{ log.fields.path }}</span>
+                        </div>
+                        <div v-if="log.fields?.query" class="flex items-center gap-2">
+                          <span class="text-[10px] text-slate-400 uppercase font-bold w-24 shrink-0">Query:</span>
+                          <span class="font-mono text-slate-800 dark:text-slate-200">{{ log.fields.query }}</span>
+                        </div>
+                        <div v-if="log.fields?.user_agent" class="flex items-start gap-2">
+                          <span class="text-[10px] text-slate-400 uppercase font-bold w-24 shrink-0 mt-0.5"
+                            >User-Agent:</span
+                          >
+                          <span class="font-mono text-slate-600 dark:text-slate-400 text-[11px] break-all">{{
+                            log.fields.user_agent
+                          }}</span>
+                        </div>
+                        <div
+                          v-if="log.fields?.error"
+                          class="flex items-start gap-2 pt-1 border-t border-slate-100 dark:border-slate-800"
+                        >
+                          <span class="text-[10px] text-rose-500 uppercase font-bold w-24 shrink-0 mt-0.5">Error:</span>
+                          <span class="font-mono text-rose-600 dark:text-rose-400 text-[11px] break-all">{{
+                            log.fields.error
+                          }}</span>
+                        </div>
+                      </div>
+
+                      <!-- Raw JSON Payload View -->
+                      <div class="space-y-1">
+                        <div class="flex items-center justify-between">
+                          <span
+                            class="text-[10px] text-slate-500 dark:text-slate-400 font-sans uppercase font-bold tracking-wider"
+                            >Raw Entry Payload</span
+                          >
+                          <button
+                            @click="copyLogContent(log, idx)"
+                            class="text-[10px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-sans inline-flex items-center gap-1"
+                          >
+                            <Copy class="w-3 h-3 text-slate-400" />
+                            <span>Copy Raw JSON</span>
+                          </button>
+                        </div>
+                        <pre
+                          class="bg-white dark:bg-[#080b11] p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px] text-slate-800 dark:text-slate-300 font-mono overflow-x-auto max-h-48 leading-relaxed"
+                          >{{ JSON.stringify(log, null, 2) }}</pre>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+
+                <!-- Empty State -->
+                <tr v-if="systemLogs.length === 0">
+                  <td colspan="6" class="p-8 text-center text-slate-400 dark:text-slate-500 font-sans text-xs">
+                    No system log events matched your search or filters.
                   </td>
                 </tr>
-              </template>
-
-              <!-- Empty State -->
-              <tr v-if="systemLogs.length === 0">
-                <td colspan="6" class="p-8 text-center text-slate-400 dark:text-slate-500 font-sans text-xs">
-                  No system log events matched your search or filters.
-                </td>
-              </tr>
-            </tbody>
-          </table>
+              </tbody>
+            </table>
+          </div>
 
           <!-- Footer Count -->
           <div

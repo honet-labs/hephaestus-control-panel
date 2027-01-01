@@ -1665,10 +1665,11 @@ onMounted(() => {
 
         <button
           @click="router.push('/connections')"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer shadow-sm"
+          aria-label="Connections"
+          class="flex items-center justify-center gap-1.5 min-w-10 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer shadow-sm"
         >
           <ExternalLink class="w-3.5 h-3.5 text-slate-400" />
-          <span>Connections</span>
+          <span class="hidden sm:inline">Connections</span>
         </button>
       </div>
     </div>
@@ -1727,37 +1728,41 @@ onMounted(() => {
           <button
             @click="runValidation"
             :disabled="isValidating"
-            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800 disabled:opacity-50"
+            :aria-label="isValidating ? 'Validating...' : 'Validate'"
+            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 min-w-10 cursor-pointer border border-slate-200 dark:border-slate-800 disabled:opacity-50"
           >
             <RotateCw v-if="isValidating" class="w-3.5 h-3.5 text-blue-500 animate-spin" />
             <Check v-else class="w-3.5 h-3.5 text-slate-400" />
-            <span>{{ isValidating ? 'Validating...' : 'Validate' }}</span>
+            <span class="hidden sm:inline">{{ isValidating ? 'Validating...' : 'Validate' }}</span>
           </button>
 
           <button
             @click="activeRightTab = 'diff'"
-            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
+            aria-label="Preview Diff"
+            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 min-w-10 cursor-pointer border border-slate-200 dark:border-slate-800"
           >
             <FileDiff class="w-3.5 h-3.5 text-slate-400" />
-            <span>Preview Diff</span>
+            <span class="hidden sm:inline">Preview Diff</span>
           </button>
 
           <button
             @click="saveDraft"
-            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
+            aria-label="Save Draft"
+            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 min-w-10 cursor-pointer border border-slate-200 dark:border-slate-800"
           >
             <Save class="w-3.5 h-3.5 text-slate-400" />
-            <span>Save Draft</span>
+            <span class="hidden sm:inline">Save Draft</span>
           </button>
 
           <button
             @click="handleSaveAndRestart"
             :disabled="saving || !canManage"
             :title="!canManage ? 'You do not have permission to modify Prometheus configuration' : ''"
-            class="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+            :aria-label="saving ? 'Deploying...' : 'Save & Restart'"
+            class="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 min-w-10 shadow-sm cursor-pointer"
           >
             <Play class="w-3.5 h-3.5" />
-            <span>{{ saving ? 'Deploying...' : 'Save & Restart' }}</span>
+            <span class="hidden sm:inline">{{ saving ? 'Deploying...' : 'Save & Restart' }}</span>
           </button>
         </div>
       </div>
@@ -1821,14 +1826,16 @@ onMounted(() => {
               <button
                 @click="runValidation"
                 :disabled="isValidating"
-                class="px-2.5 py-1 bg-white hover:bg-slate-50 dark:bg-[#161d2d] dark:hover:bg-[#1e273d] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/60 rounded text-[10px] font-bold transition cursor-pointer disabled:opacity-50 flex items-center gap-1 shadow-xs"
+                :aria-label="isValidating ? 'Validating...' : 'Validate Again'"
+                class="px-2.5 py-1 bg-white hover:bg-slate-50 dark:bg-[#161d2d] dark:hover:bg-[#1e273d] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/60 rounded text-[10px] font-bold transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1 min-w-10 shadow-xs"
               >
                 <RotateCw v-if="isValidating" class="w-3 h-3 animate-spin" />
-                <span>{{ isValidating ? 'Validating...' : 'Validate Again' }}</span>
+                <span class="hidden sm:inline">{{ isValidating ? 'Validating...' : 'Validate Again' }}</span>
               </button>
               <button
                 @click="showValidationResults = false"
                 title="Close validation results"
+                aria-label="Close validation results"
                 class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded transition cursor-pointer"
               >
                 <X class="w-4 h-4" />
@@ -2143,10 +2150,11 @@ onMounted(() => {
                   </span>
                   <button
                     @click="openAddJobModal"
-                    class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+                    aria-label="Add Job"
+                    class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 min-w-10 shadow-sm cursor-pointer"
                   >
                     <Plus class="w-3.5 h-3.5" />
-                    <span>Add Job</span>
+                    <span class="hidden sm:inline">Add Job</span>
                   </button>
                 </div>
               </div>
@@ -2441,6 +2449,7 @@ onMounted(() => {
                     @click="copyYamlToClipboard"
                     class="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                     title="Copy Job Snippet"
+                    aria-label="Copy Job Snippet"
                   >
                     <Copy class="w-3.5 h-3.5" />
                   </button>
@@ -2449,22 +2458,25 @@ onMounted(() => {
                 <div class="flex items-center gap-2">
                   <button
                     @click="duplicateCurrentJob"
-                    class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded text-[11px] font-semibold transition flex items-center gap-1 cursor-pointer"
+                    aria-label="Duplicate Job"
+                    class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded text-[11px] font-semibold transition flex items-center justify-center gap-1 min-w-10 cursor-pointer"
                   >
                     <Copy class="w-3 h-3 text-slate-400" />
-                    <span>Duplicate Job</span>
+                    <span class="hidden sm:inline">Duplicate Job</span>
                   </button>
                   <button
                     @click="confirmDeleteJob(currentJob)"
-                    class="px-2.5 py-1 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded text-[11px] font-semibold transition flex items-center gap-1 cursor-pointer"
+                    aria-label="Delete Job"
+                    class="px-2.5 py-1 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded text-[11px] font-semibold transition flex items-center justify-center gap-1 min-w-10 cursor-pointer"
                   >
                     <Trash2 class="w-3 h-3" />
-                    <span>Delete Job</span>
+                    <span class="hidden sm:inline">Delete Job</span>
                   </button>
                   <button
                     @click="selectedJobId = ''"
                     class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer ml-1"
                     title="Close Job Editor"
+                    aria-label="Close Job Editor"
                   >
                     <X class="w-4 h-4" />
                   </button>
@@ -3111,12 +3123,13 @@ onMounted(() => {
 
                 <button
                   @click="copyYamlToClipboard"
-                  class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 rounded text-[10px] font-semibold transition flex items-center gap-1 cursor-pointer"
+                  :aria-label="copiedText ? 'Copied' : 'Copy'"
+                  class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 rounded text-[10px] font-semibold transition flex items-center justify-center gap-1 min-w-10 cursor-pointer"
                   title="Copy YAML"
                 >
                   <Check v-if="copiedText" class="w-3 h-3 text-emerald-500" />
                   <Copy v-else class="w-3 h-3 text-slate-400" />
-                  <span>{{ copiedText ? 'Copied' : 'Copy' }}</span>
+                  <span class="hidden sm:inline">{{ copiedText ? 'Copied' : 'Copy' }}</span>
                 </button>
               </div>
             </div>

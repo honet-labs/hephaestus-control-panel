@@ -319,17 +319,21 @@ onMounted(async () => {
                   <button
                     @click="save"
                     :disabled="saving || applying"
-                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
+                    :aria-label="saving ? 'Saving…' : 'Save'"
+                    class="inline-flex items-center justify-center gap-1.5 min-w-10 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
                   >
-                    <Save class="w-3.5 h-3.5" /> {{ saving ? 'Saving…' : 'Save' }}
+                    <Save class="w-3.5 h-3.5" /> <span class="hidden sm:inline">{{ saving ? 'Saving…' : 'Save' }}</span>
                   </button>
                   <button
                     @click="apply"
                     :disabled="saving || applying"
-                    class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-40"
+                    :aria-label="applying ? 'Applying…' : confirmApply ? 'Confirm apply' : 'Save & apply'"
+                    class="inline-flex items-center justify-center gap-1.5 min-w-10 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-40"
                   >
                     <Upload class="w-3.5 h-3.5" />
-                    {{ applying ? 'Applying…' : confirmApply ? 'Confirm apply' : 'Save & apply' }}
+                    <span class="hidden sm:inline">{{
+                      applying ? 'Applying…' : confirmApply ? 'Confirm apply' : 'Save & apply'
+                    }}</span>
                   </button>
                 </div>
               </div>
@@ -349,9 +353,10 @@ onMounted(async () => {
                     <button
                       v-if="canManage"
                       @click="addBackend"
-                      class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      aria-label="Backend"
+                      class="inline-flex items-center justify-center gap-1 min-w-10 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
-                      <Plus class="w-3.5 h-3.5" /> Backend
+                      <Plus class="w-3.5 h-3.5" /> <span class="hidden sm:inline">Backend</span>
                     </button>
                   </div>
                   <div v-if="!config.backends.length" class="text-xs text-slate-500 dark:text-slate-400">
@@ -445,9 +450,10 @@ onMounted(async () => {
                         <button
                           v-if="canManage"
                           @click="addServer(be)"
-                          class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          aria-label="Server"
+                          class="inline-flex items-center justify-center gap-1 min-w-10 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                         >
-                          <Plus class="w-3.5 h-3.5" /> Server
+                          <Plus class="w-3.5 h-3.5" /> <span class="hidden sm:inline">Server</span>
                         </button>
                       </div>
                     </div>
@@ -462,9 +468,10 @@ onMounted(async () => {
                     <button
                       v-if="canManage"
                       @click="addFrontend"
-                      class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      aria-label="Frontend"
+                      class="inline-flex items-center justify-center gap-1 min-w-10 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
-                      <Plus class="w-3.5 h-3.5" /> Frontend
+                      <Plus class="w-3.5 h-3.5" /> <span class="hidden sm:inline">Frontend</span>
                     </button>
                   </div>
                   <div v-if="!config.frontends.length" class="text-xs text-slate-500 dark:text-slate-400">

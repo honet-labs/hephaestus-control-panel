@@ -1675,6 +1675,7 @@ watch(selectedConnectionId, () => {
           :disabled="refreshing"
           class="p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#121826] transition cursor-pointer disabled:opacity-50"
           title="Refresh Docker Data"
+          aria-label="Refresh Docker Data"
         >
           <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': refreshing }" />
         </button>
@@ -1724,17 +1725,19 @@ watch(selectedConnectionId, () => {
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button
             @click="showPullModal = true"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-[#121826] border border-slate-300 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg transition flex items-center gap-1.5 cursor-pointer"
+            aria-label="Pull Image"
+            class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-[#121826] border border-slate-300 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg transition flex items-center justify-center min-w-10 gap-1.5 cursor-pointer"
           >
             <DownloadCloud class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-            <span>Pull Image</span>
+            <span class="hidden sm:inline">Pull Image</span>
           </button>
           <button
             @click="activeTab = 'deploy'"
-            class="px-3.5 py-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer"
+            aria-label="Deploy Container"
+            class="px-3.5 py-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-lg shadow-sm transition flex items-center justify-center min-w-10 gap-1.5 cursor-pointer"
           >
             <Plus class="w-3.5 h-3.5" />
-            <span>Deploy Container</span>
+            <span class="hidden sm:inline">Deploy Container</span>
           </button>
         </div>
       </div>
@@ -2179,7 +2182,7 @@ watch(selectedConnectionId, () => {
 
                   <!-- Image -->
                   <td
-                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-w-[280px] truncate"
+                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-w-[280px] break-all"
                     :title="c.image"
                   >
                     {{ c.image }}

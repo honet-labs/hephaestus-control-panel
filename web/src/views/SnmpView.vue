@@ -596,26 +596,29 @@ onMounted(() => {
         <button
           v-if="activeTab === 'discovery' && discoveryResult"
           @click="exportDiscovery('csv')"
-          class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+          class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center justify-center min-w-10 gap-1.5 cursor-pointer"
+          aria-label="Export CSV"
         >
           <Download class="w-3.5 h-3.5 text-slate-500" />
-          <span>Export CSV</span>
+          <span class="hidden sm:inline">Export CSV</span>
         </button>
         <button
           v-if="activeTab === 'discovery' && discoveryResult"
           @click="exportDiscovery('json')"
-          class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+          class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition flex items-center justify-center min-w-10 gap-1.5 cursor-pointer"
+          aria-label="Export JSON"
         >
           <Download class="w-3.5 h-3.5 text-slate-500" />
-          <span>Export JSON</span>
+          <span class="hidden sm:inline">Export JSON</span>
         </button>
         <button
           v-if="activeTab === 'mibs' && canManage"
           @click="uploadModalOpen = true"
-          class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+          class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition flex items-center justify-center min-w-10 gap-1.5 shadow-sm cursor-pointer"
+          aria-label="Import MIB"
         >
           <Upload class="w-3.5 h-3.5" />
-          <span>Import MIB</span>
+          <span class="hidden sm:inline">Import MIB</span>
         </button>
       </div>
     </div>

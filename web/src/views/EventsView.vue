@@ -63,20 +63,22 @@
         <button
           @click="fetchData"
           :disabled="loading"
-          class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111726] hover:bg-slate-50 dark:hover:bg-[#182030] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#1f283d] rounded-lg text-xs font-medium transition cursor-pointer disabled:opacity-50"
+          aria-label="Refresh"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111726] hover:bg-slate-50 dark:hover:bg-[#182030] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#1f283d] rounded-lg text-xs font-medium transition cursor-pointer disabled:opacity-50"
         >
           <RotateCw class="w-3.5 h-3.5 text-slate-400" :class="{ 'animate-spin': loading }" />
-          <span>Refresh</span>
+          <span class="hidden sm:inline">Refresh</span>
         </button>
 
         <!-- Clear Resolved Button (Opens Delete Confirmation Modal) -->
         <button
           v-if="canManage"
           @click="showClearModal = true"
-          class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111726] hover:bg-rose-50 dark:hover:bg-rose-950/20 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-[#1f283d] hover:border-rose-300 dark:hover:border-rose-900/50 rounded-lg text-xs font-medium transition cursor-pointer"
+          aria-label="Clear Resolved"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 bg-white dark:bg-[#111726] hover:bg-rose-50 dark:hover:bg-rose-950/20 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-[#1f283d] hover:border-rose-300 dark:hover:border-rose-900/50 rounded-lg text-xs font-medium transition cursor-pointer"
         >
           <Trash2 class="w-3.5 h-3.5 text-slate-400" />
-          <span>Clear Resolved</span>
+          <span class="hidden sm:inline">Clear Resolved</span>
         </button>
       </div>
     </div>

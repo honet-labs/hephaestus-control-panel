@@ -884,8 +884,9 @@ onMounted(async () => {
         <button
           @click="handleRefresh"
           :disabled="loadingHosts"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#121826] hover:bg-slate-50 dark:hover:bg-[#1a2336] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#1b2234] transition shadow-xs cursor-pointer disabled:opacity-50"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#121826] hover:bg-slate-50 dark:hover:bg-[#1a2336] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#1b2234] transition shadow-xs cursor-pointer disabled:opacity-50"
           title="Refresh Host Fleet & Configuration"
+          aria-label="Refresh"
         >
           <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loadingHosts }" />
           <span class="hidden sm:inline">Refresh</span>
@@ -894,10 +895,11 @@ onMounted(async () => {
         <button
           v-if="canManage"
           @click="openAddHostModal"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-98 text-white text-xs font-bold transition shadow-sm shadow-blue-500/20 cursor-pointer"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-98 text-white text-xs font-bold transition shadow-sm shadow-blue-500/20 cursor-pointer"
+          aria-label="Add OTel Host"
         >
           <Plus class="w-3.5 h-3.5 stroke-[2.5]" />
-          <span>Add OTel Host</span>
+          <span class="hidden sm:inline">Add OTel Host</span>
         </button>
       </div>
     </div>
@@ -1238,21 +1240,23 @@ onMounted(async () => {
                 <button
                   v-if="canManage"
                   @click="showPresetModal = true"
-                  class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#161d2c] dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#243046] transition cursor-pointer"
+                  class="flex items-center justify-center min-w-10 gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#161d2c] dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#243046] transition cursor-pointer"
                   title="Choose from pre-configured pipeline presets"
+                  aria-label="Presets"
                 >
                   <Layers class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                  <span>Presets</span>
+                  <span class="hidden sm:inline">Presets</span>
                 </button>
 
                 <!-- History / Backups Button -->
                 <button
                   @click="openHistoryModal"
-                  class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#161d2c] dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#243046] transition cursor-pointer"
+                  class="flex items-center justify-center min-w-10 gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#161d2c] dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#243046] transition cursor-pointer"
                   title="View previous version backups and rollback"
+                  aria-label="History"
                 >
                   <History class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                  <span>History</span>
+                  <span class="hidden sm:inline">History</span>
                 </button>
 
                 <!-- Edit Host Profile Button -->
@@ -1261,6 +1265,7 @@ onMounted(async () => {
                   @click="openEditHostModal(selectedHost)"
                   class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#161d2c] dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#243046] transition cursor-pointer"
                   title="Edit host SSH settings & paths"
+                  aria-label="Edit host profile"
                 >
                   <Edit3 class="w-3.5 h-3.5" />
                 </button>
@@ -1271,6 +1276,7 @@ onMounted(async () => {
                   @click="confirmDeleteHost(selectedHost)"
                   class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 transition cursor-pointer"
                   title="Delete host profile"
+                  aria-label="Delete host profile"
                 >
                   <Trash2 class="w-3.5 h-3.5" />
                 </button>
@@ -1520,22 +1526,26 @@ onMounted(async () => {
                   <button
                     @click="validateConfig"
                     :disabled="validating"
-                    class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#161d2c] dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-[#243046] transition cursor-pointer disabled:opacity-50"
+                    class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#161d2c] dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-[#243046] transition cursor-pointer disabled:opacity-50"
                     title="Validate configuration syntax and schema with otelcol validate"
+                    aria-label="Validate Config"
                   >
                     <Loader2 v-if="validating" class="w-4 h-4 animate-spin text-slate-500 dark:text-slate-400" />
                     <CheckCheck v-else class="w-4 h-4 text-slate-500 dark:text-slate-400" />
-                    <span>{{ validating ? 'Validating...' : 'Validate Config' }}</span>
+                    <span class="hidden sm:inline">{{ validating ? 'Validating...' : 'Validate Config' }}</span>
                   </button>
 
                   <button
                     @click="saveConfig"
                     :disabled="saving || !yamlValidation.valid"
-                    class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-98 text-white text-xs font-bold transition shadow-sm shadow-blue-500/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="flex items-center justify-center min-w-10 gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-98 text-white text-xs font-bold transition shadow-sm shadow-blue-500/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    aria-label="Deploy & Restart Agent"
                   >
                     <Loader2 v-if="saving" class="w-4 h-4 animate-spin" />
                     <Save v-else class="w-4 h-4" />
-                    <span>{{ saving ? 'Deploying & Restarting...' : 'Deploy & Restart Agent' }}</span>
+                    <span class="hidden sm:inline">{{
+                      saving ? 'Deploying & Restarting...' : 'Deploy & Restart Agent'
+                    }}</span>
                   </button>
                 </div>
               </template>

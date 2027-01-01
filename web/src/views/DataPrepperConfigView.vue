@@ -529,8 +529,9 @@ onMounted(() => {
         <button
           @click="fetchInstances"
           :disabled="loading"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#121826] hover:bg-slate-50 dark:hover:bg-[#1a2336] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#1b2234] transition shadow-xs cursor-pointer disabled:opacity-50"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#121826] hover:bg-slate-50 dark:hover:bg-[#1a2336] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#1b2234] transition shadow-xs cursor-pointer disabled:opacity-50"
           title="Refresh Data Prepper instances and pipelines"
+          aria-label="Refresh"
         >
           <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
           <span class="hidden sm:inline">Refresh</span>
@@ -538,10 +539,11 @@ onMounted(() => {
 
         <button
           @click="router.push('/connections')"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] dark:hover:bg-slate-700 text-slate-700 hover:text-slate-900 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition cursor-pointer"
+          class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] dark:hover:bg-slate-700 text-slate-700 hover:text-slate-900 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition cursor-pointer"
+          aria-label="Go to Connections"
         >
           <ExternalLink class="w-3.5 h-3.5" />
-          <span>Go to Connections</span>
+          <span class="hidden sm:inline">Go to Connections</span>
         </button>
       </div>
     </div>
@@ -605,33 +607,36 @@ onMounted(() => {
           <button
             v-if="canManage"
             @click="isCreatingNewFile = !isCreatingNewFile"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+            class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-xs cursor-pointer"
             title="Create new pipeline YAML file"
+            aria-label="New Pipeline"
           >
             <Plus class="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>New Pipeline</span>
+            <span class="hidden sm:inline">New Pipeline</span>
           </button>
 
           <!-- Rename Pipeline -->
           <button
             v-if="canManage && pipelineFiles.length > 0 && selectedPipelineFile"
             @click="openRenameModal"
-            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#161d2c] dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#243046] transition cursor-pointer"
+            class="flex items-center justify-center min-w-10 gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#161d2c] dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#243046] transition cursor-pointer"
             title="Rename selected pipeline file"
+            aria-label="Rename"
           >
             <Edit3 class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-            <span>Rename</span>
+            <span class="hidden sm:inline">Rename</span>
           </button>
 
           <!-- History / Rollback -->
           <button
             v-if="pipelineFiles.length > 0 && selectedPipelineFile"
             @click="openHistoryModal"
-            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#161d2c] dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#243046] transition cursor-pointer"
+            class="flex items-center justify-center min-w-10 gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#161d2c] dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#243046] transition cursor-pointer"
             title="View configuration snapshot history & rollback"
+            aria-label="History"
           >
             <History class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-            <span>History</span>
+            <span class="hidden sm:inline">History</span>
           </button>
 
           <!-- Delete Pipeline -->
@@ -639,11 +644,12 @@ onMounted(() => {
             v-if="canManage && pipelineFiles.length > 0 && selectedPipelineFile"
             @click="handleDeleteClick"
             :disabled="deleting || loading"
-            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold border border-rose-200 dark:border-rose-900/60 transition cursor-pointer disabled:opacity-50"
+            class="flex items-center justify-center min-w-10 gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold border border-rose-200 dark:border-rose-900/60 transition cursor-pointer disabled:opacity-50"
             title="Delete selected pipeline file"
+            aria-label="Delete"
           >
             <Trash2 class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-            <span>Delete</span>
+            <span class="hidden sm:inline">Delete</span>
           </button>
         </div>
       </div>
@@ -876,22 +882,24 @@ onMounted(() => {
         <div class="flex items-center gap-2 shrink-0">
           <button
             @click="handleValidate"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#161d2c] hover:bg-slate-100 dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#243046] transition cursor-pointer shadow-xs"
+            class="flex items-center justify-center min-w-10 gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#161d2c] hover:bg-slate-100 dark:hover:bg-[#1f2a3f] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-[#243046] transition cursor-pointer shadow-xs"
             title="Validate YAML syntax"
+            aria-label="Validate YAML"
           >
             <Check class="w-3.5 h-3.5 text-emerald-500" />
-            <span>Validate YAML</span>
+            <span class="hidden sm:inline">Validate YAML</span>
           </button>
 
           <button
             v-if="canManage"
             @click="handleSave"
             :disabled="saving || loading || !selectedPipelineFile"
-            class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-98 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-sm shadow-blue-500/20"
+            class="flex items-center justify-center min-w-10 gap-1.5 px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-98 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-sm shadow-blue-500/20"
+            aria-label="Save & Restart"
           >
             <Loader2 v-if="saving" class="w-3.5 h-3.5 animate-spin" />
             <Save v-else class="w-3.5 h-3.5" />
-            <span>{{ saving ? 'Saving & Restarting...' : 'Save & Restart' }}</span>
+            <span class="hidden sm:inline">{{ saving ? 'Saving & Restarting...' : 'Save & Restart' }}</span>
           </button>
         </div>
       </div>
