@@ -243,7 +243,7 @@ const addGroup = async () => {
 const deleteGroup = async (groupId: string) => {
   if (!editingPage.value) return;
   try {
-    await axios.delete(`/api/v1/status-pages/groups/${groupId}`);
+    await axios.delete(`/api/v1/status-page-groups/${groupId}`);
     editingPage.value.groups = editingPage.value.groups?.filter((g) => g.id !== groupId) || [];
     // Move items in this group to ungrouped
     if (editingPage.value.items) {
@@ -319,7 +319,7 @@ const submitSaveItem = async () => {
 const deleteItem = async (itemId: string) => {
   if (!editingPage.value) return;
   try {
-    await axios.delete(`/api/v1/status-pages/items/${itemId}`);
+    await axios.delete(`/api/v1/status-page-items/${itemId}`);
     editingPage.value.items = editingPage.value.items?.filter((it) => it.id !== itemId) || [];
     showToast('Item removed');
   } catch (err: any) {
@@ -367,7 +367,7 @@ const submitSaveIncident = async () => {
 const deleteIncident = async (incidentId: string) => {
   if (!editingPage.value) return;
   try {
-    await axios.delete(`/api/v1/status-pages/incidents/${incidentId}`);
+    await axios.delete(`/api/v1/status-page-incidents/${incidentId}`);
     editingPage.value.incidents = editingPage.value.incidents?.filter((i) => i.id !== incidentId) || [];
     showToast('Incident removed');
   } catch (err: any) {

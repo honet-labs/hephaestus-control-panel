@@ -16,9 +16,9 @@ func registerStatusPages(api *gin.RouterGroup, h Handlers) {
 	api.DELETE("/status-pages/:id", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "manage"), h.StatusPage.DeletePage)
 	api.GET("/status-pages/:id/live", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "read"), h.StatusPage.GetLiveReportAdmin)
 	api.POST("/status-pages/:id/groups", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "manage"), h.StatusPage.SaveGroup)
-	api.DELETE("/status-pages/groups/:groupId", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "manage"), h.StatusPage.DeleteGroup)
+	api.DELETE("/status-page-groups/:groupId", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "manage"), h.StatusPage.DeleteGroup)
 	api.POST("/status-pages/:id/items", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "manage"), h.StatusPage.SaveItem)
-	api.DELETE("/status-pages/items/:itemId", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "manage"), h.StatusPage.DeleteItem)
+	api.DELETE("/status-page-items/:itemId", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "manage"), h.StatusPage.DeleteItem)
 	api.POST("/status-pages/:id/incidents", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "manage"), h.StatusPage.SaveIncident)
-	api.DELETE("/status-pages/incidents/:incidentId", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "manage"), h.StatusPage.DeleteIncident)
+	api.DELETE("/status-page-incidents/:incidentId", middleware.RequireAnyPermission([]string{"status_pages", "slideshow", "monitoring_instances"}, "manage"), h.StatusPage.DeleteIncident)
 }

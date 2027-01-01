@@ -107,7 +107,7 @@ func New(d Deps) *gin.Engine {
 	r.POST("/api/v1/auth/verify-email", middleware.AuthRateLimitMiddleware(), h.Auth.VerifyEmail)
 	r.POST("/api/v1/auth/logout", h.Auth.Logout)
 
-	r.GET("/api/v1/status-pages/public/:slug", h.StatusPage.GetPublicReport)
+	r.GET("/api/v1/public/status-pages/:slug", h.StatusPage.GetPublicReport)
 
 	// WebSocket endpoints authenticate in the handshake message.
 	r.GET("/ws/remote-host", ipAccess, h.RemoteHost.HandleWebSocketTerminal)

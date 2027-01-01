@@ -3184,52 +3184,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/reports/widgets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add a widget, taking the report id from the body */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ReportWidgetInput"];
-                };
-            };
-            responses: {
-                /** @description Created widget */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Ack"] & {
-                            data?: components["schemas"]["ReportWidget"];
-                        };
-                    };
-                };
-                400: components["responses"]["BadRequest"];
-                401: components["responses"]["Unauthorized"];
-                403: components["responses"]["Forbidden"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/reports/widgets/{widgetId}": {
+    "/report-widgets/{widgetId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -7744,55 +7699,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/opensearch/activate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Make a connection active, id in the query */
-        post: {
-            parameters: {
-                query?: {
-                    id?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        id?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The activated connection, password masked */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Ack"] & {
-                            data?: components["schemas"]["OpenSearchConfig"];
-                        };
-                    };
-                };
-                400: components["responses"]["BadRequest"];
-                401: components["responses"]["Unauthorized"];
-                403: components["responses"]["Forbidden"];
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/opensearch/config/{id}": {
         parameters: {
             query?: never;
@@ -9364,7 +9270,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/status-pages/public/{slug}": {
+    "/api/v1/public/status-pages/{slug}": {
         parameters: {
             query?: never;
             header?: never;
@@ -10848,7 +10754,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/status-pages/public/{slug}": {
+    "/public/status-pages/{slug}": {
         parameters: {
             query?: never;
             header?: never;
@@ -11218,7 +11124,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/status-pages/groups/{groupId}": {
+    "/status-page-groups/{groupId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -11298,7 +11204,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/status-pages/items/{itemId}": {
+    "/status-page-items/{itemId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -11378,7 +11284,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/status-pages/incidents/{incidentId}": {
+    "/status-page-incidents/{incidentId}": {
         parameters: {
             query?: never;
             header?: never;

@@ -19,7 +19,6 @@ func registerOpenSearch(api *gin.RouterGroup, h Handlers) {
 	api.GET("/opensearch/configs", middleware.RequirePermission("opensearch", "read"), h.OpenSearch.ListConfigs)
 	api.POST("/opensearch/config", middleware.RequirePermission("opensearch", "manage"), h.OpenSearch.SaveConfig)
 	api.POST("/opensearch/configs/:id/activate", middleware.RequirePermission("opensearch", "manage"), h.OpenSearch.ActivateConfig)
-	api.POST("/opensearch/activate", middleware.RequirePermission("opensearch", "manage"), h.OpenSearch.ActivateConfig)
 	api.DELETE("/opensearch/config", middleware.RequirePermission("opensearch", "manage"), h.OpenSearch.DeleteConfig)
 	api.DELETE("/opensearch/config/:id", middleware.RequirePermission("opensearch", "manage"), h.OpenSearch.DeleteConfig)
 	api.POST("/opensearch/test", middleware.RequirePermission("opensearch", "read"), h.OpenSearch.TestConnection)

@@ -1704,30 +1704,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /reports/widgets:
-    post:
-      tags: [reports]
-      summary: Add a widget, taking the report id from the body
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/ReportWidgetInput' }
-      responses:
-        '200':
-          description: Created widget
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/Ack'
-                  - type: object
-                    properties:
-                      data: { $ref: '#/components/schemas/ReportWidget' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-  /reports/widgets/{widgetId}:
+  /report-widgets/{widgetId}:
     put:
       tags: [reports]
       summary: Update a widget
@@ -3968,35 +3945,6 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /opensearch/activate:
-    post:
-      tags: [opensearch]
-      summary: Make a connection active, id in the query
-      parameters:
-        - name: id
-          in: query
-          schema: { type: string }
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                id: { type: string }
-      responses:
-        '200':
-          description: The activated connection, password masked
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/Ack'
-                  - type: object
-                    properties:
-                      data: { $ref: '#/components/schemas/OpenSearchConfig' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
   /opensearch/config/{id}:
     delete:
       tags: [opensearch]
@@ -4747,7 +4695,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/ModuleResult' }
         '400': { $ref: '#/components/responses/BadRequest' }
-  /api/v1/status-pages/public/{slug}:
+  /api/v1/public/status-pages/{slug}:
     get:
       tags: [public]
       summary: Get public report
@@ -5496,7 +5444,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /status-pages/public/{slug}:
+  /public/status-pages/{slug}:
     get:
       tags: [public]
       summary: Public status page report
@@ -5701,7 +5649,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/groups/{groupId}:
+  /status-page-groups/{groupId}:
     delete:
       tags: [status-pages]
       summary: Delete a group
@@ -5739,7 +5687,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/items/{itemId}:
+  /status-page-items/{itemId}:
     delete:
       tags: [status-pages]
       summary: Delete an item
@@ -5777,7 +5725,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /status-pages/incidents/{incidentId}:
+  /status-page-incidents/{incidentId}:
     delete:
       tags: [status-pages]
       summary: Delete an incident

@@ -54,7 +54,7 @@ const fetchStatus = async (isManual = false) => {
   const slug = route.params.slug || 'default';
 
   try {
-    const res = await axios.get(`/api/v1/status-pages/public/${slug}`);
+    const res = await axios.get(`/api/v1/public/status-pages/${slug}`);
     if (res.data?.success) {
       report.value = res.data.data;
       requiresAuth.value = false;

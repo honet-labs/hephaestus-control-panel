@@ -723,7 +723,7 @@ const savePanel = async () => {
     };
 
     if (editingWidgetId.value) {
-      await axios.put(`/api/v1/reports/widgets/${editingWidgetId.value}`, payload);
+      await axios.put(`/api/v1/report-widgets/${editingWidgetId.value}`, payload);
       showNotice('Panel updated successfully', 'success');
     } else {
       await axios.post(`/api/v1/reports/${activeReport.value.id}/widgets`, payload);
@@ -773,7 +773,7 @@ const executeDelete = async () => {
       currentView.value = 'list';
       await fetchReports();
     } else {
-      await axios.delete(`/api/v1/reports/widgets/${item.id}`);
+      await axios.delete(`/api/v1/report-widgets/${item.id}`);
       showNotice('Panel deleted successfully', 'success');
       showDeleteModal.value = false;
       if (activeReport.value) {
