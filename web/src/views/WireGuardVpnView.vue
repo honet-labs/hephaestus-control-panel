@@ -602,9 +602,9 @@ onMounted(async () => {
           <EmptyState v-if="!cfg.peers?.length" compact title="No VPN users yet">
             Add a VPN user to generate a client config with an address and keys.
           </EmptyState>
-          <div v-else class="overflow-x-auto">
-            <table class="min-w-full text-xs">
-              <thead class="text-slate-500 dark:text-slate-400">
+          <div v-else class="overflow-x-auto max-sm:overflow-visible">
+            <table class="min-w-full text-xs max-sm:block">
+              <thead class="text-slate-500 dark:text-slate-400 max-sm:hidden">
                 <tr class="text-left">
                   <th class="px-4 py-2 font-medium">Name</th>
                   <th class="px-4 py-2 font-medium">Address</th>
@@ -613,9 +613,17 @@ onMounted(async () => {
                   <th class="px-4 py-2 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-[#1b2234] text-slate-700 dark:text-slate-300">
-                <tr v-for="peer in cfg.peers" :key="peer.id">
-                  <td class="px-4 py-2">
+              <tbody
+                class="divide-y divide-slate-100 dark:divide-[#1b2234] text-slate-700 dark:text-slate-300 max-sm:block"
+              >
+                <tr v-for="peer in cfg.peers" :key="peer.id" class="max-sm:block max-sm:px-4 max-sm:py-2">
+                  <td
+                    class="px-4 py-2 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Name</span
+                    >
                     <div class="flex items-center gap-2">
                       <span
                         class="w-1.5 h-1.5 rounded-full"
@@ -625,10 +633,42 @@ onMounted(async () => {
                       <span class="font-medium">{{ peer.name }}</span>
                     </div>
                   </td>
-                  <td class="px-4 py-2 font-mono">{{ peer.address }}</td>
-                  <td class="px-4 py-2">{{ formatHandshake(peer.latestHandshake) }}</td>
-                  <td class="px-4 py-2">{{ formatBytes(peer.transferRx) }} / {{ formatBytes(peer.transferTx) }}</td>
-                  <td class="px-4 py-2">
+                  <td
+                    class="px-4 py-2 font-mono max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Address</span
+                    >
+                    <div class="max-sm:min-w-0">{{ peer.address }}</div>
+                  </td>
+                  <td
+                    class="px-4 py-2 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Handshake</span
+                    >
+                    <div class="max-sm:min-w-0">{{ formatHandshake(peer.latestHandshake) }}</div>
+                  </td>
+                  <td
+                    class="px-4 py-2 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Transfer</span
+                    >
+                    <div class="max-sm:min-w-0">
+                      {{ formatBytes(peer.transferRx) }} / {{ formatBytes(peer.transferTx) }}
+                    </div>
+                  </td>
+                  <td
+                    class="px-4 py-2 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Actions</span
+                    >
                     <div class="flex items-center justify-end gap-1">
                       <button
                         v-if="canManage"

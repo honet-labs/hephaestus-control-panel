@@ -1726,7 +1726,7 @@ onMounted(() => {
           activeTab === 'databases'
             ? 'bg-[#4274D9] text-white border-[#4274D9] font-bold shadow-sm'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30 border-slate-200 dark:border-transparent bg-slate-50/50 dark:bg-transparent',
-          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
+          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap',
         ]"
       >
         <Database class="w-3.5 h-3.5" />
@@ -1741,7 +1741,7 @@ onMounted(() => {
           activeTab === 'containers'
             ? 'bg-[#4274D9] text-white border-[#4274D9] font-bold shadow-sm'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30 border-slate-200 dark:border-transparent bg-slate-50/50 dark:bg-transparent',
-          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
+          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap',
         ]"
       >
         <Box class="w-3.5 h-3.5" />
@@ -1756,7 +1756,7 @@ onMounted(() => {
           activeTab === 'destinations'
             ? 'bg-[#4274D9] text-white border-[#4274D9] font-bold shadow-sm'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30 border-slate-200 dark:border-transparent bg-slate-50/50 dark:bg-transparent',
-          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
+          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap',
         ]"
       >
         <HardDrive class="w-3.5 h-3.5" />
@@ -1771,7 +1771,7 @@ onMounted(() => {
           activeTab === 'schedules'
             ? 'bg-[#4274D9] text-white border-[#4274D9] font-bold shadow-sm'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30 border-slate-200 dark:border-transparent bg-slate-50/50 dark:bg-transparent',
-          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
+          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap',
         ]"
       >
         <Clock class="w-3.5 h-3.5" />
@@ -1786,7 +1786,7 @@ onMounted(() => {
           activeTab === 'history'
             ? 'bg-[#4274D9] text-white border-[#4274D9] font-bold shadow-sm'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/30 border-slate-200 dark:border-transparent bg-slate-50/50 dark:bg-transparent',
-          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer',
+          'px-3.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap',
         ]"
       >
         <Calendar class="w-3.5 h-3.5" />

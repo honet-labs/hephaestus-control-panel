@@ -2122,15 +2122,15 @@ onMounted(async () => {
         v-show="viewMode === 'visual' || viewMode === 'split'"
         class="bg-white dark:bg-[#0a0e17] border border-slate-200 dark:border-[#1b2234] rounded-2xl overflow-hidden shadow-sm relative flex flex-col transition-all duration-150 h-[calc(100vh-215px)]"
         :class="{
-          'w-full min-h-[680px]': viewMode === 'visual',
-          'lg:col-span-7 min-h-[660px]': viewMode === 'split',
+          'w-full min-h-[420px] sm:min-h-[680px]': viewMode === 'visual',
+          'lg:col-span-7 min-h-[420px] sm:min-h-[660px]': viewMode === 'split',
         }"
       >
         <!-- Canvas Stage Legend & Metrics Header -->
         <div
-          class="px-4 py-2.5 bg-slate-50/70 dark:bg-[#0f1422] border-b border-slate-200 dark:border-[#1b2234] flex items-center justify-between text-xs z-10 shrink-0"
+          class="px-4 py-2.5 bg-slate-50/70 dark:bg-[#0f1422] border-b border-slate-200 dark:border-[#1b2234] flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs z-10 shrink-0"
         >
-          <div class="flex items-center gap-4 text-slate-500 dark:text-slate-400">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-slate-500 dark:text-slate-400">
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-500" />
               <span class="font-semibold text-slate-700 dark:text-slate-300"
@@ -2155,7 +2155,7 @@ onMounted(async () => {
             </div>
           </div>
 
-          <div class="flex items-center gap-2 text-[11px] text-slate-400">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
             <span
               v-if="selectedPipelineFilter !== 'all'"
               class="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-semibold flex items-center gap-1.5"

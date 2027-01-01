@@ -87,7 +87,7 @@ const shareForm = ref<{ userId: number | ''; permission: 'read' | 'manage' }>({
 const newSheetVisibility = ref<'public' | 'private'>('private');
 
 // UI Controls & Sidebars
-const isSidebarCollapsed = ref(false);
+const isSidebarCollapsed = ref(window.matchMedia('(max-width: 767px)').matches);
 const DEFAULT_SIDEBAR_WIDTH = 340;
 const MIN_SIDEBAR_WIDTH = 240;
 const MAX_SIDEBAR_WIDTH = 640;
@@ -1456,7 +1456,7 @@ onUnmounted(() => {
     <!-- TOP TOOLBAR & HEADER -->
     <!-- ================================================================= -->
     <header
-      class="h-12 bg-white dark:bg-[#171a21] border-b border-slate-200 dark:border-slate-800/90 px-4 flex items-center justify-between shrink-0 z-30"
+      class="h-12 bg-white dark:bg-[#171a21] border-b border-slate-200 dark:border-slate-800/90 px-4 flex items-center justify-between shrink-0 z-30 overflow-x-auto"
     >
       <!-- Left: Back & Title -->
       <div class="flex items-center gap-3">
@@ -1473,7 +1473,9 @@ onUnmounted(() => {
             title="Network Topology"
             description="Discover and map network topology across subnets and hosts."
           />
-          <h1 class="text-xs font-semibold text-slate-900 dark:text-white tracking-wide">Network Topology</h1>
+          <h1 class="hidden sm:block text-xs font-semibold text-slate-900 dark:text-white tracking-wide">
+            Network Topology
+          </h1>
         </div>
       </div>
 
@@ -1494,40 +1496,44 @@ onUnmounted(() => {
           @click="openRemoteSyncModal"
           class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-500/70 text-blue-600 dark:text-blue-400 hover:bg-blue-500/10 text-xs font-semibold tracking-wider transition"
           title="Sync registered Remote Server (SSH/SFTP) hosts into active Topology sheet"
+          aria-label="Sync remote server hosts"
         >
           <Terminal class="w-3.5 h-3.5" />
-          <span>SYNC REMOTE SERVER</span>
+          <span class="hidden sm:inline">SYNC REMOTE SERVER</span>
         </button>
 
         <button
           v-if="canManageActiveSheet"
           @click="isScanModalOpen = true"
+          aria-label="Scan network"
           class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/80 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 text-xs font-semibold tracking-wider transition"
         >
           <Scan class="w-3.5 h-3.5" />
-          <span>+ SCAN</span>
+          <span class="hidden sm:inline">+ SCAN</span>
         </button>
 
         <button
           v-if="canManageActiveSheet"
           @click="handleOpenAddDevice"
+          aria-label="Add device"
           class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] dark:hover:bg-[#282d3a] border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition"
         >
           <Plus class="w-3.5 h-3.5" />
-          <span>+ DEVICE</span>
+          <span class="hidden sm:inline">+ DEVICE</span>
         </button>
 
         <button
           v-if="canManageActiveSheet"
           @click="handleOpenAddLink"
+          aria-label="Add link"
           class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] dark:hover:bg-[#282d3a] border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
         >
           <Cable class="w-3.5 h-3.5" />
-          <span>+ LINK</span>
+          <span class="hidden sm:inline">+ LINK</span>
         </button>
 
         <!-- Canvas Search Input -->
-        <div class="relative w-48 ml-2">
+        <div class="relative w-48 ml-2 hidden md:block">
           <Search class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-2.5" />
           <input
             v-model="searchCanvasQuery"
@@ -1541,6 +1547,7 @@ onUnmounted(() => {
       <div class="flex items-center gap-2">
         <button
           @click="handleToggleFlowLayout"
+          aria-label="Toggle flow layout"
           :class="[
             'px-2.5 py-1.5 rounded-lg border text-xs font-mono transition flex items-center gap-1',
             isFlowLayout
@@ -1550,7 +1557,7 @@ onUnmounted(() => {
           title="Auto Flow Layout"
         >
           <Network class="w-3.5 h-3.5" />
-          <span>FLOW LAYOUT</span>
+          <span class="hidden sm:inline">FLOW LAYOUT</span>
         </button>
 
         <button
@@ -1586,7 +1593,7 @@ onUnmounted(() => {
         <ThemeToggle variant="compact" />
 
         <!-- Node & Edge Pill Badges -->
-        <div class="flex items-center gap-1 text-[11px] font-mono ml-2">
+        <div class="hidden md:flex items-center gap-1 text-[11px] font-mono ml-2">
           <span
             class="px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/60"
           >

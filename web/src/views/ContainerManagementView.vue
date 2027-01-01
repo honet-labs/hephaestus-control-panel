@@ -2042,14 +2042,14 @@ watch(selectedConnectionId, () => {
           class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl overflow-hidden shadow-xs"
         >
           <div
-            class="overflow-x-auto"
+            class="overflow-x-auto max-sm:overflow-visible"
             role="region"
             aria-label="Containers table, scroll horizontally for more details"
             tabindex="0"
           >
-            <table class="w-full text-left text-xs">
+            <table class="w-full text-left text-xs max-sm:block">
               <thead
-                class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+                class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider max-sm:hidden"
               >
                 <tr>
                   <th class="py-3 px-4">State</th>
@@ -2062,16 +2062,19 @@ watch(selectedConnectionId, () => {
                   <th class="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-[#1b2234]">
-                <tr v-if="loading" class="text-center">
-                  <td colspan="8" class="py-12 text-slate-500">
+              <tbody class="divide-y divide-slate-100 dark:divide-[#1b2234] max-sm:block">
+                <tr v-if="loading" class="text-center max-sm:block max-sm:px-4 max-sm:py-2">
+                  <td colspan="8" class="py-12 text-slate-500 max-sm:block max-sm:text-center">
                     <RefreshCw class="w-5 h-5 animate-spin mx-auto mb-2 text-slate-400" />
                     <span>Loading containers...</span>
                   </td>
                 </tr>
 
-                <tr v-else-if="filteredContainers.length === 0" class="text-center">
-                  <td colspan="8" class="py-12 text-slate-500">
+                <tr
+                  v-else-if="filteredContainers.length === 0"
+                  class="text-center max-sm:block max-sm:px-4 max-sm:py-2"
+                >
+                  <td colspan="8" class="py-12 text-slate-500 max-sm:block max-sm:text-center">
                     <Boxes class="w-8 h-8 text-slate-400 mx-auto mb-2 opacity-50" />
                     <p class="font-bold text-slate-700 dark:text-slate-300">No containers found</p>
                     <p class="text-xs text-slate-400 mt-1">Deploy a new container or change filter parameters.</p>
@@ -2081,10 +2084,16 @@ watch(selectedConnectionId, () => {
                 <tr
                   v-for="c in filteredContainers"
                   :key="c.id"
-                  class="hover:bg-slate-50/70 dark:hover:bg-[#141b2c]/50 transition group"
+                  class="hover:bg-slate-50/70 dark:hover:bg-[#141b2c]/50 transition group max-sm:block max-sm:px-4 max-sm:py-2"
                 >
                   <!-- State Indicator -->
-                  <td class="py-3 px-4 whitespace-nowrap">
+                  <td
+                    class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >State</span
+                    >
                     <div class="flex items-center gap-2">
                       <span
                         :class="[
@@ -2112,7 +2121,13 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Container Name -->
-                  <td class="py-3 px-4">
+                  <td
+                    class="py-3 px-4 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Container Name</span
+                    >
                     <span class="font-bold text-slate-900 dark:text-white">
                       {{ getCleanContainerName(c) }}
                     </span>
@@ -2137,7 +2152,13 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Visibility / Access Column -->
-                  <td class="py-3 px-4 whitespace-nowrap">
+                  <td
+                    class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Visibility</span
+                    >
                     <!-- Case 1: Shared with current user (not owner) -->
                     <span
                       v-if="!c.isOwner && !isAdmin && (c.userPermission === 'read' || c.userPermission === 'manage')"
@@ -2182,14 +2203,24 @@ watch(selectedConnectionId, () => {
 
                   <!-- Image -->
                   <td
-                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-w-[280px] break-all"
+                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-w-[280px] break-all max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
                     :title="c.image"
                   >
-                    {{ c.image }}
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Image</span
+                    >
+                    <div class="max-sm:min-w-0">{{ c.image }}</div>
                   </td>
 
                   <!-- Network & IP -->
-                  <td class="py-3 px-4 text-[11px] font-mono">
+                  <td
+                    class="py-3 px-4 text-[11px] font-mono max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Network &amp; IP</span
+                    >
                     <div v-if="(c.networks && c.networks.length > 0) || c.ipAddress" class="flex flex-col gap-0.5">
                       <div v-if="c.networks && c.networks.length > 0" class="flex flex-wrap gap-1">
                         <span
@@ -2208,7 +2239,13 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Ports -->
-                  <td class="py-3 px-4 font-mono text-[11px]">
+                  <td
+                    class="py-3 px-4 font-mono text-[11px] max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Ports</span
+                    >
                     <div v-if="c.ports && c.ports.length > 0" class="flex flex-wrap gap-1">
                       <span
                         v-for="(p, pIdx) in c.ports"
@@ -2222,12 +2259,24 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Status -->
-                  <td class="py-3 px-4 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                    {{ c.status }}
+                  <td
+                    class="py-3 px-4 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Status</span
+                    >
+                    <div class="max-sm:min-w-0">{{ c.status }}</div>
                   </td>
 
                   <!-- Actions -->
-                  <td class="py-3 px-4 text-right whitespace-nowrap">
+                  <td
+                    class="py-3 px-4 text-right whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Actions</span
+                    >
                     <div class="flex items-center justify-end gap-1">
                       <!-- Start button if stopped & canManage -->
                       <button
@@ -2448,10 +2497,10 @@ watch(selectedConnectionId, () => {
         <div
           class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl overflow-hidden shadow-xs"
         >
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+          <div class="overflow-x-auto max-sm:overflow-visible">
+            <table class="w-full text-left text-xs max-sm:block">
               <thead
-                class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+                class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider max-sm:hidden"
               >
                 <tr>
                   <th class="py-3 px-4">Repository & Tag</th>
@@ -2462,9 +2511,9 @@ watch(selectedConnectionId, () => {
                   <th class="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-[#1b2234]">
-                <tr v-if="filteredImages.length === 0" class="text-center">
-                  <td colspan="6" class="py-12 text-slate-500">
+              <tbody class="divide-y divide-slate-100 dark:divide-[#1b2234] max-sm:block">
+                <tr v-if="filteredImages.length === 0" class="text-center max-sm:block max-sm:px-4 max-sm:py-2">
+                  <td colspan="6" class="py-12 text-slate-500 max-sm:block max-sm:text-center">
                     <Layers class="w-8 h-8 text-slate-400 mx-auto mb-2 opacity-50" />
                     <span>No Docker images found matching the filter.</span>
                   </td>
@@ -2473,10 +2522,16 @@ watch(selectedConnectionId, () => {
                 <tr
                   v-for="img in filteredImages"
                   :key="img.id"
-                  class="hover:bg-slate-50/70 dark:hover:bg-[#141b2c]/50 transition"
+                  class="hover:bg-slate-50/70 dark:hover:bg-[#141b2c]/50 transition max-sm:block max-sm:px-4 max-sm:py-2"
                 >
                   <!-- Repo Tag -->
-                  <td class="py-3 px-4">
+                  <td
+                    class="py-3 px-4 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Repository &amp; Tag</span
+                    >
                     <div class="font-bold text-slate-900 dark:text-white font-mono">
                       {{ img.repoTags && img.repoTags.length > 0 ? img.repoTags[0] : UNTAGGED_IMAGE }}
                     </div>
@@ -2486,12 +2541,24 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Short ID -->
-                  <td class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                    {{ img.id.replace('sha256:', '').substring(0, 12) }}
+                  <td
+                    class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Image ID</span
+                    >
+                    <div class="max-sm:min-w-0">{{ img.id.replace('sha256:', '').substring(0, 12) }}</div>
                   </td>
 
                   <!-- Usage Status (In Use / Unused) -->
-                  <td class="py-3 px-4">
+                  <td
+                    class="py-3 px-4 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Status / Usage</span
+                    >
                     <div v-if="isImageInUse(img)" class="space-y-1">
                       <span
                         class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono"
@@ -2524,17 +2591,39 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Size -->
-                  <td class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300">
-                    {{ formatBytes(img.size || (img.sizeMb ? Math.round(img.sizeMb * 1024 * 1024) : 0)) }}
+                  <td
+                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Virtual Size</span
+                    >
+                    <div class="max-sm:min-w-0">
+                      {{ formatBytes(img.size || (img.sizeMb ? Math.round(img.sizeMb * 1024 * 1024) : 0)) }}
+                    </div>
                   </td>
 
                   <!-- Created -->
-                  <td class="py-3 px-4 text-slate-500 dark:text-slate-400 text-[11px]">
-                    {{ formatTimestamp(img.created) !== '-' ? formatTimestamp(img.created) : img.createdStr || '-' }}
+                  <td
+                    class="py-3 px-4 text-slate-500 dark:text-slate-400 text-[11px] max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Created Date</span
+                    >
+                    <div class="max-sm:min-w-0">
+                      {{ formatTimestamp(img.created) !== '-' ? formatTimestamp(img.created) : img.createdStr || '-' }}
+                    </div>
                   </td>
 
                   <!-- Actions -->
-                  <td class="py-3 px-4 text-right">
+                  <td
+                    class="py-3 px-4 text-right max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Actions</span
+                    >
                     <button
                       v-if="canManageInfrastructure"
                       @click="confirmDeleteImage(img)"
@@ -2628,10 +2717,10 @@ watch(selectedConnectionId, () => {
         <div
           class="bg-white dark:bg-[#0e121c] border border-slate-200 dark:border-[#1b2234] rounded-xl overflow-hidden shadow-xs"
         >
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+          <div class="overflow-x-auto max-sm:overflow-visible">
+            <table class="w-full text-left text-xs max-sm:block">
               <thead
-                class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+                class="bg-slate-50 dark:bg-[#121826] border-b border-slate-200 dark:border-[#1b2234] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider max-sm:hidden"
               >
                 <tr>
                   <th class="py-3 px-4">Network Name</th>
@@ -2643,9 +2732,9 @@ watch(selectedConnectionId, () => {
                   <th class="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-[#1b2234]">
-                <tr v-if="filteredNetworks.length === 0" class="text-center">
-                  <td colspan="7" class="py-12 text-slate-500">
+              <tbody class="divide-y divide-slate-100 dark:divide-[#1b2234] max-sm:block">
+                <tr v-if="filteredNetworks.length === 0" class="text-center max-sm:block max-sm:px-4 max-sm:py-2">
+                  <td colspan="7" class="py-12 text-slate-500 max-sm:block max-sm:text-center">
                     <Network class="w-8 h-8 text-slate-400 mx-auto mb-2 opacity-50" />
                     <span>No Docker networks found matching the filter.</span>
                   </td>
@@ -2654,10 +2743,16 @@ watch(selectedConnectionId, () => {
                 <tr
                   v-for="net in filteredNetworks"
                   :key="net.id"
-                  class="hover:bg-slate-50/70 dark:hover:bg-[#141b2c]/50 transition"
+                  class="hover:bg-slate-50/70 dark:hover:bg-[#141b2c]/50 transition max-sm:block max-sm:px-4 max-sm:py-2"
                 >
                   <!-- Network Name -->
-                  <td class="py-3 px-4">
+                  <td
+                    class="py-3 px-4 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Network Name</span
+                    >
                     <div class="font-bold text-slate-900 dark:text-white font-mono flex items-center gap-1.5">
                       <span>{{ net.name }}</span>
                       <span
@@ -2670,7 +2765,13 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Short ID -->
-                  <td class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                  <td
+                    class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Network ID</span
+                    >
                     <div class="flex items-center gap-1.5">
                       <span>{{ net.id.substring(0, 12) }}</span>
                       <button
@@ -2685,7 +2786,13 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Driver -->
-                  <td class="py-3 px-4 font-mono text-[11px]">
+                  <td
+                    class="py-3 px-4 font-mono text-[11px] max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Driver</span
+                    >
                     <span
                       :class="[
                         'px-2 py-0.5 rounded text-[10px] font-bold uppercase font-mono',
@@ -2703,12 +2810,24 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Scope -->
-                  <td class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                    {{ net.scope || 'local' }}
+                  <td
+                    class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Scope</span
+                    >
+                    <div class="max-sm:min-w-0">{{ net.scope || 'local' }}</div>
                   </td>
 
                   <!-- Subnet / Gateway -->
-                  <td class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                  <td
+                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Subnet / Gateway</span
+                    >
                     <div v-if="net.subnet">
                       <div>{{ net.subnet }}</div>
                       <div v-if="net.gateway" class="text-[10px] text-slate-400">GW: {{ net.gateway }}</div>
@@ -2717,7 +2836,13 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Usage / Connected Containers -->
-                  <td class="py-3 px-4 text-[11px]">
+                  <td
+                    class="py-3 px-4 text-[11px] max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Status / Connected</span
+                    >
                     <div v-if="isNetworkInUse(net)" class="space-y-1">
                       <span
                         class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono"
@@ -2750,7 +2875,13 @@ watch(selectedConnectionId, () => {
                   </td>
 
                   <!-- Actions -->
-                  <td class="py-3 px-4 text-right">
+                  <td
+                    class="py-3 px-4 text-right max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  >
+                    <span
+                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      >Actions</span
+                    >
                     <button
                       v-if="
                         canManageInfrastructure && net.name !== 'bridge' && net.name !== 'host' && net.name !== 'none'

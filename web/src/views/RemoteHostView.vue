@@ -3397,9 +3397,9 @@ onUnmounted(() => {
           <div
             class="bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] rounded-xl overflow-hidden shadow-xs"
           >
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs border-collapse">
-                <thead>
+            <div class="overflow-x-auto max-sm:overflow-visible">
+              <table class="w-full text-left text-xs border-collapse max-sm:block">
+                <thead class="max-sm:hidden">
                   <tr
                     class="border-b border-slate-200 dark:border-[#1f283d] bg-slate-50/80 dark:bg-[#151c2d]/80 text-slate-500 dark:text-slate-400 font-semibold text-[11px] uppercase tracking-wider"
                   >
@@ -3412,16 +3412,22 @@ onUnmounted(() => {
                     <th class="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-[#192132]">
+                <tbody class="divide-y divide-slate-100 dark:divide-[#192132] max-sm:block">
                   <tr
                     v-for="host in filteredHosts"
                     :key="host.id"
                     @click="connectHost(host)"
-                    class="hover:bg-slate-50/80 dark:hover:bg-[#151c2d]/50 transition cursor-pointer group"
+                    class="hover:bg-slate-50/80 dark:hover:bg-[#151c2d]/50 transition cursor-pointer group max-sm:block max-sm:px-4 max-sm:py-2"
                   >
                     <!-- Server Name -->
-                    <td class="py-3 px-4 min-w-[180px]">
-                      <div class="flex items-center gap-3">
+                    <td
+                      class="py-3 px-4 min-w-[180px] max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    >
+                      <span
+                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        >Server Name</span
+                      >
+                      <div class="flex items-center gap-3 max-sm:min-w-0">
                         <div
                           class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-[11px] shrink-0 font-mono"
                         >
@@ -3437,12 +3443,24 @@ onUnmounted(() => {
                     </td>
 
                     <!-- IP Server -->
-                    <td class="py-3 px-4 whitespace-nowrap font-mono text-slate-700 dark:text-slate-300 font-medium">
-                      {{ host.host }}
+                    <td
+                      class="py-3 px-4 whitespace-nowrap font-mono text-slate-700 dark:text-slate-300 font-medium max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    >
+                      <span
+                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        >IP Server</span
+                      >
+                      <div class="max-sm:min-w-0">{{ host.host }}</div>
                     </td>
 
                     <!-- Protocol -->
-                    <td class="py-3 px-4 whitespace-nowrap">
+                    <td
+                      class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    >
+                      <span
+                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        >Protocol</span
+                      >
                       <span
                         class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
                       >
@@ -3461,7 +3479,13 @@ onUnmounted(() => {
                     </td>
 
                     <!-- Device Type -->
-                    <td class="py-3 px-4 whitespace-nowrap">
+                    <td
+                      class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    >
+                      <span
+                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        >Device Type</span
+                      >
                       <span
                         class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
                       >
@@ -3470,7 +3494,13 @@ onUnmounted(() => {
                     </td>
 
                     <!-- Group -->
-                    <td class="py-3 px-4 whitespace-nowrap">
+                    <td
+                      class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    >
+                      <span
+                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        >Group</span
+                      >
                       <span
                         class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
                       >
@@ -3479,7 +3509,13 @@ onUnmounted(() => {
                     </td>
 
                     <!-- Ownership -->
-                    <td class="py-3 px-4 whitespace-nowrap">
+                    <td
+                      class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    >
+                      <span
+                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        >Ownership</span
+                      >
                       <div class="flex items-center gap-1.5">
                         <span
                           v-if="host.isOwner"
@@ -3510,7 +3546,13 @@ onUnmounted(() => {
                     </td>
 
                     <!-- Action: Clear CONNECT button & tool buttons -->
-                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                    <td
+                      class="py-3 px-4 text-right whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    >
+                      <span
+                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        >Action</span
+                      >
                       <div class="flex items-center justify-end gap-1.5">
                         <!-- Connect / RDP Action -->
                         <button
@@ -4814,10 +4856,10 @@ onUnmounted(() => {
             <!-- Pane 1 Table Body -->
             <div class="flex-1 overflow-y-auto select-text font-sans">
               <!-- Local Staging Table -->
-              <div v-if="sftpMode === 'local-remote'" class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
+              <div v-if="sftpMode === 'local-remote'" class="overflow-x-auto max-sm:overflow-visible">
+                <table class="w-full text-left text-xs border-collapse max-sm:block">
                   <thead
-                    class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
+                    class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none max-sm:hidden"
                   >
                     <tr>
                       <th
@@ -4873,13 +4915,14 @@ onUnmounted(() => {
                     </tr>
                   </thead>
                   <tbody
-                    class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
+                    class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300 max-sm:block"
                   >
                     <tr
                       v-for="staged in sortedLocalFiles"
                       :key="staged.id"
                       @click="selectedLocalId = staged.id"
                       @dblclick="uploadStagedFile(staged)"
+                      class="max-sm:block max-sm:px-4 max-sm:py-2"
                       :class="[
                         'cursor-pointer transition',
                         selectedLocalId === staged.id
@@ -4887,20 +4930,52 @@ onUnmounted(() => {
                           : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
                       ]"
                     >
-                      <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
-                        <File class="w-4 h-4 text-slate-400 shrink-0" />
-                        <span class="truncate">{{ staged.name }}</span>
+                      <td
+                        class="py-2 px-3.5 truncate max-w-[200px] max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Name</span
+                        >
+                        <div class="flex items-center gap-2 max-sm:min-w-0">
+                          <File class="w-4 h-4 text-slate-400 shrink-0" />
+                          <span class="truncate">{{ staged.name }}</span>
+                        </div>
                       </td>
-                      <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
-                        {{ formatFileSize(staged.size) }}
+                      <td
+                        class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Size</span
+                        >
+                        <div class="max-sm:min-w-0">{{ formatFileSize(staged.size) }}</div>
                       </td>
-                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                        {{ formatSftpDate(staged.lastModified) }}
+                      <td
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Modified</span
+                        >
+                        <div class="max-sm:min-w-0">{{ formatSftpDate(staged.lastModified) }}</div>
                       </td>
-                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                        {{ staged.type || 'File' }}
+                      <td
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Kind</span
+                        >
+                        <div class="max-sm:min-w-0">{{ staged.type || 'File' }}</div>
                       </td>
-                      <td class="py-2 px-3 text-right whitespace-nowrap">
+                      <td
+                        class="py-2 px-3 text-right whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Action</span
+                        >
                         <button
                           @click.stop="removeLocalStagedFile(staged.id)"
                           class="p-1 rounded text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
@@ -4911,8 +4986,11 @@ onUnmounted(() => {
                       </td>
                     </tr>
                     <!-- Empty Staging State -->
-                    <tr v-if="sortedLocalFiles.length === 0">
-                      <td colspan="5" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
+                    <tr v-if="sortedLocalFiles.length === 0" class="max-sm:block max-sm:px-4 max-sm:py-2">
+                      <td
+                        colspan="5"
+                        class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs max-sm:block max-sm:text-center"
+                      >
                         <div
                           class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/60 flex items-center justify-center mx-auto mb-2 text-slate-400"
                         >
@@ -4929,10 +5007,10 @@ onUnmounted(() => {
               </div>
 
               <!-- Server Source Table (FXP Mode) -->
-              <div v-else class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
+              <div v-else class="overflow-x-auto max-sm:overflow-visible">
+                <table class="w-full text-left text-xs border-collapse max-sm:block">
                   <thead
-                    class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
+                    class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none max-sm:hidden"
                   >
                     <tr>
                       <th
@@ -4988,17 +5066,17 @@ onUnmounted(() => {
                     </tr>
                   </thead>
                   <tbody
-                    class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
+                    class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300 max-sm:block"
                   >
                     <!-- Parent Directory row -->
                     <tr
                       v-if="sftpSourceCurrentPath !== '/'"
                       @dblclick="navigateSourceParent"
-                      class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+                      class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer max-sm:block max-sm:px-4 max-sm:py-2"
                     >
                       <td
                         colspan="5"
-                        class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400"
+                        class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400 max-sm:block"
                       >
                         <Folder class="w-4 h-4 text-amber-500 shrink-0" />
                         <span>..</span>
@@ -5008,6 +5086,7 @@ onUnmounted(() => {
                       v-for="file in sortedSourceFiles"
                       :key="file.name"
                       @click="selectedSourceFile = file"
+                      class="max-sm:block max-sm:px-4 max-sm:py-2"
                       @dblclick="
                         file.isDir
                           ? fetchSourceSftpFiles(
@@ -5022,25 +5101,57 @@ onUnmounted(() => {
                           : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
                       ]"
                     >
-                      <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
-                        <Folder v-if="file.isDir" class="w-4 h-4 text-amber-500 shrink-0" />
-                        <File v-else class="w-4 h-4 text-slate-400 shrink-0" />
+                      <td
+                        class="py-2 px-3.5 truncate max-w-[200px] max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
                         <span
-                          class="truncate"
-                          :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''"
-                          >{{ file.name }}</span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Name</span
                         >
+                        <div class="flex items-center gap-2 max-sm:min-w-0">
+                          <Folder v-if="file.isDir" class="w-4 h-4 text-amber-500 shrink-0" />
+                          <File v-else class="w-4 h-4 text-slate-400 shrink-0" />
+                          <span
+                            class="truncate"
+                            :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''"
+                            >{{ file.name }}</span
+                          >
+                        </div>
                       </td>
-                      <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
-                        {{ file.isDir ? '-' : formatFileSize(file.size) }}
+                      <td
+                        class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Size</span
+                        >
+                        <div class="max-sm:min-w-0">{{ file.isDir ? '-' : formatFileSize(file.size) }}</div>
                       </td>
-                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                        {{ formatSftpDate(file.modTime) }}
+                      <td
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Modified</span
+                        >
+                        <div class="max-sm:min-w-0">{{ formatSftpDate(file.modTime) }}</div>
                       </td>
-                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                        {{ getFileTypeLabel(file.name, file.isDir) }}
+                      <td
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Kind</span
+                        >
+                        <div class="max-sm:min-w-0">{{ getFileTypeLabel(file.name, file.isDir) }}</div>
                       </td>
-                      <td class="py-2 px-3 text-right whitespace-nowrap">
+                      <td
+                        class="py-2 px-3 text-right whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Action</span
+                        >
                         <button
                           v-if="!file.isDir"
                           @click.stop="transferSourceFileToDest(file.name)"
@@ -5051,8 +5162,14 @@ onUnmounted(() => {
                         </button>
                       </td>
                     </tr>
-                    <tr v-if="sortedSourceFiles.length === 0 && !sftpSourceLoading">
-                      <td colspan="5" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
+                    <tr
+                      v-if="sortedSourceFiles.length === 0 && !sftpSourceLoading"
+                      class="max-sm:block max-sm:px-4 max-sm:py-2"
+                    >
+                      <td
+                        colspan="5"
+                        class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs max-sm:block max-sm:text-center"
+                      >
                         Directory is empty
                       </td>
                     </tr>
@@ -5217,10 +5334,10 @@ onUnmounted(() => {
               </div>
 
               <!-- When Connected: Remote Files Table -->
-              <div v-else class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
+              <div v-else class="overflow-x-auto max-sm:overflow-visible">
+                <table class="w-full text-left text-xs border-collapse max-sm:block">
                   <thead
-                    class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none"
+                    class="bg-slate-50 dark:bg-[#0f131d] text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 select-none max-sm:hidden"
                   >
                     <tr>
                       <th
@@ -5277,17 +5394,17 @@ onUnmounted(() => {
                     </tr>
                   </thead>
                   <tbody
-                    class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300"
+                    class="divide-y divide-slate-100 dark:divide-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300 max-sm:block"
                   >
                     <!-- Parent Directory row -->
                     <tr
                       v-if="sftpDestCurrentPath !== '/'"
                       @dblclick="navigateDestParent"
-                      class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+                      class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer max-sm:block max-sm:px-4 max-sm:py-2"
                     >
                       <td
                         colspan="6"
-                        class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400"
+                        class="py-2 px-3.5 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400 max-sm:block"
                       >
                         <Folder class="w-4 h-4 text-amber-500 shrink-0" />
                         <span>..</span>
@@ -5299,6 +5416,7 @@ onUnmounted(() => {
                       v-for="file in sortedDestFiles"
                       :key="file.name"
                       @click="selectedRemoteFile = file"
+                      class="max-sm:block max-sm:px-4 max-sm:py-2"
                       @dblclick="
                         file.isDir
                           ? fetchDestSftpFiles(`${sftpDestCurrentPath === '/' ? '' : sftpDestCurrentPath}/${file.name}`)
@@ -5311,28 +5429,66 @@ onUnmounted(() => {
                           : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
                       ]"
                     >
-                      <td class="py-2 px-3.5 flex items-center gap-2 truncate max-w-[200px]">
-                        <Folder v-if="file.isDir" class="w-4 h-4 text-amber-500 shrink-0" />
-                        <File v-else class="w-4 h-4 text-slate-400 shrink-0" />
+                      <td
+                        class="py-2 px-3.5 truncate max-w-[200px] max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
                         <span
-                          class="truncate"
-                          :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''"
-                          >{{ file.name }}</span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Name</span
                         >
+                        <div class="flex items-center gap-2 max-sm:min-w-0">
+                          <Folder v-if="file.isDir" class="w-4 h-4 text-amber-500 shrink-0" />
+                          <File v-else class="w-4 h-4 text-slate-400 shrink-0" />
+                          <span
+                            class="truncate"
+                            :class="file.isDir ? 'font-semibold text-slate-900 dark:text-white' : ''"
+                            >{{ file.name }}</span
+                          >
+                        </div>
                       </td>
-                      <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
-                        {{ file.isDir ? '-' : formatFileSize(file.size) }}
+                      <td
+                        class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Size</span
+                        >
+                        <div class="max-sm:min-w-0">{{ file.isDir ? '-' : formatFileSize(file.size) }}</div>
                       </td>
-                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                        {{ formatSftpDate(file.modTime) }}
+                      <td
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Modified</span
+                        >
+                        <div class="max-sm:min-w-0">{{ formatSftpDate(file.modTime) }}</div>
                       </td>
-                      <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate">
-                        {{ getFileTypeLabel(file.name, file.isDir) }}
+                      <td
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Kind</span
+                        >
+                        <div class="max-sm:min-w-0">{{ getFileTypeLabel(file.name, file.isDir) }}</div>
                       </td>
-                      <td class="py-2 px-3 font-mono text-[10px] text-slate-400">
-                        {{ getFilePermissions(file) }}
+                      <td
+                        class="py-2 px-3 font-mono text-[10px] text-slate-400 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Perms</span
+                        >
+                        <div class="max-sm:min-w-0">{{ getFilePermissions(file) }}</div>
                       </td>
-                      <td class="py-2 px-3 text-right whitespace-nowrap">
+                      <td
+                        class="py-2 px-3 text-right whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      >
+                        <span
+                          class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                          >Actions</span
+                        >
                         <div class="flex items-center justify-end gap-1">
                           <button
                             v-if="!file.isDir"
@@ -5354,8 +5510,14 @@ onUnmounted(() => {
                     </tr>
 
                     <!-- Empty Directory State -->
-                    <tr v-if="sortedDestFiles.length === 0 && !sftpDestLoading">
-                      <td colspan="6" class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
+                    <tr
+                      v-if="sortedDestFiles.length === 0 && !sftpDestLoading"
+                      class="max-sm:block max-sm:px-4 max-sm:py-2"
+                    >
+                      <td
+                        colspan="6"
+                        class="py-16 text-center text-slate-400 dark:text-slate-500 text-xs max-sm:block max-sm:text-center"
+                      >
                         Directory is empty
                       </td>
                     </tr>

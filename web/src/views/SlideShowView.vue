@@ -484,35 +484,37 @@ onUnmounted(() => {
       @mouseenter="showControls"
     >
       <!-- Title & Tab Switcher -->
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 sm:gap-4 min-w-0">
         <div class="flex items-center gap-2">
           <Monitor class="w-5 h-5 text-brand-400" />
           <InfoButton title="Slide Show" description="Create and display embeddable monitoring slideshows." />
-          <h1 class="text-sm font-bold text-white tracking-wide">Slide Show (Embed URL)</h1>
+          <h1 class="hidden sm:block text-sm font-bold text-white tracking-wide">Slide Show (Embed URL)</h1>
         </div>
 
         <div class="flex items-center bg-[#090d16] p-0.5 rounded-lg border border-slate-800 text-xs font-semibold">
           <button
             @click="activeTab = 'viewer'"
+            :aria-label="`Embed Viewer (${activeEmbeds.length})`"
             :class="[
               activeTab === 'viewer' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-400 hover:text-white',
               'px-3 py-1 rounded-md transition flex items-center gap-1.5',
             ]"
           >
             <Globe class="w-3.5 h-3.5" />
-            <span>Embed Viewer ({{ activeEmbeds.length }})</span>
+            <span class="hidden sm:inline">Embed Viewer ({{ activeEmbeds.length }})</span>
           </button>
 
           <button
             v-if="canManage"
             @click="activeTab = 'manage'"
+            :aria-label="`Manage URLs (${embedList.length})`"
             :class="[
               activeTab === 'manage' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-400 hover:text-white',
               'px-3 py-1 rounded-md transition flex items-center gap-1.5',
             ]"
           >
             <Sliders class="w-3.5 h-3.5" />
-            <span>Manage URLs ({{ embedList.length }})</span>
+            <span class="hidden sm:inline">Manage URLs ({{ embedList.length }})</span>
           </button>
         </div>
       </div>
