@@ -2056,8 +2056,8 @@ watch(selectedConnectionId, () => {
                 <tr>
                   <th class="py-3 px-4">State</th>
                   <th class="py-3 px-4">Container Name</th>
-                  <th class="py-3 px-4">Visibility</th>
-                  <th class="py-3 px-4">Image</th>
+                  <th class="py-3 px-4 max-lg:hidden">Visibility</th>
+                  <th class="py-3 px-4 max-lg:hidden">Image</th>
                   <th class="py-3 px-4">Network & IP</th>
                   <th class="py-3 px-4">Ports</th>
                   <th class="py-3 px-4">Status</th>
@@ -2157,7 +2157,7 @@ watch(selectedConnectionId, () => {
 
                   <!-- Visibility / Access Column -->
                   <td
-                    class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="py-3 px-4 whitespace-nowrap max-lg:hidden max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
                   >
                     <span
                       class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
@@ -2207,7 +2207,7 @@ watch(selectedConnectionId, () => {
 
                   <!-- Image -->
                   <td
-                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-w-[280px] break-all max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-w-[280px] break-all max-lg:hidden max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
                     :title="c.image"
                   >
                     <span

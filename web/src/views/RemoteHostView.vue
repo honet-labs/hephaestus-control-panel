@@ -3409,9 +3409,9 @@ onUnmounted(() => {
                     <th class="py-3 px-4">Server Name</th>
                     <th class="py-3 px-4">IP Server</th>
                     <th class="py-3 px-4">Protocol</th>
-                    <th class="py-3 px-4">Device Type</th>
-                    <th class="py-3 px-4">Group</th>
-                    <th class="py-3 px-4">Ownership</th>
+                    <th class="py-3 px-4 max-lg:hidden">Device Type</th>
+                    <th class="py-3 px-4 max-lg:hidden">Group</th>
+                    <th class="py-3 px-4 max-lg:hidden">Ownership</th>
                     <th class="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
@@ -3483,7 +3483,7 @@ onUnmounted(() => {
 
                     <!-- Device Type -->
                     <td
-                      class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      class="py-3 px-4 whitespace-nowrap max-lg:hidden max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
                     >
                       <span
                         class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
@@ -3498,7 +3498,7 @@ onUnmounted(() => {
 
                     <!-- Group -->
                     <td
-                      class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      class="py-3 px-4 whitespace-nowrap max-lg:hidden max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
                     >
                       <span
                         class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
@@ -3513,7 +3513,7 @@ onUnmounted(() => {
 
                     <!-- Ownership -->
                     <td
-                      class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      class="py-3 px-4 whitespace-nowrap max-lg:hidden max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
                     >
                       <span
                         class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
