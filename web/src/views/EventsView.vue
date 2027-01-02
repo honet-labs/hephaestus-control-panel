@@ -330,10 +330,10 @@
     <div
       class="bg-white dark:bg-[#111726] border border-slate-200 dark:border-[#1f293d] rounded-xl overflow-hidden shadow-2xs"
     >
-      <div class="overflow-x-auto max-lg:overflow-visible">
-        <table class="w-full text-left text-xs max-lg:block">
+      <div class="overflow-x-auto max-sm:overflow-visible">
+        <table class="w-full text-left text-xs max-sm:block">
           <thead
-            class="bg-slate-50 dark:bg-[#0e1422] text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#1b2234] max-lg:hidden"
+            class="bg-slate-50 dark:bg-[#0e1422] text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#1b2234] max-sm:hidden"
           >
             <tr>
               <th class="py-3 px-4">Severity</th>
@@ -345,11 +345,11 @@
               <th class="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 dark:divide-[#182133] max-lg:block">
+          <tbody class="divide-y divide-slate-100 dark:divide-[#182133] max-sm:block">
             <tr
               v-for="e in filteredEvents"
               :key="e.id"
-              class="hover:bg-slate-50/60 dark:hover:bg-[#161c2d]/40 transition max-lg:block max-lg:px-4 max-lg:py-2"
+              class="hover:bg-slate-50/60 dark:hover:bg-[#161c2d]/40 transition max-sm:block max-sm:px-4 max-sm:py-2"
               :class="[
                 e.status === 'active' && e.severity === 'critical' ? 'bg-rose-50/10 dark:bg-rose-950/5' : '',
                 e.status === 'active' && e.severity === 'warning' ? 'bg-amber-50/10 dark:bg-amber-950/5' : '',
@@ -357,10 +357,10 @@
             >
               <!-- Severity Badge -->
               <td
-                class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
               >
                 <span
-                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
                   >Severity</span
                 >
                 <span
@@ -379,13 +379,13 @@
 
               <!-- Title & Message -->
               <td
-                class="py-3 px-4 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                class="py-3 px-4 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
               >
                 <span
-                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
                   >Event &amp; Title</span
                 >
-                <div class="max-lg:min-w-0">
+                <div class="max-sm:min-w-0">
                   <div class="font-bold text-slate-900 dark:text-white">
                     {{ e.title }}
                   </div>
@@ -397,13 +397,13 @@
 
               <!-- Source -->
               <td
-                class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
               >
                 <span
-                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
                   >Source</span
                 >
-                <div class="max-lg:min-w-0">
+                <div class="max-sm:min-w-0">
                   <div class="font-medium text-slate-800 dark:text-slate-200">
                     {{ e.sourceName || e.sourceId }}
                   </div>
@@ -415,10 +415,10 @@
 
               <!-- Category -->
               <td
-                class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
               >
                 <span
-                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
                   >Category</span
                 >
                 <span
@@ -430,13 +430,13 @@
 
               <!-- Started At -->
               <td
-                class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
               >
                 <span
-                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
                   >Started</span
                 >
-                <div class="max-lg:min-w-0">
+                <div class="max-sm:min-w-0">
                   <div class="font-mono text-slate-700 dark:text-slate-300">
                     {{ formatTimestamp(e.startedAt) }}
                   </div>
@@ -448,10 +448,10 @@
 
               <!-- Status -->
               <td
-                class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
               >
                 <span
-                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
                   >Status</span
                 >
                 <span
@@ -470,10 +470,10 @@
 
               <!-- Actions -->
               <td
-                class="py-3 px-4 text-right whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                class="py-3 px-4 text-right whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
               >
                 <span
-                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
                   >Actions</span
                 >
                 <div class="flex items-center justify-end gap-1.5">
@@ -510,8 +510,8 @@
             </tr>
 
             <!-- Empty State -->
-            <tr v-if="!loading && filteredEvents.length === 0" class="max-lg:block">
-              <td colspan="7" class="py-10 text-center max-lg:block max-lg:text-center">
+            <tr v-if="!loading && filteredEvents.length === 0" class="max-sm:block">
+              <td colspan="7" class="py-10 text-center max-sm:block max-sm:text-center">
                 <div class="text-sm font-semibold text-slate-700 dark:text-slate-300">No events found</div>
                 <p class="text-xs text-slate-400 mt-1">All systems and monitored services are currently healthy.</p>
               </td>
