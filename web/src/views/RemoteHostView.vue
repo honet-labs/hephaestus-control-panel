@@ -3733,7 +3733,7 @@ onUnmounted(() => {
               class="flex-1 flex flex-col relative w-full h-full min-h-0 min-w-0 overflow-hidden"
             >
               <div
-                class="absolute top-3 right-5 z-20 flex items-center gap-2 max-sm:static max-sm:flex-wrap max-sm:justify-end max-sm:px-2 max-sm:py-1.5"
+                class="relative z-20 flex flex-wrap items-center justify-end gap-2 px-2 py-1 shrink-0 bg-slate-50 dark:bg-[#090d16]"
               >
                 <!-- Terminal Font Zoom Controls -->
                 <div

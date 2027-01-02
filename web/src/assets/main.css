@@ -19,36 +19,32 @@
 }
 
 @media (pointer: coarse) {
-  /* One tap target size for every control, matching R-03. */
-  :where(button, select, [role='button'], a[class*='py-'], a[class*='px-']) {
-    min-height: 44px;
-  }
-
-  :where(input:not([type='checkbox']):not([type='radio']), textarea) {
-    min-height: 44px;
-  }
-
-  /* Square icon buttons stay square. */
+  /* Keep controls at the size the layout gives them. The previous 44px floor
+     inflated every 32px icon button to 44px, so toolbars looked oversized and
+     buttons collided. Square icon buttons only get a small width floor so they
+     stay square; nothing is stretched taller than designed. */
   :where(button, a)[class~='w-8'],
   :where(button, a)[class~='w-9'],
   :where(button, a)[class~='w-10'] {
-    min-width: 44px;
-  }
-
-  /* Browser-like tab strips are a compact control by design. */
-  .tab-bar-strip :where(button, a) {
-    min-height: 0;
-    min-width: 0;
+    min-width: 32px;
   }
 }
 
 @media (max-width: 639px) {
-  /* Avoid iOS zooming the viewport when a small form field receives focus. */
   :where(.app-shell, .docker-workspace, .opensearch-workspace) input,
   :where(.app-shell, .docker-workspace, .opensearch-workspace) select,
   :where(.app-shell, .docker-workspace, .opensearch-workspace) textarea {
-    font-size: 16px;
     max-width: 100%;
+  }
+
+  /* iOS Safari auto-zooms a focused field smaller than 16px. Scope the bump to
+     iOS WebKit so Android and mobile-emulated desktop keep the compact design. */
+  @supports (-webkit-touch-callout: none) {
+    :where(.app-shell, .docker-workspace, .opensearch-workspace) input,
+    :where(.app-shell, .docker-workspace, .opensearch-workspace) select,
+    :where(.app-shell, .docker-workspace, .opensearch-workspace) textarea {
+      font-size: 16px;
+    }
   }
 
   .monitoring-workspace .fixed.inset-0 > div,
