@@ -19,13 +19,26 @@
 }
 
 @media (pointer: coarse) {
-  /* Controls that set their own height (compact tab strips, icon buttons) keep it. */
-  :where(button, select, a[class*='py-'], a[class*='px-']):not([class*='h-']) {
+  /* One tap target size for every control, matching R-03. */
+  :where(button, select, [role='button'], a[class*='py-'], a[class*='px-']) {
     min-height: 44px;
   }
 
-  :where(input:not([type='checkbox']):not([type='radio']), textarea):not([class*='h-']) {
+  :where(input:not([type='checkbox']):not([type='radio']), textarea) {
     min-height: 44px;
+  }
+
+  /* Square icon buttons stay square. */
+  :where(button, a)[class~='w-8'],
+  :where(button, a)[class~='w-9'],
+  :where(button, a)[class~='w-10'] {
+    min-width: 44px;
+  }
+
+  /* Browser-like tab strips are a compact control by design. */
+  .tab-bar-strip :where(button, a) {
+    min-height: 0;
+    min-width: 0;
   }
 }
 

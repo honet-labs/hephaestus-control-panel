@@ -802,32 +802,25 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-100 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-sans">
+  <div class="min-h-dvh bg-slate-100 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-sans">
     <!-- Standalone Top Bar Header -->
     <header
-      class="h-14 md:h-16 bg-white dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30"
+      class="min-h-14 md:min-h-16 bg-white dark:bg-[#0c101a] border-b border-slate-200 dark:border-[#1b2234] px-3.5 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 md:sticky md:top-0 z-30 shadow-xs"
     >
       <div class="flex items-center gap-3">
         <a
           href="/"
-          class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#121826] transition cursor-pointer"
+          aria-label="Back to Dashboard"
+          class="flex h-10 items-center justify-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-2.5 rounded-lg border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#121826] transition cursor-pointer"
         >
-          <ArrowLeft class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
-          <span>Back to Dashboard</span>
+          <ArrowLeft class="w-3.5 h-3.5" />
+          <span class="hidden sm:inline">Back to Dashboard</span>
         </a>
-        <div class="h-4 w-px bg-slate-200 dark:bg-[#1b2234]"></div>
+        <div class="hidden sm:block h-4 w-px bg-slate-200 dark:bg-[#1b2234]"></div>
         <div class="flex items-center gap-2">
-          <div
-            class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#293681]/30 border border-blue-200 dark:border-[#4274D9]/40 flex items-center justify-center"
-          >
-            <Key class="w-4 h-4 text-blue-600 dark:text-[#95CCDD]" />
-          </div>
-          <div>
-            <span class="text-xs font-bold text-slate-900 dark:text-white tracking-tight">VAULTWARDEN</span>
-            <span class="text-[10px] text-slate-400 dark:text-slate-500 font-mono ml-1.5 hidden sm:inline"
-              >E2EE VAULT</span
-            >
-          </div>
+          <Key class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" />
+          <span class="text-xs font-bold text-slate-900 dark:text-white tracking-tight uppercase">VAULTWARDEN</span>
+          <span class="hidden lg:inline text-[10px] text-slate-400 dark:text-slate-500 font-mono">E2EE VAULT</span>
         </div>
       </div>
 
@@ -857,7 +850,7 @@ onUnmounted(() => {
         <button
           v-if="isConfigured && isOwnerOrManager"
           @click="openShareModal"
-          class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium transition cursor-pointer"
+          class="flex h-8 items-center gap-1.5 px-3 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium transition cursor-pointer"
           title="Share Vault Access with other users"
         >
           <Users class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
@@ -892,7 +885,7 @@ onUnmounted(() => {
           v-if="isConfigured"
           @click="syncNow(false)"
           :disabled="syncing"
-          class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium transition cursor-pointer disabled:opacity-50"
+          class="flex h-8 items-center gap-1.5 px-3 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium transition cursor-pointer disabled:opacity-50"
         >
           <RefreshCw class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" :class="{ 'animate-spin': syncing }" />
           <span>{{ syncing ? 'Syncing...' : 'Sync Now' }}</span>
@@ -901,7 +894,7 @@ onUnmounted(() => {
         <button
           v-if="!isConfigured || isOwnerOrManager"
           @click="showConfigModal = true"
-          class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition cursor-pointer shadow-xs"
+          class="flex h-8 items-center gap-1.5 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition cursor-pointer shadow-xs"
         >
           <Settings class="w-3.5 h-3.5" />
           <span>{{ isConfigured ? 'Settings' : 'Connect Vault' }}</span>
@@ -966,7 +959,7 @@ onUnmounted(() => {
             v-if="isOwnerOrManager"
             type="button"
             @click="openCreateFolderModal"
-            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a233a] dark:hover:bg-[#232f4e] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#263554] rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+            class="flex h-8 items-center justify-center gap-1.5 px-3 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a233a] dark:hover:bg-[#232f4e] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#263554] rounded-lg text-xs font-bold transition cursor-pointer shadow-xs"
           >
             <FolderPlus class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
             <span>Add Folder</span>
@@ -975,7 +968,7 @@ onUnmounted(() => {
             v-if="isOwnerOrManager"
             type="button"
             @click="openCreateCipher"
-            class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+            class="flex h-8 items-center gap-1.5 px-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition cursor-pointer shadow-xs"
           >
             <Plus class="w-3.5 h-3.5" />
             <span>Add Credential</span>
@@ -1009,7 +1002,7 @@ onUnmounted(() => {
         <div class="pt-2">
           <button
             @click="showConfigModal = true"
-            class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm inline-flex items-center gap-2"
+            class="flex h-10 items-center gap-2 px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-sm"
           >
             <Key class="w-4 h-4" />
             <span>Setup Vaultwarden Connection</span>
@@ -1129,7 +1122,7 @@ onUnmounted(() => {
               v-if="isOwnerOrManager"
               type="button"
               @click="openCreateFolderModal"
-              class="px-2.5 py-1.5 text-xs bg-slate-50 hover:bg-slate-100 dark:bg-[#121826] dark:hover:bg-[#192236] border border-slate-200 dark:border-[#1b2234] rounded-lg text-slate-700 dark:text-slate-300 transition flex items-center gap-1.5 cursor-pointer shrink-0"
+              class="flex h-8 items-center gap-1.5 px-2.5 text-xs bg-slate-50 hover:bg-slate-100 dark:bg-[#121826] dark:hover:bg-[#192236] border border-slate-200 dark:border-[#1b2234] rounded-lg text-slate-700 dark:text-slate-300 transition cursor-pointer shrink-0"
               title="Manage Folders"
             >
               <FolderPlus class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
@@ -1405,7 +1398,7 @@ onUnmounted(() => {
             v-if="isConfigured"
             type="button"
             @click="showDeleteModal = true"
-            class="px-3 py-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg text-xs font-semibold transition cursor-pointer"
+            class="h-8 px-3 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg text-xs font-semibold transition cursor-pointer"
           >
             Disconnect
           </button>
@@ -1416,7 +1409,7 @@ onUnmounted(() => {
               type="button"
               @click="handleTestConnection"
               :disabled="testing"
-              class="px-3 py-1.5 bg-slate-100 dark:bg-[#151c2d] hover:bg-slate-200 dark:hover:bg-[#1b2339] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+              class="h-8 px-3 bg-slate-100 dark:bg-[#151c2d] hover:bg-slate-200 dark:hover:bg-[#1b2339] text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition cursor-pointer disabled:opacity-50"
             >
               {{ testing ? 'Testing...' : 'Test Connection' }}
             </button>
@@ -1424,7 +1417,7 @@ onUnmounted(() => {
               type="button"
               @click="handleSaveConfig"
               :disabled="saving"
-              class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition cursor-pointer disabled:opacity-50"
+              class="h-8 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition cursor-pointer disabled:opacity-50"
             >
               {{ saving ? 'Saving...' : 'Save & Sync' }}
             </button>
@@ -1521,7 +1514,7 @@ onUnmounted(() => {
               showDetailModal = false;
               confirmDeleteCipher(selectedItem);
             "
-            class="px-3 py-1.5 text-xs text-rose-600 hover:text-rose-700 font-semibold flex items-center gap-1.5 cursor-pointer"
+            class="flex h-8 items-center gap-1.5 px-3 text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer"
           >
             <Trash2 class="w-3.5 h-3.5" />
             <span>Delete Credential</span>
@@ -1531,7 +1524,7 @@ onUnmounted(() => {
             <button
               v-if="isOwnerOrManager"
               @click="openEditCipher(selectedItem)"
-              class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+              class="flex h-8 items-center gap-1.5 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer"
             >
               <Pencil class="w-3.5 h-3.5" />
               <span>Edit</span>
@@ -1702,7 +1695,7 @@ onUnmounted(() => {
             <button
               type="button"
               @click="showAddModal = false"
-              class="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+              class="h-8 px-3 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
             >
               Cancel
             </button>
@@ -1743,7 +1736,7 @@ onUnmounted(() => {
         <div class="flex items-center justify-center gap-2 pt-2">
           <button
             @click="showDeleteCipherModal = false"
-            class="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+            class="h-8 px-3 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             Cancel
           </button>
@@ -1780,7 +1773,7 @@ onUnmounted(() => {
         <div class="flex items-center justify-center gap-2 pt-2">
           <button
             @click="showDeleteModal = false"
-            class="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+            class="h-8 px-3 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             Cancel
           </button>
@@ -2128,7 +2121,7 @@ onUnmounted(() => {
               showDeleteFolderModal = false;
               folderToDelete = null;
             "
-            class="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+            class="h-8 px-3 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             Cancel
           </button>

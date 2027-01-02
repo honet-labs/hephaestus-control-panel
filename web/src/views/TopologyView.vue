@@ -1450,7 +1450,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="h-full w-full min-h-0 bg-slate-100 dark:bg-[#111317] text-slate-800 dark:text-slate-200 font-sans flex flex-col overflow-hidden select-none"
+    class="h-dvh w-full min-h-0 bg-slate-100 dark:bg-[#111317] text-slate-800 dark:text-slate-200 font-sans flex flex-col overflow-hidden select-none"
   >
     <!-- ================================================================= -->
     <!-- TOP TOOLBAR & HEADER -->

@@ -2645,7 +2645,7 @@ onUnmounted(() => {
           class="flex items-center gap-1.5 px-3 h-8 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#242833] border border-slate-300 dark:border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition font-medium"
         >
           <ArrowLeft class="w-3.5 h-3.5" />
-          <span>Back to Portal</span>
+          <span class="hidden sm:inline">Back to Portal</span>
         </button>
         <a
           v-else
