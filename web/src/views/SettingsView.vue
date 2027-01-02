@@ -1621,7 +1621,7 @@ onUnmounted(() => {
   <div class="space-y-6 w-full font-sans">
     <!-- Header -->
     <div
-      class="border-b border-slate-200 dark:border-slate-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+      class="border-b border-slate-200 dark:border-slate-800 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
     >
       <div>
         <div class="flex items-center gap-2">
@@ -1805,11 +1805,11 @@ onUnmounted(() => {
 
       <!-- 5 Core Columns Table (including T/Q) -->
       <div
-        class="bg-white dark:bg-[#1b1e26] border border-slate-300 dark:border-slate-800 rounded-xl overflow-x-auto max-sm:overflow-visible shadow-sm"
+        class="bg-white dark:bg-[#1b1e26] border border-slate-300 dark:border-slate-800 rounded-xl overflow-x-auto max-lg:overflow-visible shadow-sm"
       >
-        <table class="w-full text-left text-xs border-collapse max-sm:block">
+        <table class="w-full text-left text-xs border-collapse max-lg:block">
           <thead
-            class="bg-slate-100 dark:bg-[#20242e] text-slate-700 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-300 dark:border-slate-800 select-none max-sm:hidden"
+            class="bg-slate-100 dark:bg-[#20242e] text-slate-700 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-300 dark:border-slate-800 select-none max-lg:hidden"
           >
             <tr>
               <th class="py-3 px-4 w-36">Service Status</th>
@@ -1827,18 +1827,18 @@ onUnmounted(() => {
               <th class="py-3 px-4 w-28 text-center">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200 dark:divide-slate-800/60 max-sm:block">
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800/60 max-lg:block">
             <tr
               v-for="srv in filteredServices"
               :key="srv.id"
-              class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition group max-sm:block max-sm:px-4 max-sm:py-2"
+              class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition group max-lg:block max-lg:px-4 max-lg:py-2"
             >
               <!-- 1. Service Status -->
               <td
-                class="py-3 px-4 whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
               >
                 <span
-                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                   >Service Status</span
                 >
                 <div
@@ -1851,10 +1851,10 @@ onUnmounted(() => {
 
               <!-- 2. Service Name -->
               <td
-                class="py-3 px-4 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                class="py-3 px-4 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
               >
                 <span
-                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                   >Service Name</span
                 >
                 <div>
@@ -1879,10 +1879,10 @@ onUnmounted(() => {
 
               <!-- 3. T/Q (Threads / Queued) -->
               <td
-                class="py-3 px-4 whitespace-nowrap text-center max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                class="py-3 px-4 whitespace-nowrap text-center max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
               >
                 <span
-                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                   >T/Q</span
                 >
                 <div
@@ -1909,10 +1909,10 @@ onUnmounted(() => {
 
               <!-- 4. Last Update (Live Ticker) -->
               <td
-                class="py-3 px-4 whitespace-nowrap text-xs font-mono text-slate-700 dark:text-slate-300 font-medium max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                class="py-3 px-4 whitespace-nowrap text-xs font-mono text-slate-700 dark:text-slate-300 font-medium max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
               >
                 <span
-                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                   >Last Update</span
                 >
                 <span>{{ srv.updated }}</span>
@@ -1920,10 +1920,10 @@ onUnmounted(() => {
 
               <!-- 5. Actions (View Log) -->
               <td
-                class="py-3 px-4 text-center whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                class="py-3 px-4 text-center whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
               >
                 <span
-                  class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                  class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                   >Actions</span
                 >
                 <button
@@ -2001,10 +2001,10 @@ onUnmounted(() => {
             <RotateCw class="w-5 h-5 animate-spin mx-auto mb-2 text-blue-500" />
             Loading user accounts...
           </div>
-          <div v-else class="overflow-x-auto max-sm:overflow-visible">
-            <table class="w-full text-left text-xs max-sm:block">
+          <div v-else class="overflow-x-auto max-lg:overflow-visible">
+            <table class="w-full text-left text-xs max-lg:block">
               <thead
-                class="bg-slate-50 dark:bg-[#20242e] text-slate-600 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 max-sm:hidden"
+                class="bg-slate-50 dark:bg-[#20242e] text-slate-600 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 max-lg:hidden"
               >
                 <tr>
                   <th class="p-3">User</th>
@@ -2015,18 +2015,18 @@ onUnmounted(() => {
                 </tr>
               </thead>
               <tbody
-                class="divide-y divide-slate-200 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300 max-sm:block"
+                class="divide-y divide-slate-200 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300 max-lg:block"
               >
                 <tr
                   v-for="u in users"
                   :key="u.id"
-                  class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition max-sm:block max-sm:px-4 max-sm:py-2"
+                  class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition max-lg:block max-lg:px-4 max-lg:py-2"
                 >
                   <td
-                    class="p-3 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="p-3 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >User</span
                     >
                     <div class="flex items-center gap-2.5">
@@ -2079,10 +2079,10 @@ onUnmounted(() => {
                     </div>
                   </td>
                   <td
-                    class="p-3 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="p-3 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Assigned Role</span
                     >
                     <div class="flex items-center gap-2">
@@ -2099,10 +2099,10 @@ onUnmounted(() => {
                     </div>
                   </td>
                   <td
-                    class="p-3 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="p-3 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Feature Access Overview</span
                     >
                     <div class="flex items-center gap-1.5 flex-wrap">
@@ -2127,21 +2127,21 @@ onUnmounted(() => {
                     </div>
                   </td>
                   <td
-                    class="p-3 text-slate-500 dark:text-slate-400 font-mono text-[11px] max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="p-3 text-slate-500 dark:text-slate-400 font-mono text-[11px] max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Created</span
                     >
-                    <div class="max-sm:min-w-0">
+                    <div class="max-lg:min-w-0">
                       {{ u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '-' }}
                     </div>
                   </td>
                   <td
-                    class="p-3 text-right max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="p-3 text-right max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Actions</span
                     >
                     <div class="flex items-center justify-end gap-1">
@@ -2883,10 +2883,10 @@ onUnmounted(() => {
         v-if="logViewMode === 'audit'"
         class="bg-white dark:bg-[#141824] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm"
       >
-        <div class="overflow-x-auto max-sm:overflow-visible">
-          <table class="w-full text-left text-xs max-sm:block">
+        <div class="overflow-x-auto max-lg:overflow-visible">
+          <table class="w-full text-left text-xs max-lg:block">
             <thead
-              class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 max-sm:hidden"
+              class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 max-lg:hidden"
             >
               <tr>
                 <th class="p-3 w-44">Timestamp</th>
@@ -2899,29 +2899,29 @@ onUnmounted(() => {
               </tr>
             </thead>
             <tbody
-              class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200 max-sm:block"
+              class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200 max-lg:block"
             >
               <tr
                 v-for="log in auditLogs"
                 :key="log.id"
-                class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition max-sm:block max-sm:px-4 max-sm:py-2"
+                class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition max-lg:block max-lg:px-4 max-lg:py-2"
               >
                 <td
-                  class="p-3 text-slate-500 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  class="p-3 text-slate-500 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                 >
                   <span
-                    class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                    class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                     >Timestamp</span
                   >
-                  <div class="max-sm:min-w-0">
+                  <div class="max-lg:min-w-0">
                     {{ new Date(log.timestamp).toLocaleString() }}
                   </div>
                 </td>
                 <td
-                  class="p-3 font-semibold text-slate-900 dark:text-white max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  class="p-3 font-semibold text-slate-900 dark:text-white max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                 >
                   <span
-                    class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                    class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                     >Actor / User</span
                   >
                   <span
@@ -2933,10 +2933,10 @@ onUnmounted(() => {
                   <span v-else class="text-slate-400 dark:text-slate-500 italic text-[11px]"> Anonymous </span>
                 </td>
                 <td
-                  class="p-3 font-mono text-slate-600 dark:text-slate-300 text-[11px] whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  class="p-3 font-mono text-slate-600 dark:text-slate-300 text-[11px] whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                 >
                   <span
-                    class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                    class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                     >Src IP</span
                   >
                   <span
@@ -2948,10 +2948,10 @@ onUnmounted(() => {
                   <span v-else class="text-slate-400 dark:text-slate-500 italic text-[11px]">-</span>
                 </td>
                 <td
-                  class="p-3 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  class="p-3 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                 >
                   <span
-                    class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                    class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                     >Module</span
                   >
                   <span
@@ -2961,32 +2961,32 @@ onUnmounted(() => {
                   </span>
                 </td>
                 <td
-                  class="p-3 font-medium max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  class="p-3 font-medium max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                 >
                   <span
-                    class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                    class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                     >Action</span
                   >
-                  <div class="max-sm:min-w-0">
+                  <div class="max-lg:min-w-0">
                     {{ log.action }}
                   </div>
                 </td>
                 <td
-                  class="p-3 text-slate-600 dark:text-slate-300 font-mono text-[11px] break-all max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  class="p-3 text-slate-600 dark:text-slate-300 font-mono text-[11px] break-all max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                 >
                   <span
-                    class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                    class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                     >Details</span
                   >
-                  <div class="max-sm:min-w-0">
+                  <div class="max-lg:min-w-0">
                     {{ log.details }}
                   </div>
                 </td>
                 <td
-                  class="p-3 text-right max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                  class="p-3 text-right max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                 >
                   <span
-                    class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                    class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                     >Status</span
                   >
                   <span
@@ -3001,10 +3001,10 @@ onUnmounted(() => {
                   </span>
                 </td>
               </tr>
-              <tr v-if="auditLogs.length === 0" class="max-sm:block max-sm:px-4 max-sm:py-2">
+              <tr v-if="auditLogs.length === 0" class="max-lg:block max-lg:px-4 max-lg:py-2">
                 <td
                   colspan="7"
-                  class="p-8 text-center text-slate-400 dark:text-slate-500 max-sm:block max-sm:text-center"
+                  class="p-8 text-center text-slate-400 dark:text-slate-500 max-lg:block max-lg:text-center"
                 >
                   No security or user activity logs recorded yet.
                 </td>
@@ -3018,7 +3018,7 @@ onUnmounted(() => {
       <div v-else class="space-y-3">
         <!-- System Logs Toolbar -->
         <div
-          class="bg-white dark:bg-[#141824] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
+          class="bg-white dark:bg-[#141824] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs"
         >
           <!-- Left: Search & Filters -->
           <div class="flex flex-wrap items-center gap-2 flex-1">
@@ -3132,10 +3132,10 @@ onUnmounted(() => {
         <div
           class="bg-white dark:bg-[#141824] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm"
         >
-          <div class="overflow-x-auto max-sm:overflow-visible">
-            <table class="w-full text-left text-xs font-mono max-sm:block">
+          <div class="overflow-x-auto max-lg:overflow-visible">
+            <table class="w-full text-left text-xs font-mono max-lg:block">
               <thead
-                class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 max-sm:hidden"
+                class="bg-slate-50 dark:bg-[#1a202c] text-slate-700 dark:text-slate-300 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800 max-lg:hidden"
               >
                 <tr>
                   <th class="p-3 w-8"></th>
@@ -3147,17 +3147,17 @@ onUnmounted(() => {
                 </tr>
               </thead>
               <tbody
-                class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200 max-sm:block"
+                class="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200 max-lg:block"
               >
                 <template v-for="(log, idx) in systemLogs" :key="idx">
                   <tr
                     @click="toggleExpandLog(idx)"
-                    class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition cursor-pointer select-text max-sm:block max-sm:px-4 max-sm:py-2"
+                    class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition cursor-pointer select-text max-lg:block max-lg:px-4 max-lg:py-2"
                     :class="{ 'bg-slate-50/60 dark:bg-slate-800/20': expandedLogIndex === idx }"
                   >
                     <!-- Expand Icon -->
                     <td
-                      class="p-3 text-center max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      class="p-3 text-center max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                     >
                       <ChevronDown v-if="expandedLogIndex === idx" class="w-3.5 h-3.5 text-slate-400" />
                       <ChevronRight v-else class="w-3.5 h-3.5 text-slate-400" />
@@ -3165,23 +3165,23 @@ onUnmounted(() => {
 
                     <!-- Timestamp -->
                     <td
-                      class="p-3 text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      class="p-3 text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                     >
                       <span
-                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >Timestamp</span
                       >
-                      <div class="max-sm:min-w-0">
+                      <div class="max-lg:min-w-0">
                         {{ log.timestamp }}
                       </div>
                     </td>
 
                     <!-- Level Badge -->
                     <td
-                      class="p-3 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      class="p-3 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                     >
                       <span
-                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >Level</span
                       >
                       <span
@@ -3202,10 +3202,10 @@ onUnmounted(() => {
 
                     <!-- Module -->
                     <td
-                      class="p-3 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      class="p-3 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                     >
                       <span
-                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >Module</span
                       >
                       <span
@@ -3217,13 +3217,13 @@ onUnmounted(() => {
 
                     <!-- Message with contextual pills -->
                     <td
-                      class="p-3 text-slate-800 dark:text-slate-200 break-all leading-relaxed max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      class="p-3 text-slate-800 dark:text-slate-200 break-all leading-relaxed max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                     >
                       <span
-                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >Log Message &amp; Details</span
                       >
-                      <div class="max-sm:min-w-0">
+                      <div class="max-lg:min-w-0">
                         <div
                           class="flex flex-wrap items-center gap-1.5 mb-1"
                           v-if="log.fields && (log.fields.method || log.fields.status || log.fields.client_ip)"
@@ -3283,11 +3283,11 @@ onUnmounted(() => {
 
                     <!-- Action / Copy -->
                     <td
-                      class="p-3 text-right shrink-0 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                      class="p-3 text-right shrink-0 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                       @click.stop
                     >
                       <span
-                        class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >Actions</span
                       >
                       <button
@@ -3304,9 +3304,9 @@ onUnmounted(() => {
                   <!-- Expanded Details Row -->
                   <tr
                     v-if="expandedLogIndex === idx"
-                    class="bg-slate-50/90 dark:bg-[#0c0f17] border-y border-slate-200 dark:border-slate-800/80 max-sm:block max-sm:px-4 max-sm:py-2"
+                    class="bg-slate-50/90 dark:bg-[#0c0f17] border-y border-slate-200 dark:border-slate-800/80 max-lg:block max-lg:px-4 max-lg:py-2"
                   >
-                    <td colspan="6" class="p-4 space-y-3 max-sm:block">
+                    <td colspan="6" class="p-4 space-y-3 max-lg:block">
                       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-sans">
                         <div
                           class="bg-white dark:bg-[#141824] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800"
@@ -3406,10 +3406,10 @@ onUnmounted(() => {
                 </template>
 
                 <!-- Empty State -->
-                <tr v-if="systemLogs.length === 0" class="max-sm:block max-sm:px-4 max-sm:py-2">
+                <tr v-if="systemLogs.length === 0" class="max-lg:block max-lg:px-4 max-lg:py-2">
                   <td
                     colspan="6"
-                    class="p-8 text-center text-slate-400 dark:text-slate-500 font-sans text-xs max-sm:block max-sm:text-center"
+                    class="p-8 text-center text-slate-400 dark:text-slate-500 font-sans text-xs max-lg:block max-lg:text-center"
                   >
                     No system log events matched your search or filters.
                   </td>

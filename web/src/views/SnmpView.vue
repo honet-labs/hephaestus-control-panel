@@ -578,7 +578,7 @@ onMounted(() => {
   <div class="space-y-6 max-w-[1600px] w-full mx-auto font-sans">
     <!-- Header (Strictly adhering to AGENTS.md: pure text title, no icon, no emoji) -->
     <div
-      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+      class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
     >
       <div>
         <div class="flex items-center gap-2">
@@ -929,7 +929,7 @@ onMounted(() => {
         >
           <!-- Subcategory Filter Pills & Search Input -->
           <div
-            class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-3"
+            class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-3"
           >
             <div class="flex items-center gap-1.5 overflow-x-auto text-xs font-semibold">
               <button

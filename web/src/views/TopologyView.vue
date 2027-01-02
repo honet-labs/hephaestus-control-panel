@@ -87,7 +87,7 @@ const shareForm = ref<{ userId: number | ''; permission: 'read' | 'manage' }>({
 const newSheetVisibility = ref<'public' | 'private'>('private');
 
 // UI Controls & Sidebars
-const isSidebarCollapsed = ref(window.matchMedia('(max-width: 767px)').matches);
+const isSidebarCollapsed = ref(window.matchMedia('(max-width: 1023px)').matches);
 const DEFAULT_SIDEBAR_WIDTH = 340;
 const MIN_SIDEBAR_WIDTH = 240;
 const MAX_SIDEBAR_WIDTH = 640;
@@ -1533,7 +1533,7 @@ onUnmounted(() => {
         </button>
 
         <!-- Canvas Search Input -->
-        <div class="relative w-48 ml-2 hidden md:block">
+        <div class="relative w-48 ml-2 hidden lg:block">
           <Search class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-2.5" />
           <input
             v-model="searchCanvasQuery"
@@ -1593,7 +1593,7 @@ onUnmounted(() => {
         <ThemeToggle variant="compact" />
 
         <!-- Node & Edge Pill Badges -->
-        <div class="hidden md:flex items-center gap-1 text-[11px] font-mono ml-2">
+        <div class="hidden lg:flex items-center gap-1 text-[11px] font-mono ml-2">
           <span
             class="px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/60"
           >

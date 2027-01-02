@@ -29,7 +29,7 @@ onUnmounted(() => {
     <button
       type="button"
       @click="isOpen = true"
-      class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition cursor-pointer"
+      class="inline-flex h-9 w-9 items-center justify-center text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 rounded-lg transition cursor-pointer"
       :title="title || 'Information'"
       aria-label="Information Guide"
     >

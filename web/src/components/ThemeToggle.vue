@@ -25,7 +25,7 @@ const isDark = computed(() => themeStore.isDark);
     @click="themeStore.toggleTheme"
     type="button"
     :title="isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
-    class="flex items-center gap-2 p-1.5 rounded-lg border transition duration-200 focus:outline-none"
+    class="flex h-10 items-center justify-center gap-2 px-2.5 rounded-lg border transition duration-200 focus:outline-none"
     :class="[
       isDark
         ? 'bg-[#1b2234] hover:bg-slate-700/60 border-slate-700/70 text-[#95CCDD] hover:text-white'
@@ -45,7 +45,7 @@ const isDark = computed(() => themeStore.isDark);
     @click="themeStore.toggleTheme"
     type="button"
     :title="isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
-    class="p-1.5 rounded-lg transition duration-200 focus:outline-none"
+    class="flex h-10 w-10 items-center justify-center rounded-lg transition duration-200 focus:outline-none"
     :class="[
       isDark
         ? 'text-slate-400 hover:text-amber-300 hover:bg-slate-800'

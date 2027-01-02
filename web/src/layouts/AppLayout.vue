@@ -994,7 +994,7 @@ onUnmounted(() => {
           <!-- App Library Button -->
           <button
             @click="isAppLibraryOpen = true"
-            class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#151b2a] rounded-lg border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
+            class="flex h-10 min-w-10 items-center justify-center gap-1.5 px-2 sm:px-2.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#151b2a] rounded-lg border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
             title="App Library"
             aria-label="App Library"
           >
@@ -1005,7 +1005,7 @@ onUnmounted(() => {
           <!-- Quick Search Button -->
           <button
             @click="triggerSearch"
-            class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#151b2a] rounded-lg border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
+            class="flex h-10 min-w-10 items-center justify-center gap-1.5 px-2 sm:px-2.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#151b2a] rounded-lg border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
             title="Quick Search (Ctrl+K)"
             aria-label="Quick Search"
           >

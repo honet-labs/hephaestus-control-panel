@@ -1200,7 +1200,7 @@ onMounted(() => {
   <div class="space-y-6 max-w-7xl mx-auto font-sans">
     <!-- Header -->
     <div
-      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+      class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
     >
       <div>
         <div class="flex items-center gap-2">
@@ -2151,7 +2151,7 @@ onMounted(() => {
                 </div>
 
                 <div class="flex items-center gap-2">
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
+                  <p class="min-w-0 flex-1 text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
                     {{ getDisplayUrl(item) }}
                   </p>
                   <button

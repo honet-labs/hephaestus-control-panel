@@ -1632,7 +1632,7 @@ onMounted(() => {
   <!-- Unauthorized Access Restricted State -->
   <div v-if="!canRead" class="space-y-6 max-w-7xl mx-auto font-sans">
     <div
-      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+      class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
     >
       <div>
         <div class="flex items-center gap-2">
@@ -1676,7 +1676,7 @@ onMounted(() => {
   <div v-else class="space-y-6 max-w-7xl mx-auto font-sans">
     <!-- Header -->
     <div
-      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4"
+      class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4"
     >
       <div>
         <div class="flex items-center gap-2">

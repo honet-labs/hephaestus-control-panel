@@ -101,7 +101,7 @@ onMounted(() => {
   <div class="space-y-6 font-sans max-w-7xl mx-auto">
     <!-- Header -->
     <div
-      class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+      class="flex flex-col lg:flex-row lg:items-center md:justify-between gap-3 border-b border-slate-200 dark:border-[#1b2234] pb-4"
     >
       <div>
         <div class="flex items-center gap-2">

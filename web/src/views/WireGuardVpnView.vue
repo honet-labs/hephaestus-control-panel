@@ -372,7 +372,7 @@ onMounted(async () => {
 <template>
   <div class="space-y-6 max-w-7xl mx-auto font-sans">
     <div
-      class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+      class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
     >
       <div>
         <div class="flex items-center gap-2">
@@ -602,9 +602,9 @@ onMounted(async () => {
           <EmptyState v-if="!cfg.peers?.length" compact title="No VPN users yet">
             Add a VPN user to generate a client config with an address and keys.
           </EmptyState>
-          <div v-else class="overflow-x-auto max-sm:overflow-visible">
-            <table class="min-w-full text-xs max-sm:block">
-              <thead class="text-slate-500 dark:text-slate-400 max-sm:hidden">
+          <div v-else class="overflow-x-auto max-lg:overflow-visible">
+            <table class="min-w-full text-xs max-lg:block">
+              <thead class="text-slate-500 dark:text-slate-400 max-lg:hidden">
                 <tr class="text-left">
                   <th class="px-4 py-2 font-medium">Name</th>
                   <th class="px-4 py-2 font-medium">Address</th>
@@ -614,14 +614,14 @@ onMounted(async () => {
                 </tr>
               </thead>
               <tbody
-                class="divide-y divide-slate-100 dark:divide-[#1b2234] text-slate-700 dark:text-slate-300 max-sm:block"
+                class="divide-y divide-slate-100 dark:divide-[#1b2234] text-slate-700 dark:text-slate-300 max-lg:block"
               >
-                <tr v-for="peer in cfg.peers" :key="peer.id" class="max-sm:block max-sm:px-4 max-sm:py-2">
+                <tr v-for="peer in cfg.peers" :key="peer.id" class="max-lg:block max-lg:px-4 max-lg:py-2">
                   <td
-                    class="px-4 py-2 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="px-4 py-2 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Name</span
                     >
                     <div class="flex items-center gap-2">
@@ -634,39 +634,39 @@ onMounted(async () => {
                     </div>
                   </td>
                   <td
-                    class="px-4 py-2 font-mono max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="px-4 py-2 font-mono max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Address</span
                     >
-                    <div class="max-sm:min-w-0">{{ peer.address }}</div>
+                    <div class="max-lg:min-w-0">{{ peer.address }}</div>
                   </td>
                   <td
-                    class="px-4 py-2 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="px-4 py-2 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Handshake</span
                     >
-                    <div class="max-sm:min-w-0">{{ formatHandshake(peer.latestHandshake) }}</div>
+                    <div class="max-lg:min-w-0">{{ formatHandshake(peer.latestHandshake) }}</div>
                   </td>
                   <td
-                    class="px-4 py-2 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="px-4 py-2 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Transfer</span
                     >
-                    <div class="max-sm:min-w-0">
+                    <div class="max-lg:min-w-0">
                       {{ formatBytes(peer.transferRx) }} / {{ formatBytes(peer.transferTx) }}
                     </div>
                   </td>
                   <td
-                    class="px-4 py-2 max-sm:flex max-sm:w-auto max-sm:items-start max-sm:justify-between max-sm:gap-3 max-sm:px-0 max-sm:py-1 max-sm:text-right max-sm:whitespace-normal"
+                    class="px-4 py-2 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-sm:inline max-sm:shrink-0 max-sm:text-[10px] max-sm:font-semibold max-sm:uppercase max-sm:tracking-wider max-sm:text-slate-400"
+                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Actions</span
                     >
                     <div class="flex items-center justify-end gap-1">

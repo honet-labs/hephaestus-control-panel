@@ -3137,7 +3137,7 @@ onUnmounted(() => {
       <!-- ================================================================= -->
       <div v-if="activeTab === 'indices'" class="space-y-4">
         <!-- Search bar, Health Filter, Sort & Export to CSV -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-3">
             <div class="relative w-64 sm:w-72">
               <Search class="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />

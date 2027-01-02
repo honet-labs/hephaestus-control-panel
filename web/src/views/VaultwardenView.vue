@@ -939,7 +939,7 @@ onUnmounted(() => {
     <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
       <!-- Standard Header (Clean text without icon, matching AGENTS.md) -->
       <div
-        class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
+        class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1b2234] pb-4"
       >
         <div>
           <div class="flex items-center gap-2">
