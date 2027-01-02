@@ -2608,20 +2608,20 @@ onUnmounted(() => {
         <!-- Refresh Button -->
         <button
           @click="fetchClusterData"
-          class="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition"
+          class="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition inline-flex items-center justify-center"
           title="Refresh Data Now"
         >
-          <RotateCw :class="['w-4 h-4', isRefreshing ? 'animate-spin text-slate-300' : '']" />
+          <RotateCw :class="['w-3.5 h-3.5', isRefreshing ? 'animate-spin text-slate-300' : '']" />
         </button>
 
         <!-- Settings Gear Modal Button (Only if not embed) -->
         <button
           v-if="!isEmbedMode"
           @click="isSettingsModalOpen = true"
-          class="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition"
+          class="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition inline-flex items-center justify-center"
           title="Auto-Refresh Settings"
         >
-          <Settings class="w-4 h-4" />
+          <Settings class="w-3.5 h-3.5" />
         </button>
 
         <!-- Theme Toggle Button -->
@@ -3722,7 +3722,7 @@ onUnmounted(() => {
                 v-if="shardSearch"
                 @click="shardSearch = ''"
                 title="Clear filter"
-                class="absolute right-2.5 top-2 text-slate-400 hover:text-white transition cursor-pointer h-8 w-8 shrink-0"
+                class="absolute right-2.5 top-2 text-slate-400 hover:text-white transition cursor-pointer h-8 w-8 shrink-0 inline-flex items-center justify-center"
               >
                 <X class="w-3.5 h-3.5" />
               </button>
@@ -4304,9 +4304,9 @@ onUnmounted(() => {
               </div>
               <button
                 @click="showHistoryModal = false"
-                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 h-8 w-8 shrink-0 cursor-pointer"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 h-8 w-8 shrink-0 cursor-pointer inline-flex items-center justify-center"
               >
-                <X class="w-4 h-4" />
+                <X class="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -4386,9 +4386,9 @@ onUnmounted(() => {
               </div>
               <button
                 @click="showSettingsModal = false"
-                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 h-8 w-8 shrink-0 cursor-pointer"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 h-8 w-8 shrink-0 cursor-pointer inline-flex items-center justify-center"
               >
-                <X class="w-4 h-4" />
+                <X class="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -4453,9 +4453,9 @@ onUnmounted(() => {
               </div>
               <button
                 @click="showHelpModal = false"
-                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 h-8 w-8 shrink-0 cursor-pointer"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 h-8 w-8 shrink-0 cursor-pointer inline-flex items-center justify-center"
               >
-                <X class="w-4 h-4" />
+                <X class="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -4527,9 +4527,9 @@ METHOD endpoint
               </div>
               <button
                 @click="showImportModal = false"
-                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 h-8 w-8 shrink-0 cursor-pointer"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 h-8 w-8 shrink-0 cursor-pointer inline-flex items-center justify-center"
               >
-                <X class="w-4 h-4" />
+                <X class="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -4586,9 +4586,9 @@ METHOD endpoint
               </div>
               <button
                 @click="showDslModal = false"
-                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 h-8 w-8 shrink-0 cursor-pointer"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 h-8 w-8 shrink-0 cursor-pointer inline-flex items-center justify-center"
               >
-                <X class="w-4 h-4" />
+                <X class="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -4908,7 +4908,7 @@ METHOD endpoint
                       <button
                         type="button"
                         @click="testSpecificConnection(conn)"
-                        class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer inline-flex items-center justify-center"
                         title="Test cluster ping"
                       >
                         <Zap class="w-3.5 h-3.5" />
@@ -4919,7 +4919,7 @@ METHOD endpoint
                         v-if="canManage"
                         type="button"
                         @click="editConnection(conn)"
-                        class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer inline-flex items-center justify-center"
                         title="Edit connection settings"
                       >
                         <Edit3 class="w-3.5 h-3.5" />
@@ -4930,7 +4930,7 @@ METHOD endpoint
                         v-if="canManage"
                         type="button"
                         @click="promptDeleteConnection(conn)"
-                        class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer inline-flex items-center justify-center"
                         title="Delete connection"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
@@ -5380,9 +5380,9 @@ METHOD endpoint
           </div>
           <button
             @click="isShareModalOpen = false"
-            class="text-slate-400 hover:text-slate-700 dark:hover:text-white h-8 w-8 shrink-0 rounded-lg"
+            class="text-slate-400 hover:text-slate-700 dark:hover:text-white h-8 w-8 shrink-0 rounded-lg inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 

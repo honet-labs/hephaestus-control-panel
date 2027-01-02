@@ -1782,7 +1782,7 @@ onUnmounted(() => {
             @click="fetchServices(true)"
             :disabled="loadingServices"
             aria-label="Refresh services"
-            class="h-8 w-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#1b1e26] hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition shadow-sm cursor-pointer disabled:opacity-50"
+            class="h-8 w-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#1b1e26] hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition shadow-sm cursor-pointer disabled:opacity-50 inline-flex items-center justify-center"
             title="Refresh services"
           >
             <RotateCw
@@ -1867,7 +1867,7 @@ onUnmounted(() => {
                     <button
                       type="button"
                       @click="openServiceInfoModal(srv)"
-                      class="text-slate-400 hover:text-blue-600 dark:hover:text-teal-400 cursor-pointer h-8 w-8 shrink-0 rounded transition"
+                      class="text-slate-400 hover:text-blue-600 dark:hover:text-teal-400 cursor-pointer h-8 w-8 shrink-0 rounded transition inline-flex items-center justify-center"
                       title="View service purpose & technical architecture"
                     >
                       <Info class="w-3.5 h-3.5" />
@@ -2147,34 +2147,34 @@ onUnmounted(() => {
                     <div class="flex flex-wrap items-center justify-end gap-1">
                       <button
                         @click="openEditUserModal(u)"
-                        class="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer inline-flex items-center justify-center"
                         title="Edit User Account"
                       >
-                        <Edit3 class="w-4 h-4" />
+                        <Edit3 class="w-3.5 h-3.5" />
                       </button>
                       <button
                         v-if="u.email && !u.emailVerified"
                         @click="resendVerification(u)"
-                        class="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer inline-flex items-center justify-center"
                         title="Resend verification email"
                       >
-                        <Mail class="w-4 h-4" />
+                        <Mail class="w-3.5 h-3.5" />
                       </button>
                       <button
                         v-if="u.mfaEnabled && u.id !== authStore.user?.id"
                         @click="resetUserMFA(u)"
-                        class="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer inline-flex items-center justify-center"
                         title="Reset MFA"
                       >
-                        <RefreshCw class="w-4 h-4" />
+                        <RefreshCw class="w-3.5 h-3.5" />
                       </button>
                       <button
                         v-if="u.id !== authStore.user?.id"
                         @click="openDeleteUserModal(u)"
-                        class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer inline-flex items-center justify-center"
                         title="Delete User Account"
                       >
-                        <Trash2 class="w-4 h-4" />
+                        <Trash2 class="w-3.5 h-3.5" />
                       </button>
                       <span v-else class="text-[10px] text-slate-400 dark:text-slate-500 italic px-1 select-none"
                         >Self</span
@@ -2408,10 +2408,10 @@ onUnmounted(() => {
               <button
                 v-if="!r.isDefault"
                 @click="deleteRole(r)"
-                class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition"
+                class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition inline-flex items-center justify-center"
                 title="Delete Custom Role"
               >
-                <Trash2 class="w-4 h-4" />
+                <Trash2 class="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -3449,8 +3449,11 @@ onUnmounted(() => {
               LIVE WS STREAM
             </span>
           </div>
-          <button @click="closeViewLogModal" class="text-slate-400 hover:text-white h-8 w-8 shrink-0">
-            <X class="w-5 h-5" />
+          <button
+            @click="closeViewLogModal"
+            class="text-slate-400 hover:text-white h-8 w-8 shrink-0 inline-flex items-center justify-center"
+          >
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -4011,9 +4014,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="showThreadModal = false"
-            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -4342,9 +4345,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="showServiceInfoModal = false"
-            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 

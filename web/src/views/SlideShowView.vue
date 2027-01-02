@@ -537,10 +537,10 @@ onUnmounted(() => {
           <button
             @click="prevEmbed"
             :disabled="activeEmbeds.length <= 1"
-            class="h-8 w-8 shrink-0 rounded text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 transition"
+            class="h-8 w-8 shrink-0 rounded text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 transition inline-flex items-center justify-center"
             title="Previous URL (Left Arrow)"
           >
-            <ChevronLeft class="w-4 h-4" />
+            <ChevronLeft class="w-3.5 h-3.5" />
           </button>
 
           <button
@@ -562,17 +562,17 @@ onUnmounted(() => {
           <button
             @click="nextEmbed"
             :disabled="activeEmbeds.length <= 1"
-            class="h-8 w-8 shrink-0 rounded text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 transition"
+            class="h-8 w-8 shrink-0 rounded text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 transition inline-flex items-center justify-center"
             title="Next URL (Right Arrow)"
           >
-            <ChevronRight class="w-4 h-4" />
+            <ChevronRight class="w-3.5 h-3.5" />
           </button>
         </div>
 
         <!-- Reload Current Iframe -->
         <button
           @click="refreshCurrentIframe"
-          class="h-8 w-8 shrink-0 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-slate-700 text-slate-300 transition"
+          class="h-8 w-8 shrink-0 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-slate-700 text-slate-300 transition inline-flex items-center justify-center"
           title="Reload Iframe"
         >
           <RotateCw class="w-3.5 h-3.5" />
@@ -581,7 +581,7 @@ onUnmounted(() => {
         <!-- Open in New Tab -->
         <button
           @click="openInNewTab()"
-          class="h-8 w-8 shrink-0 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-slate-700 text-slate-300 transition"
+          class="h-8 w-8 shrink-0 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-slate-700 text-slate-300 transition inline-flex items-center justify-center"
           title="Open in New Tab"
         >
           <ExternalLink class="w-3.5 h-3.5" />
@@ -635,11 +635,11 @@ onUnmounted(() => {
       <div v-if="activeTab === 'manage'" class="flex items-center gap-2">
         <button
           @click="fetchEmbeds"
-          class="h-8 w-8 shrink-0 rounded-lg bg-[#20242e] hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
+          class="h-8 w-8 shrink-0 rounded-lg bg-[#20242e] hover:bg-slate-700 text-slate-300 border border-slate-700 transition inline-flex items-center justify-center"
           title="Refresh List"
           aria-label="Refresh List"
         >
-          <RotateCw class="w-4 h-4" :class="{ 'animate-spin': loading }" />
+          <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
         </button>
 
         <button
@@ -838,7 +838,7 @@ onUnmounted(() => {
               <td class="p-3.5 text-right space-x-1 whitespace-nowrap">
                 <button
                   @click="openInNewTab(item.url)"
-                  class="h-8 w-8 shrink-0 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                  class="h-8 w-8 shrink-0 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition inline-flex items-center justify-center"
                   title="Open in New Tab"
                 >
                   <ExternalLink class="w-3.5 h-3.5" />
@@ -847,7 +847,7 @@ onUnmounted(() => {
                 <button
                   v-if="canManage"
                   @click="openEditModal(item)"
-                  class="h-8 w-8 shrink-0 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                  class="h-8 w-8 shrink-0 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition inline-flex items-center justify-center"
                   title="Edit URL"
                 >
                   <Edit2 class="w-3.5 h-3.5" />
@@ -856,7 +856,7 @@ onUnmounted(() => {
                 <button
                   v-if="canManage"
                   @click="deleteEmbed(item.id)"
-                  class="h-8 w-8 shrink-0 rounded bg-slate-800 hover:bg-rose-900/40 text-slate-400 hover:text-rose-400 transition"
+                  class="h-8 w-8 shrink-0 rounded bg-slate-800 hover:bg-rose-900/40 text-slate-400 hover:text-rose-400 transition inline-flex items-center justify-center"
                   title="Delete"
                 >
                   <Trash2 class="w-3.5 h-3.5" />
@@ -1016,9 +1016,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="showPnaHelpModal = false"
-            class="text-slate-400 hover:text-white h-8 w-8 shrink-0 rounded-lg hover:bg-slate-800 transition"
+            class="text-slate-400 hover:text-white h-8 w-8 shrink-0 rounded-lg hover:bg-slate-800 transition inline-flex items-center justify-center"
           >
-            <X class="w-5 h-5" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 

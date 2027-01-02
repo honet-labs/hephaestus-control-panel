@@ -1860,9 +1860,9 @@ onMounted(async () => {
           :disabled="loadingHosts || loadingConfig"
           title="Refresh Fleet Status"
           aria-label="Refresh Fleet Status"
-          class="h-8 w-8 shrink-0 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer disabled:opacity-50"
+          class="h-8 w-8 shrink-0 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer disabled:opacity-50 inline-flex items-center justify-center"
         >
-          <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loadingHosts || loadingConfig }" />
+          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loadingHosts || loadingConfig }" />
         </button>
 
         <!-- Template Selector -->
@@ -1918,9 +1918,9 @@ onMounted(async () => {
           :disabled="restartingService || !selectedHost"
           title="Restart remote OpenTelemetry collector daemon"
           aria-label="Restart remote OpenTelemetry collector daemon"
-          class="h-8 w-8 shrink-0 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer disabled:opacity-50"
+          class="h-8 w-8 shrink-0 bg-white dark:bg-[#121826] border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#1a2336] rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer disabled:opacity-50 inline-flex items-center justify-center"
         >
-          <Play class="w-4 h-4" :class="{ 'animate-spin': restartingService }" />
+          <Play class="w-3.5 h-3.5" :class="{ 'animate-spin': restartingService }" />
         </button>
       </div>
     </div>
@@ -2037,7 +2037,7 @@ onMounted(async () => {
           <button
             @click="handleZoomOut"
             title="Zoom Out (or Scroll Down on canvas)"
-            class="h-8 w-8 shrink-0 hover:bg-slate-200 dark:hover:bg-[#1a2336] text-slate-500 cursor-pointer"
+            class="h-8 w-8 shrink-0 hover:bg-slate-200 dark:hover:bg-[#1a2336] text-slate-500 cursor-pointer inline-flex items-center justify-center"
           >
             <ZoomOut class="w-3.5 h-3.5" />
           </button>
@@ -2051,7 +2051,7 @@ onMounted(async () => {
           <button
             @click="handleZoomIn"
             title="Zoom In (or Scroll Up on canvas)"
-            class="h-8 w-8 shrink-0 hover:bg-slate-200 dark:hover:bg-[#1a2336] text-slate-500 cursor-pointer"
+            class="h-8 w-8 shrink-0 hover:bg-slate-200 dark:hover:bg-[#1a2336] text-slate-500 cursor-pointer inline-flex items-center justify-center"
           >
             <ZoomIn class="w-3.5 h-3.5" />
           </button>
@@ -2647,11 +2647,11 @@ onMounted(async () => {
 
               <button
                 @click="closeInspector"
-                class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2336] rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white transition cursor-pointer"
+                class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2336] rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white transition cursor-pointer inline-flex items-center justify-center"
                 title="Close Inspector"
                 aria-label="Close Inspector"
               >
-                <X class="w-4 h-4" />
+                <X class="w-3.5 h-3.5" />
               </button>
             </div>
           </div>

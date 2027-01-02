@@ -29,11 +29,11 @@ onUnmounted(() => {
     <button
       type="button"
       @click="isOpen = true"
-      class="inline-flex h-9 w-9 shrink-0 items-center justify-center text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 rounded-lg transition cursor-pointer"
+      class="inline-flex h-8 w-8 shrink-0 items-center justify-center text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 rounded-lg transition cursor-pointer"
       :title="title || 'Information'"
       aria-label="Information Guide"
     >
-      <Info class="w-4 h-4" />
+      <Info class="w-3.5 h-3.5" />
     </button>
 
     <!-- Information Modal Popup -->
@@ -63,9 +63,9 @@ onUnmounted(() => {
             <button
               type="button"
               @click="isOpen = false"
-              class="text-slate-400 hover:text-slate-700 dark:hover:text-white h-8 w-8 shrink-0 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              class="text-slate-400 hover:text-slate-700 dark:hover:text-white h-8 w-8 shrink-0 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer inline-flex items-center justify-center"
             >
-              <X class="w-4 h-4" />
+              <X class="w-3.5 h-3.5" />
             </button>
           </div>
 

@@ -1091,16 +1091,16 @@ onMounted(() => {
                 @click="runSubnetScan(sub.id)"
                 :disabled="scanningSubnetId === sub.id"
                 title="Scan Subnet Now"
-                class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded-lg transition cursor-pointer disabled:opacity-50"
+                class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded-lg transition cursor-pointer disabled:opacity-50 inline-flex items-center justify-center"
               >
-                <Radio class="w-4 h-4" :class="{ 'animate-pulse text-blue-500': scanningSubnetId === sub.id }" />
+                <Radio class="w-3.5 h-3.5" :class="{ 'animate-pulse text-blue-500': scanningSubnetId === sub.id }" />
               </button>
 
               <button
                 v-if="canManage"
                 @click="openEditSubnetModal(sub)"
                 title="Edit Subnet"
-                class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded-lg transition cursor-pointer"
+                class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded-lg transition cursor-pointer inline-flex items-center justify-center"
               >
                 <Edit2 class="w-3.5 h-3.5" />
               </button>
@@ -1109,7 +1109,7 @@ onMounted(() => {
                 v-if="canManage"
                 @click="promptDeleteSubnet(sub)"
                 title="Delete Subnet"
-                class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition cursor-pointer inline-flex items-center justify-center"
               >
                 <Trash2 class="w-3.5 h-3.5" />
               </button>
@@ -1668,7 +1668,7 @@ onMounted(() => {
                     <button
                       @click.stop="openTableAddressDetail(addr)"
                       title="View Details"
-                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg transition cursor-pointer"
+                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg transition cursor-pointer inline-flex items-center justify-center"
                     >
                       <Eye class="w-3.5 h-3.5" />
                     </button>
@@ -1676,7 +1676,7 @@ onMounted(() => {
                     <button
                       @click.stop="pingSingleIP(addr.ipAddress)"
                       title="Test Ping"
-                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg transition cursor-pointer"
+                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg transition cursor-pointer inline-flex items-center justify-center"
                     >
                       <Radio class="w-3.5 h-3.5" />
                     </button>
@@ -1685,7 +1685,7 @@ onMounted(() => {
                       v-if="canManage"
                       @click.stop="openEditAddressModal(addr)"
                       title="Edit Allocation"
-                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded-lg transition cursor-pointer"
+                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded-lg transition cursor-pointer inline-flex items-center justify-center"
                     >
                       <Edit2 class="w-3.5 h-3.5" />
                     </button>
@@ -1694,7 +1694,7 @@ onMounted(() => {
                       v-if="canManage"
                       @click.stop="promptDeleteAddress(addr)"
                       title="Release IP"
-                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition cursor-pointer inline-flex items-center justify-center"
                     >
                       <Trash2 class="w-3.5 h-3.5" />
                     </button>
@@ -1927,7 +1927,7 @@ onMounted(() => {
                 <button
                   @click="copyToClipboard(selectedDetailItem.ip)"
                   title="Copy IP"
-                  class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer h-8 w-8 shrink-0"
+                  class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer h-8 w-8 shrink-0 inline-flex items-center justify-center"
                 >
                   <Copy class="w-3.5 h-3.5" />
                 </button>

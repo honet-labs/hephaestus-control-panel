@@ -2284,7 +2284,7 @@ onUnmounted(() => {
                 <!-- Bell alert notification toggle -->
                 <button
                   @click="toggleAlert(inst)"
-                  class="h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] transition cursor-pointer"
+                  class="h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] transition cursor-pointer inline-flex items-center justify-center"
                   :title="inst.alertEnabled ? 'Alerts active (click to mute)' : 'Alerts muted (click to enable)'"
                 >
                   <Bell
@@ -2298,10 +2298,10 @@ onUnmounted(() => {
                 <div class="relative">
                   <button
                     @click="activeDropdownId = activeDropdownId === inst.id ? null : inst.id"
-                    class="h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] transition cursor-pointer inline-flex items-center justify-center"
                     title="Options"
                   >
-                    <MoreHorizontal class="w-4 h-4 text-slate-400 hover:text-slate-700 dark:hover:text-white" />
+                    <MoreHorizontal class="w-3.5 h-3.5 text-slate-400 hover:text-slate-700 dark:hover:text-white" />
                   </button>
 
                   <!-- Dropdown Menu -->
@@ -2634,7 +2634,7 @@ onUnmounted(() => {
                   <div class="flex items-center gap-1.5">
                     <button
                       @click="toggleExpandAll"
-                      class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
+                      class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer inline-flex items-center justify-center"
                       :title="isAllExpanded ? 'Collapse all rows' : 'Expand all rows'"
                     >
                       <ChevronRight
@@ -2672,7 +2672,7 @@ onUnmounted(() => {
                     <div class="flex items-center gap-1.5">
                       <button
                         @click="toggleRowExpand(inst.id)"
-                        class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer inline-flex items-center justify-center"
                         :title="expandedRows[inst.id] ? 'Collapse row details' : 'Expand row details'"
                       >
                         <ChevronRight
@@ -2908,7 +2908,7 @@ onUnmounted(() => {
                     <div class="flex items-center justify-end gap-1 dropdown-container">
                       <button
                         @click="toggleAlert(inst)"
-                        class="h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] cursor-pointer"
+                        class="h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] cursor-pointer inline-flex items-center justify-center"
                         :title="inst.alertEnabled ? 'Alerts active' : 'Alerts muted'"
                       >
                         <Bell
@@ -2921,9 +2921,11 @@ onUnmounted(() => {
                       <div class="relative" :class="{ 'z-40': activeDropdownId === inst.id }">
                         <button
                           @click="activeDropdownId = activeDropdownId === inst.id ? null : inst.id"
-                          class="h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] cursor-pointer"
+                          class="h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-[#1a2337] cursor-pointer inline-flex items-center justify-center"
                         >
-                          <MoreHorizontal class="w-4 h-4 text-slate-400 hover:text-slate-700 dark:hover:text-white" />
+                          <MoreHorizontal
+                            class="w-3.5 h-3.5 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                          />
                         </button>
 
                         <div
@@ -3572,7 +3574,7 @@ onUnmounted(() => {
           <!-- Sort Direction Toggle -->
           <button
             @click="containerSortDir = containerSortDir === 'desc' ? 'asc' : 'desc'"
-            class="h-8 w-8 shrink-0 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-50 dark:hover:bg-[#161c2d] transition cursor-pointer"
+            class="h-8 w-8 shrink-0 bg-white dark:bg-[#111624] border border-slate-200 dark:border-[#1f283d] text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-50 dark:hover:bg-[#161c2d] transition cursor-pointer inline-flex items-center justify-center"
             :title="containerSortDir === 'desc' ? 'Descending' : 'Ascending'"
           >
             <ArrowDown v-if="containerSortDir === 'desc'" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
@@ -4061,9 +4063,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="closeHistoryModal"
-            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192236] transition cursor-pointer"
+            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192236] transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-5 h-5" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -4700,7 +4702,7 @@ onUnmounted(() => {
             </div>
             <button
               @click="executeRevokeShare(s.userId)"
-              class="h-8 w-8 shrink-0 text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 rounded cursor-pointer"
+              class="h-8 w-8 shrink-0 text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 rounded cursor-pointer inline-flex items-center justify-center"
               title="Revoke Share"
             >
               <Trash2 class="w-3.5 h-3.5" />
@@ -4781,9 +4783,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="showSettingsModal = false"
-            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192236] transition cursor-pointer"
+            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192236] transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -5073,7 +5075,7 @@ onUnmounted(() => {
                   shareType === 'servers'
                     ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-bold'
                     : 'border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#161c2d]',
-                  'p-2.5 rounded-xl border flex items-center gap-2 cursor-pointer transition text-left',
+                  'h-8 w-8 shrink-0 rounded-xl border flex items-center gap-2 cursor-pointer transition text-left',
                 ]"
               >
                 <Server class="w-4 h-4 shrink-0" />
@@ -5090,7 +5092,7 @@ onUnmounted(() => {
                   shareType === 'containers'
                     ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-bold'
                     : 'border-slate-200 dark:border-[#1f283d] text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#161c2d]',
-                  'p-2.5 rounded-xl border flex items-center gap-2 cursor-pointer transition text-left',
+                  'h-8 w-8 shrink-0 rounded-xl border flex items-center gap-2 cursor-pointer transition text-left',
                 ]"
               >
                 <Box class="w-4 h-4 shrink-0" />

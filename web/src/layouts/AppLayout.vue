@@ -315,7 +315,7 @@ onUnmounted(() => {
           <!-- Mobile Close Button (X) -->
           <button
             @click="isMobileSidebarOpen = false"
-            class="xl:hidden p-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-[#151b2a] transition cursor-pointer"
+            class="xl:hidden h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-[#151b2a] transition cursor-pointer inline-flex items-center justify-center"
             aria-label="Close Sidebar"
           >
             <X class="w-5 h-5" />
@@ -962,7 +962,7 @@ onUnmounted(() => {
             @click="isMobileSidebarOpen = true"
             :aria-expanded="isMobileSidebarOpen"
             aria-controls="app-navigation"
-            class="xl:hidden p-2.5 -ml-1 shrink-0 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#151b2a] rounded-lg transition cursor-pointer"
+            class="xl:hidden h-8 w-8 shrink-0 -ml-1 shrink-0 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#151b2a] rounded-lg transition cursor-pointer inline-flex items-center justify-center"
             aria-label="Open Navigation Menu"
           >
             <Menu class="w-5 h-5" />
@@ -1023,7 +1023,7 @@ onUnmounted(() => {
           <!-- Mobile Sign Out Button -->
           <button
             @click="handleLogout"
-            class="xl:hidden p-2.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
+            class="xl:hidden h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer inline-flex items-center justify-center"
             title="Sign Out"
             aria-label="Sign Out"
           >

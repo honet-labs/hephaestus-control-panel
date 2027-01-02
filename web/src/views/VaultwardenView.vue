@@ -1068,7 +1068,7 @@ onUnmounted(() => {
               <button
                 type="button"
                 @click="showServerUrl = !showServerUrl"
-                class="h-8 w-8 shrink-0 hover:text-slate-700 dark:hover:text-white text-slate-400 cursor-pointer rounded transition shrink-0"
+                class="h-8 w-8 shrink-0 hover:text-slate-700 dark:hover:text-white text-slate-400 cursor-pointer rounded transition shrink-0 inline-flex items-center justify-center"
                 :title="showServerUrl ? 'Hide server URL' : 'Show server URL'"
               >
                 <EyeOff v-if="showServerUrl" class="w-3.5 h-3.5" />
@@ -1209,7 +1209,7 @@ onUnmounted(() => {
                   </span>
                   <button
                     @click="copyToClipboard(item.username, item.id + '-user', 'Username')"
-                    class="h-8 w-8 shrink-0 hover:text-blue-600 dark:hover:text-[#95CCDD] text-slate-400 cursor-pointer rounded transition"
+                    class="h-8 w-8 shrink-0 hover:text-blue-600 dark:hover:text-[#95CCDD] text-slate-400 cursor-pointer rounded transition inline-flex items-center justify-center"
                     title="Copy Username"
                   >
                     <Check v-if="copiedKey === item.id + '-user'" class="w-3.5 h-3.5 text-emerald-500" />
@@ -1230,7 +1230,7 @@ onUnmounted(() => {
                   </span>
                   <button
                     @click="togglePasswordVisibility(item.id)"
-                    class="h-8 w-8 shrink-0 hover:text-slate-700 dark:hover:text-white text-slate-400 cursor-pointer rounded transition"
+                    class="h-8 w-8 shrink-0 hover:text-slate-700 dark:hover:text-white text-slate-400 cursor-pointer rounded transition inline-flex items-center justify-center"
                     :title="visiblePasswords[item.id] ? 'Hide password' : 'Show password'"
                   >
                     <EyeOff v-if="visiblePasswords[item.id]" class="w-3.5 h-3.5" />
@@ -1238,7 +1238,7 @@ onUnmounted(() => {
                   </button>
                   <button
                     @click="copyToClipboard(item.password, item.id + '-pass', 'Password')"
-                    class="h-8 w-8 shrink-0 hover:text-blue-600 dark:hover:text-[#95CCDD] text-slate-400 cursor-pointer rounded transition"
+                    class="h-8 w-8 shrink-0 hover:text-blue-600 dark:hover:text-[#95CCDD] text-slate-400 cursor-pointer rounded transition inline-flex items-center justify-center"
                     title="Copy Password"
                   >
                     <Check v-if="copiedKey === item.id + '-pass'" class="w-3.5 h-3.5 text-emerald-500" />
@@ -1268,7 +1268,7 @@ onUnmounted(() => {
                 <button
                   v-if="isOwnerOrManager"
                   @click="openEditCipher(item)"
-                  class="text-slate-400 hover:text-blue-600 dark:hover:text-[#95CCDD] transition cursor-pointer h-8 w-8 shrink-0"
+                  class="text-slate-400 hover:text-blue-600 dark:hover:text-[#95CCDD] transition cursor-pointer h-8 w-8 shrink-0 inline-flex items-center justify-center"
                   title="Edit Credential"
                 >
                   <Pencil class="w-3.5 h-3.5" />
@@ -1276,7 +1276,7 @@ onUnmounted(() => {
                 <button
                   v-if="isOwnerOrManager"
                   @click="confirmDeleteCipher(item)"
-                  class="text-slate-400 hover:text-rose-500 transition cursor-pointer h-8 w-8 shrink-0"
+                  class="text-slate-400 hover:text-rose-500 transition cursor-pointer h-8 w-8 shrink-0 inline-flex items-center justify-center"
                   title="Delete Credential"
                 >
                   <Trash2 class="w-3.5 h-3.5" />
@@ -1662,7 +1662,7 @@ onUnmounted(() => {
                 <button
                   type="button"
                   @click="addForm.showPassword = !addForm.showPassword"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white h-8 w-8 shrink-0 cursor-pointer"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white h-8 w-8 shrink-0 cursor-pointer inline-flex items-center justify-center"
                 >
                   <EyeOff v-if="addForm.showPassword" class="w-3.5 h-3.5" />
                   <Eye v-else class="w-3.5 h-3.5" />
@@ -1813,9 +1813,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="isShareModalOpen = false"
-            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white transition cursor-pointer"
+            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -1934,7 +1934,7 @@ onUnmounted(() => {
                   <button
                     type="button"
                     @click="handleRevokeVaultShare(s.id)"
-                    class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer inline-flex items-center justify-center"
                     title="Revoke Access"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -1982,9 +1982,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="showFolderModal = false"
-            class="text-slate-400 hover:text-slate-600 dark:hover:text-white h-8 w-8 shrink-0 rounded-lg cursor-pointer"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white h-8 w-8 shrink-0 rounded-lg cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -2063,7 +2063,7 @@ onUnmounted(() => {
                   <button
                     type="button"
                     @click="openEditFolderModal(f)"
-                    class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-blue-500 hover:bg-blue-500/10 transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-blue-500 hover:bg-blue-500/10 transition cursor-pointer inline-flex items-center justify-center"
                     title="Rename Folder"
                   >
                     <Pencil class="w-3.5 h-3.5" />
@@ -2071,7 +2071,7 @@ onUnmounted(() => {
                   <button
                     type="button"
                     @click="confirmDeleteFolder(f)"
-                    class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer inline-flex items-center justify-center"
                     title="Delete Folder"
                   >
                     <Trash2 class="w-3.5 h-3.5" />

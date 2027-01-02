@@ -548,10 +548,10 @@ onMounted(() => {
                 <button
                   @click="copyPageLink(page.slug)"
                   title="Copy Link"
-                  class="h-8 w-8 shrink-0 hover:text-slate-900 dark:hover:text-white rounded cursor-pointer transition"
+                  class="h-8 w-8 shrink-0 hover:text-slate-900 dark:hover:text-white rounded cursor-pointer transition inline-flex items-center justify-center"
                 >
-                  <Check v-if="copiedSlug === page.slug" class="w-3 h-3 text-emerald-500" />
-                  <Copy v-else class="w-3 h-3 text-slate-400" />
+                  <Check v-if="copiedSlug === page.slug" class="w-3.5 h-3.5 text-emerald-500" />
+                  <Copy v-else class="w-3.5 h-3.5 text-slate-400" />
                 </button>
               </div>
             </div>
@@ -613,10 +613,10 @@ onMounted(() => {
           <button
             v-if="canManage"
             @click="confirmDeletePage(page)"
-            class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+            class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition cursor-pointer inline-flex items-center justify-center"
             title="Delete Status Page"
           >
-            <Trash2 class="w-4 h-4" />
+            <Trash2 class="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -688,7 +688,7 @@ onMounted(() => {
               <button
                 type="button"
                 @click="newPageForm.isPublic = true"
-                class="flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition"
+                class="flex items-center justify-center gap-2 h-8 w-8 shrink-0 rounded-xl border text-xs font-semibold cursor-pointer transition"
                 :class="
                   newPageForm.isPublic
                     ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
@@ -701,7 +701,7 @@ onMounted(() => {
               <button
                 type="button"
                 @click="newPageForm.isPublic = false"
-                class="flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition"
+                class="flex items-center justify-center gap-2 h-8 w-8 shrink-0 rounded-xl border text-xs font-semibold cursor-pointer transition"
                 :class="
                   !newPageForm.isPublic
                     ? 'bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400'
@@ -778,9 +778,9 @@ onMounted(() => {
             </button>
             <button
               @click="showEditDrawer = false"
-              class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg cursor-pointer"
+              class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg cursor-pointer inline-flex items-center justify-center"
             >
-              <X class="w-5 h-5" />
+              <X class="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -943,7 +943,7 @@ onMounted(() => {
                   <button
                     v-if="canManage"
                     @click="deleteIncident(inc.id)"
-                    class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer"
+                    class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer inline-flex items-center justify-center"
                     title="Delete Incident"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -1004,7 +1004,7 @@ onMounted(() => {
                       </button>
                       <button
                         @click="deleteGroup(group.id)"
-                        class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer"
+                        class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer inline-flex items-center justify-center"
                         title="Delete Group"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
@@ -1032,7 +1032,7 @@ onMounted(() => {
                       <button
                         v-if="canManage"
                         @click="deleteItem(item.id)"
-                        class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer"
+                        class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer inline-flex items-center justify-center"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
                       </button>
@@ -1074,7 +1074,7 @@ onMounted(() => {
                       <button
                         v-if="canManage"
                         @click="deleteItem(item.id)"
-                        class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer"
+                        class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer inline-flex items-center justify-center"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
                       </button>
@@ -1119,7 +1119,7 @@ onMounted(() => {
                   itemForm.sourceType = 'topology';
                   itemForm.sourceId = '';
                 "
-                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer justify-center"
                 :class="
                   itemForm.sourceType === 'topology'
                     ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
@@ -1135,7 +1135,7 @@ onMounted(() => {
                   itemForm.sourceType = 'opensearch';
                   itemForm.sourceId = '';
                 "
-                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer justify-center"
                 :class="
                   itemForm.sourceType === 'opensearch'
                     ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
@@ -1151,7 +1151,7 @@ onMounted(() => {
                   itemForm.sourceType = 'prometheus';
                   itemForm.sourceId = '';
                 "
-                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer justify-center"
                 :class="
                   itemForm.sourceType === 'prometheus'
                     ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
@@ -1167,7 +1167,7 @@ onMounted(() => {
                   itemForm.sourceType = 'grafana';
                   itemForm.sourceId = '';
                 "
-                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer justify-center"
                 :class="
                   itemForm.sourceType === 'grafana'
                     ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
@@ -1183,7 +1183,7 @@ onMounted(() => {
                   itemForm.sourceType = 'remote_server';
                   itemForm.sourceId = '';
                 "
-                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer justify-center"
                 :class="
                   itemForm.sourceType === 'remote_server'
                     ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'

@@ -1179,10 +1179,10 @@ onUnmounted(() => {
         <div class="flex items-center gap-2 shrink-0">
           <button
             @click="emit('close')"
-            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer"
+            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer inline-flex items-center justify-center"
             title="Close (Esc)"
           >
-            <X class="w-5 h-5" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

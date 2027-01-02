@@ -435,7 +435,7 @@ onUnmounted(() => {
         <!-- Theme Toggle Button -->
         <button
           @click="toggleTheme"
-          class="h-8 w-8 shrink-0 rounded-lg bg-white dark:bg-[#161c2d] hover:bg-slate-50 dark:hover:bg-[#1f283d] border border-slate-200 dark:border-[#1f283d] text-slate-700 dark:text-slate-200 transition cursor-pointer shadow-2xs"
+          class="h-8 w-8 shrink-0 rounded-lg bg-white dark:bg-[#161c2d] hover:bg-slate-50 dark:hover:bg-[#1f283d] border border-slate-200 dark:border-[#1f283d] text-slate-700 dark:text-slate-200 transition cursor-pointer shadow-2xs inline-flex items-center justify-center"
           :title="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'"
         >
           <Sun v-if="isDarkMode" class="w-3.5 h-3.5 text-amber-500" />

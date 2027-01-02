@@ -123,18 +123,18 @@ const icons = {
             :disabled="pagination.page === 1"
             aria-label="Previous services page"
             @click="page = pagination.page - 1"
-            class="h-8 w-8 shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500"
+            class="h-8 w-8 shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500 inline-flex items-center justify-center"
           >
-            <ChevronLeft class="w-4 h-4" aria-hidden="true" />
+            <ChevronLeft class="w-3.5 h-3.5" aria-hidden="true" />
           </button>
           <span>Page {{ pagination.page }} of {{ pagination.totalPages }}</span>
           <button
             :disabled="pagination.page === pagination.totalPages"
             aria-label="Next services page"
             @click="page = pagination.page + 1"
-            class="h-8 w-8 shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500"
+            class="h-8 w-8 shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500 inline-flex items-center justify-center"
           >
-            <ChevronRight class="w-4 h-4" aria-hidden="true" />
+            <ChevronRight class="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

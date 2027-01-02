@@ -1673,11 +1673,11 @@ watch(selectedConnectionId, () => {
         <button
           @click="fetchData"
           :disabled="refreshing"
-          class="h-8 w-8 shrink-0 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#121826] transition cursor-pointer disabled:opacity-50"
+          class="h-8 w-8 shrink-0 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#121826] transition cursor-pointer disabled:opacity-50 inline-flex items-center justify-center"
           title="Refresh Docker Data"
           aria-label="Refresh Docker Data"
         >
-          <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': refreshing }" />
+          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': refreshing }" />
         </button>
 
         <div class="hidden sm:block">
@@ -2090,10 +2090,10 @@ watch(selectedConnectionId, () => {
                 >
                   <!-- State Indicator -->
                   <td
-                    class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >State</span
                     >
                     <div class="flex items-center gap-2">
@@ -2124,10 +2124,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Container Name -->
                   <td
-                    class="py-3 px-4 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Container Name</span
                     >
                     <div class="max-lg:min-w-0">
@@ -2143,8 +2143,8 @@ watch(selectedConnectionId, () => {
                             class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
                             title="Copy Container ID"
                           >
-                            <Check v-if="copiedId === c.id" class="w-3 h-3 text-emerald-500" />
-                            <Copy v-else class="w-3 h-3" />
+                            <Check v-if="copiedId === c.id" class="w-3.5 h-3.5 text-emerald-500" />
+                            <Copy v-else class="w-3.5 h-3.5" />
                           </button>
                         </div>
                         <span v-if="c.ownerUsername">&bull;</span>
@@ -2157,10 +2157,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Visibility / Access Column -->
                   <td
-                    class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Visibility</span
                     >
                     <!-- Case 1: Shared with current user (not owner) -->
@@ -2207,11 +2207,11 @@ watch(selectedConnectionId, () => {
 
                   <!-- Image -->
                   <td
-                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-w-[280px] break-all max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-w-[280px] break-all max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                     :title="c.image"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Image</span
                     >
                     <div class="max-lg:min-w-0">{{ c.image }}</div>
@@ -2219,10 +2219,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Network & IP -->
                   <td
-                    class="py-3 px-4 text-[11px] font-mono max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 text-[11px] font-mono max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Network &amp; IP</span
                     >
                     <div v-if="(c.networks && c.networks.length > 0) || c.ipAddress" class="flex flex-col gap-0.5">
@@ -2244,10 +2244,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Ports -->
                   <td
-                    class="py-3 px-4 font-mono text-[11px] max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 font-mono text-[11px] max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Ports</span
                     >
                     <div v-if="c.ports && c.ports.length > 0" class="flex flex-wrap gap-1">
@@ -2264,10 +2264,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Status -->
                   <td
-                    class="py-3 px-4 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Status</span
                     >
                     <div class="max-lg:min-w-0">{{ c.status }}</div>
@@ -2275,10 +2275,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Actions -->
                   <td
-                    class="py-3 px-4 text-right whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 text-right whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Actions</span
                     >
                     <div class="flex flex-wrap items-center justify-end gap-1">
@@ -2287,7 +2287,7 @@ watch(selectedConnectionId, () => {
                         v-if="c.state !== 'running' && canManageContainer(c)"
                         @click="performContainerAction(c.id, 'start')"
                         :disabled="actionLoading[c.id]"
-                        class="h-8 w-8 shrink-0 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                         title="Start Container"
                       >
                         <Play class="w-3.5 h-3.5" />
@@ -2298,7 +2298,7 @@ watch(selectedConnectionId, () => {
                         v-if="c.state === 'running' && canManageContainer(c)"
                         @click="performContainerAction(c.id, 'stop')"
                         :disabled="actionLoading[c.id]"
-                        class="h-8 w-8 shrink-0 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                         title="Stop Container"
                       >
                         <Square class="w-3.5 h-3.5" />
@@ -2309,7 +2309,7 @@ watch(selectedConnectionId, () => {
                         v-if="canManageContainer(c)"
                         @click="performContainerAction(c.id, 'restart')"
                         :disabled="actionLoading[c.id]"
-                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                         title="Restart Container"
                       >
                         <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': actionLoading[c.id] }" />
@@ -2320,7 +2320,7 @@ watch(selectedConnectionId, () => {
                         v-if="c.state === 'running' && canManageContainer(c)"
                         @click="performContainerAction(c.id, 'pause')"
                         :disabled="actionLoading[c.id]"
-                        class="h-8 w-8 shrink-0 text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                         title="Pause Container"
                       >
                         <Pause class="w-3.5 h-3.5" />
@@ -2329,7 +2329,7 @@ watch(selectedConnectionId, () => {
                         v-if="c.state === 'paused' && canManageContainer(c)"
                         @click="performContainerAction(c.id, 'unpause')"
                         :disabled="actionLoading[c.id]"
-                        class="h-8 w-8 shrink-0 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                         title="Unpause Container"
                       >
                         <Play class="w-3.5 h-3.5" />
@@ -2338,7 +2338,7 @@ watch(selectedConnectionId, () => {
                       <!-- Logs button (all viewers) -->
                       <button
                         @click="openLogsModal(c)"
-                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                         title="View Logs"
                       >
                         <Terminal class="w-3.5 h-3.5" />
@@ -2348,7 +2348,7 @@ watch(selectedConnectionId, () => {
                       <button
                         v-if="c.state === 'running' && canManageContainer(c)"
                         @click="openConsoleModal(c)"
-                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                         title="Open Console"
                       >
                         <SquareTerminal class="w-3.5 h-3.5" />
@@ -2358,7 +2358,7 @@ watch(selectedConnectionId, () => {
                       <button
                         v-if="c.state === 'running'"
                         @click="openStatsModal(c)"
-                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                         title="View Resource Metrics"
                       >
                         <Activity class="w-3.5 h-3.5" />
@@ -2368,7 +2368,7 @@ watch(selectedConnectionId, () => {
                       <button
                         v-if="canAdministerContainer(c)"
                         @click="openShareModal(c, $event)"
-                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer relative"
+                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer relative inline-flex items-center justify-center"
                         :title="
                           c.sharesCount && c.sharesCount > 0
                             ? `Share Access (${c.sharesCount} users shared)`
@@ -2389,7 +2389,7 @@ watch(selectedConnectionId, () => {
                         v-if="canAdministerContainer(c)"
                         @click="toggleVisibility(c)"
                         :disabled="updatingVisibility[c.id]"
-                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer disabled:opacity-50"
+                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer disabled:opacity-50 inline-flex items-center justify-center"
                         :title="
                           c.visibility === 'public'
                             ? 'Make Private (Only you & admins)'
@@ -2404,7 +2404,7 @@ watch(selectedConnectionId, () => {
                       <button
                         v-if="canManageContainer(c)"
                         @click="handleOpenEdit(c)"
-                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                         title="Edit Container"
                       >
                         <Pencil class="w-3.5 h-3.5" />
@@ -2414,7 +2414,7 @@ watch(selectedConnectionId, () => {
                       <button
                         v-if="canAdministerContainer(c)"
                         @click="confirmDeleteContainer(c)"
-                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                         title="Delete Container"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
@@ -2530,10 +2530,10 @@ watch(selectedConnectionId, () => {
                 >
                   <!-- Repo Tag -->
                   <td
-                    class="py-3 px-4 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Repository &amp; Tag</span
                     >
                     <div class="font-bold text-slate-900 dark:text-white font-mono">
@@ -2546,10 +2546,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Short ID -->
                   <td
-                    class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Image ID</span
                     >
                     <div class="max-lg:min-w-0">{{ img.id.replace('sha256:', '').substring(0, 12) }}</div>
@@ -2557,10 +2557,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Usage Status (In Use / Unused) -->
                   <td
-                    class="py-3 px-4 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Status / Usage</span
                     >
                     <div v-if="isImageInUse(img)" class="space-y-1">
@@ -2596,10 +2596,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Size -->
                   <td
-                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Virtual Size</span
                     >
                     <div class="max-lg:min-w-0">
@@ -2609,10 +2609,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Created -->
                   <td
-                    class="py-3 px-4 text-slate-500 dark:text-slate-400 text-[11px] max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 text-slate-500 dark:text-slate-400 text-[11px] max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Created Date</span
                     >
                     <div class="max-lg:min-w-0">
@@ -2622,16 +2622,16 @@ watch(selectedConnectionId, () => {
 
                   <!-- Actions -->
                   <td
-                    class="py-3 px-4 text-right max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 text-right max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Actions</span
                     >
                     <button
                       v-if="canManageInfrastructure"
                       @click="confirmDeleteImage(img)"
-                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                       :title="
                         isImageInUse(img)
                           ? 'Delete Image (In use by ' + getImageContainers(img).length + ' container(s))'
@@ -2751,10 +2751,10 @@ watch(selectedConnectionId, () => {
                 >
                   <!-- Network Name -->
                   <td
-                    class="py-3 px-4 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Network Name</span
                     >
                     <div class="font-bold text-slate-900 dark:text-white font-mono flex items-center gap-1.5">
@@ -2770,10 +2770,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Short ID -->
                   <td
-                    class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Network ID</span
                     >
                     <div class="flex items-center gap-1.5">
@@ -2783,18 +2783,18 @@ watch(selectedConnectionId, () => {
                         class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
                         title="Copy Network ID"
                       >
-                        <Check v-if="copiedId === net.id" class="w-3 h-3 text-emerald-500" />
-                        <Copy v-else class="w-3 h-3" />
+                        <Check v-if="copiedId === net.id" class="w-3.5 h-3.5 text-emerald-500" />
+                        <Copy v-else class="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </td>
 
                   <!-- Driver -->
                   <td
-                    class="py-3 px-4 font-mono text-[11px] max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 font-mono text-[11px] max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Driver</span
                     >
                     <span
@@ -2815,10 +2815,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Scope -->
                   <td
-                    class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Scope</span
                     >
                     <div class="max-lg:min-w-0">{{ net.scope || 'local' }}</div>
@@ -2826,10 +2826,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Subnet / Gateway -->
                   <td
-                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Subnet / Gateway</span
                     >
                     <div v-if="net.subnet">
@@ -2841,10 +2841,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Usage / Connected Containers -->
                   <td
-                    class="py-3 px-4 text-[11px] max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 text-[11px] max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Status / Connected</span
                     >
                     <div v-if="isNetworkInUse(net)" class="space-y-1">
@@ -2880,10 +2880,10 @@ watch(selectedConnectionId, () => {
 
                   <!-- Actions -->
                   <td
-                    class="py-3 px-4 text-right max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                    class="py-3 px-4 text-right max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                   >
                     <span
-                      class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                      class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Actions</span
                     >
                     <button
@@ -2891,7 +2891,7 @@ watch(selectedConnectionId, () => {
                         canManageInfrastructure && net.name !== 'bridge' && net.name !== 'host' && net.name !== 'none'
                       "
                       @click="confirmDeleteNetwork(net)"
-                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                      class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer inline-flex items-center justify-center"
                       :title="
                         isNetworkInUse(net)
                           ? 'Delete Network (Currently in use by ' + getNetworkContainers(net).length + ' container(s))'
@@ -2991,7 +2991,7 @@ watch(selectedConnectionId, () => {
               <button
                 type="button"
                 @click="removePortRow(idx)"
-                class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer"
+                class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer inline-flex items-center justify-center"
               >
                 <X class="w-3.5 h-3.5" />
               </button>
@@ -3028,7 +3028,7 @@ watch(selectedConnectionId, () => {
               <button
                 type="button"
                 @click="removeEnvRow(idx)"
-                class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer"
+                class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer inline-flex items-center justify-center"
               >
                 <X class="w-3.5 h-3.5" />
               </button>
@@ -3065,7 +3065,7 @@ watch(selectedConnectionId, () => {
               <button
                 type="button"
                 @click="removeVolumeRow(idx)"
-                class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer"
+                class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer inline-flex items-center justify-center"
               >
                 <X class="w-3.5 h-3.5" />
               </button>
@@ -3346,7 +3346,7 @@ watch(selectedConnectionId, () => {
               <button
                 v-if="conn.id !== 'docker-local-default'"
                 @click="confirmDeleteConnection(conn)"
-                class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 rounded transition cursor-pointer"
+                class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 rounded transition cursor-pointer inline-flex items-center justify-center"
                 title="Remove Connection"
               >
                 <Trash2 class="w-3.5 h-3.5" />
@@ -3400,11 +3400,11 @@ watch(selectedConnectionId, () => {
 
             <button
               @click="copyToClipboard(stripAnsi(containerLogs), 'logs')"
-              class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+              class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer inline-flex items-center justify-center"
               title="Copy Clean Logs"
             >
-              <Check v-if="copiedId === 'logs'" class="w-4 h-4 text-emerald-500" />
-              <Copy v-else class="w-4 h-4" />
+              <Check v-if="copiedId === 'logs'" class="w-3.5 h-3.5 text-emerald-500" />
+              <Copy v-else class="w-3.5 h-3.5" />
             </button>
 
             <button
@@ -3412,9 +3412,9 @@ watch(selectedConnectionId, () => {
                 showLogsModal = false;
                 autoRefreshLogs = false;
               "
-              class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+              class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer inline-flex items-center justify-center"
             >
-              <X class="w-4 h-4" />
+              <X class="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -3458,9 +3458,9 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="closeStatsModal"
-            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -3539,9 +3539,9 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="showPullModal = false"
-            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -3598,9 +3598,9 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="showAddConnModal = false"
-            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -3801,9 +3801,9 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="showCreateNetModal = false"
-            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -3967,9 +3967,9 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="showEditModal = false"
-            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+            class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -4088,7 +4088,7 @@ watch(selectedConnectionId, () => {
                 <button
                   type="button"
                   @click="removeEditPortRow(idx)"
-                  class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer"
+                  class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer inline-flex items-center justify-center"
                 >
                   <X class="w-3.5 h-3.5" />
                 </button>
@@ -4125,7 +4125,7 @@ watch(selectedConnectionId, () => {
                 <button
                   type="button"
                   @click="removeEditEnvRow(idx)"
-                  class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer"
+                  class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer inline-flex items-center justify-center"
                 >
                   <X class="w-3.5 h-3.5" />
                 </button>
@@ -4162,7 +4162,7 @@ watch(selectedConnectionId, () => {
                 <button
                   type="button"
                   @click="removeEditVolumeRow(idx)"
-                  class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer"
+                  class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer inline-flex items-center justify-center"
                 >
                   <X class="w-3.5 h-3.5" />
                 </button>
@@ -4351,9 +4351,9 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="isShareModalOpen = false"
-            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -4478,7 +4478,7 @@ watch(selectedConnectionId, () => {
                   <button
                     @click="promptRevokeShare(s)"
                     title="Revoke access"
-                    class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition cursor-pointer inline-flex items-center justify-center"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
                   </button>

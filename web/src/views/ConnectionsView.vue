@@ -1364,7 +1364,7 @@ onMounted(() => {
                 <button
                   type="button"
                   @click="togglePasswordVisibility('grafanaToken')"
-                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer h-8 w-8 shrink-0"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer h-8 w-8 shrink-0 inline-flex items-center justify-center"
                   :title="showPasswords.grafanaToken ? 'Hide token' : 'Show token'"
                 >
                   <EyeOff v-if="showPasswords.grafanaToken" class="w-3.5 h-3.5" />
@@ -2157,7 +2157,7 @@ onMounted(() => {
                   <button
                     type="button"
                     @click.stop="toggleItemVisibility(item.id)"
-                    class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded transition cursor-pointer shrink-0"
+                    class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded transition cursor-pointer shrink-0 inline-flex items-center justify-center"
                     :title="isItemMasked(item.id) ? 'Show URL, IP & User' : 'Hide URL, IP & User'"
                   >
                     <EyeOff v-if="isItemMasked(item.id)" class="w-3.5 h-3.5" />
@@ -2201,7 +2201,7 @@ onMounted(() => {
               <button
                 v-if="canManageItem(item) && item.rawType !== 'zabbix' && item.rawType !== 'sshhost'"
                 @click="openShareModal(item, $event)"
-                class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border border-slate-300 dark:border-slate-700/60 transition shadow-xs cursor-pointer"
+                class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border border-slate-300 dark:border-slate-700/60 transition shadow-xs cursor-pointer shrink-0"
                 title="Share Connection Access"
               >
                 <Users class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
@@ -2211,7 +2211,7 @@ onMounted(() => {
               <button
                 v-if="!canManageItem(item)"
                 @click="handleEditConnection(item)"
-                class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border border-slate-300 dark:border-slate-700/60 transition shadow-xs cursor-pointer"
+                class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border border-slate-300 dark:border-slate-700/60 transition shadow-xs cursor-pointer shrink-0"
                 title="Inspect Connection Details"
               >
                 <Eye :size="15" class="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" />
@@ -2221,7 +2221,7 @@ onMounted(() => {
               <button
                 v-if="canManageItem(item)"
                 @click="handleEditConnection(item)"
-                class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-blue-50 dark:bg-slate-800/80 text-slate-600 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950/60 border border-slate-300 dark:border-slate-700/60 transition shadow-xs cursor-pointer"
+                class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-blue-50 dark:bg-slate-800/80 text-slate-600 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950/60 border border-slate-300 dark:border-slate-700/60 transition shadow-xs cursor-pointer shrink-0"
                 title="Edit Connection"
               >
                 <Pencil :size="15" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
@@ -2231,7 +2231,7 @@ onMounted(() => {
               <button
                 v-if="canManageItem(item)"
                 @click="confirmDelete(item)"
-                class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-rose-50 dark:bg-slate-800/80 text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-950/60 border border-slate-300 dark:border-slate-700/60 transition shadow-xs cursor-pointer"
+                class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-rose-50 dark:bg-slate-800/80 text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-950/60 border border-slate-300 dark:border-slate-700/60 transition shadow-xs cursor-pointer shrink-0"
                 title="Delete Connection"
               >
                 <Trash2 :size="15" class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
@@ -2398,9 +2398,9 @@ onMounted(() => {
           </div>
           <button
             @click="isShareModalOpen = false"
-            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white transition cursor-pointer"
+            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -2517,7 +2517,7 @@ onMounted(() => {
                   <button
                     type="button"
                     @click="handleRevokeConnectionShare(s.id)"
-                    class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer inline-flex items-center justify-center"
                     title="Revoke Access"
                   >
                     <Trash2 class="w-3.5 h-3.5" />

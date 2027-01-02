@@ -1062,11 +1062,11 @@ onMounted(() => {
                       <span>{{ sensor.oid }}</span>
                       <button
                         @click="copyToClipboard(sensor.oid)"
-                        class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                        class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer inline-flex items-center justify-center"
                         title="Copy OID"
                       >
-                        <Check v-if="copiedOid === sensor.oid" class="w-3 h-3 text-emerald-500" />
-                        <Copy v-else class="w-3 h-3" />
+                        <Check v-if="copiedOid === sensor.oid" class="w-3.5 h-3.5 text-emerald-500" />
+                        <Copy v-else class="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </td>
@@ -1078,11 +1078,11 @@ onMounted(() => {
                       <button
                         v-if="sensor.oidName"
                         @click="copyToClipboard(sensor.oidName)"
-                        class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                        class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer inline-flex items-center justify-center"
                         title="Copy Translated OID"
                       >
-                        <Check v-if="copiedOid === sensor.oidName" class="w-3 h-3 text-emerald-500" />
-                        <Copy v-else class="w-3 h-3" />
+                        <Check v-if="copiedOid === sensor.oidName" class="w-3.5 h-3.5 text-emerald-500" />
+                        <Copy v-else class="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </td>
@@ -1134,7 +1134,7 @@ onMounted(() => {
               <button
                 @click="sensorPage = Math.max(1, sensorPage - 1)"
                 :disabled="sensorPage <= 1"
-                class="h-8 w-8 shrink-0 rounded border border-slate-200 dark:border-[#1b2234] hover:bg-slate-100 dark:hover:bg-[#1a2233] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+                class="h-8 w-8 shrink-0 rounded border border-slate-200 dark:border-[#1b2234] hover:bg-slate-100 dark:hover:bg-[#1a2233] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer inline-flex items-center justify-center"
               >
                 <ChevronLeft class="w-3.5 h-3.5" />
               </button>
@@ -1602,22 +1602,22 @@ onMounted(() => {
                 <button
                   v-if="res.name"
                   @click="copyToClipboard(res.name)"
-                  class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                  class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer inline-flex items-center justify-center"
                   title="Copy Translated Name"
                 >
-                  <Check v-if="copiedOid === res.name" class="w-3 h-3 text-emerald-500" />
-                  <Copy v-else class="w-3 h-3" />
+                  <Check v-if="copiedOid === res.name" class="w-3.5 h-3.5 text-emerald-500" />
+                  <Copy v-else class="w-3.5 h-3.5" />
                 </button>
               </div>
               <div class="flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                 <span>{{ res.oid }} ({{ res.type }})</span>
                 <button
                   @click="copyToClipboard(res.oid)"
-                  class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                  class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2233] rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer inline-flex items-center justify-center"
                   title="Copy OID"
                 >
-                  <Check v-if="copiedOid === res.oid" class="w-3 h-3 text-emerald-500" />
-                  <Copy v-else class="w-3 h-3" />
+                  <Check v-if="copiedOid === res.oid" class="w-3.5 h-3.5 text-emerald-500" />
+                  <Copy v-else class="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -1666,7 +1666,7 @@ onMounted(() => {
             <button
               @click="walkPage = Math.max(1, walkPage - 1)"
               :disabled="walkPage <= 1"
-              class="h-8 w-8 shrink-0 rounded border border-slate-200 dark:border-[#1b2234] hover:bg-slate-100 dark:hover:bg-[#1a2233] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+              class="h-8 w-8 shrink-0 rounded border border-slate-200 dark:border-[#1b2234] hover:bg-slate-100 dark:hover:bg-[#1a2233] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer inline-flex items-center justify-center"
             >
               <ChevronLeft class="w-3.5 h-3.5" />
             </button>
@@ -1754,10 +1754,10 @@ onMounted(() => {
             <button
               @click="fetchMibs"
               :disabled="mibsLoading"
-              class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2233] text-slate-500 dark:text-slate-400 rounded-lg transition cursor-pointer"
+              class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2233] text-slate-500 dark:text-slate-400 rounded-lg transition cursor-pointer inline-flex items-center justify-center"
               title="Refresh MIBs"
             >
-              <RefreshCw :class="['w-4 h-4', mibsLoading ? 'animate-spin' : '']" />
+              <RefreshCw :class="['w-3.5 h-3.5', mibsLoading ? 'animate-spin' : '']" />
             </button>
           </div>
         </div>
@@ -1791,10 +1791,10 @@ onMounted(() => {
                   <button
                     v-if="canManage"
                     @click="confirmDeleteMib(m.name)"
-                    class="h-8 w-8 shrink-0 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-500 rounded transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-500 rounded transition cursor-pointer inline-flex items-center justify-center"
                     title="Delete MIB"
                   >
-                    <Trash2 class="w-4 h-4" />
+                    <Trash2 class="w-3.5 h-3.5" />
                   </button>
                 </td>
               </tr>
@@ -1834,7 +1834,7 @@ onMounted(() => {
             <button
               @click="mibPage = Math.max(1, mibPage - 1)"
               :disabled="mibPage <= 1"
-              class="h-8 w-8 shrink-0 rounded border border-slate-200 dark:border-[#1b2234] hover:bg-slate-100 dark:hover:bg-[#1a2233] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+              class="h-8 w-8 shrink-0 rounded border border-slate-200 dark:border-[#1b2234] hover:bg-slate-100 dark:hover:bg-[#1a2233] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer inline-flex items-center justify-center"
             >
               <ChevronLeft class="w-3.5 h-3.5" />
             </button>

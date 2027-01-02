@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from '@/lib/api';
 import { useAuthStore } from '../stores/auth';
@@ -364,6 +364,8 @@ const fetchGraph = async () => {
       });
       activeNodes.value = nodes;
       edges.value = graphRes.data.data.edges || [];
+      await nextTick();
+      if (!canvasUserMoved) handleFitCanvas();
     }
 
     if (allDevsRes.data.success) {
@@ -973,7 +975,7 @@ const handleConnectSSHFromTopology = (node: Device) => {
 };
 
 // Auto Flow Layout (Hierarchical Network Arrangement)
-const handleToggleFlowLayout = () => {
+const handleToggleFlowLayout = async () => {
   isFlowLayout.value = !isFlowLayout.value;
   if (!isFlowLayout.value || activeNodes.value.length === 0) return;
 
@@ -1043,11 +1045,42 @@ const handleToggleFlowLayout = () => {
   });
 
   nodePositionVersion.value++;
+  canvasUserMoved = false;
+  await nextTick();
+  handleFitCanvas();
 };
 
-// Reset / Center Canvas
+// Fit every node inside the canvas; saved coordinates assume a wide screen,
+// so on phones and tablets the graph starts off-screen without this.
+const canvasEl = ref<HTMLElement | null>(null);
+let canvasUserMoved = false;
+
 const handleFitCanvas = () => {
-  canvasTransform.value = { x: 0, y: 0, scale: 1 };
+  const el = canvasEl.value;
+  const nodes = activeNodes.value.filter((n) => typeof n.x === 'number' && typeof n.y === 'number');
+  if (!el || nodes.length === 0) {
+    canvasTransform.value = { x: 0, y: 0, scale: 1 };
+    return;
+  }
+  const rect = el.getBoundingClientRect();
+  const pad = 24;
+  // Node circle r=30 plus the two label lines below it.
+  const xs = nodes.map((n) => n.x as number);
+  const ys = nodes.map((n) => n.y as number);
+  const minX = Math.min(...xs) - 90;
+  const maxX = Math.max(...xs) + 90;
+  const minY = Math.min(...ys) - 50;
+  const maxY = Math.max(...ys) + 80;
+  const scale = Math.min(
+    1,
+    (rect.width - pad * 2) / Math.max(maxX - minX, 1),
+    (rect.height - pad * 2) / Math.max(maxY - minY, 1),
+  );
+  canvasTransform.value = {
+    scale,
+    x: rect.width / 2 - ((minX + maxX) / 2) * scale,
+    y: rect.height / 2 - ((minY + maxY) / 2) * scale,
+  };
 };
 
 // Canvas Mouse Interactions (Pan & Zoom)
@@ -1064,6 +1097,7 @@ const handleCanvasMouseDown = (e: MouseEvent) => {
 
 const handleCanvasMouseMove = (e: MouseEvent) => {
   if (isPanning.value) {
+    canvasUserMoved = true;
     canvasTransform.value.x = e.clientX - panStart.value.x;
     canvasTransform.value.y = e.clientY - panStart.value.y;
   }
@@ -1075,6 +1109,7 @@ const handleCanvasMouseUp = () => {
 
 const handleCanvasWheel = (e: WheelEvent) => {
   e.preventDefault();
+  canvasUserMoved = true;
   const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
   const newScale = Math.min(Math.max(canvasTransform.value.scale * zoomFactor, 0.4), 2.5);
   canvasTransform.value.scale = newScale;
@@ -1085,6 +1120,7 @@ const handleWindowMouseMove = (e: MouseEvent) => {
   if (draggingNodeId.value) {
     const node = activeNodes.value.find((n) => String(n.id) === String(draggingNodeId.value));
     if (node) {
+      canvasUserMoved = true;
       const dx = (e.clientX - dragStart.value.x) / canvasTransform.value.scale;
       const dy = (e.clientY - dragStart.value.y) / canvasTransform.value.scale;
       node.x = Math.round(dragStart.value.nodeX + dx);
@@ -1436,12 +1472,19 @@ const handleGlobalClick = () => {
   edgeContextMenu.value.visible = false;
 };
 
+let canvasObserver: ResizeObserver | null = null;
+
 onMounted(() => {
   fetchSheets();
   window.addEventListener('click', handleGlobalClick);
+  canvasObserver = new ResizeObserver(() => {
+    if (!canvasUserMoved) handleFitCanvas();
+  });
+  if (canvasEl.value) canvasObserver.observe(canvasEl.value);
 });
 
 onUnmounted(() => {
+  canvasObserver?.disconnect();
   window.removeEventListener('click', handleGlobalClick);
   window.removeEventListener('mousemove', handleWindowMouseMove);
   window.removeEventListener('mouseup', handleWindowMouseUp);
@@ -1456,7 +1499,7 @@ onUnmounted(() => {
     <!-- TOP TOOLBAR & HEADER -->
     <!-- ================================================================= -->
     <header
-      class="h-12 bg-white dark:bg-[#171a21] border-b border-slate-200 dark:border-slate-800/90 px-4 flex items-center justify-between shrink-0 z-30 overflow-x-auto"
+      class="min-h-12 bg-white dark:bg-[#171a21] border-b border-slate-200 dark:border-slate-800/90 px-4 py-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 shrink-0 z-30"
     >
       <!-- Left: Back & Title -->
       <div class="flex items-center gap-3">
@@ -1562,7 +1605,7 @@ onUnmounted(() => {
 
         <button
           @click="handleFitCanvas"
-          class="h-8 w-8 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border border-slate-300 dark:border-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition"
+          class="h-8 w-8 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border border-slate-300 dark:border-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition inline-flex items-center justify-center"
           title="Fit / Center View"
         >
           <Maximize2 class="w-3.5 h-3.5" />
@@ -1583,7 +1626,7 @@ onUnmounted(() => {
 
         <button
           @click="fetchGraph"
-          class="h-8 w-8 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border border-slate-300 dark:border-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition"
+          class="h-8 w-8 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border border-slate-300 dark:border-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition inline-flex items-center justify-center"
           title="Refresh Graph"
         >
           <RefreshCw :class="['w-3.5 h-3.5', loading ? 'animate-spin text-brand-400' : '']" />
@@ -1658,10 +1701,10 @@ onUnmounted(() => {
         <button
           v-if="s.isOwner || isAdmin"
           @click.stop="openShareModal(s)"
-          class="h-8 w-8 shrink-0 text-slate-400 hover:text-blue-500 rounded transition cursor-pointer opacity-70 hover:opacity-100"
+          class="h-8 w-8 shrink-0 text-slate-400 hover:text-blue-500 rounded transition cursor-pointer opacity-70 hover:opacity-100 inline-flex items-center justify-center"
           title="Manage Sheet Access & Sharing"
         >
-          <Share2 class="w-3 h-3" />
+          <Share2 class="w-3.5 h-3.5" />
         </button>
 
         <!-- Delete Sheet Button (only if owner or admin, and more than 1 sheet) -->
@@ -1680,7 +1723,7 @@ onUnmounted(() => {
         v-if="canManage"
         @click="isSheetModalOpen = true"
         title="Add New Topology Sheet"
-        class="h-8 w-8 shrink-0 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        class="h-8 w-8 shrink-0 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition inline-flex items-center justify-center"
       >
         <Plus class="w-3.5 h-3.5" />
       </button>
@@ -1853,17 +1896,17 @@ onUnmounted(() => {
                 </button>
                 <button
                   @click="handleOpenEditDevice(dev)"
-                  class="h-8 w-8 shrink-0 hover:text-slate-900 dark:hover:text-white text-slate-500 transition cursor-pointer"
+                  class="h-8 w-8 shrink-0 hover:text-slate-900 dark:hover:text-white text-slate-500 transition cursor-pointer inline-flex items-center justify-center"
                   title="Edit device info"
                 >
-                  <Edit2 class="w-3 h-3" />
+                  <Edit2 class="w-3.5 h-3.5" />
                 </button>
                 <button
                   @click="promptDeleteDevice(dev.id)"
-                  class="h-8 w-8 shrink-0 hover:text-rose-500 text-slate-500 transition cursor-pointer"
+                  class="h-8 w-8 shrink-0 hover:text-rose-500 text-slate-500 transition cursor-pointer inline-flex items-center justify-center"
                   title="Permanently delete device from inventory"
                 >
-                  <Trash2 class="w-3 h-3" />
+                  <Trash2 class="w-3.5 h-3.5" />
                 </button>
               </template>
               <template v-else>
@@ -1882,7 +1925,7 @@ onUnmounted(() => {
       <!-- Sidebar Toggle Collapse Button -->
       <button
         @click="isSidebarCollapsed = !isSidebarCollapsed"
-        class="absolute top-1/2 -translate-y-1/2 z-30 h-8 w-8 shrink-0 rounded-r bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border-y border-r border-slate-200 dark:border-slate-700 shadow-md transition-all cursor-pointer"
+        class="absolute top-1/2 -translate-y-1/2 z-30 h-8 w-8 shrink-0 rounded-r bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border-y border-r border-slate-200 dark:border-slate-700 shadow-md transition-all cursor-pointer inline-flex items-center justify-center"
         :style="{ left: isSidebarCollapsed ? '0px' : `${sidebarWidth}px` }"
         :title="isSidebarCollapsed ? 'Expand Discovered Devices panel' : 'Collapse Discovered Devices panel'"
       >
@@ -1892,6 +1935,7 @@ onUnmounted(() => {
 
       <!-- 2. CANVAS VIEW (SVG GRAPH) -->
       <main
+        ref="canvasEl"
         class="flex-1 relative overflow-hidden bg-slate-50 dark:bg-[#111317] cursor-grab active:cursor-grabbing"
         @mousedown="handleCanvasMouseDown"
         @mousemove="handleCanvasMouseMove"
@@ -2203,9 +2247,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="selectedNode = null"
-            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -2262,14 +2306,14 @@ onUnmounted(() => {
                 <div class="flex items-center gap-1 shrink-0" @click.stop>
                   <button
                     @click="handleOpenEditEdge(conn.edge)"
-                    class="h-8 w-8 shrink-0 hover:text-slate-900 dark:hover:text-white text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 hover:text-slate-900 dark:hover:text-white text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded transition cursor-pointer inline-flex items-center justify-center"
                     title="Edit Connection"
                   >
                     <Edit2 class="w-3.5 h-3.5" />
                   </button>
                   <button
                     @click="promptDeleteEdge(conn.edge)"
-                    class="h-8 w-8 shrink-0 hover:text-rose-500 text-slate-400 hover:bg-rose-500/10 rounded transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 hover:text-rose-500 text-slate-400 hover:bg-rose-500/10 rounded transition cursor-pointer inline-flex items-center justify-center"
                     title="Delete Connection"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -2346,9 +2390,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="selectedEdge = null"
-            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 shrink-0 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -2848,9 +2892,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="isLinkModalOpen = false"
-            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 shrink-0 rounded transition cursor-pointer"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 shrink-0 rounded transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -2966,9 +3010,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="isSheetModalOpen = false"
-            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 shrink-0 rounded transition cursor-pointer"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 shrink-0 rounded transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -3050,9 +3094,9 @@ onUnmounted(() => {
           </div>
           <button
             @click="isShareModalOpen = false"
-            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700/50 transition cursor-pointer"
+            class="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700/50 transition cursor-pointer inline-flex items-center justify-center"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -3226,7 +3270,7 @@ onUnmounted(() => {
                   <button
                     @click="handleRevokeSheetShare(s.userId)"
                     title="Revoke access"
-                    class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer inline-flex items-center justify-center"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
                   </button>
