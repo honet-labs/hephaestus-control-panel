@@ -19,12 +19,12 @@
 }
 
 @media (pointer: coarse) {
-  :where(button, select),
-  :where(a[class*='py-'], a[class*='px-']) {
+  /* Controls that set their own height (compact tab strips, icon buttons) keep it. */
+  :where(button, select, a[class*='py-'], a[class*='px-']):not([class*='h-']) {
     min-height: 44px;
   }
 
-  :where(input:not([type='checkbox']):not([type='radio']), textarea) {
+  :where(input:not([type='checkbox']):not([type='radio']), textarea):not([class*='h-']) {
     min-height: 44px;
   }
 }
