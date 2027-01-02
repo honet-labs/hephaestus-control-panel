@@ -1359,7 +1359,7 @@ onMounted(() => {
                   v-model="form.token"
                   :type="showPasswords.grafanaToken ? 'text' : 'password'"
                   placeholder="••••••••••••••••••••"
-                  class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg pl-3 pr-8 py-2 text-slate-900 dark:text-white placeholder-slate-600 focus:outline-none focus:border-[#4274D9] text-xs font-mono"
+                  class="w-full bg-slate-50 dark:bg-[#141824] border border-slate-300 dark:border-[#1b2234] rounded-lg pl-3 pr-12 py-2 text-slate-900 dark:text-white placeholder-slate-600 focus:outline-none focus:border-[#4274D9] text-xs font-mono"
                 />
                 <button
                   type="button"
