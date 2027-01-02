@@ -3424,10 +3424,10 @@ onUnmounted(() => {
                   >
                     <!-- Server Name -->
                     <td
-                      class="py-3 px-4 min-w-[180px] max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                      class="py-3 px-4 min-w-[180px] max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                     >
                       <span
-                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                        class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >Server Name</span
                       >
                       <div class="flex items-center gap-3 max-lg:min-w-0">
@@ -3447,10 +3447,10 @@ onUnmounted(() => {
 
                     <!-- IP Server -->
                     <td
-                      class="py-3 px-4 whitespace-nowrap font-mono text-slate-700 dark:text-slate-300 font-medium max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                      class="py-3 px-4 whitespace-nowrap font-mono text-slate-700 dark:text-slate-300 font-medium max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                     >
                       <span
-                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                        class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >IP Server</span
                       >
                       <div class="max-lg:min-w-0">{{ host.host }}</div>
@@ -3458,10 +3458,10 @@ onUnmounted(() => {
 
                     <!-- Protocol -->
                     <td
-                      class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                      class="py-3 px-4 whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                     >
                       <span
-                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                        class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >Protocol</span
                       >
                       <span
@@ -3483,10 +3483,10 @@ onUnmounted(() => {
 
                     <!-- Device Type -->
                     <td
-                      class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                      class="py-3 px-4 whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                     >
                       <span
-                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                        class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >Device Type</span
                       >
                       <span
@@ -3498,10 +3498,10 @@ onUnmounted(() => {
 
                     <!-- Group -->
                     <td
-                      class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                      class="py-3 px-4 whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                     >
                       <span
-                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                        class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >Group</span
                       >
                       <span
@@ -3513,10 +3513,10 @@ onUnmounted(() => {
 
                     <!-- Ownership -->
                     <td
-                      class="py-3 px-4 whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                      class="py-3 px-4 whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                     >
                       <span
-                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                        class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >Ownership</span
                       >
                       <div class="flex items-center gap-1.5">
@@ -3550,10 +3550,10 @@ onUnmounted(() => {
 
                     <!-- Action: Clear CONNECT button & tool buttons -->
                     <td
-                      class="py-3 px-4 text-right whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                      class="py-3 px-4 text-right whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                     >
                       <span
-                        class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                        class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                         >Action</span
                       >
                       <div class="flex items-center justify-end gap-1.5">
@@ -4942,10 +4942,10 @@ onUnmounted(() => {
                       ]"
                     >
                       <td
-                        class="py-2 px-3.5 truncate max-w-[200px] max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3.5 truncate max-w-[200px] max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Name</span
                         >
                         <div class="flex items-center gap-2 max-lg:min-w-0">
@@ -4954,37 +4954,37 @@ onUnmounted(() => {
                         </div>
                       </td>
                       <td
-                        class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Size</span
                         >
                         <div class="max-lg:min-w-0">{{ formatFileSize(staged.size) }}</div>
                       </td>
                       <td
-                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Modified</span
                         >
                         <div class="max-lg:min-w-0">{{ formatSftpDate(staged.lastModified) }}</div>
                       </td>
                       <td
-                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Kind</span
                         >
                         <div class="max-lg:min-w-0">{{ staged.type || 'File' }}</div>
                       </td>
                       <td
-                        class="py-2 px-3 text-right whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-right whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Action</span
                         >
                         <button
@@ -5113,10 +5113,10 @@ onUnmounted(() => {
                       ]"
                     >
                       <td
-                        class="py-2 px-3.5 truncate max-w-[200px] max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3.5 truncate max-w-[200px] max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Name</span
                         >
                         <div class="flex items-center gap-2 max-lg:min-w-0">
@@ -5130,37 +5130,37 @@ onUnmounted(() => {
                         </div>
                       </td>
                       <td
-                        class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Size</span
                         >
                         <div class="max-lg:min-w-0">{{ file.isDir ? '-' : formatFileSize(file.size) }}</div>
                       </td>
                       <td
-                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Modified</span
                         >
                         <div class="max-lg:min-w-0">{{ formatSftpDate(file.modTime) }}</div>
                       </td>
                       <td
-                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Kind</span
                         >
                         <div class="max-lg:min-w-0">{{ getFileTypeLabel(file.name, file.isDir) }}</div>
                       </td>
                       <td
-                        class="py-2 px-3 text-right whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-right whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Action</span
                         >
                         <button
@@ -5441,10 +5441,10 @@ onUnmounted(() => {
                       ]"
                     >
                       <td
-                        class="py-2 px-3.5 truncate max-w-[200px] max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3.5 truncate max-w-[200px] max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Name</span
                         >
                         <div class="flex items-center gap-2 max-lg:min-w-0">
@@ -5458,46 +5458,46 @@ onUnmounted(() => {
                         </div>
                       </td>
                       <td
-                        class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Size</span
                         >
                         <div class="max-lg:min-w-0">{{ file.isDir ? '-' : formatFileSize(file.size) }}</div>
                       </td>
                       <td
-                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Modified</span
                         >
                         <div class="max-lg:min-w-0">{{ formatSftpDate(file.modTime) }}</div>
                       </td>
                       <td
-                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-slate-500 dark:text-slate-400 text-[10px] truncate max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Kind</span
                         >
                         <div class="max-lg:min-w-0">{{ getFileTypeLabel(file.name, file.isDir) }}</div>
                       </td>
                       <td
-                        class="py-2 px-3 font-mono text-[10px] text-slate-400 max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 font-mono text-[10px] text-slate-400 max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Perms</span
                         >
                         <div class="max-lg:min-w-0">{{ getFilePermissions(file) }}</div>
                       </td>
                       <td
-                        class="py-2 px-3 text-right whitespace-nowrap max-lg:flex max-lg:w-auto max-lg:items-start max-lg:justify-between max-lg:gap-3 max-lg:px-0 max-lg:py-1 max-lg:text-right max-lg:whitespace-normal"
+                        class="py-2 px-3 text-right whitespace-nowrap max-lg:block max-lg:w-auto max-lg:px-0 max-lg:py-1 max-lg:text-left max-lg:whitespace-normal"
                       >
                         <span
-                          class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
+                          class="hidden max-lg:block max-lg:mb-0.5 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Actions</span
                         >
                         <div class="flex flex-wrap items-center justify-end gap-1">

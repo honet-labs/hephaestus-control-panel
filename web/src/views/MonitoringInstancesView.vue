@@ -2144,7 +2144,7 @@ onUnmounted(() => {
                   ? 'bg-slate-100 dark:bg-[#1c2438] text-slate-900 dark:text-white font-semibold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
               "
-              class="rounded cursor-pointer transition h-8 w-8 shrink-0"
+              class="rounded cursor-pointer transition h-8 w-8 shrink-0 inline-flex items-center justify-center"
               title="Grid View"
               aria-label="Grid View"
             >
@@ -2157,7 +2157,7 @@ onUnmounted(() => {
                   ? 'bg-slate-100 dark:bg-[#1c2438] text-slate-900 dark:text-white font-semibold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
               "
-              class="rounded cursor-pointer transition h-8 w-8 shrink-0"
+              class="rounded cursor-pointer transition h-8 w-8 shrink-0 inline-flex items-center justify-center"
               title="List View"
               aria-label="List View"
             >
