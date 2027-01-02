@@ -19,8 +19,12 @@
 }
 
 @media (pointer: coarse) {
-  :where(.app-shell, .docker-workspace, .opensearch-workspace) button,
-  :where(.app-shell, .docker-workspace, .opensearch-workspace) select {
+  :where(button, select),
+  :where(a[class*='py-'], a[class*='px-']) {
+    min-height: 44px;
+  }
+
+  :where(input:not([type='checkbox']):not([type='radio']), textarea) {
     min-height: 44px;
   }
 }
