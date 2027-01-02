@@ -88,7 +88,7 @@ const icons = {
         <RouterLink
           v-if="'visualPath' in service"
           :to="service.visualPath"
-          class="mx-4 mb-4 sm:mx-5 sm:mb-5 w-fit text-xs font-medium text-slate-600 dark:text-slate-300 underline underline-offset-4 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500"
+          class="mx-4 mb-4 sm:mx-5 sm:mb-5 w-fit inline-flex items-center py-1 text-xs font-medium text-slate-600 dark:text-slate-300 underline underline-offset-4 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500"
           >Open Visual Config</RouterLink
         >
       </article>
