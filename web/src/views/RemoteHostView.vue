@@ -3106,7 +3106,7 @@ onUnmounted(() => {
                   <button
                     @click.stop="duplicateSession(sItem.session)"
                     title="Duplicate tab in group"
-                    class="p-0.5 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700/50 rounded transition text-slate-400 shrink-0 cursor-pointer"
+                    class="h-8 w-8 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700/50 rounded transition text-slate-400 shrink-0 cursor-pointer"
                   >
                     <Copy class="w-2.5 h-2.5" />
                   </button>
@@ -3115,7 +3115,7 @@ onUnmounted(() => {
                   <button
                     @click.stop="closeSession(sItem.session)"
                     title="Close Tab"
-                    class="p-0.5 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-700/50 rounded transition text-slate-400 shrink-0 cursor-pointer"
+                    class="h-8 w-8 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-700/50 rounded transition text-slate-400 shrink-0 cursor-pointer"
                   >
                     <X class="w-2.5 h-2.5" />
                   </button>
@@ -3171,7 +3171,7 @@ onUnmounted(() => {
               <button
                 @click.stop="duplicateSession(cluster.session)"
                 title="Duplicate Terminal Tab"
-                class="p-0.5 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700/50 rounded transition text-slate-400 ml-0.5 shrink-0 cursor-pointer"
+                class="h-8 w-8 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700/50 rounded transition text-slate-400 ml-0.5 shrink-0 cursor-pointer"
               >
                 <Copy class="w-3 h-3" />
               </button>
@@ -3180,7 +3180,7 @@ onUnmounted(() => {
               <button
                 @click.stop="closeSession(cluster.session)"
                 title="Close Tab"
-                class="p-0.5 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-700/50 rounded transition text-slate-400 shrink-0 cursor-pointer"
+                class="h-8 w-8 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-700/50 rounded transition text-slate-400 shrink-0 cursor-pointer"
               >
                 <X class="w-3 h-3" />
               </button>
@@ -3591,7 +3591,7 @@ onUnmounted(() => {
                           v-if="canManage && (host.isOwner || authStore.user?.role === 'ADMIN')"
                           @click.stop="openShareModal(host, $event)"
                           title="Share access with other users"
-                          class="p-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-700/60 transition cursor-pointer"
+                          class="h-8 w-8 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-700/60 transition cursor-pointer"
                         >
                           <Share2 class="w-3.5 h-3.5" />
                         </button>
@@ -3601,7 +3601,7 @@ onUnmounted(() => {
                           v-if="canManage && (host.isOwner || authStore.user?.role === 'ADMIN')"
                           @click.stop="openEditHostModal(host, $event)"
                           title="Edit Server Configuration"
-                          class="p-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-700/60 transition cursor-pointer"
+                          class="h-8 w-8 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-700/60 transition cursor-pointer"
                         >
                           <Settings class="w-3.5 h-3.5" />
                         </button>
@@ -3611,7 +3611,7 @@ onUnmounted(() => {
                           v-if="canManage && (host.isOwner || authStore.user?.role === 'ADMIN')"
                           @click.stop="openDeleteHostModal(host, $event)"
                           title="Delete Server"
-                          class="p-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 dark:bg-slate-800/80 dark:hover:bg-rose-950/40 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700/60 transition cursor-pointer"
+                          class="h-8 w-8 rounded-lg bg-slate-50 hover:bg-rose-50 dark:bg-slate-800/80 dark:hover:bg-rose-950/40 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700/60 transition cursor-pointer"
                         >
                           <Trash2 class="w-3.5 h-3.5" />
                         </button>
@@ -4150,7 +4150,7 @@ onUnmounted(() => {
                   <button
                     @click="fetchHostTelemetry(session)"
                     :disabled="isTelemetryLoading"
-                    class="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
+                    class="h-8 w-8 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
                     title="Refresh Processes"
                   >
                     <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isTelemetryLoading }" />
@@ -4225,7 +4225,7 @@ onUnmounted(() => {
                   <button
                     @click="fetchHostTelemetry(session)"
                     :disabled="isTelemetryLoading"
-                    class="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
+                    class="h-8 w-8 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
                     title="Refresh Services"
                   >
                     <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isTelemetryLoading }" />
@@ -4354,7 +4354,7 @@ onUnmounted(() => {
                     <button
                       @click="fetchHostTelemetry(session)"
                       :disabled="isTelemetryLoading"
-                      class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition shadow-sm"
+                      class="h-8 w-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition shadow-sm"
                       title="Refresh Listening Ports"
                     >
                       <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isTelemetryLoading }" />
@@ -4500,7 +4500,7 @@ onUnmounted(() => {
                   <button
                     @click="fetchHostTelemetry(session)"
                     :disabled="isTelemetryLoading"
-                    class="p-2 rounded-lg bg-[#1b1e26] hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
+                    class="h-8 w-8 rounded-lg bg-[#1b1e26] hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
                     title="Refresh Firewall Rules"
                   >
                     <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isTelemetryLoading }" />
@@ -4578,7 +4578,7 @@ onUnmounted(() => {
                       <td class="p-3 text-right">
                         <button
                           @click="handleDeleteFirewallRule(r.id)"
-                          class="p-1.5 rounded text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                          class="h-8 w-8 rounded text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition"
                           title="Delete Firewall Rule"
                         >
                           <Trash2 class="w-3.5 h-3.5" />
@@ -4726,7 +4726,7 @@ onUnmounted(() => {
                 </select>
                 <button
                   @click="swapSourceAndDest"
-                  class="p-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
+                  class="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
                   title="Swap Source and Destination"
                 >
                   <RotateCw class="w-3.5 h-3.5 text-slate-400" />
@@ -4747,7 +4747,7 @@ onUnmounted(() => {
             <div class="flex items-center gap-1 pl-2 border-l border-slate-200 dark:border-slate-800">
               <button
                 @click="isSftpFullScreen = !isSftpFullScreen"
-                class="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 transition cursor-pointer"
+                class="h-8 w-8 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 transition cursor-pointer"
                 :title="isSftpFullScreen ? 'Restore Window' : 'Full Screen'"
               >
                 <Minimize2 v-if="isSftpFullScreen" class="w-4 h-4" />
@@ -4755,7 +4755,7 @@ onUnmounted(() => {
               </button>
               <button
                 @click="isSftpModalOpen = false"
-                class="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 transition cursor-pointer"
+                class="h-8 w-8 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 transition cursor-pointer"
                 title="Close SFTP Manager"
               >
                 <X class="w-4 h-4" />
@@ -4829,14 +4829,14 @@ onUnmounted(() => {
                   <button
                     @click="navigateSourceParent"
                     :disabled="sftpSourceCurrentPath === '/' || !sftpSourceCurrentPath"
-                    class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 transition cursor-pointer"
+                    class="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 transition cursor-pointer"
                     title="Up one folder"
                   >
                     <CornerLeftUp class="w-3.5 h-3.5" />
                   </button>
                   <button
                     @click="fetchSourceSftpFiles()"
-                    class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
+                    class="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
                     title="Refresh"
                   >
                     <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': sftpSourceLoading }" />
@@ -4981,7 +4981,7 @@ onUnmounted(() => {
                         >
                         <button
                           @click.stop="removeLocalStagedFile(staged.id)"
-                          class="p-1 rounded text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                          class="h-8 w-8 rounded text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                           title="Remove from staging"
                         >
                           <Trash2 class="w-3.5 h-3.5" />
@@ -5158,7 +5158,7 @@ onUnmounted(() => {
                         <button
                           v-if="!file.isDir"
                           @click.stop="transferSourceFileToDest(file.name)"
-                          class="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                          class="h-8 w-8 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                           title="Transfer to destination"
                         >
                           <ArrowRight class="w-3.5 h-3.5" />
@@ -5256,7 +5256,7 @@ onUnmounted(() => {
                 <button
                   @click="navigateDestParent"
                   :disabled="sftpDestCurrentPath === '/' || !sftpDestCurrentPath"
-                  class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 transition cursor-pointer"
+                  class="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 transition cursor-pointer"
                   title="Up one folder"
                 >
                   <CornerLeftUp class="w-3.5 h-3.5" />
@@ -5265,7 +5265,7 @@ onUnmounted(() => {
                 <!-- Create Folder -->
                 <button
                   @click="openCreateFolderModal"
-                  class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
+                  class="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
                   title="Create New Folder"
                 >
                   <FolderPlus class="w-3.5 h-3.5" />
@@ -5274,7 +5274,7 @@ onUnmounted(() => {
                 <!-- Refresh -->
                 <button
                   @click="fetchDestSftpFiles()"
-                  class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
+                  class="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
                   title="Refresh Remote Directory"
                 >
                   <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': sftpDestLoading }" />
@@ -5496,14 +5496,14 @@ onUnmounted(() => {
                           <button
                             v-if="!file.isDir"
                             @click.stop="downloadRemoteFile(file)"
-                            class="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                            class="h-8 w-8 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                             title="Download file"
                           >
                             <Download class="w-3.5 h-3.5" />
                           </button>
                           <button
                             @click.stop="confirmDeleteRemoteItem(file)"
-                            class="p-1 rounded text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                            class="h-8 w-8 rounded text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
                             title="Delete item"
                           >
                             <Trash2 class="w-3.5 h-3.5" />
@@ -6393,7 +6393,7 @@ onUnmounted(() => {
           <h3 class="text-sm font-bold text-white tracking-wide">Add Firewall Rule</h3>
           <button
             @click="isFirewallModalOpen = false"
-            class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition"
+            class="h-8 w-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition"
           >
             <X class="w-4 h-4" />
           </button>
@@ -6544,7 +6544,7 @@ onUnmounted(() => {
           </div>
           <button
             @click="isShareModalOpen = false"
-            class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition"
+            class="h-8 w-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition"
           >
             <X class="w-4 h-4" />
           </button>
@@ -6655,7 +6655,7 @@ onUnmounted(() => {
                   <button
                     @click="handleRevokeShare(s.userId)"
                     title="Revoke access"
-                    class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition cursor-pointer"
+                    class="h-8 w-8 text-slate-500 hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition cursor-pointer"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
                   </button>

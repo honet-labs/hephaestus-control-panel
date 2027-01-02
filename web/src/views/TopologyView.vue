@@ -1562,7 +1562,7 @@ onUnmounted(() => {
 
         <button
           @click="handleFitCanvas"
-          class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border border-slate-300 dark:border-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition"
+          class="h-8 w-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border border-slate-300 dark:border-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition"
           title="Fit / Center View"
         >
           <Maximize2 class="w-3.5 h-3.5" />
@@ -1583,7 +1583,7 @@ onUnmounted(() => {
 
         <button
           @click="fetchGraph"
-          class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border border-slate-300 dark:border-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition"
+          class="h-8 w-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border border-slate-300 dark:border-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition"
           title="Refresh Graph"
         >
           <RefreshCw :class="['w-3.5 h-3.5', loading ? 'animate-spin text-brand-400' : '']" />
@@ -1658,7 +1658,7 @@ onUnmounted(() => {
         <button
           v-if="s.isOwner || isAdmin"
           @click.stop="openShareModal(s)"
-          class="p-0.5 text-slate-400 hover:text-blue-500 rounded transition cursor-pointer opacity-70 hover:opacity-100"
+          class="h-8 w-8 text-slate-400 hover:text-blue-500 rounded transition cursor-pointer opacity-70 hover:opacity-100"
           title="Manage Sheet Access & Sharing"
         >
           <Share2 class="w-3 h-3" />
@@ -1680,7 +1680,7 @@ onUnmounted(() => {
         v-if="canManage"
         @click="isSheetModalOpen = true"
         title="Add New Topology Sheet"
-        class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        class="h-8 w-8 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
       >
         <Plus class="w-3.5 h-3.5" />
       </button>
@@ -1853,14 +1853,14 @@ onUnmounted(() => {
                 </button>
                 <button
                   @click="handleOpenEditDevice(dev)"
-                  class="p-1 hover:text-slate-900 dark:hover:text-white text-slate-500 transition cursor-pointer"
+                  class="h-8 w-8 hover:text-slate-900 dark:hover:text-white text-slate-500 transition cursor-pointer"
                   title="Edit device info"
                 >
                   <Edit2 class="w-3 h-3" />
                 </button>
                 <button
                   @click="promptDeleteDevice(dev.id)"
-                  class="p-1 hover:text-rose-500 text-slate-500 transition cursor-pointer"
+                  class="h-8 w-8 hover:text-rose-500 text-slate-500 transition cursor-pointer"
                   title="Permanently delete device from inventory"
                 >
                   <Trash2 class="w-3 h-3" />
@@ -1882,7 +1882,7 @@ onUnmounted(() => {
       <!-- Sidebar Toggle Collapse Button -->
       <button
         @click="isSidebarCollapsed = !isSidebarCollapsed"
-        class="absolute top-1/2 -translate-y-1/2 z-30 p-1 rounded-r bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border-y border-r border-slate-200 dark:border-slate-700 shadow-md transition-all cursor-pointer"
+        class="absolute top-1/2 -translate-y-1/2 z-30 h-8 w-8 rounded-r bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border-y border-r border-slate-200 dark:border-slate-700 shadow-md transition-all cursor-pointer"
         :style="{ left: isSidebarCollapsed ? '0px' : `${sidebarWidth}px` }"
         :title="isSidebarCollapsed ? 'Expand Discovered Devices panel' : 'Collapse Discovered Devices panel'"
       >
@@ -2203,7 +2203,7 @@ onUnmounted(() => {
           </div>
           <button
             @click="selectedNode = null"
-            class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <X class="w-4 h-4" />
           </button>
@@ -2262,14 +2262,14 @@ onUnmounted(() => {
                 <div class="flex items-center gap-1 shrink-0" @click.stop>
                   <button
                     @click="handleOpenEditEdge(conn.edge)"
-                    class="p-1 hover:text-slate-900 dark:hover:text-white text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded transition cursor-pointer"
+                    class="h-8 w-8 hover:text-slate-900 dark:hover:text-white text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded transition cursor-pointer"
                     title="Edit Connection"
                   >
                     <Edit2 class="w-3.5 h-3.5" />
                   </button>
                   <button
                     @click="promptDeleteEdge(conn.edge)"
-                    class="p-1 hover:text-rose-500 text-slate-400 hover:bg-rose-500/10 rounded transition cursor-pointer"
+                    class="h-8 w-8 hover:text-rose-500 text-slate-400 hover:bg-rose-500/10 rounded transition cursor-pointer"
                     title="Delete Connection"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -2346,7 +2346,7 @@ onUnmounted(() => {
           </div>
           <button
             @click="selectedEdge = null"
-            class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -2848,7 +2848,7 @@ onUnmounted(() => {
           </div>
           <button
             @click="isLinkModalOpen = false"
-            class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded transition cursor-pointer"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 rounded transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -2966,7 +2966,7 @@ onUnmounted(() => {
           </div>
           <button
             @click="isSheetModalOpen = false"
-            class="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded transition cursor-pointer"
+            class="text-slate-400 hover:text-slate-900 dark:hover:text-white h-8 w-8 rounded transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -3050,7 +3050,7 @@ onUnmounted(() => {
           </div>
           <button
             @click="isShareModalOpen = false"
-            class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700/50 transition cursor-pointer"
+            class="h-8 w-8 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700/50 transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -3226,7 +3226,7 @@ onUnmounted(() => {
                   <button
                     @click="handleRevokeSheetShare(s.userId)"
                     title="Revoke access"
-                    class="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
+                    class="h-8 w-8 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
                   </button>

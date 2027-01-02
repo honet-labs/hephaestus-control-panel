@@ -398,7 +398,7 @@ onMounted(async () => {
         <button
           @click="load"
           :disabled="loading"
-          class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
+          class="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
           aria-label="Reload"
         >
           <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
@@ -673,7 +673,7 @@ onMounted(async () => {
                       <button
                         v-if="canManage"
                         @click="openClient(peer)"
-                        class="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        class="h-8 w-8 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                         aria-label="View client config"
                       >
                         <Eye class="w-3.5 h-3.5" />
@@ -681,7 +681,7 @@ onMounted(async () => {
                       <button
                         v-if="canManage"
                         @click="openEditPeer(peer)"
-                        class="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        class="h-8 w-8 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                         aria-label="Edit VPN user"
                       >
                         <Pencil class="w-3.5 h-3.5" />
@@ -689,7 +689,7 @@ onMounted(async () => {
                       <button
                         v-if="canManage"
                         @click="deleteTarget = peer"
-                        class="p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20"
+                        class="h-8 w-8 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20"
                         aria-label="Remove peer"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
@@ -718,7 +718,7 @@ onMounted(async () => {
           </h2>
           <button
             @click="peerModal = false"
-            class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            class="h-8 w-8 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
             aria-label="Close"
           >
             <X class="w-4 h-4" />
@@ -835,7 +835,7 @@ onMounted(async () => {
           <h2 class="text-sm font-bold text-slate-900 dark:text-white">Client config — {{ clientModal.peer.name }}</h2>
           <button
             @click="clientModal = null"
-            class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            class="h-8 w-8 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
             aria-label="Close"
           >
             <X class="w-4 h-4" />
@@ -889,14 +889,14 @@ onMounted(async () => {
               <span class="flex items-center gap-1 shrink-0">
                 <button
                   @click="downloadSaved(saved)"
-                  class="p-1 rounded text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  class="h-8 w-8 rounded text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                   aria-label="Download saved config"
                 >
                   <Download class="w-3.5 h-3.5" />
                 </button>
                 <button
                   @click="deleteSaved(saved)"
-                  class="p-1 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                  class="h-8 w-8 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10"
                   aria-label="Delete saved config"
                 >
                   <Trash2 class="w-3.5 h-3.5" />

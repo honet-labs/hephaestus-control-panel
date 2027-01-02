@@ -1603,7 +1603,7 @@ onBeforeUnmount(() => {
         <button
           @click="fetchReports"
           :disabled="loading"
-          class="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 border border-slate-200 dark:border-[#1f283d] rounded-lg hover:bg-slate-50 dark:hover:bg-[#151c2e] transition cursor-pointer"
+          class="h-8 w-8 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 border border-slate-200 dark:border-[#1f283d] rounded-lg hover:bg-slate-50 dark:hover:bg-[#151c2e] transition cursor-pointer"
           title="Refresh"
           aria-label="Refresh"
         >
@@ -1658,7 +1658,7 @@ onBeforeUnmount(() => {
               <button
                 v-if="canManage"
                 @click="openEditReportModal(rep)"
-                class="p-1 text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 transition cursor-pointer"
+                class="h-8 w-8 text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 transition cursor-pointer"
                 title="Edit Report"
               >
                 <Edit3 class="w-3.5 h-3.5" />
@@ -1666,7 +1666,7 @@ onBeforeUnmount(() => {
               <button
                 v-if="canManage"
                 @click="confirmDeleteReport(rep)"
-                class="p-1 text-slate-400 hover:text-rose-500 transition cursor-pointer"
+                class="h-8 w-8 text-slate-400 hover:text-rose-500 transition cursor-pointer"
                 title="Delete Report"
               >
                 <Trash2 class="w-3.5 h-3.5" />
@@ -1708,7 +1708,7 @@ onBeforeUnmount(() => {
           <div class="flex items-center gap-2">
             <button
               @click="currentView = 'list'"
-              class="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-[#151c2e] transition cursor-pointer"
+              class="h-8 w-8 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-[#151c2e] transition cursor-pointer"
               title="Back to All Reports"
               aria-label="Back to All Reports"
             >
@@ -1762,7 +1762,7 @@ onBeforeUnmount(() => {
           <button
             v-if="canManage"
             @click="confirmDeleteReport(activeReport)"
-            class="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg border border-rose-200 dark:border-rose-900/50 transition cursor-pointer"
+            class="h-8 w-8 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg border border-rose-200 dark:border-rose-900/50 transition cursor-pointer"
             title="Delete Report"
             aria-label="Delete Report"
           >
@@ -2299,7 +2299,7 @@ onBeforeUnmount(() => {
                         <button
                           type="button"
                           @click.stop="toggleHostSelection(h)"
-                          class="hover:text-rose-500 rounded p-0.5 cursor-pointer"
+                          class="hover:text-rose-500 rounded h-8 w-8 cursor-pointer"
                         >
                           <X class="w-3 h-3" />
                         </button>
@@ -2531,7 +2531,7 @@ onBeforeUnmount(() => {
                         <button
                           type="button"
                           @click.stop="toggleHostSelection(h)"
-                          class="hover:text-rose-500 rounded p-0.5 cursor-pointer"
+                          class="hover:text-rose-500 rounded h-8 w-8 cursor-pointer"
                         >
                           <X class="w-3 h-3" />
                         </button>

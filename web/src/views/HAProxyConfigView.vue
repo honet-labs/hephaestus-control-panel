@@ -239,7 +239,7 @@ onMounted(async () => {
         <button
           @click="loadConfig"
           :disabled="loading"
-          class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
+          class="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
           aria-label="Reload configuration"
         >
           <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
@@ -385,7 +385,7 @@ onMounted(async () => {
                       <button
                         v-if="canManage"
                         @click.stop="askDeleteBackend(bi)"
-                        class="ml-auto shrink-0 p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20"
+                        class="ml-auto shrink-0 h-8 w-8 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20"
                         aria-label="Remove backend"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
@@ -441,7 +441,7 @@ onMounted(async () => {
                           <button
                             v-if="canManage"
                             @click="askDeleteServer(bi, si)"
-                            class="p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20"
+                            class="h-8 w-8 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20"
                             aria-label="Remove server"
                           >
                             <Trash2 class="w-3.5 h-3.5" />
@@ -503,7 +503,7 @@ onMounted(async () => {
                       <button
                         v-if="canManage"
                         @click.stop="askDeleteFrontend(fi)"
-                        class="ml-auto shrink-0 p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20"
+                        class="ml-auto shrink-0 h-8 w-8 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20"
                         aria-label="Remove frontend"
                       >
                         <Trash2 class="w-3.5 h-3.5" />

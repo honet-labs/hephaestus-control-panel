@@ -1836,7 +1836,7 @@ onMounted(() => {
                 @click="showValidationResults = false"
                 title="Close validation results"
                 aria-label="Close validation results"
-                class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded transition cursor-pointer"
+                class="h-8 w-8 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded transition cursor-pointer"
               >
                 <X class="w-4 h-4" />
               </button>
@@ -2107,7 +2107,7 @@ onMounted(() => {
                     />
                     <button
                       @click="ruleFiles.splice(idx, 1)"
-                      class="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                      class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
                     >
                       <Trash2 class="w-4 h-4" />
                     </button>
@@ -2169,7 +2169,7 @@ onMounted(() => {
                       <th class="py-2.5 px-3 w-10 text-center">
                         <button
                           @click="expandAllJobs"
-                          class="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
+                          class="h-8 w-8 hover:bg-slate-200 dark:hover:bg-slate-800 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
                           :title="expandedJobIds.size === scrapeJobs.length ? 'Collapse All Jobs' : 'Expand All Jobs'"
                         >
                           <ChevronDown
@@ -2207,7 +2207,7 @@ onMounted(() => {
                           <div class="flex items-center gap-1 justify-center">
                             <button
                               @click="toggleExpandJob(job.id)"
-                              class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer"
+                              class="h-8 w-8 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer"
                               :title="isJobExpanded(job.id) ? 'Collapse targets' : 'Expand targets'"
                             >
                               <ChevronRight
@@ -2301,14 +2301,14 @@ onMounted(() => {
                           <div class="flex items-center justify-end gap-1">
                             <button
                               @click.stop="selectJob(job.id, true)"
-                              class="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                              class="h-8 w-8 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                               title="Edit Job Details"
                             >
                               <Sliders class="w-3.5 h-3.5" />
                             </button>
                             <button
                               @click="confirmDeleteJob(job)"
-                              class="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"
+                              class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
                               title="Delete Job"
                             >
                               <Trash2 class="w-3.5 h-3.5" />
@@ -2399,7 +2399,7 @@ onMounted(() => {
 
                                 <button
                                   @click.stop="confirmDeleteTarget(job, t)"
-                                  class="p-1 text-slate-400 hover:text-rose-500 rounded transition cursor-pointer shrink-0"
+                                  class="h-8 w-8 text-slate-400 hover:text-rose-500 rounded transition cursor-pointer shrink-0"
                                   title="Remove IP from Scrape"
                                 >
                                   <Trash2 class="w-3.5 h-3.5" />
@@ -2447,7 +2447,7 @@ onMounted(() => {
                   </h3>
                   <button
                     @click="copyYamlToClipboard"
-                    class="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                    class="h-8 w-8 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                     title="Copy Job Snippet"
                     aria-label="Copy Job Snippet"
                   >
@@ -2474,7 +2474,7 @@ onMounted(() => {
                   </button>
                   <button
                     @click="selectedJobId = ''"
-                    class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer ml-1"
+                    class="h-8 w-8 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer ml-1"
                     title="Close Job Editor"
                     aria-label="Close Job Editor"
                   >
@@ -2689,7 +2689,7 @@ onMounted(() => {
 
                         <button
                           @click="confirmDeleteTarget(currentJob, t)"
-                          class="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"
+                          class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
                         >
                           <Trash2 class="w-3.5 h-3.5" />
                         </button>
@@ -2793,7 +2793,7 @@ onMounted(() => {
                     <button
                       type="button"
                       @click="delete currentJob.labels[key]"
-                      class="text-slate-400 hover:text-rose-500 p-1 cursor-pointer transition"
+                      class="text-slate-400 hover:text-rose-500 h-8 w-8 cursor-pointer transition"
                       title="Delete label"
                     >
                       <X class="w-3.5 h-3.5" />
@@ -2888,7 +2888,7 @@ onMounted(() => {
                       </div>
                       <button
                         @click="deleteParamKey(pKey as string)"
-                        class="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"
+                        class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
                         title="Delete Parameter Key"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
@@ -2904,7 +2904,7 @@ onMounted(() => {
                         <span>{{ val }}</span>
                         <button
                           @click="removeParamValue(pKey as string, idx)"
-                          class="text-slate-400 hover:text-rose-500 p-0.5 cursor-pointer"
+                          class="text-slate-400 hover:text-rose-500 h-8 w-8 cursor-pointer"
                         >
                           <X class="w-3 h-3" />
                         </button>
@@ -2998,7 +2998,7 @@ onMounted(() => {
                       </span>
                       <button
                         @click="deleteRelabelRule(rIdx)"
-                        class="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"
+                        class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
                         title="Delete Rule"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
@@ -3262,7 +3262,7 @@ onMounted(() => {
           </div>
           <button
             @click="showAddJobModal = false"
-            class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#1a2233] cursor-pointer"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-white h-8 w-8 rounded-lg hover:bg-slate-100 dark:hover:bg-[#1a2233] cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>

@@ -1364,7 +1364,7 @@ onMounted(() => {
                 <button
                   type="button"
                   @click="togglePasswordVisibility('grafanaToken')"
-                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-0.5"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer h-8 w-8"
                   :title="showPasswords.grafanaToken ? 'Hide token' : 'Show token'"
                 >
                   <EyeOff v-if="showPasswords.grafanaToken" class="w-3.5 h-3.5" />
@@ -2157,7 +2157,7 @@ onMounted(() => {
                   <button
                     type="button"
                     @click.stop="toggleItemVisibility(item.id)"
-                    class="p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded transition cursor-pointer shrink-0"
+                    class="h-8 w-8 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded transition cursor-pointer shrink-0"
                     :title="isItemMasked(item.id) ? 'Show URL, IP & User' : 'Hide URL, IP & User'"
                   >
                     <EyeOff v-if="isItemMasked(item.id)" class="w-3.5 h-3.5" />
@@ -2398,7 +2398,7 @@ onMounted(() => {
           </div>
           <button
             @click="isShareModalOpen = false"
-            class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white transition cursor-pointer"
+            class="h-8 w-8 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -2517,7 +2517,7 @@ onMounted(() => {
                   <button
                     type="button"
                     @click="handleRevokeConnectionShare(s.id)"
-                    class="p-1 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer"
+                    class="h-8 w-8 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer"
                     title="Revoke Access"
                   >
                     <Trash2 class="w-3.5 h-3.5" />

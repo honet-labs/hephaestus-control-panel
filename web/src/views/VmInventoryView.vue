@@ -527,7 +527,7 @@ onMounted(() => {
           @click="fetchData"
           :disabled="loading"
           aria-label="Refresh Inventory"
-          class="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#141824] hover:bg-slate-200 dark:hover:bg-[#1a2336] border border-slate-300 dark:border-[#222c42] transition cursor-pointer disabled:opacity-50"
+          class="h-8 w-8 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#141824] hover:bg-slate-200 dark:hover:bg-[#1a2336] border border-slate-300 dark:border-[#222c42] transition cursor-pointer disabled:opacity-50"
           title="Refresh Inventory"
         >
           <RefreshCw :class="['w-4 h-4 text-slate-500 dark:text-slate-400', loading ? 'animate-spin' : '']" />
@@ -594,7 +594,7 @@ onMounted(() => {
             class="bg-slate-50 dark:bg-[#141824] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#1b2234]"
           >
             <tr>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[150px]">Server Name</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap sm:min-w-[150px]">Server Name</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[130px] hidden lg:table-cell">IP Address</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[160px] hidden">OS Version</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[90px] hidden lg:table-cell">OS Type</th>
@@ -613,10 +613,10 @@ onMounted(() => {
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[170px] hidden">GPU Model</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[100px] hidden">GPU Type</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[100px] hidden">Total VRAM</th>
-              <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[100px]">Status</th>
+              <th class="px-3.5 py-3 font-semibold whitespace-nowrap sm:min-w-[100px]">Status</th>
               <th class="px-3.5 py-3 font-semibold whitespace-nowrap min-w-[130px] hidden">Last Synced</th>
               <th
-                class="px-3.5 py-3 font-semibold text-right whitespace-nowrap sticky right-0 bg-slate-50 dark:bg-[#141824] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] min-w-[130px]"
+                class="px-3.5 py-3 font-semibold text-right whitespace-nowrap sticky right-0 bg-slate-50 dark:bg-[#141824] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] sm:min-w-[130px]"
               >
                 Actions
               </th>
@@ -832,12 +832,12 @@ onMounted(() => {
 
               <!-- 18. Actions (Sticky Right) -->
               <td
-                class="px-3.5 py-3 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#0e121c] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] min-w-[130px] border-l border-slate-100 dark:border-[#192132]"
+                class="px-3.5 py-3 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#0e121c] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] sm:min-w-[130px] border-l border-slate-100 dark:border-[#192132]"
               >
                 <div class="inline-flex items-center gap-1">
                   <button
                     @click="openDetail(item)"
-                    class="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
+                    class="h-8 w-8 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
                     title="View Full Specifications"
                   >
                     <Eye class="w-4 h-4" />
@@ -847,7 +847,7 @@ onMounted(() => {
                     v-if="canManage && item.remoteHostId"
                     @click="triggerSyncRemote(item.remoteHostId, item.serverName)"
                     :disabled="syncingHostId === item.remoteHostId"
-                    class="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer disabled:opacity-50"
+                    class="h-8 w-8 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer disabled:opacity-50"
                     title="Re-probe SSH specifications now"
                   >
                     <Radio :class="['w-4 h-4', syncingHostId === item.remoteHostId ? 'animate-pulse' : '']" />
@@ -856,7 +856,7 @@ onMounted(() => {
                   <button
                     v-if="canManage"
                     @click="openEditModal(item)"
-                    class="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
+                    class="h-8 w-8 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
                     title="Edit Specifications"
                   >
                     <Edit2 class="w-4 h-4" />
@@ -865,7 +865,7 @@ onMounted(() => {
                   <button
                     v-if="canManage"
                     @click="promptDelete(item)"
-                    class="p-1 text-slate-500 hover:text-rose-600 rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
+                    class="h-8 w-8 text-slate-500 hover:text-rose-600 rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
                     title="Delete Server"
                   >
                     <Trash2 class="w-4 h-4" />

@@ -340,7 +340,7 @@ onMounted(() => {
         <div class="flex items-center gap-3">
           <button
             @click="fetchDashboardData"
-            class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white transition"
+            class="h-8 w-8 text-slate-400 hover:text-slate-700 dark:hover:text-white transition"
             title="Refresh Backup History"
           >
             <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />

@@ -734,7 +734,7 @@ onMounted(() => {
               restartResult = null;
               validationErrorLine = null;
             "
-            class="opacity-60 hover:opacity-100 p-0.5 cursor-pointer text-sm leading-none font-bold"
+            class="opacity-60 hover:opacity-100 h-8 w-8 cursor-pointer text-sm leading-none font-bold"
             title="Close notification"
           >
             <X class="w-4 h-4" />

@@ -227,7 +227,7 @@ onUnmounted(() => {
           </button>
           <button
             @click="toggleTheme"
-            class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            class="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
             title="Toggle Dark / Light Mode"
           >
             <Sun v-if="isDark" class="w-4 h-4" />

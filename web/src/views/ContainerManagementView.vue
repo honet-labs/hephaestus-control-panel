@@ -1673,7 +1673,7 @@ watch(selectedConnectionId, () => {
         <button
           @click="fetchData"
           :disabled="refreshing"
-          class="p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#121826] transition cursor-pointer disabled:opacity-50"
+          class="h-8 w-8 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg border border-slate-200 dark:border-[#1b2234] hover:bg-slate-50 dark:hover:bg-[#121826] transition cursor-pointer disabled:opacity-50"
           title="Refresh Docker Data"
           aria-label="Refresh Docker Data"
         >
@@ -2287,7 +2287,7 @@ watch(selectedConnectionId, () => {
                         v-if="c.state !== 'running' && canManageContainer(c)"
                         @click="performContainerAction(c.id, 'start')"
                         :disabled="actionLoading[c.id]"
-                        class="p-1.5 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                         title="Start Container"
                       >
                         <Play class="w-3.5 h-3.5" />
@@ -2298,7 +2298,7 @@ watch(selectedConnectionId, () => {
                         v-if="c.state === 'running' && canManageContainer(c)"
                         @click="performContainerAction(c.id, 'stop')"
                         :disabled="actionLoading[c.id]"
-                        class="p-1.5 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                         title="Stop Container"
                       >
                         <Square class="w-3.5 h-3.5" />
@@ -2309,7 +2309,7 @@ watch(selectedConnectionId, () => {
                         v-if="canManageContainer(c)"
                         @click="performContainerAction(c.id, 'restart')"
                         :disabled="actionLoading[c.id]"
-                        class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                         title="Restart Container"
                       >
                         <RotateCw class="w-3.5 h-3.5" :class="{ 'animate-spin': actionLoading[c.id] }" />
@@ -2320,7 +2320,7 @@ watch(selectedConnectionId, () => {
                         v-if="c.state === 'running' && canManageContainer(c)"
                         @click="performContainerAction(c.id, 'pause')"
                         :disabled="actionLoading[c.id]"
-                        class="p-1.5 text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                         title="Pause Container"
                       >
                         <Pause class="w-3.5 h-3.5" />
@@ -2329,7 +2329,7 @@ watch(selectedConnectionId, () => {
                         v-if="c.state === 'paused' && canManageContainer(c)"
                         @click="performContainerAction(c.id, 'unpause')"
                         :disabled="actionLoading[c.id]"
-                        class="p-1.5 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                         title="Unpause Container"
                       >
                         <Play class="w-3.5 h-3.5" />
@@ -2338,7 +2338,7 @@ watch(selectedConnectionId, () => {
                       <!-- Logs button (all viewers) -->
                       <button
                         @click="openLogsModal(c)"
-                        class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                         title="View Logs"
                       >
                         <Terminal class="w-3.5 h-3.5" />
@@ -2348,7 +2348,7 @@ watch(selectedConnectionId, () => {
                       <button
                         v-if="c.state === 'running' && canManageContainer(c)"
                         @click="openConsoleModal(c)"
-                        class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                         title="Open Console"
                       >
                         <SquareTerminal class="w-3.5 h-3.5" />
@@ -2358,7 +2358,7 @@ watch(selectedConnectionId, () => {
                       <button
                         v-if="c.state === 'running'"
                         @click="openStatsModal(c)"
-                        class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                         title="View Resource Metrics"
                       >
                         <Activity class="w-3.5 h-3.5" />
@@ -2368,7 +2368,7 @@ watch(selectedConnectionId, () => {
                       <button
                         v-if="canAdministerContainer(c)"
                         @click="openShareModal(c, $event)"
-                        class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer relative"
+                        class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer relative"
                         :title="
                           c.sharesCount && c.sharesCount > 0
                             ? `Share Access (${c.sharesCount} users shared)`
@@ -2389,7 +2389,7 @@ watch(selectedConnectionId, () => {
                         v-if="canAdministerContainer(c)"
                         @click="toggleVisibility(c)"
                         :disabled="updatingVisibility[c.id]"
-                        class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer disabled:opacity-50"
+                        class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer disabled:opacity-50"
                         :title="
                           c.visibility === 'public'
                             ? 'Make Private (Only you & admins)'
@@ -2404,7 +2404,7 @@ watch(selectedConnectionId, () => {
                       <button
                         v-if="canManageContainer(c)"
                         @click="handleOpenEdit(c)"
-                        class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                         title="Edit Container"
                       >
                         <Pencil class="w-3.5 h-3.5" />
@@ -2414,7 +2414,7 @@ watch(selectedConnectionId, () => {
                       <button
                         v-if="canAdministerContainer(c)"
                         @click="confirmDeleteContainer(c)"
-                        class="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                        class="h-8 w-8 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                         title="Delete Container"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
@@ -2631,7 +2631,7 @@ watch(selectedConnectionId, () => {
                     <button
                       v-if="canManageInfrastructure"
                       @click="confirmDeleteImage(img)"
-                      class="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                      class="h-8 w-8 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                       :title="
                         isImageInUse(img)
                           ? 'Delete Image (In use by ' + getImageContainers(img).length + ' container(s))'
@@ -2891,7 +2891,7 @@ watch(selectedConnectionId, () => {
                         canManageInfrastructure && net.name !== 'bridge' && net.name !== 'host' && net.name !== 'none'
                       "
                       @click="confirmDeleteNetwork(net)"
-                      class="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
+                      class="h-8 w-8 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-slate-100 dark:hover:bg-[#182136] transition cursor-pointer"
                       :title="
                         isNetworkInUse(net)
                           ? 'Delete Network (Currently in use by ' + getNetworkContainers(net).length + ' container(s))'
@@ -2991,7 +2991,7 @@ watch(selectedConnectionId, () => {
               <button
                 type="button"
                 @click="removePortRow(idx)"
-                class="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
               >
                 <X class="w-3.5 h-3.5" />
               </button>
@@ -3028,7 +3028,7 @@ watch(selectedConnectionId, () => {
               <button
                 type="button"
                 @click="removeEnvRow(idx)"
-                class="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
               >
                 <X class="w-3.5 h-3.5" />
               </button>
@@ -3065,7 +3065,7 @@ watch(selectedConnectionId, () => {
               <button
                 type="button"
                 @click="removeVolumeRow(idx)"
-                class="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
               >
                 <X class="w-3.5 h-3.5" />
               </button>
@@ -3346,7 +3346,7 @@ watch(selectedConnectionId, () => {
               <button
                 v-if="conn.id !== 'docker-local-default'"
                 @click="confirmDeleteConnection(conn)"
-                class="p-1 text-slate-400 hover:text-rose-500 rounded transition cursor-pointer"
+                class="h-8 w-8 text-slate-400 hover:text-rose-500 rounded transition cursor-pointer"
                 title="Remove Connection"
               >
                 <Trash2 class="w-3.5 h-3.5" />
@@ -3400,7 +3400,7 @@ watch(selectedConnectionId, () => {
 
             <button
               @click="copyToClipboard(stripAnsi(containerLogs), 'logs')"
-              class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+              class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
               title="Copy Clean Logs"
             >
               <Check v-if="copiedId === 'logs'" class="w-4 h-4 text-emerald-500" />
@@ -3412,7 +3412,7 @@ watch(selectedConnectionId, () => {
                 showLogsModal = false;
                 autoRefreshLogs = false;
               "
-              class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+              class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
             >
               <X class="w-4 h-4" />
             </button>
@@ -3458,7 +3458,7 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="closeStatsModal"
-            class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+            class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -3539,7 +3539,7 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="showPullModal = false"
-            class="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+            class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -3598,7 +3598,7 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="showAddConnModal = false"
-            class="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+            class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -3801,7 +3801,7 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="showCreateNetModal = false"
-            class="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+            class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -3967,7 +3967,7 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="showEditModal = false"
-            class="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
+            class="h-8 w-8 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1b2234] transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -4088,7 +4088,7 @@ watch(selectedConnectionId, () => {
                 <button
                   type="button"
                   @click="removeEditPortRow(idx)"
-                  class="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                  class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
                 >
                   <X class="w-3.5 h-3.5" />
                 </button>
@@ -4125,7 +4125,7 @@ watch(selectedConnectionId, () => {
                 <button
                   type="button"
                   @click="removeEditEnvRow(idx)"
-                  class="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                  class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
                 >
                   <X class="w-3.5 h-3.5" />
                 </button>
@@ -4162,7 +4162,7 @@ watch(selectedConnectionId, () => {
                 <button
                   type="button"
                   @click="removeEditVolumeRow(idx)"
-                  class="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                  class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
                 >
                   <X class="w-3.5 h-3.5" />
                 </button>
@@ -4351,7 +4351,7 @@ watch(selectedConnectionId, () => {
           </div>
           <button
             @click="isShareModalOpen = false"
-            class="p-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            class="h-8 w-8 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -4478,7 +4478,7 @@ watch(selectedConnectionId, () => {
                   <button
                     @click="promptRevokeShare(s)"
                     title="Revoke access"
-                    class="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition cursor-pointer"
+                    class="h-8 w-8 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition cursor-pointer"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
                   </button>
