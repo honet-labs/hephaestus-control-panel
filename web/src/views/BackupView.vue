@@ -1694,7 +1694,7 @@ onMounted(() => {
       <div class="flex items-center gap-2">
         <button
           @click="fetchAll"
-          class="h-8 w-8 rounded-lg bg-white dark:bg-[#20242e] hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition shadow-sm"
+          class="h-8 w-8 shrink-0 rounded-lg bg-white dark:bg-[#20242e] hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition shadow-sm"
           title="Refresh Backup Status"
           aria-label="Refresh Backup Status"
         >
@@ -1844,7 +1844,7 @@ onMounted(() => {
                   'Configured database targets (PostgreSQL, MySQL, MariaDB) registered for automated cron jobs and on-demand dumps. Dumps can be stored locally or shipped to remote destinations (NAS, S3, Cloudflare R2).',
                 )
               "
-              class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+              class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
               title="Database Targets Info"
             >
               <Info class="w-3.5 h-3.5" />
@@ -1909,14 +1909,14 @@ onMounted(() => {
               <div v-if="canManage" class="flex items-center gap-1">
                 <button
                   @click="openEditDBModal(db)"
-                  class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition cursor-pointer"
+                  class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition cursor-pointer"
                   title="Edit Database Config"
                 >
                   <Edit2 class="w-3.5 h-3.5" />
                 </button>
                 <button
                   @click="deleteDBConfig(db)"
-                  class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer"
+                  class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer"
                   title="Delete Database Config"
                 >
                   <Trash2 class="w-3.5 h-3.5" />
@@ -2011,7 +2011,7 @@ onMounted(() => {
                   'Database dump archives (.sql.gz) generated through scheduled cron jobs or on-demand backups. Includes options to inspect execution details, download archives, and manage retention.',
                 )
               "
-              class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+              class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
               title="Database Snapshots Info"
             >
               <Info class="w-3.5 h-3.5" />
@@ -2120,7 +2120,7 @@ onMounted(() => {
                   <div class="flex items-center justify-end gap-1.5">
                     <button
                       @click="openLogModal(b)"
-                      class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition cursor-pointer"
+                      class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition cursor-pointer"
                       title="View Backup Details & Execution Log"
                     >
                       <Eye class="w-3.5 h-3.5" />
@@ -2128,7 +2128,7 @@ onMounted(() => {
                     <button
                       v-if="b.status === 'success'"
                       @click="downloadBackupFile(b)"
-                      class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition cursor-pointer"
+                      class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition cursor-pointer"
                       title="Download Database Archive (.sql.gz)"
                     >
                       <Download class="w-3.5 h-3.5" />
@@ -2136,7 +2136,7 @@ onMounted(() => {
                     <button
                       v-if="canManage"
                       @click="deleteHistoryItem(b)"
-                      class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer"
+                      class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer"
                       title="Delete Database Backup"
                     >
                       <Trash2 class="w-3.5 h-3.5" />
@@ -2238,7 +2238,7 @@ onMounted(() => {
                 'OCI container image archives (.tar.gz) stored in backup/container-docker with complete runtime metadata (environment variables, port mappings, labels, and restart policy) for seamless cross-host restoration.',
               )
             "
-            class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+            class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
             title="Snapshots Info"
           >
             <Info class="w-3.5 h-3.5" />
@@ -2339,14 +2339,14 @@ onMounted(() => {
                   </button>
                   <button
                     @click="openInspectContainerModal(b)"
-                    class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition cursor-pointer"
                     title="Inspect Snapshot Metadata & Ports"
                   >
                     <Eye class="w-3.5 h-3.5" />
                   </button>
                   <button
                     @click="downloadContainerBackup(b)"
-                    class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition cursor-pointer"
                     title="Download Archive (.tar.gz)"
                   >
                     <Download class="w-3.5 h-3.5" />
@@ -2354,7 +2354,7 @@ onMounted(() => {
                   <button
                     v-if="canManage"
                     @click="confirmDeleteContainer(b)"
-                    class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer"
                     title="Delete Container Backup"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -2472,7 +2472,7 @@ onMounted(() => {
                 'Configured storage repositories (Local Filesystem, Cloudflare R2, AWS S3, MinIO, or NAS) used for storing and archiving database dumps and backups.',
               )
             "
-            class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+            class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
             title="Storage Destinations Info"
           >
             <Info class="w-3.5 h-3.5" />
@@ -2549,14 +2549,14 @@ onMounted(() => {
             <div v-if="canManage" class="flex items-center gap-1">
               <button
                 @click="openEditDestModal(dest)"
-                class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition cursor-pointer"
+                class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition cursor-pointer"
                 title="Edit Storage Destination"
               >
                 <Edit2 class="w-3.5 h-3.5" />
               </button>
               <button
                 @click="deleteDestination(dest)"
-                class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer"
+                class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer"
                 title="Delete Storage Destination"
               >
                 <Trash2 class="w-3.5 h-3.5" />
@@ -2593,7 +2593,7 @@ onMounted(() => {
                 'Automated background cron backup jobs scheduled to run periodically for databases or Docker containers, with configurable retention and remote destination syncing.',
               )
             "
-            class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+            class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
             title="Cron Schedules Info"
           >
             <Info class="w-3.5 h-3.5" />
@@ -2721,14 +2721,14 @@ onMounted(() => {
           >
             <button
               @click="openEditScheduleModal(sched)"
-              class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition cursor-pointer"
+              class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition cursor-pointer"
               title="Edit Cron Schedule"
             >
               <Edit2 class="w-3.5 h-3.5" />
             </button>
             <button
               @click="deleteSchedule(sched)"
-              class="h-8 w-8 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer"
+              class="h-8 w-8 shrink-0 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition cursor-pointer"
               title="Delete Schedule"
             >
               <Trash2 class="w-3.5 h-3.5" />
@@ -2821,7 +2821,7 @@ onMounted(() => {
                 'Comprehensive audit logs of all past backup and restore executions, including status, file size, duration, error logs, and downloadable archives.',
               )
             "
-            class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+            class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
             title="Execution History Info"
           >
             <Info class="w-3.5 h-3.5" />
@@ -2920,14 +2920,14 @@ onMounted(() => {
                   <button
                     v-if="h.status === 'success' && !h.destType?.includes('RESTORE')"
                     @click="downloadBackupFile(h)"
-                    class="h-8 w-8 rounded text-slate-500 hover:text-emerald-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-emerald-400 dark:hover:bg-slate-800 transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 rounded text-slate-500 hover:text-emerald-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-emerald-400 dark:hover:bg-slate-800 transition cursor-pointer"
                     title="Download Backup Archive"
                   >
                     <Download class="w-3.5 h-3.5" />
                   </button>
                   <button
                     @click="openLogModal(h)"
-                    class="h-8 w-8 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition cursor-pointer"
                     title="View Execution Log & Progress"
                   >
                     <Eye class="w-3.5 h-3.5" />
@@ -2935,7 +2935,7 @@ onMounted(() => {
                   <button
                     v-if="canManage"
                     @click="deleteHistoryItem(h)"
-                    class="h-8 w-8 rounded text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:text-slate-500 dark:hover:text-rose-400 dark:hover:bg-slate-800 transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 rounded text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:text-slate-500 dark:hover:text-rose-400 dark:hover:bg-slate-800 transition cursor-pointer"
                     title="Delete Record"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -3184,7 +3184,7 @@ onMounted(() => {
                     'Optional custom name for this snapshot. If left blank, it defaults to the container name with a timestamp suffix (e.g. container_20261026_143000.tar.gz).\n\nArchive is saved locally to backup/container-docker.',
                   )
                 "
-                class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+                class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
                 title="Naming Details"
               >
                 <Info class="w-3.5 h-3.5" />
@@ -3984,7 +3984,7 @@ onMounted(() => {
                       'Standard 5-field cron syntax:\n• min (0-59)\n• hour (0-23)\n• dom (day of month, 1-31)\n• mon (month, 1-12)\n• dow (day of week, 0-6, 0=Sun)\n\nPresets:\n• 0 2 * * * : Every day at 02:00 AM\n• 0 */6 * * * : Every 6 hours\n• 0 0 * * 0 : Weekly on Sunday midnight',
                     )
                   "
-                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
                   title="Cron Format Info"
                 >
                   <Info class="w-3.5 h-3.5" />
@@ -4276,7 +4276,7 @@ onMounted(() => {
                       'Creates an OCI container snapshot image (.tar.gz) and saves runtime environment variables, port configurations, and labels to backup/container-docker.',
                     )
                   "
-                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
                   title="Container Backup Info"
                 >
                   <Info class="w-3.5 h-3.5" />
@@ -4357,7 +4357,7 @@ onMounted(() => {
                     'Custom filename prefix for this backup. If left blank, defaults to container name with the current timestamp (e.g. container_20261026_143000.tar.gz).',
                   )
                 "
-                class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+                class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
                 title="Naming Guide"
               >
                 <Info class="w-3.5 h-3.5" />
@@ -4391,7 +4391,7 @@ onMounted(() => {
                   'Temporarily stops the container during image commit to guarantee filesystem quiescence (no active write transactions or corrupted database state), and automatically restarts it once snapshot creation finishes.',
                 )
               "
-              class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+              class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
               title="About Quiescence"
             >
               <Info class="w-3.5 h-3.5" />
@@ -4446,7 +4446,7 @@ onMounted(() => {
                       'Deploys an OCI snapshot image (.tar.gz) and its configuration to a local or remote Docker host. Cross-host restore extracts the image directly and launches the container with your configured network ports, environment variables, and restart policy.',
                     )
                   "
-                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
                   title="About Container Restore"
                 >
                   <Info class="w-3.5 h-3.5" />
@@ -4506,7 +4506,7 @@ onMounted(() => {
                       'Select the destination Docker host where this container will be deployed. Cross-host restoration automatically transfers and extracts the OCI snapshot image via Docker API or direct SSH streaming.',
                     )
                   "
-                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
                   title="Connection Info"
                 >
                   <Info class="w-3.5 h-3.5" />
@@ -4582,7 +4582,7 @@ onMounted(() => {
                       'Maps the host network port to the container internal port (HostPort : ContainerPort). Adjust the host port if the original port is already in use on the target machine.',
                     )
                   "
-                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
                   title="Port Mappings Info"
                 >
                   <Info class="w-3.5 h-3.5" />
@@ -4621,7 +4621,7 @@ onMounted(() => {
                 <button
                   type="button"
                   @click="removeRestorePort(idx)"
-                  class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
+                  class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer"
                   title="Remove Port Mapping"
                 >
                   <X class="w-3.5 h-3.5" />
@@ -4643,7 +4643,7 @@ onMounted(() => {
                       'Key-value pairs supplied to the container runtime process. You can edit existing snapshot variables, override credentials, or add new configuration settings.',
                     )
                   "
-                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+                  class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
                   title="Environment Variables Info"
                 >
                   <Info class="w-3.5 h-3.5" />
@@ -4682,7 +4682,7 @@ onMounted(() => {
                 <button
                   type="button"
                   @click="removeRestoreEnv(idx)"
-                  class="h-8 w-8 text-slate-400 hover:text-rose-500 cursor-pointer"
+                  class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 cursor-pointer"
                   title="Remove Variable"
                 >
                   <X class="w-3.5 h-3.5" />
@@ -4703,7 +4703,7 @@ onMounted(() => {
                     'Defines whether Docker automatically restarts this container when it exits or when the host daemon restarts:\n\n• unless-stopped: Automatically restarts unless explicitly stopped by user (recommended).\n• always: Always restarts regardless of exit state or manual stop.\n• on-failure: Restarts only if exited with a non-zero exit code.\n• no: Do not restart automatically.',
                   )
                 "
-                class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+                class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
                 title="Restart Policy Guide"
               >
                 <Info class="w-3.5 h-3.5" />
@@ -4741,7 +4741,7 @@ onMounted(() => {
                     'When enabled, the restored container is started immediately upon creation. If unchecked, the container remains created but in an exited/stopped state.',
                   )
                 "
-                class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+                class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
                 title="Details"
               >
                 <Info class="w-3.5 h-3.5" />
@@ -4766,7 +4766,7 @@ onMounted(() => {
                     'If a container with the same name already exists on the target host, it will be safely stopped and removed before the restored container is created.',
                   )
                 "
-                class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 rounded transition cursor-pointer"
+                class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 h-8 w-8 shrink-0 rounded transition cursor-pointer"
                 title="Details"
               >
                 <Info class="w-3.5 h-3.5" />
@@ -5050,7 +5050,7 @@ onMounted(() => {
           <button
             type="button"
             @click="activeInfoPopup = null"
-            class="text-slate-400 hover:text-slate-700 dark:hover:text-white h-8 w-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            class="text-slate-400 hover:text-slate-700 dark:hover:text-white h-8 w-8 shrink-0 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
           >
             <X class="w-4 h-4" />
           </button>
@@ -5134,7 +5134,7 @@ onMounted(() => {
             </button>
             <button
               @click="closeCliModal"
-              class="text-slate-400 hover:text-slate-700 dark:hover:text-white h-8 w-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              class="text-slate-400 hover:text-slate-700 dark:hover:text-white h-8 w-8 shrink-0 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
               :title="cliIsRunning ? 'Minimize to background' : 'Close'"
             >
               <X class="w-4 h-4" />

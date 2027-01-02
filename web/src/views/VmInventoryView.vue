@@ -527,7 +527,7 @@ onMounted(() => {
           @click="fetchData"
           :disabled="loading"
           aria-label="Refresh Inventory"
-          class="h-8 w-8 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#141824] hover:bg-slate-200 dark:hover:bg-[#1a2336] border border-slate-300 dark:border-[#222c42] transition cursor-pointer disabled:opacity-50"
+          class="h-8 w-8 shrink-0 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#141824] hover:bg-slate-200 dark:hover:bg-[#1a2336] border border-slate-300 dark:border-[#222c42] transition cursor-pointer disabled:opacity-50"
           title="Refresh Inventory"
         >
           <RefreshCw :class="['w-4 h-4 text-slate-500 dark:text-slate-400', loading ? 'animate-spin' : '']" />
@@ -837,7 +837,7 @@ onMounted(() => {
                 <div class="inline-flex items-center gap-1 max-sm:grid max-sm:grid-cols-2 max-sm:gap-0.5">
                   <button
                     @click="openDetail(item)"
-                    class="h-8 w-8 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
                     title="View Full Specifications"
                   >
                     <Eye class="w-4 h-4" />
@@ -847,7 +847,7 @@ onMounted(() => {
                     v-if="canManage && item.remoteHostId"
                     @click="triggerSyncRemote(item.remoteHostId, item.serverName)"
                     :disabled="syncingHostId === item.remoteHostId"
-                    class="h-8 w-8 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer disabled:opacity-50"
+                    class="h-8 w-8 shrink-0 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer disabled:opacity-50"
                     title="Re-probe SSH specifications now"
                   >
                     <Radio :class="['w-4 h-4', syncingHostId === item.remoteHostId ? 'animate-pulse' : '']" />
@@ -856,7 +856,7 @@ onMounted(() => {
                   <button
                     v-if="canManage"
                     @click="openEditModal(item)"
-                    class="h-8 w-8 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
                     title="Edit Specifications"
                   >
                     <Edit2 class="w-4 h-4" />
@@ -865,7 +865,7 @@ onMounted(() => {
                   <button
                     v-if="canManage"
                     @click="promptDelete(item)"
-                    class="h-8 w-8 text-slate-500 hover:text-rose-600 rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 text-slate-500 hover:text-rose-600 rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"
                     title="Delete Server"
                   >
                     <Trash2 class="w-4 h-4" />

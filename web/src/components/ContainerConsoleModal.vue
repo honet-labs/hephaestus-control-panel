@@ -263,14 +263,14 @@ onBeforeUnmount(() => {
           <button
             @click="connect"
             :disabled="connecting"
-            class="h-8 w-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] transition cursor-pointer disabled:opacity-50"
+            class="h-8 w-8 shrink-0 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] transition cursor-pointer disabled:opacity-50"
             title="Reconnect console"
           >
             <RefreshCw class="w-3.5 h-3.5" :class="connecting ? 'animate-spin' : ''" />
           </button>
           <button
             @click="close"
-            class="h-8 w-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] transition cursor-pointer"
+            class="h-8 w-8 shrink-0 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#151b2a] transition cursor-pointer"
             title="Close console"
           >
             <X class="w-4 h-4" />

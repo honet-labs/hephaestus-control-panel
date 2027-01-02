@@ -500,7 +500,7 @@
                   <!-- Direct Navigation Link to Module -->
                   <button
                     @click="navigateToSource(e)"
-                    class="h-8 w-8 hover:bg-slate-100 dark:hover:bg-[#1a2336] text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded transition cursor-pointer"
+                    class="h-8 w-8 shrink-0 hover:bg-slate-100 dark:hover:bg-[#1a2336] text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded transition cursor-pointer"
                     title="View related resource"
                   >
                     <ExternalLink class="w-3.5 h-3.5" />

@@ -29,7 +29,7 @@ onUnmounted(() => {
     <button
       type="button"
       @click="isOpen = true"
-      class="inline-flex h-9 w-9 items-center justify-center text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 rounded-lg transition cursor-pointer"
+      class="inline-flex h-9 w-9 shrink-0 items-center justify-center text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 rounded-lg transition cursor-pointer"
       :title="title || 'Information'"
       aria-label="Information Guide"
     >
@@ -63,7 +63,7 @@ onUnmounted(() => {
             <button
               type="button"
               @click="isOpen = false"
-              class="text-slate-400 hover:text-slate-700 dark:hover:text-white h-8 w-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              class="text-slate-400 hover:text-slate-700 dark:hover:text-white h-8 w-8 shrink-0 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
             >
               <X class="w-4 h-4" />
             </button>

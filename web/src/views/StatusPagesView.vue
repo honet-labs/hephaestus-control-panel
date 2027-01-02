@@ -548,7 +548,7 @@ onMounted(() => {
                 <button
                   @click="copyPageLink(page.slug)"
                   title="Copy Link"
-                  class="h-8 w-8 hover:text-slate-900 dark:hover:text-white rounded cursor-pointer transition"
+                  class="h-8 w-8 shrink-0 hover:text-slate-900 dark:hover:text-white rounded cursor-pointer transition"
                 >
                   <Check v-if="copiedSlug === page.slug" class="w-3 h-3 text-emerald-500" />
                   <Copy v-else class="w-3 h-3 text-slate-400" />
@@ -613,7 +613,7 @@ onMounted(() => {
           <button
             v-if="canManage"
             @click="confirmDeletePage(page)"
-            class="h-8 w-8 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+            class="h-8 w-8 shrink-0 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
             title="Delete Status Page"
           >
             <Trash2 class="w-4 h-4" />
@@ -778,7 +778,7 @@ onMounted(() => {
             </button>
             <button
               @click="showEditDrawer = false"
-              class="h-8 w-8 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg cursor-pointer"
+              class="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg cursor-pointer"
             >
               <X class="w-5 h-5" />
             </button>
@@ -943,7 +943,7 @@ onMounted(() => {
                   <button
                     v-if="canManage"
                     @click="deleteIncident(inc.id)"
-                    class="text-slate-400 hover:text-rose-500 h-8 w-8 cursor-pointer"
+                    class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer"
                     title="Delete Incident"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -1004,7 +1004,7 @@ onMounted(() => {
                       </button>
                       <button
                         @click="deleteGroup(group.id)"
-                        class="text-slate-400 hover:text-rose-500 h-8 w-8 cursor-pointer"
+                        class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer"
                         title="Delete Group"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
@@ -1032,7 +1032,7 @@ onMounted(() => {
                       <button
                         v-if="canManage"
                         @click="deleteItem(item.id)"
-                        class="text-slate-400 hover:text-rose-500 h-8 w-8 cursor-pointer"
+                        class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
                       </button>
@@ -1074,7 +1074,7 @@ onMounted(() => {
                       <button
                         v-if="canManage"
                         @click="deleteItem(item.id)"
-                        class="text-slate-400 hover:text-rose-500 h-8 w-8 cursor-pointer"
+                        class="text-slate-400 hover:text-rose-500 h-8 w-8 shrink-0 cursor-pointer"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
                       </button>
@@ -1119,7 +1119,7 @@ onMounted(() => {
                   itemForm.sourceType = 'topology';
                   itemForm.sourceId = '';
                 "
-                class="flex items-center gap-1.5 h-8 w-8 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
                 :class="
                   itemForm.sourceType === 'topology'
                     ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
@@ -1135,7 +1135,7 @@ onMounted(() => {
                   itemForm.sourceType = 'opensearch';
                   itemForm.sourceId = '';
                 "
-                class="flex items-center gap-1.5 h-8 w-8 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
                 :class="
                   itemForm.sourceType === 'opensearch'
                     ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
@@ -1151,7 +1151,7 @@ onMounted(() => {
                   itemForm.sourceType = 'prometheus';
                   itemForm.sourceId = '';
                 "
-                class="flex items-center gap-1.5 h-8 w-8 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
                 :class="
                   itemForm.sourceType === 'prometheus'
                     ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
@@ -1167,7 +1167,7 @@ onMounted(() => {
                   itemForm.sourceType = 'grafana';
                   itemForm.sourceId = '';
                 "
-                class="flex items-center gap-1.5 h-8 w-8 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
                 :class="
                   itemForm.sourceType === 'grafana'
                     ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'
@@ -1183,7 +1183,7 @@ onMounted(() => {
                   itemForm.sourceType = 'remote_server';
                   itemForm.sourceId = '';
                 "
-                class="flex items-center gap-1.5 h-8 w-8 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                class="flex items-center gap-1.5 h-8 w-8 shrink-0 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
                 :class="
                   itemForm.sourceType === 'remote_server'
                     ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-600 dark:text-blue-300'

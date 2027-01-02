@@ -45,7 +45,7 @@ const isDark = computed(() => themeStore.isDark);
     @click="themeStore.toggleTheme"
     type="button"
     :title="isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
-    class="flex h-10 w-10 items-center justify-center rounded-lg transition duration-200 focus:outline-none"
+    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition duration-200 focus:outline-none"
     :class="[
       isDark
         ? 'text-slate-400 hover:text-amber-300 hover:bg-slate-800'
