@@ -4885,7 +4885,7 @@ onUnmounted(() => {
                         @click="toggleLocalSort('size')"
                         class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
                       >
-                        <div class="flex items-center justify-end gap-1">
+                        <div class="flex flex-wrap items-center justify-end gap-1">
                           <span>Size</span>
                           <ChevronUp
                             v-if="localSortKey === 'size' && localSortAsc"
@@ -5036,7 +5036,7 @@ onUnmounted(() => {
                         @click="toggleSourceSort('size')"
                         class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
                       >
-                        <div class="flex items-center justify-end gap-1">
+                        <div class="flex flex-wrap items-center justify-end gap-1">
                           <span>Size</span>
                           <ChevronUp
                             v-if="sourceSortKey === 'size' && sourceSortAsc"
@@ -5363,7 +5363,7 @@ onUnmounted(() => {
                         @click="toggleDestSort('size')"
                         class="py-2 px-3 w-20 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition"
                       >
-                        <div class="flex items-center justify-end gap-1">
+                        <div class="flex flex-wrap items-center justify-end gap-1">
                           <span>Size</span>
                           <ChevronUp
                             v-if="destSortKey === 'size' && destSortAsc"
@@ -5492,7 +5492,7 @@ onUnmounted(() => {
                           class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                           >Actions</span
                         >
-                        <div class="flex items-center justify-end gap-1">
+                        <div class="flex flex-wrap items-center justify-end gap-1">
                           <button
                             v-if="!file.isDir"
                             @click.stop="downloadRemoteFile(file)"

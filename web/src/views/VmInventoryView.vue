@@ -661,7 +661,7 @@ onMounted(() => {
             >
               <!-- 1. Server Name -->
               <td
-                class="px-3.5 py-3 font-semibold text-slate-900 dark:text-white break-words whitespace-normal min-w-[150px]"
+                class="px-3.5 py-3 font-semibold text-slate-900 dark:text-white break-words whitespace-normal sm:min-w-[150px]"
               >
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span>{{ item.serverName }}</span>
@@ -798,7 +798,7 @@ onMounted(() => {
               </td>
 
               <!-- 16. Status -->
-              <td class="px-3.5 py-3 whitespace-nowrap min-w-[100px]">
+              <td class="px-3.5 py-3 whitespace-nowrap sm:min-w-[100px]">
                 <span
                   :class="[
                     'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase',
@@ -834,7 +834,7 @@ onMounted(() => {
               <td
                 class="px-3.5 py-3 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#0e121c] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] sm:min-w-[130px] border-l border-slate-100 dark:border-[#192132]"
               >
-                <div class="inline-flex items-center gap-1">
+                <div class="inline-flex items-center gap-1 max-sm:grid max-sm:grid-cols-2 max-sm:gap-0.5">
                   <button
                     @click="openDetail(item)"
                     class="h-8 w-8 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-[#1a2336] transition cursor-pointer"

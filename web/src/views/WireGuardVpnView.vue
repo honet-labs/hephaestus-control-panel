@@ -669,7 +669,7 @@ onMounted(async () => {
                       class="hidden max-lg:inline max-lg:shrink-0 max-lg:text-[10px] max-lg:font-semibold max-lg:uppercase max-lg:tracking-wider max-lg:text-slate-400"
                       >Actions</span
                     >
-                    <div class="flex items-center justify-end gap-1">
+                    <div class="flex flex-wrap items-center justify-end gap-1">
                       <button
                         v-if="canManage"
                         @click="openClient(peer)"
