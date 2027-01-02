@@ -2922,7 +2922,7 @@ onUnmounted(() => {
         <button
           @click="handleBackToPortal"
           aria-label="Back to Portal"
-          class="flex items-center justify-center gap-1.5 px-3 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#242833] border border-slate-300 dark:border-slate-700/60 text-xs text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-500 transition font-medium shadow-sm"
+          class="flex items-center justify-center gap-1.5 px-3 h-8 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#242833] border border-slate-300 dark:border-slate-700/60 text-xs text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-500 transition font-medium shadow-sm"
         >
           <ArrowLeft class="w-3.5 h-3.5" />
           <span class="hidden sm:inline">Back to Portal</span>
@@ -3367,7 +3367,7 @@ onUnmounted(() => {
                     ? 'bg-white text-slate-800 dark:bg-slate-800 dark:text-white font-semibold shadow-xs border border-slate-200/80 dark:border-slate-700'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 "
-                class="px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer"
+                class="px-2.5 h-8 rounded-md text-[11px] transition cursor-pointer"
               >
                 ALL ({{ hosts.length }})
               </button>
@@ -3378,7 +3378,7 @@ onUnmounted(() => {
                     ? 'bg-white text-slate-800 dark:bg-slate-800 dark:text-white font-semibold shadow-xs border border-slate-200/80 dark:border-slate-700'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 "
-                class="px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer"
+                class="px-2.5 h-8 rounded-md text-[11px] transition cursor-pointer"
               >
                 MY HOSTS ({{ myHostsCount }})
               </button>
@@ -3389,7 +3389,7 @@ onUnmounted(() => {
                     ? 'bg-white text-slate-800 dark:bg-slate-800 dark:text-white font-semibold shadow-xs border border-slate-200/80 dark:border-slate-700'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 "
-                class="px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer"
+                class="px-2.5 h-8 rounded-md text-[11px] transition cursor-pointer"
               >
                 SHARED ({{ sharedHostsCount }})
               </button>
@@ -4310,7 +4310,7 @@ onUnmounted(() => {
                             ? 'bg-white text-blue-700 dark:bg-slate-700 dark:text-white font-bold shadow-sm border border-slate-200 dark:border-transparent'
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                         "
-                        class="px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer"
+                        class="px-2.5 h-8 rounded-md text-[11px] transition cursor-pointer"
                       >
                         ALL ({{ activeSession?.networkInfo?.listeningPorts?.length || 0 }})
                       </button>
@@ -4321,7 +4321,7 @@ onUnmounted(() => {
                             ? 'bg-sky-50 text-sky-700 border border-sky-300 dark:bg-sky-600/30 dark:text-sky-300 dark:border-sky-500/40 font-bold shadow-sm'
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                         "
-                        class="px-2.5 py-1 rounded-md text-[11px] transition flex items-center gap-1.5 cursor-pointer"
+                        class="px-2.5 h-8 rounded-md text-[11px] transition flex items-center gap-1.5 cursor-pointer"
                       >
                         <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
                         TCP ({{ tcpPortsCount }})
@@ -4333,7 +4333,7 @@ onUnmounted(() => {
                             ? 'bg-amber-50 text-amber-700 border border-amber-300 dark:bg-amber-600/30 dark:text-amber-300 dark:border-amber-500/40 font-bold shadow-sm'
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                         "
-                        class="px-2.5 py-1 rounded-md text-[11px] transition flex items-center gap-1.5 cursor-pointer"
+                        class="px-2.5 h-8 rounded-md text-[11px] transition flex items-center gap-1.5 cursor-pointer"
                       >
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                         UDP ({{ udpPortsCount }})
@@ -4705,7 +4705,7 @@ onUnmounted(() => {
               <button
                 v-if="sftpDestHostId"
                 @click="disconnectDestHost"
-                class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-[#1a202c] dark:hover:bg-[#252d3d] text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
+                class="flex items-center gap-1.5 px-2.5 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-[#1a202c] dark:hover:bg-[#252d3d] text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
                 title="Disconnect from remote server"
               >
                 <Unlink class="w-3.5 h-3.5 text-slate-400" />
@@ -4808,7 +4808,7 @@ onUnmounted(() => {
                   <input type="file" ref="sftpFileInput" multiple @change="handleLocalFileSelection" class="hidden" />
                   <button
                     @click="triggerLocalFileBrowse"
-                    class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium shadow-xs transition cursor-pointer"
+                    class="flex items-center gap-1 px-2.5 h-8 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium shadow-xs transition cursor-pointer"
                     title="Browse files from your computer"
                   >
                     <Plus class="w-3.5 h-3.5" />
@@ -5590,7 +5590,7 @@ onUnmounted(() => {
             <button
               @click="showSftpLogs = !showSftpLogs"
               :class="[
-                'px-2.5 py-1 rounded-lg text-xs font-medium border transition flex items-center gap-1.5 cursor-pointer',
+                'px-2.5 h-8 rounded-lg text-xs font-medium border transition flex items-center gap-1.5 cursor-pointer',
                 showSftpLogs
                   ? 'bg-blue-600 border-blue-500 text-white'
                   : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white',

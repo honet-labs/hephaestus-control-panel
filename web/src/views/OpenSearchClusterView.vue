@@ -2631,7 +2631,7 @@ onUnmounted(() => {
         <button
           v-if="!isEmbedMode"
           @click="isShareModalOpen = true"
-          class="flex items-center gap-1.5 px-3 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#242833] border border-slate-300 dark:border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition font-medium"
+          class="flex items-center gap-1.5 px-3 h-8 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#242833] border border-slate-300 dark:border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition font-medium"
           title="Share & Embed Overview URL"
         >
           <Share2 class="w-3.5 h-3.5 text-slate-400" />
@@ -2642,7 +2642,7 @@ onUnmounted(() => {
         <button
           v-if="!isEmbedMode"
           @click="handleBackToPortal"
-          class="flex items-center gap-1.5 px-3 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#242833] border border-slate-300 dark:border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition font-medium"
+          class="flex items-center gap-1.5 px-3 h-8 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#242833] border border-slate-300 dark:border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition font-medium"
         >
           <ArrowLeft class="w-3.5 h-3.5" />
           <span>Back to Portal</span>
@@ -3155,7 +3155,7 @@ onUnmounted(() => {
                 :class="
                   indexHealthFilter === 'all' ? 'bg-[#4274D9] text-white shadow-sm' : 'text-slate-400 hover:text-white'
                 "
-                class="px-3 py-1 rounded-md transition cursor-pointer text-[11px]"
+                class="px-3 h-8 rounded-md transition cursor-pointer text-[11px]"
               >
                 All ({{ indicesList.length }})
               </button>
@@ -3166,7 +3166,7 @@ onUnmounted(() => {
                     ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
                     : 'text-amber-400 hover:text-amber-300'
                 "
-                class="px-3 py-1 rounded-md transition cursor-pointer text-[11px] flex items-center gap-1.5"
+                class="px-3 h-8 rounded-md transition cursor-pointer text-[11px] flex items-center gap-1.5"
               >
                 <span>Issues / Unassigned</span>
                 <span
@@ -3182,7 +3182,7 @@ onUnmounted(() => {
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 "
-                class="px-3 py-1 rounded-md transition cursor-pointer text-[11px]"
+                class="px-3 h-8 rounded-md transition cursor-pointer text-[11px]"
               >
                 Healthy ({{ greenIndices.length }})
               </button>
@@ -3348,7 +3348,7 @@ onUnmounted(() => {
                   <td class="py-3 px-4 text-right font-sans" @click.stop>
                     <button
                       @click="navigateToQueryIndex(idx.index || idx.name)"
-                      class="px-2.5 py-1 rounded bg-[#14161b] hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[10px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
+                      class="px-2.5 h-8 rounded bg-[#14161b] hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[10px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
                       title="Open in Query Workbench"
                     >
                       <Terminal class="w-3 h-3 text-slate-400" />
@@ -4600,7 +4600,7 @@ METHOD endpoint
                   :key="cat"
                   @click="dslActiveCategory = cat"
                   type="button"
-                  class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition whitespace-nowrap"
+                  class="px-2.5 h-8 rounded-lg text-xs font-medium cursor-pointer transition whitespace-nowrap"
                   :class="
                     dslActiveCategory === cat
                       ? 'bg-teal-600 text-white font-semibold'
@@ -4648,7 +4648,7 @@ METHOD endpoint
                     <button
                       type="button"
                       @click="copyDslSnippet(snippet)"
-                      class="px-2.5 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 transition flex items-center gap-1 cursor-pointer"
+                      class="px-2.5 h-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 transition flex items-center gap-1 cursor-pointer"
                     >
                       <Check v-if="copiedDslSnippet === snippet.name" class="w-3 h-3 text-emerald-500" />
                       <Copy v-else class="w-3 h-3 text-slate-400" />
@@ -4657,7 +4657,7 @@ METHOD endpoint
                     <button
                       type="button"
                       @click="insertDslSnippet(snippet)"
-                      class="px-3 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-[11px] font-semibold transition cursor-pointer flex items-center gap-1 shadow-xs"
+                      class="px-3 h-8 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-[11px] font-semibold transition cursor-pointer flex items-center gap-1 shadow-xs"
                     >
                       <span>Insert into Console</span>
                     </button>

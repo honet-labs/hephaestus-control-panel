@@ -935,7 +935,7 @@ onMounted(() => {
               <button
                 @click="selectedSensorClass = 'all'"
                 :class="[
-                  'px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer shrink-0',
+                  'px-3 h-8 rounded-lg text-xs font-semibold transition cursor-pointer shrink-0',
                   selectedSensorClass === 'all'
                     ? 'bg-blue-600 text-white'
                     : 'bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -949,7 +949,7 @@ onMounted(() => {
                 :key="c"
                 @click="selectedSensorClass = c"
                 :class="[
-                  'px-3 py-1 rounded-lg text-xs font-semibold capitalize transition cursor-pointer shrink-0',
+                  'px-3 h-8 rounded-lg text-xs font-semibold capitalize transition cursor-pointer shrink-0',
                   selectedSensorClass === c
                     ? 'bg-blue-600 text-white'
                     : 'bg-slate-100 dark:bg-[#1a2233] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -1363,7 +1363,7 @@ onMounted(() => {
                   <button
                     v-if="host.reachable"
                     @click="inspectHostFromSubnet(host.ipAddress)"
-                    class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded text-[11px] font-semibold transition cursor-pointer"
+                    class="px-2.5 h-8 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded text-[11px] font-semibold transition cursor-pointer"
                   >
                     Inspect Telemetry
                   </button>

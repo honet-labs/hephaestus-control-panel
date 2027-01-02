@@ -1218,7 +1218,7 @@ onMounted(() => {
             <button
               @click="triggerSyncRemote(host.id, host.name)"
               :disabled="syncingHostId === host.id"
-              class="px-3 py-1 bg-slate-200 dark:bg-[#1a2336] hover:bg-slate-300 dark:hover:bg-[#222c42] text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+              class="px-3 h-8 bg-slate-200 dark:bg-[#1a2336] hover:bg-slate-300 dark:hover:bg-[#222c42] text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold transition cursor-pointer disabled:opacity-50"
             >
               {{ syncingHostId === host.id ? 'Probing...' : 'Probe Specs' }}
             </button>

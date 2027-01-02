@@ -1651,7 +1651,7 @@ onBeforeUnmount(() => {
             <div class="flex items-center gap-2">
               <button
                 @click="openReport(rep)"
-                class="px-2.5 py-1 text-xs font-semibold text-blue-600 dark:text-[#95CCDD] hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-md transition cursor-pointer"
+                class="px-2.5 h-8 text-xs font-semibold text-blue-600 dark:text-[#95CCDD] hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-md transition cursor-pointer"
               >
                 Open Report &rarr;
               </button>
@@ -2417,7 +2417,7 @@ onBeforeUnmount(() => {
                     <button
                       type="button"
                       @click="activeHostDropdown = null"
-                      class="px-3.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded text-[11px] font-medium transition cursor-pointer"
+                      class="px-3.5 h-8 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded text-[11px] font-medium transition cursor-pointer"
                     >
                       Done
                     </button>
@@ -2649,7 +2649,7 @@ onBeforeUnmount(() => {
                     <button
                       type="button"
                       @click="activeHostDropdown = null"
-                      class="px-3.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded text-[11px] font-medium transition cursor-pointer"
+                      class="px-3.5 h-8 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded text-[11px] font-medium transition cursor-pointer"
                     >
                       Done
                     </button>

@@ -1927,7 +1927,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="visibilityFilter = 'all'"
                 :class="[
-                  'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer',
+                  'px-2.5 h-8 text-[11px] font-semibold rounded-md transition cursor-pointer',
                   visibilityFilter === 'all'
                     ? 'bg-white dark:bg-[#20283e] text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -1938,7 +1938,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="visibilityFilter = 'public'"
                 :class="[
-                  'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer flex items-center gap-1',
+                  'px-2.5 h-8 text-[11px] font-semibold rounded-md transition cursor-pointer flex items-center gap-1',
                   visibilityFilter === 'public'
                     ? 'bg-white dark:bg-[#20283e] text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -1950,7 +1950,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="visibilityFilter = 'private'"
                 :class="[
-                  'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer flex items-center gap-1',
+                  'px-2.5 h-8 text-[11px] font-semibold rounded-md transition cursor-pointer flex items-center gap-1',
                   visibilityFilter === 'private'
                     ? 'bg-white dark:bg-[#20283e] text-amber-600 dark:text-amber-400 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -1994,7 +1994,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="statusFilter = 'all'"
                 :class="[
-                  'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer',
+                  'px-2.5 h-8 text-[11px] font-semibold rounded-md transition cursor-pointer',
                   statusFilter === 'all'
                     ? 'bg-white dark:bg-[#20283e] text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -2005,7 +2005,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="statusFilter = 'running'"
                 :class="[
-                  'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer',
+                  'px-2.5 h-8 text-[11px] font-semibold rounded-md transition cursor-pointer',
                   statusFilter === 'running'
                     ? 'bg-white dark:bg-[#20283e] text-emerald-600 dark:text-emerald-400 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -2016,7 +2016,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="statusFilter = 'stopped'"
                 :class="[
-                  'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer',
+                  'px-2.5 h-8 text-[11px] font-semibold rounded-md transition cursor-pointer',
                   statusFilter === 'stopped'
                     ? 'bg-white dark:bg-[#20283e] text-rose-600 dark:text-rose-400 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -2027,7 +2027,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="statusFilter = 'paused'"
                 :class="[
-                  'px-2.5 py-1 text-[11px] font-semibold rounded-md transition cursor-pointer',
+                  'px-2.5 h-8 text-[11px] font-semibold rounded-md transition cursor-pointer',
                   statusFilter === 'paused'
                     ? 'bg-white dark:bg-[#20283e] text-amber-600 dark:text-amber-400 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -2140,7 +2140,7 @@ watch(selectedConnectionId, () => {
                           <span>{{ c.id.substring(0, 12) }}</span>
                           <button
                             @click="copyToClipboard(c.id, c.id)"
-                            class="hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
                             title="Copy Container ID"
                           >
                             <Check v-if="copiedId === c.id" class="w-3 h-3 text-emerald-500" />
@@ -2453,7 +2453,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="imageUsageFilter = 'all'"
                 :class="[
-                  'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px]',
+                  'px-2.5 h-8 rounded-md font-medium transition cursor-pointer text-[11px]',
                   imageUsageFilter === 'all'
                     ? 'bg-white dark:bg-[#1b2336] text-slate-900 dark:text-white shadow-xs font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -2464,7 +2464,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="imageUsageFilter = 'in_use'"
                 :class="[
-                  'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
+                  'px-2.5 h-8 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
                   imageUsageFilter === 'in_use'
                     ? 'bg-white dark:bg-[#1b2336] text-emerald-600 dark:text-emerald-400 shadow-xs font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400',
@@ -2476,7 +2476,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="imageUsageFilter = 'unused'"
                 :class="[
-                  'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
+                  'px-2.5 h-8 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
                   imageUsageFilter === 'unused'
                     ? 'bg-white dark:bg-[#1b2336] text-slate-800 dark:text-slate-200 shadow-xs font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -2673,7 +2673,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="networkUsageFilter = 'all'"
                 :class="[
-                  'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px]',
+                  'px-2.5 h-8 rounded-md font-medium transition cursor-pointer text-[11px]',
                   networkUsageFilter === 'all'
                     ? 'bg-white dark:bg-[#1b2336] text-slate-900 dark:text-white shadow-xs font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -2684,7 +2684,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="networkUsageFilter = 'in_use'"
                 :class="[
-                  'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
+                  'px-2.5 h-8 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
                   networkUsageFilter === 'in_use'
                     ? 'bg-white dark:bg-[#1b2336] text-emerald-600 dark:text-emerald-400 shadow-xs font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400',
@@ -2696,7 +2696,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="networkUsageFilter = 'unused'"
                 :class="[
-                  'px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
+                  'px-2.5 h-8 rounded-md font-medium transition cursor-pointer text-[11px] flex items-center gap-1.5',
                   networkUsageFilter === 'unused'
                     ? 'bg-white dark:bg-[#1b2336] text-slate-800 dark:text-slate-200 shadow-xs font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -2780,7 +2780,7 @@ watch(selectedConnectionId, () => {
                       <span>{{ net.id.substring(0, 12) }}</span>
                       <button
                         @click="copyToClipboard(net.id, net.id)"
-                        class="hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
+                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
                         title="Copy Network ID"
                       >
                         <Check v-if="copiedId === net.id" class="w-3 h-3 text-emerald-500" />
@@ -3334,7 +3334,7 @@ watch(selectedConnectionId, () => {
               <button
                 @click="selectedConnectionId = conn.id"
                 :class="[
-                  'px-3 py-1 rounded text-[11px] font-bold transition cursor-pointer',
+                  'px-3 h-8 rounded text-[11px] font-bold transition cursor-pointer',
                   selectedConnectionId === conn.id
                     ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
                     : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1a2336]',

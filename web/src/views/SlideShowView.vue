@@ -497,7 +497,7 @@ onUnmounted(() => {
             :aria-label="`Embed Viewer (${activeEmbeds.length})`"
             :class="[
               activeTab === 'viewer' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-400 hover:text-white',
-              'px-3 py-1 rounded-md transition flex items-center gap-1.5',
+              'px-3 h-8 rounded-md transition flex items-center gap-1.5',
             ]"
           >
             <Globe class="w-3.5 h-3.5" />
@@ -510,7 +510,7 @@ onUnmounted(() => {
             :aria-label="`Manage URLs (${embedList.length})`"
             :class="[
               activeTab === 'manage' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-400 hover:text-white',
-              'px-3 py-1 rounded-md transition flex items-center gap-1.5',
+              'px-3 h-8 rounded-md transition flex items-center gap-1.5',
             ]"
           >
             <Sliders class="w-3.5 h-3.5" />
@@ -550,7 +550,7 @@ onUnmounted(() => {
               isAutoRotating
                 ? 'text-slate-200 bg-slate-800 border border-slate-700'
                 : 'text-slate-400 hover:text-white',
-              'px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 transition',
+              'px-2 h-8 rounded text-[11px] font-bold flex items-center gap-1 transition',
             ]"
             :title="isAutoRotating ? 'Pause Rotation (Space)' : 'Play Auto-Rotation (Space)'"
           >
@@ -1073,7 +1073,7 @@ onUnmounted(() => {
                 </span>
                 <button
                   @click="copyFlagUrl('edge://flags/#block-insecure-private-network-requests')"
-                  class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 flex items-center gap-1 transition"
+                  class="px-2 h-8 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 flex items-center gap-1 transition"
                 >
                   <Copy class="w-3 h-3" />
                   <span>{{
@@ -1106,7 +1106,7 @@ onUnmounted(() => {
                 </span>
                 <button
                   @click="copyFlagUrl('chrome://flags/#block-insecure-private-network-requests')"
-                  class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 flex items-center gap-1 transition"
+                  class="px-2 h-8 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 flex items-center gap-1 transition"
                 >
                   <Copy class="w-3 h-3" />
                   <span>{{

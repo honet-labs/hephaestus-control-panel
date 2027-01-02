@@ -1324,7 +1324,7 @@ onMounted(() => {
             <button
               @click="ipViewMode = 'grid'"
               :class="[
-                'px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5',
+                'px-2.5 h-8 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5',
                 ipViewMode === 'grid'
                   ? 'bg-white dark:bg-[#1a2233] text-blue-600 dark:text-blue-400 shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -1336,7 +1336,7 @@ onMounted(() => {
             <button
               @click="ipViewMode = 'table'"
               :class="[
-                'px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5',
+                'px-2.5 h-8 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5',
                 ipViewMode === 'table'
                   ? 'bg-white dark:bg-[#1a2233] text-blue-600 dark:text-blue-400 shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',

@@ -1462,7 +1462,7 @@ onUnmounted(() => {
       <div class="flex items-center gap-3">
         <button
           @click="router.push('/')"
-          class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border border-slate-300 dark:border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-400 transition font-medium"
+          class="flex items-center gap-1.5 px-2.5 h-8 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#20242e] border border-slate-300 dark:border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-400 transition font-medium"
         >
           <ArrowLeft class="w-3.5 h-3.5" />
           <span>Portal</span>
@@ -3095,7 +3095,7 @@ onUnmounted(() => {
                   type="button"
                   @click="handleToggleSheetVisibility('private')"
                   :class="[
-                    'px-2.5 py-1 text-xs rounded-lg font-medium transition cursor-pointer',
+                    'px-2.5 h-8 text-xs rounded-lg font-medium transition cursor-pointer',
                     selectedSheetForShare.visibility === 'private'
                       ? 'bg-blue-600 text-white font-bold shadow-sm'
                       : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700',
@@ -3107,7 +3107,7 @@ onUnmounted(() => {
                   type="button"
                   @click="handleToggleSheetVisibility('public')"
                   :class="[
-                    'px-2.5 py-1 text-xs rounded-lg font-medium transition cursor-pointer',
+                    'px-2.5 h-8 text-xs rounded-lg font-medium transition cursor-pointer',
                     selectedSheetForShare.visibility === 'public'
                       ? 'bg-blue-600 text-white font-bold shadow-sm'
                       : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700',

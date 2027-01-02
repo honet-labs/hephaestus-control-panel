@@ -2144,7 +2144,7 @@ onUnmounted(() => {
                   ? 'bg-slate-100 dark:bg-[#1c2438] text-slate-900 dark:text-white font-semibold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
               "
-              class="p-1 rounded cursor-pointer transition"
+              class="rounded cursor-pointer transition h-8 w-8 shrink-0"
               title="Grid View"
               aria-label="Grid View"
             >
@@ -2157,7 +2157,7 @@ onUnmounted(() => {
                   ? 'bg-slate-100 dark:bg-[#1c2438] text-slate-900 dark:text-white font-semibold'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
               "
-              class="p-1 rounded cursor-pointer transition"
+              class="rounded cursor-pointer transition h-8 w-8 shrink-0"
               title="List View"
               aria-label="List View"
             >
@@ -3112,7 +3112,7 @@ onUnmounted(() => {
                       <div class="flex items-center gap-2">
                         <button
                           @click="openHistoryModal(inst)"
-                          class="flex items-center gap-1 px-2.5 py-1 bg-white dark:bg-[#141b2a] hover:bg-slate-100 dark:hover:bg-[#1d273d] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#222c42] rounded-lg font-medium text-xs transition cursor-pointer"
+                          class="flex items-center gap-1 px-2.5 h-8 bg-white dark:bg-[#141b2a] hover:bg-slate-100 dark:hover:bg-[#1d273d] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#222c42] rounded-lg font-medium text-xs transition cursor-pointer"
                         >
                           <History class="w-3.5 h-3.5 text-slate-400" />
                           <span>View History</span>
@@ -3590,7 +3590,7 @@ onUnmounted(() => {
                   ? 'bg-slate-100 dark:bg-[#1e273c] text-blue-600 dark:text-blue-400 shadow-xs'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
               "
-              class="p-1 rounded-md transition cursor-pointer"
+              class="rounded-md transition cursor-pointer h-8 w-8 shrink-0"
               title="Grid Card View"
             >
               <LayoutGrid class="w-3.5 h-3.5" />
@@ -3602,7 +3602,7 @@ onUnmounted(() => {
                   ? 'bg-slate-100 dark:bg-[#1e273c] text-blue-600 dark:text-blue-400 shadow-xs'
                   : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
               "
-              class="p-1 rounded-md transition cursor-pointer"
+              class="rounded-md transition cursor-pointer h-8 w-8 shrink-0"
               title="Table Details View"
             >
               <List class="w-3.5 h-3.5" />
@@ -3763,7 +3763,7 @@ onUnmounted(() => {
                 <span class="font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">{{ c.ipAddress }}</span>
                 <button
                   @click="openContainerHistoryModal(c)"
-                  class="flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 dark:bg-[#161c2d] hover:bg-slate-100 dark:hover:bg-[#1e273c] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#222d42] transition cursor-pointer font-medium text-[11px]"
+                  class="flex items-center gap-1 px-2 h-8 rounded-md bg-slate-50 dark:bg-[#161c2d] hover:bg-slate-100 dark:hover:bg-[#1e273c] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#222d42] transition cursor-pointer font-medium text-[11px]"
                   title="View metric telemetry history"
                 >
                   <History class="w-3 h-3 text-slate-400" />
@@ -3967,7 +3967,7 @@ onUnmounted(() => {
                 <td class="py-3 px-4 text-right">
                   <button
                     @click="openContainerHistoryModal(c)"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1e273c] transition cursor-pointer font-medium"
+                    class="inline-flex items-center gap-1 px-2.5 h-8 text-xs rounded-lg border border-slate-200 dark:border-[#1f283d] bg-white dark:bg-[#161c2d] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1e273c] transition cursor-pointer font-medium"
                     title="View metric telemetry history"
                   >
                     <History class="w-3.5 h-3.5 text-slate-400" />
@@ -4078,7 +4078,7 @@ onUnmounted(() => {
                   ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold'
                   : 'text-slate-500 dark:text-slate-400'
               "
-              class="px-3 py-1 text-xs rounded-md transition cursor-pointer"
+              class="px-3 h-8 text-xs rounded-md transition cursor-pointer"
             >
               CPU Usage
             </button>
@@ -4089,7 +4089,7 @@ onUnmounted(() => {
                   ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold'
                   : 'text-slate-500 dark:text-slate-400'
               "
-              class="px-3 py-1 text-xs rounded-md transition cursor-pointer"
+              class="px-3 h-8 text-xs rounded-md transition cursor-pointer"
             >
               Memory Usage
             </button>
@@ -4100,7 +4100,7 @@ onUnmounted(() => {
                   ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold'
                   : 'text-slate-500 dark:text-slate-400'
               "
-              class="px-3 py-1 text-xs rounded-md transition cursor-pointer"
+              class="px-3 h-8 text-xs rounded-md transition cursor-pointer"
             >
               {{ historyTarget?.type === 'container' ? 'Block I/O' : 'Disk Usage' }}
             </button>
@@ -4111,7 +4111,7 @@ onUnmounted(() => {
                   ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold'
                   : 'text-slate-500 dark:text-slate-400'
               "
-              class="px-3 py-1 text-xs rounded-md transition cursor-pointer"
+              class="px-3 h-8 text-xs rounded-md transition cursor-pointer"
             >
               Network (MB/s)
             </button>
@@ -4128,7 +4128,7 @@ onUnmounted(() => {
                   ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-xs font-semibold'
                   : 'text-slate-500 dark:text-slate-400'
               "
-              class="px-2.5 py-1 text-xs rounded-md transition cursor-pointer"
+              class="px-2.5 h-8 text-xs rounded-md transition cursor-pointer"
             >
               {{ r }}
             </button>
@@ -4913,21 +4913,21 @@ onUnmounted(() => {
               <button
                 type="button"
                 @click="applyPreset(80, 90)"
-                class="px-2 py-1 rounded text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-[#161c2d] dark:hover:bg-[#1f283d] text-slate-700 dark:text-slate-300 transition cursor-pointer"
+                class="px-2 h-8 rounded text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-[#161c2d] dark:hover:bg-[#1f283d] text-slate-700 dark:text-slate-300 transition cursor-pointer"
               >
                 Default (80/90)
               </button>
               <button
                 type="button"
                 @click="applyPreset(70, 85)"
-                class="px-2 py-1 rounded text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-[#161c2d] dark:hover:bg-[#1f283d] text-slate-700 dark:text-slate-300 transition cursor-pointer"
+                class="px-2 h-8 rounded text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-[#161c2d] dark:hover:bg-[#1f283d] text-slate-700 dark:text-slate-300 transition cursor-pointer"
               >
                 Strict (70/85)
               </button>
               <button
                 type="button"
                 @click="applyPreset(85, 95)"
-                class="px-2 py-1 rounded text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-[#161c2d] dark:hover:bg-[#1f283d] text-slate-700 dark:text-slate-300 transition cursor-pointer"
+                class="px-2 h-8 rounded text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-[#161c2d] dark:hover:bg-[#1f283d] text-slate-700 dark:text-slate-300 transition cursor-pointer"
               >
                 Relaxed (85/95)
               </button>

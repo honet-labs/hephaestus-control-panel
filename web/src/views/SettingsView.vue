@@ -2775,7 +2775,7 @@ onUnmounted(() => {
           <button
             @click="allowCurrentIP"
             :disabled="!ipAccess.currentIp"
-            class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            class="px-2.5 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             Add my IP to allowlist
           </button>
@@ -3068,7 +3068,7 @@ onUnmounted(() => {
                   fetchSystemLogs();
                 "
                 :class="[
-                  'px-2 py-1 rounded text-[10px] font-bold transition',
+                  'px-2 h-8 rounded text-[10px] font-bold transition',
                   systemLogLevel === lvl
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -3292,7 +3292,7 @@ onUnmounted(() => {
                       >
                       <button
                         @click="copyLogContent(log, idx)"
-                        class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-sans font-medium transition inline-flex items-center gap-1 border border-slate-200 dark:border-slate-700"
+                        class="px-2 h-8 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-sans font-medium transition inline-flex items-center gap-1 border border-slate-200 dark:border-slate-700"
                       >
                         <Check v-if="copiedLogIndex === idx" class="w-3 h-3 text-emerald-500" />
                         <Copy v-else class="w-3 h-3 text-slate-400" />
@@ -3491,7 +3491,7 @@ onUnmounted(() => {
           <span>Module: {{ activeLogService?.moduleKey }}</span>
           <button
             @click="closeViewLogModal"
-            class="px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 hover:text-slate-900 dark:text-white rounded-lg border border-slate-300 dark:border-transparent font-medium transition cursor-pointer"
+            class="px-3 h-8 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 hover:text-slate-900 dark:text-white rounded-lg border border-slate-300 dark:border-transparent font-medium transition cursor-pointer"
           >
             Close
           </button>
@@ -3869,21 +3869,21 @@ onUnmounted(() => {
             <button
               type="button"
               @click="setAllPermissions('manage')"
-              class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 transition"
+              class="px-2.5 h-8 rounded-lg text-[10px] font-bold bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 transition"
             >
               Manage All
             </button>
             <button
               type="button"
               @click="setAllPermissions('read')"
-              class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-100 hover:bg-sky-200 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-700 dark:text-sky-300 transition"
+              class="px-2.5 h-8 rounded-lg text-[10px] font-bold bg-sky-100 hover:bg-sky-200 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-700 dark:text-sky-300 transition"
             >
               Read Only All
             </button>
             <button
               type="button"
               @click="setAllPermissions('none')"
-              class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition"
+              class="px-2.5 h-8 rounded-lg text-[10px] font-bold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition"
             >
               No Access All
             </button>
@@ -3919,7 +3919,7 @@ onUnmounted(() => {
                 @click="roleForm.permissions[f.key] = 'none'"
                 :disabled="editingRole?.name.toUpperCase() === 'ADMIN'"
                 :class="[
-                  'px-2.5 py-1 rounded-md text-[10px] font-bold transition flex items-center gap-1',
+                  'px-2.5 h-8 rounded-md text-[10px] font-bold transition flex items-center gap-1',
                   (roleForm.permissions[f.key] || 'none') === 'none'
                     ? 'bg-slate-600 text-white shadow-sm'
                     : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300',
@@ -3935,7 +3935,7 @@ onUnmounted(() => {
                 @click="roleForm.permissions[f.key] = 'read'"
                 :disabled="editingRole?.name.toUpperCase() === 'ADMIN'"
                 :class="[
-                  'px-2.5 py-1 rounded-md text-[10px] font-bold transition flex items-center gap-1',
+                  'px-2.5 h-8 rounded-md text-[10px] font-bold transition flex items-center gap-1',
                   roleForm.permissions[f.key] === 'read'
                     ? 'bg-sky-600 text-white shadow-sm'
                     : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300',
@@ -3951,7 +3951,7 @@ onUnmounted(() => {
                 @click="roleForm.permissions[f.key] = 'manage'"
                 :disabled="editingRole?.name.toUpperCase() === 'ADMIN'"
                 :class="[
-                  'px-2.5 py-1 rounded-md text-[10px] font-bold transition flex items-center gap-1',
+                  'px-2.5 h-8 rounded-md text-[10px] font-bold transition flex items-center gap-1',
                   roleForm.permissions[f.key] === 'manage'
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300',

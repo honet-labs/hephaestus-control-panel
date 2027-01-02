@@ -1453,7 +1453,7 @@ onMounted(async () => {
                 <!-- Copy button -->
                 <button
                   @click="copyConfigToClipboard"
-                  class="flex items-center gap-1 px-2 py-1 rounded bg-slate-200/60 dark:bg-[#1c2436] hover:bg-slate-300 dark:hover:bg-[#253047] text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer"
+                  class="flex items-center gap-1 px-2 h-8 rounded bg-slate-200/60 dark:bg-[#1c2436] hover:bg-slate-300 dark:hover:bg-[#253047] text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer"
                   title="Copy YAML to clipboard"
                 >
                   <component :is="copied ? Check : Copy" class="w-3 h-3" />

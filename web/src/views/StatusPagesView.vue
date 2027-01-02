@@ -904,7 +904,7 @@ onMounted(() => {
                 <button
                   v-if="canManage"
                   @click="openAddIncidentModal"
-                  class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+                  class="flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
                 >
                   <Plus class="w-3 h-3" />
                   <span>New Incident</span>
@@ -974,7 +974,7 @@ onMounted(() => {
                   />
                   <button
                     @click="addGroup"
-                    class="px-3 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold rounded-lg transition cursor-pointer"
+                    class="px-3 h-8 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold rounded-lg transition cursor-pointer"
                   >
                     Add Group
                   </button>
@@ -997,7 +997,7 @@ onMounted(() => {
                     <div v-if="canManage" class="flex items-center gap-2">
                       <button
                         @click="openAddItemModal(group.id)"
-                        class="flex items-center gap-1 px-2 py-1 text-[11px] font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 hover:bg-blue-100 rounded-md transition cursor-pointer"
+                        class="flex items-center gap-1 px-2 h-8 text-[11px] font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 hover:bg-blue-100 rounded-md transition cursor-pointer"
                       >
                         <Plus class="w-3 h-3" />
                         <span>Add Monitor</span>
@@ -1050,7 +1050,7 @@ onMounted(() => {
                     <button
                       v-if="canManage"
                       @click="openAddItemModal(null)"
-                      class="flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-md transition cursor-pointer"
+                      class="flex items-center gap-1 px-2.5 h-8 text-[11px] font-semibold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-md transition cursor-pointer"
                     >
                       <Plus class="w-3 h-3" />
                       <span>Add Monitor</span>

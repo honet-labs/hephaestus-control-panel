@@ -1233,7 +1233,7 @@ onUnmounted(() => {
                 :key="cat.id"
                 @click="selectedCategory = cat.id"
                 :class="[
-                  'px-3 py-1 text-xs rounded-lg font-medium transition shrink-0 cursor-pointer',
+                  'px-3 h-8 text-xs rounded-lg font-medium transition shrink-0 cursor-pointer',
                   selectedCategory === cat.id
                     ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950 shadow-xs'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-[#141b2a] dark:text-slate-400 dark:hover:bg-[#1c263c] dark:hover:text-slate-200',
@@ -1353,7 +1353,7 @@ onUnmounted(() => {
               <button
                 @click="activeTab = 'docker'"
                 :class="[
-                  'px-3.5 py-1 text-xs font-semibold rounded-lg transition cursor-pointer flex items-center gap-1.5',
+                  'px-3.5 h-8 text-xs font-semibold rounded-lg transition cursor-pointer flex items-center gap-1.5',
                   activeTab === 'docker'
                     ? 'bg-white dark:bg-[#1e283d] text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -1365,7 +1365,7 @@ onUnmounted(() => {
               <button
                 @click="activeTab = 'manual'"
                 :class="[
-                  'px-3.5 py-1 text-xs font-semibold rounded-lg transition cursor-pointer flex items-center gap-1.5',
+                  'px-3.5 h-8 text-xs font-semibold rounded-lg transition cursor-pointer flex items-center gap-1.5',
                   activeTab === 'manual'
                     ? 'bg-white dark:bg-[#1e283d] text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -1565,7 +1565,7 @@ onUnmounted(() => {
                     <button
                       @click="copyLogsText"
                       :disabled="deployLogs.length === 0"
-                      class="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded transition cursor-pointer disabled:opacity-40"
+                      class="inline-flex items-center gap-1 px-2 h-8 text-[11px] font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded transition cursor-pointer disabled:opacity-40"
                       title="Copy all logs"
                     >
                       <Check v-if="copiedLogs" class="w-3.5 h-3.5 text-emerald-400" />
@@ -1575,7 +1575,7 @@ onUnmounted(() => {
                     <button
                       v-if="!isDeploying"
                       @click="deployLogs = []"
-                      class="px-2 py-1 text-[11px] font-medium text-slate-500 hover:text-slate-300 hover:bg-slate-800 rounded transition cursor-pointer"
+                      class="px-2 h-8 text-[11px] font-medium text-slate-500 hover:text-slate-300 hover:bg-slate-800 rounded transition cursor-pointer"
                       title="Clear console"
                     >
                       Clear
@@ -1895,7 +1895,7 @@ onUnmounted(() => {
                     </div>
                     <button
                       @click="copyCode(selectedApp.manualInstall.runCmd, 'cli')"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer border border-slate-200 dark:border-[#222e4a]"
+                      class="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer border border-slate-200 dark:border-[#222e4a]"
                     >
                       <Check v-if="copiedCodeType === 'cli'" class="w-3.5 h-3.5 text-emerald-500" />
                       <Copy v-else class="w-3.5 h-3.5 text-slate-400" />
@@ -1926,7 +1926,7 @@ onUnmounted(() => {
                     </div>
                     <button
                       @click="copyCode(selectedApp.manualInstall.composeYaml, 'compose')"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer border border-slate-200 dark:border-[#222e4a]"
+                      class="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer border border-slate-200 dark:border-[#222e4a]"
                     >
                       <Check v-if="copiedCodeType === 'compose'" class="w-3.5 h-3.5 text-emerald-500" />
                       <Copy v-else class="w-3.5 h-3.5 text-slate-400" />
@@ -1983,7 +1983,7 @@ onUnmounted(() => {
                     </div>
                     <button
                       @click="copyCode(selectedApp.manualInstall.systemd.installCmd, 'sys-install')"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer border border-slate-200 dark:border-[#222e4a]"
+                      class="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer border border-slate-200 dark:border-[#222e4a]"
                     >
                       <Check v-if="copiedCodeType === 'sys-install'" class="w-3.5 h-3.5 text-emerald-500" />
                       <Copy v-else class="w-3.5 h-3.5 text-slate-400" />
@@ -2017,7 +2017,7 @@ onUnmounted(() => {
                     </div>
                     <button
                       @click="copyCode(selectedApp.manualInstall.systemd.serviceUnit, 'sys-unit')"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer border border-slate-200 dark:border-[#222e4a]"
+                      class="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer border border-slate-200 dark:border-[#222e4a]"
                     >
                       <Check v-if="copiedCodeType === 'sys-unit'" class="w-3.5 h-3.5 text-emerald-500" />
                       <Copy v-else class="w-3.5 h-3.5 text-slate-400" />
@@ -2046,7 +2046,7 @@ onUnmounted(() => {
                     </div>
                     <button
                       @click="copyCode(selectedApp.manualInstall.systemd.manageCmd, 'sys-manage')"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer border border-slate-200 dark:border-[#222e4a]"
+                      class="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#182133] rounded-lg transition cursor-pointer border border-slate-200 dark:border-[#222e4a]"
                     >
                       <Check v-if="copiedCodeType === 'sys-manage'" class="w-3.5 h-3.5 text-emerald-500" />
                       <Copy v-else class="w-3.5 h-3.5 text-slate-400" />

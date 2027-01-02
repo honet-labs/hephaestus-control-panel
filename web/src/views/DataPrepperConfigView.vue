@@ -667,13 +667,13 @@ onMounted(() => {
         />
         <button
           @click="handleCreateFile"
-          class="px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold cursor-pointer"
+          class="px-3 h-8 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold cursor-pointer"
         >
           Create
         </button>
         <button
           @click="isCreatingNewFile = false"
-          class="px-2 py-1 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs cursor-pointer"
+          class="px-2 h-8 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs cursor-pointer"
         >
           Cancel
         </button>
@@ -722,7 +722,7 @@ onMounted(() => {
           <button
             v-if="!isValidationSuccess && validationErrorLine"
             @click="jumpToErrorLine(validationErrorLine)"
-            class="flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-800 dark:text-rose-200 font-bold text-xs transition cursor-pointer"
+            class="flex items-center gap-1 px-2.5 h-8 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-800 dark:text-rose-200 font-bold text-xs transition cursor-pointer"
             title="Jump to error line in editor"
           >
             <span>Jump to Line {{ validationErrorLine }}</span>
@@ -807,7 +807,7 @@ onMounted(() => {
           <!-- Reset Button -->
           <button
             @click="handleReset"
-            class="flex items-center gap-1 px-2 py-1 rounded bg-slate-200/60 dark:bg-[#1c2436] hover:bg-slate-300 dark:hover:bg-[#253047] text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer"
+            class="flex items-center gap-1 px-2 h-8 rounded bg-slate-200/60 dark:bg-[#1c2436] hover:bg-slate-300 dark:hover:bg-[#253047] text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer"
             title="Reset pipeline back to last saved version"
           >
             <RotateCw class="w-3 h-3 text-slate-500 dark:text-slate-400" />
@@ -817,7 +817,7 @@ onMounted(() => {
           <!-- Copy Button -->
           <button
             @click="copyYamlToClipboard"
-            class="flex items-center gap-1 px-2 py-1 rounded bg-slate-200/60 dark:bg-[#1c2436] hover:bg-slate-300 dark:hover:bg-[#253047] text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer"
+            class="flex items-center gap-1 px-2 h-8 rounded bg-slate-200/60 dark:bg-[#1c2436] hover:bg-slate-300 dark:hover:bg-[#253047] text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer"
             title="Copy YAML to clipboard"
           >
             <component :is="copied ? Check : Copy" class="w-3 h-3" />

@@ -2192,7 +2192,7 @@ onMounted(() => {
               <button
                 v-if="item.rawType !== 'sshhost'"
                 @click="handlePingTest(item)"
-                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#141b2d] dark:hover:bg-[#1f2842] text-slate-700 hover:text-slate-900 dark:text-slate-300 text-[11px] font-medium border border-slate-300 dark:border-[#293681] transition cursor-pointer"
+                class="px-2.5 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#141b2d] dark:hover:bg-[#1f2842] text-slate-700 hover:text-slate-900 dark:text-slate-300 text-[11px] font-medium border border-slate-300 dark:border-[#293681] transition cursor-pointer"
               >
                 Ping Test
               </button>

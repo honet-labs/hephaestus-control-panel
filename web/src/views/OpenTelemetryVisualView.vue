@@ -1965,7 +1965,7 @@ onMounted(async () => {
           <!-- 'All' Tab -->
           <button
             @click="selectedPipelineFilter = 'all'"
-            class="px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer"
+            class="px-2.5 h-8 rounded-lg text-xs font-medium transition cursor-pointer"
             :class="
               selectedPipelineFilter === 'all'
                 ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold shadow-xs'
@@ -1980,7 +1980,7 @@ onMounted(async () => {
             v-for="(p, pIdx) in availablePipelines"
             :key="p.id"
             @click="togglePipelineFilter(p.id)"
-            class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer"
+            class="flex items-center gap-1.5 px-2.5 h-8 rounded-lg text-xs font-medium transition cursor-pointer"
             :class="
               selectedPipelineFilter === p.id
                 ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold shadow-xs'
@@ -2018,7 +2018,7 @@ onMounted(async () => {
               ? 'Smart Auto-Link is Active (Connects unlinked components)'
               : 'Smart Auto-Link is Disabled (Strict explicit pipelines only)'
           "
-          class="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
+          class="flex items-center gap-1 px-2 h-8 rounded-lg text-xs font-medium border border-slate-200 dark:border-[#1b2234] transition cursor-pointer"
           :class="
             autoConnectEnabled
               ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20'
@@ -2065,7 +2065,7 @@ onMounted(async () => {
             @click="viewMode = 'visual'"
             title="Visual Topology Graph"
             aria-label="Topology"
-            class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center justify-center min-w-10 gap-1"
+            class="px-2.5 h-8 rounded-md text-xs font-medium transition cursor-pointer flex items-center justify-center min-w-10 gap-1"
             :class="
               viewMode === 'visual'
                 ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs'
@@ -2080,7 +2080,7 @@ onMounted(async () => {
             @click="viewMode = 'split'"
             title="Split: Topology & Code Editor"
             aria-label="Split"
-            class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center justify-center min-w-10 gap-1"
+            class="px-2.5 h-8 rounded-md text-xs font-medium transition cursor-pointer flex items-center justify-center min-w-10 gap-1"
             :class="
               viewMode === 'split'
                 ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs'
@@ -2095,7 +2095,7 @@ onMounted(async () => {
             @click="viewMode = 'code'"
             title="Raw YAML Code Editor"
             aria-label="YAML Editor"
-            class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer flex items-center justify-center min-w-10 gap-1"
+            class="px-2.5 h-8 rounded-md text-xs font-medium transition cursor-pointer flex items-center justify-center min-w-10 gap-1"
             :class="
               viewMode === 'code'
                 ? 'bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white font-bold shadow-xs'
@@ -2912,7 +2912,7 @@ onMounted(async () => {
               <button
                 v-if="previewHistoryItem"
                 @click="restoreHistoryVersion(previewHistoryItem)"
-                class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-md text-xs font-bold transition cursor-pointer"
+                class="px-2.5 h-8 bg-blue-600 hover:bg-blue-500 text-white rounded-md text-xs font-bold transition cursor-pointer"
               >
                 Revert to this Version
               </button>

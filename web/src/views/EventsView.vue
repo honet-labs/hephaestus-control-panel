@@ -276,7 +276,7 @@
                 page = 1;
                 fetchEvents();
               "
-              class="px-2.5 py-1 rounded-md text-[11px] font-medium transition cursor-pointer flex items-center gap-1.5"
+              class="px-2.5 h-8 rounded-md text-[11px] font-medium transition cursor-pointer flex items-center gap-1.5"
               :class="[
                 selectedStatus === st.value
                   ? 'bg-white dark:bg-[#1f283d] text-slate-900 dark:text-white shadow-2xs font-semibold'
@@ -481,7 +481,7 @@
                   <button
                     v-if="canManage && e.status === 'active'"
                     @click="ackEvent(e.id)"
-                    class="px-2 py-1 bg-slate-100 dark:bg-[#192236] hover:bg-slate-200 dark:hover:bg-[#222c42] text-slate-700 dark:text-slate-300 rounded text-[11px] font-medium transition cursor-pointer"
+                    class="px-2 h-8 bg-slate-100 dark:bg-[#192236] hover:bg-slate-200 dark:hover:bg-[#222c42] text-slate-700 dark:text-slate-300 rounded text-[11px] font-medium transition cursor-pointer"
                     title="Acknowledge issue"
                   >
                     Ack
@@ -491,7 +491,7 @@
                   <button
                     v-if="canManage && e.status !== 'resolved'"
                     @click="resolveEvent(e.id)"
-                    class="px-2 py-1 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40 rounded text-[11px] font-medium transition cursor-pointer"
+                    class="px-2 h-8 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40 rounded text-[11px] font-medium transition cursor-pointer"
                     title="Mark resolved"
                   >
                     Resolve

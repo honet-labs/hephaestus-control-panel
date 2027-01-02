@@ -1637,7 +1637,7 @@ onMounted(() => {
           <button
             @click="viewMode = 'visual'"
             :class="[
-              'px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5',
+              'px-2.5 h-8 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5',
               viewMode === 'visual'
                 ? 'bg-white dark:bg-[#1a2233] text-blue-600 dark:text-blue-400 shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -1652,7 +1652,7 @@ onMounted(() => {
               rawEditorYaml = generateYaml();
             "
             :class="[
-              'px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5',
+              'px-2.5 h-8 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5',
               viewMode === 'raw'
                 ? 'bg-white dark:bg-[#1a2233] text-blue-600 dark:text-blue-400 shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -1816,7 +1816,7 @@ onMounted(() => {
                 v-if="hasTimeoutError"
                 type="button"
                 @click="autoFixAllJobTimeouts"
-                class="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded text-[10px] font-bold transition cursor-pointer flex items-center gap-1 shadow-xs"
+                class="px-2.5 h-8 bg-rose-600 hover:bg-rose-500 text-white rounded text-[10px] font-bold transition cursor-pointer flex items-center gap-1 shadow-xs"
               >
                 Auto-Fix Timeouts
               </button>
@@ -1827,7 +1827,7 @@ onMounted(() => {
                 @click="runValidation"
                 :disabled="isValidating"
                 :aria-label="isValidating ? 'Validating...' : 'Validate Again'"
-                class="px-2.5 py-1 bg-white hover:bg-slate-50 dark:bg-[#161d2d] dark:hover:bg-[#1e273d] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/60 rounded text-[10px] font-bold transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1 min-w-10 shadow-xs"
+                class="px-2.5 h-8 bg-white hover:bg-slate-50 dark:bg-[#161d2d] dark:hover:bg-[#1e273d] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/60 rounded text-[10px] font-bold transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1 min-w-10 shadow-xs"
               >
                 <RotateCw v-if="isValidating" class="w-3 h-3 animate-spin" />
                 <span class="hidden sm:inline">{{ isValidating ? 'Validating...' : 'Validate Again' }}</span>
@@ -1916,7 +1916,7 @@ onMounted(() => {
                   viewMode = 'visual';
                   showNotification('success', 'Raw YAML parsed into Visual Builder.');
                 "
-                class="px-2.5 py-1 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold rounded text-xs hover:bg-blue-100 cursor-pointer"
+                class="px-2.5 h-8 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold rounded text-xs hover:bg-blue-100 cursor-pointer"
               >
                 Sync to Visual Builder ▾
               </button>
@@ -2114,7 +2114,7 @@ onMounted(() => {
                   </div>
                   <button
                     @click="ruleFiles.push('new_rules.yml')"
-                    class="px-2.5 py-1 text-xs text-blue-600 dark:text-blue-400 font-semibold cursor-pointer hover:underline"
+                    class="px-2.5 h-8 text-xs text-blue-600 dark:text-blue-400 font-semibold cursor-pointer hover:underline"
                   >
                     + Add Rule File
                   </button>
@@ -2348,14 +2348,14 @@ onMounted(() => {
                               <div class="flex items-center gap-2">
                                 <button
                                   @click.stop="quickAddTargetToJob(job)"
-                                  class="px-2.5 py-1 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-100 dark:hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 rounded text-[10px] font-bold transition flex items-center gap-1 cursor-pointer"
+                                  class="px-2.5 h-8 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-100 dark:hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 rounded text-[10px] font-bold transition flex items-center gap-1 cursor-pointer"
                                 >
                                   <Plus class="w-3 h-3" />
                                   <span>Add Target IP</span>
                                 </button>
                                 <button
                                   @click.stop="selectJob(job.id, true)"
-                                  class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 rounded text-[10px] font-semibold transition flex items-center gap-1 cursor-pointer"
+                                  class="px-2.5 h-8 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 rounded text-[10px] font-semibold transition flex items-center gap-1 cursor-pointer"
                                 >
                                   <Sliders class="w-3 h-3 text-slate-400" />
                                   <span>Full Job Editor</span>
@@ -2417,7 +2417,7 @@ onMounted(() => {
                               </p>
                               <button
                                 @click.stop="quickAddTargetToJob(job)"
-                                class="inline-flex items-center gap-1 px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-semibold cursor-pointer shadow-xs"
+                                class="inline-flex items-center gap-1 px-3 h-8 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-semibold cursor-pointer shadow-xs"
                               >
                                 <Plus class="w-3.5 h-3.5" />
                                 <span>Add Target IP</span>
@@ -2459,7 +2459,7 @@ onMounted(() => {
                   <button
                     @click="duplicateCurrentJob"
                     aria-label="Duplicate Job"
-                    class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded text-[11px] font-semibold transition flex items-center justify-center gap-1 min-w-10 cursor-pointer"
+                    class="px-2.5 h-8 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] dark:hover:bg-[#222d42] text-slate-700 dark:text-slate-300 rounded text-[11px] font-semibold transition flex items-center justify-center gap-1 min-w-10 cursor-pointer"
                   >
                     <Copy class="w-3 h-3 text-slate-400" />
                     <span class="hidden sm:inline">Duplicate Job</span>
@@ -2467,7 +2467,7 @@ onMounted(() => {
                   <button
                     @click="confirmDeleteJob(currentJob)"
                     aria-label="Delete Job"
-                    class="px-2.5 py-1 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded text-[11px] font-semibold transition flex items-center justify-center gap-1 min-w-10 cursor-pointer"
+                    class="px-2.5 h-8 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded text-[11px] font-semibold transition flex items-center justify-center gap-1 min-w-10 cursor-pointer"
                   >
                     <Trash2 class="w-3 h-3" />
                     <span class="hidden sm:inline">Delete Job</span>
@@ -2574,7 +2574,7 @@ onMounted(() => {
                   <button
                     type="button"
                     @click="autoFixTimeout(currentJob)"
-                    class="px-3 py-1 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-md transition cursor-pointer shrink-0 shadow-xs"
+                    class="px-3 h-8 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-md transition cursor-pointer shrink-0 shadow-xs"
                   >
                     Auto-fix: Set Timeout to {{ getRecommendedTimeout(currentJob) }}
                   </button>
@@ -2644,13 +2644,13 @@ onMounted(() => {
                     <div class="flex items-center gap-1.5">
                       <button
                         @click="showBulkAddModal = true"
-                        class="px-2 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 rounded text-[10px] font-semibold transition cursor-pointer"
+                        class="px-2 h-8 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 rounded text-[10px] font-semibold transition cursor-pointer"
                       >
                         Bulk Add
                       </button>
                       <button
                         @click="addTargetToCurrentJob"
-                        class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-[10px] font-bold transition flex items-center gap-1 cursor-pointer"
+                        class="px-2.5 h-8 bg-blue-600 hover:bg-blue-500 text-white rounded text-[10px] font-bold transition flex items-center gap-1 cursor-pointer"
                       >
                         <Plus class="w-3 h-3" />
                         <span>Add Target</span>
@@ -2963,21 +2963,21 @@ onMounted(() => {
                     <button
                       type="button"
                       @click="applyExporterRelabelPreset('snmp')"
-                      class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 rounded text-[10px] font-semibold transition cursor-pointer"
+                      class="px-2.5 h-8 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 rounded text-[10px] font-semibold transition cursor-pointer"
                     >
                       SNMP Proxy Rules
                     </button>
                     <button
                       type="button"
                       @click="applyExporterRelabelPreset('blackbox')"
-                      class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 rounded text-[10px] font-semibold transition cursor-pointer"
+                      class="px-2.5 h-8 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a2233] text-slate-700 dark:text-slate-300 rounded text-[10px] font-semibold transition cursor-pointer"
                     >
                       Blackbox Proxy Rules
                     </button>
                     <button
                       type="button"
                       @click="addEmptyRelabelRule"
-                      class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-[10px] font-bold transition flex items-center gap-1 cursor-pointer"
+                      class="px-2.5 h-8 bg-blue-600 hover:bg-blue-500 text-white rounded text-[10px] font-bold transition flex items-center gap-1 cursor-pointer"
                     >
                       <Plus class="w-3 h-3" />
                       <span>Add Rule</span>
@@ -3086,7 +3086,7 @@ onMounted(() => {
                 <button
                   @click="activeRightTab = 'preview'"
                   :class="[
-                    'px-2.5 py-1 rounded-md font-semibold transition cursor-pointer flex items-center gap-1.5',
+                    'px-2.5 h-8 rounded-md font-semibold transition cursor-pointer flex items-center gap-1.5',
                     activeRightTab === 'preview'
                       ? 'bg-white dark:bg-[#1a2233] text-blue-600 dark:text-blue-400 shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
@@ -3099,7 +3099,7 @@ onMounted(() => {
                 <button
                   @click="activeRightTab = 'diff'"
                   :class="[
-                    'px-2.5 py-1 rounded-md font-semibold transition cursor-pointer flex items-center gap-1.5',
+                    'px-2.5 h-8 rounded-md font-semibold transition cursor-pointer flex items-center gap-1.5',
                     activeRightTab === 'diff'
                       ? 'bg-white dark:bg-[#1a2233] text-blue-600 dark:text-blue-400 shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white',
